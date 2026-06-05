@@ -1390,7 +1390,9 @@
       },
       "arguments": [],
       "name": "alias",
-      "sections": [],
+      "sections": [
+        "crt-list"
+      ],
       "signatures": [
         "alias <string>"
       ],
@@ -1460,7 +1462,9 @@
       },
       "arguments": [],
       "name": "backing-file",
-      "sections": [],
+      "sections": [
+        "ring"
+      ],
       "signatures": [
         "backing-file <path>"
       ],
@@ -1771,7 +1775,8 @@
       "name": "bind",
       "sections": [
         "frontend",
-        "listen"
+        "listen",
+        "peers"
       ],
       "signatures": [
         "bind <addr> [param*]",
@@ -2218,7 +2223,9 @@
       },
       "arguments": [],
       "name": "command",
-      "sections": [],
+      "sections": [
+        "program"
+      ],
       "signatures": [
         "command <command> [arguments*]"
       ],
@@ -2616,7 +2623,9 @@
       },
       "arguments": [],
       "name": "crt",
-      "sections": [],
+      "sections": [
+        "crt-list"
+      ],
       "signatures": [
         "crt <filename>"
       ],
@@ -2746,7 +2755,9 @@
       },
       "arguments": [],
       "name": "default-bind",
-      "sections": [],
+      "sections": [
+        "peers"
+      ],
       "signatures": [
         "default-bind [param*]"
       ],
@@ -2807,7 +2818,8 @@
       "sections": [
         "backend",
         "defaults",
-        "listen"
+        "listen",
+        "peers"
       ],
       "signatures": [
         "default-server [param*]"
@@ -2866,7 +2878,8 @@
         "backend",
         "frontend",
         "global",
-        "listen"
+        "listen",
+        "ring"
       ],
       "signatures": [
         "description <string>",
@@ -3011,7 +3024,8 @@
         "backend",
         "defaults",
         "frontend",
-        "listen"
+        "listen",
+        "peers"
       ],
       "signatures": [
         "disabled"
@@ -3295,7 +3309,8 @@
         "backend",
         "defaults",
         "frontend",
-        "listen"
+        "listen",
+        "peers"
       ],
       "signatures": [
         "enabled"
@@ -3359,6 +3374,7 @@
         "backend",
         "defaults",
         "frontend",
+        "http-errors",
         "listen"
       ],
       "signatures": [
@@ -3919,7 +3935,9 @@
         }
       ],
       "name": "format",
-      "sections": [],
+      "sections": [
+        "ring"
+      ],
       "signatures": [
         "format <format>"
       ],
@@ -4034,7 +4052,9 @@
       "arguments": [],
       "name": "group",
       "sections": [
-        "global"
+        "global",
+        "program",
+        "userlist"
       ],
       "signatures": [
         "group <group name>",
@@ -4882,7 +4902,9 @@
       },
       "arguments": [],
       "name": "http-errors",
-      "sections": [],
+      "sections": [
+        "http-errors"
+      ],
       "signatures": [
         "http-errors <name>"
       ],
@@ -5359,7 +5381,9 @@
       },
       "arguments": [],
       "name": "issuer",
-      "sections": [],
+      "sections": [
+        "crt-list"
+      ],
       "signatures": [
         "issuer <filename>"
       ],
@@ -5406,7 +5430,9 @@
       },
       "arguments": [],
       "name": "key",
-      "sections": [],
+      "sections": [
+        "crt-list"
+      ],
       "signatures": [
         "key <filename>"
       ],
@@ -5603,7 +5629,8 @@
         "defaults",
         "frontend",
         "global",
-        "listen"
+        "listen",
+        "peers"
       ],
       "signatures": [
         "log <target> [len <length>] [format <format>] [sample <ranges>:<sample_size>]"
@@ -5940,7 +5967,9 @@
       },
       "arguments": [],
       "name": "mailer",
-      "sections": [],
+      "sections": [
+        "mailers"
+      ],
       "signatures": [
         "mailer <mailername> <ip>:<port>"
       ],
@@ -6263,7 +6292,9 @@
       },
       "arguments": [],
       "name": "maxlen",
-      "sections": [],
+      "sections": [
+        "ring"
+      ],
       "signatures": [
         "maxlen <length>"
       ],
@@ -7471,7 +7502,9 @@
       },
       "arguments": [],
       "name": "no option start-on-reload",
-      "sections": [],
+      "sections": [
+        "program"
+      ],
       "signatures": [
         "no option start-on-reload"
       ],
@@ -7794,7 +7827,9 @@
       },
       "arguments": [],
       "name": "ocsp",
-      "sections": [],
+      "sections": [
+        "crt-list"
+      ],
       "signatures": [
         "ocsp <filename>"
       ],
@@ -7816,7 +7851,9 @@
       },
       "arguments": [],
       "name": "ocsp-update",
-      "sections": [],
+      "sections": [
+        "crt-list"
+      ],
       "signatures": [
         "ocsp-update [ off | on ]"
       ],
@@ -9236,7 +9273,9 @@
       },
       "arguments": [],
       "name": "option start-on-reload",
-      "sections": [],
+      "sections": [
+        "program"
+      ],
       "signatures": [
         "option start-on-reload"
       ],
@@ -9460,7 +9499,9 @@
       },
       "arguments": [],
       "name": "peer",
-      "sections": [],
+      "sections": [
+        "peers"
+      ],
       "signatures": [
         "peer <peername> /<path> [param*]",
         "peer <peername> [<address>]:port [param*]"
@@ -10111,7 +10152,9 @@
       },
       "arguments": [],
       "name": "sctl",
-      "sections": [],
+      "sections": [
+        "crt-list"
+      ],
       "signatures": [
         "sctl <filename>"
       ],
@@ -10161,7 +10204,9 @@
       "name": "server",
       "sections": [
         "backend",
-        "listen"
+        "listen",
+        "peers",
+        "ring"
       ],
       "signatures": [
         "server <name> <address> [param*]",
@@ -10481,7 +10526,9 @@
       },
       "arguments": [],
       "name": "shards",
-      "sections": [],
+      "sections": [
+        "peers"
+      ],
       "signatures": [
         "shards <shards>"
       ],
@@ -10515,7 +10562,9 @@
       },
       "arguments": [],
       "name": "size",
-      "sections": [],
+      "sections": [
+        "ring"
+      ],
       "signatures": [
         "size <size>"
       ],
@@ -12086,7 +12135,9 @@
       },
       "arguments": [],
       "name": "table",
-      "sections": [],
+      "sections": [
+        "peers"
+      ],
       "signatures": [
         "table <tablename> type {ip | integer | string [len <length>] | binary [len <length>]}"
       ],
@@ -13004,7 +13055,8 @@
       "sections": [
         "backend",
         "defaults",
-        "listen"
+        "listen",
+        "ring"
       ],
       "signatures": [
         "timeout connect <timeout>"
@@ -13093,7 +13145,9 @@
       },
       "arguments": [],
       "name": "timeout mail",
-      "sections": [],
+      "sections": [
+        "mailers"
+      ],
       "signatures": [
         "timeout mail <time>"
       ],
@@ -13156,7 +13210,8 @@
       "sections": [
         "backend",
         "defaults",
-        "listen"
+        "listen",
+        "ring"
       ],
       "signatures": [
         "timeout server <timeout>"
@@ -16022,7 +16077,9 @@
       "arguments": [],
       "name": "user",
       "sections": [
-        "global"
+        "global",
+        "program",
+        "userlist"
       ],
       "signatures": [
         "user <user name>",
@@ -34191,6 +34248,7 @@
     },
     "crt-list": {
       "keywords": [
+        "alias",
         "allow-0rtt",
         "alpn",
         "ca-file",
@@ -34199,11 +34257,17 @@
         "ciphersuites",
         "client-sigalgs",
         "crl-file",
+        "crt",
         "curves",
         "ecdhe",
+        "issuer",
+        "key",
         "no-alpn",
         "no-ca-names",
         "npn",
+        "ocsp",
+        "ocsp-update",
+        "sctl",
         "sigalgs",
         "ssl-max-ver",
         "ssl-min-ver",
@@ -34817,6 +34881,13 @@
       ],
       "name": "global"
     },
+    "http-errors": {
+      "keywords": [
+        "errorfile",
+        "http-errors"
+      ],
+      "name": "http-errors"
+    },
     "listen": {
       "keywords": [
         "acl",
@@ -35066,9 +35137,37 @@
       ],
       "name": "listen"
     },
+    "mailers": {
+      "keywords": [
+        "mailer",
+        "timeout mail"
+      ],
+      "name": "mailers"
+    },
     "peers": {
-      "keywords": [],
+      "keywords": [
+        "bind",
+        "default-bind",
+        "default-server",
+        "disabled",
+        "enabled",
+        "log",
+        "peer",
+        "server",
+        "shards",
+        "table"
+      ],
       "name": "peers"
+    },
+    "program": {
+      "keywords": [
+        "command",
+        "group",
+        "no option start-on-reload",
+        "option start-on-reload",
+        "user"
+      ],
+      "name": "program"
     },
     "resolvers": {
       "keywords": [
@@ -35081,8 +35180,24 @@
       ],
       "name": "resolvers"
     },
+    "ring": {
+      "keywords": [
+        "backing-file",
+        "description",
+        "format",
+        "maxlen",
+        "server",
+        "size",
+        "timeout connect",
+        "timeout server"
+      ],
+      "name": "ring"
+    },
     "userlist": {
-      "keywords": [],
+      "keywords": [
+        "group",
+        "user"
+      ],
       "name": "userlist"
     }
   },
@@ -35359,6 +35474,18 @@
     "modifiers": [
       "no",
       "default"
+    ],
+    "named_defaults_keywords": [
+      "acl",
+      "http-after-response",
+      "http-request",
+      "http-response",
+      "tcp-request connection",
+      "tcp-request content",
+      "tcp-request inspect-delay",
+      "tcp-request session",
+      "tcp-response content",
+      "tcp-response inspect-delay"
     ],
     "no_prefix_keywords": [
       "log",
