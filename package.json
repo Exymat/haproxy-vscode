@@ -554,7 +554,7 @@
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
-    "glob": "^13.0.6",
+    "glob": "^14.0.7",
     "globals": "^17.14.0",
     "mocha": "^12.0.3",
     "prettier": "^3.10.1",
@@ -568,11 +568,11 @@
     "brace-expansion@2": "2.1.7",
     "brace-expansion@5": "5.0.12",
     "diff": "^8.0.3",
-    "glob": "^13.0.6",
+    "glob": "^14.0.7",
     "nanoid": "3.3.18",
     "serialize-javascript": "^7.1.4",
     "@azure/msal-node": "7.1.2",
-    "minimatch": "11.0.3"
+    "minimatch": "^11.0.10"
   },
   "allowScripts": {
     "esbuild@0.28.2": true
