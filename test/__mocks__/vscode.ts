@@ -111,8 +111,14 @@ function appendEscapedMarkdownCodeBlockFence(code: string, langId: string): stri
 }
 
 export class MarkdownString {
-  value = "";
   isTrusted?: boolean | { enabledCommands: string[] };
+
+  constructor(public value = "") {}
+
+  appendText(text: string): MarkdownString {
+    this.value += text.replace(/[\\`*_{}[\]()#+.!-]/g, "\\$&");
+    return this;
+  }
 
   appendMarkdown(text: string): MarkdownString {
     this.value += text;

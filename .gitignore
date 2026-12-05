@@ -31,3 +31,4 @@ coverage/
 scripts/reports/*
 scripts/compare-haproxy-c-*-report.json
 
+.vscode/settings.json

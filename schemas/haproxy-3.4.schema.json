@@ -1732,6 +1732,7 @@
       "fs.debug_str",
       "fs.id",
       "fs.rst_code",
+      "h2_enabled",
       "hdr",
       "hdr_cnt",
       "hdr_ip",
@@ -31056,6 +31057,59 @@
         }
       ]
     },
+    "ocsp-update.timeout": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "ocsp-update.timeout",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "ocsp-update.timeout <timeout>"
+      ],
+      "sources": [
+        "dkall",
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "ocsp-update.timeout <timeout>"
+          ]
+        }
+      ]
+    },
     "on": {
       "argument_model": {
         "max_args": 6,
@@ -52407,6 +52461,65 @@
         }
       ]
     },
+    "tune.h2.fe.enabled": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [
+              "on",
+              "off"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "tune.h2.fe.enabled",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "tune.h2.fe.enabled { on | off }"
+      ],
+      "sources": [
+        "dkall",
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [
+                  "on",
+                  "off"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.2",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "tune.h2.fe.enabled { on | off }"
+          ]
+        }
+      ]
+    },
     "tune.h2.fe.glitches-threshold": {
       "argument_model": {
         "max_args": 1,
@@ -58482,6 +58595,45 @@
         }
       ]
     },
+    "tune.ssl.ktls-unsafe": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "tune.ssl.ktls-unsafe",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "tune.ssl.ktls-unsafe"
+      ],
+      "sources": [
+        "dkall",
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "3.2",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "tune.ssl.ktls-unsafe"
+          ]
+        }
+      ]
+    },
     "tune.ssl.lifetime": {
       "argument_model": {
         "max_args": 1,
@@ -59827,6 +59979,65 @@
           ],
           "signatures": [
             "unix-bind [ prefix <prefix> ] [ mode <mode> ] [ user <user> ] [ uid <uid> ] [ group <group> ] [ gid <gid> ]"
+          ]
+        }
+      ]
+    },
+    "unresolvable-server-fqdn": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 0,
+        "slots": [
+          {
+            "enum": [
+              "fail",
+              "warn"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "unresolvable-server-fqdn",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "unresolvable-server-fqdn [ fail | warn ]"
+      ],
+      "sources": [
+        "dkall",
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 0,
+            "slots": [
+              {
+                "enum": [
+                  "fail",
+                  "warn"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "unresolvable-server-fqdn [ fail | warn ]"
           ]
         }
       ]
@@ -69358,6 +69569,42 @@
       "name": "fs.rst_code",
       "out_type": "sint",
       "signature": "fs.rst_code"
+    },
+    "h2_enabled": {
+      "args": [],
+      "chapter": "7.3.2",
+      "contexts": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "deprecated": false,
+      "description": "Returns true when the support for HTTP/2 was compiled and if HTTP/2 is not disabled on frontends by the \"tune.h2.fe.enabled\" global option. This may be used to adapt some rules depending on whether HTTP/2 may be served to clients or not, such as filtering, headers, thresholds or redirects. See also the \"tune.h2.fe.enabled\" global option.",
+      "in_type": "",
+      "max_args": 0,
+      "min_args": null,
+      "name": "h2_enabled",
+      "out_type": "bool",
+      "signature": "h2_enabled"
     },
     "hdr": {
       "args": [
@@ -81489,7 +81736,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts the Next Protocol Negotiation field from an outgoing connection made via a TLS transport layer. The result is a string containing the protocol name negotiated with the server . The SSL library must have been built with support for TLS extensions enabled (check haproxy -vv). Note that the TLS NPN extension is not advertised unless the \"npn\" keyword on the \"server\" line specifies a protocol list. Also, nothing forces the server to pick a protocol from this list, any other one may be used. Please note that the TLS NPN extension was replaced with ALPN. It can be used in a tcp-check or an http-check ruleset.",
+      "description": "This extracts the Next Protocol Negotiation field from an outgoing connection made via a TLS transport layer. The result is a string containing the protocol name negotiated with the server . The SSL library must have been built with support for TLS extensions enabled (check haproxy -vv). Note that the TLS NPN extension is not advertised unless the \"npn\" keyword on the \"server\" line specifies a protocol list. Also, nothing forces the server to pick a protocol from this list, any other one may be used. Please note that the TLS NPN extension was replaced with ALPN. It can be used in a tcp-check or an http-check ruleset.\n\nCompatibility: OpenSSL >= 1.0.1. Not supported with AWS-LC.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -83823,7 +84070,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts the Next Protocol Negotiation field from an incoming connection made via a TLS transport layer and locally deciphered by HAProxy. The result is a string containing the protocol name advertised by the client. The SSL library must have been built with support for TLS extensions enabled (check haproxy -vv). Note that the TLS NPN extension is not advertised unless the \"npn\" keyword on the \"bind\" line specifies a protocol list. Also, nothing forces the client to pick a protocol from this list, any other one may be requested. Please note that the TLS NPN extension was replaced with ALPN.",
+      "description": "This extracts the Next Protocol Negotiation field from an incoming connection made via a TLS transport layer and locally deciphered by HAProxy. The result is a string containing the protocol name advertised by the client. The SSL library must have been built with support for TLS extensions enabled (check haproxy -vv). Note that the TLS NPN extension is not advertised unless the \"npn\" keyword on the \"bind\" line specifies a protocol list. Also, nothing forces the client to pick a protocol from this list, any other one may be requested. Please note that the TLS NPN extension was replaced with ALPN.\n\nCompatibility: OpenSSL >= 1.0.1. Not supported with AWS-LC.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -86550,6 +86797,7 @@
         "ocsp-update.maxdelay",
         "ocsp-update.mindelay",
         "ocsp-update.mode",
+        "ocsp-update.timeout",
         "pidfile",
         "pp2-never-send-local",
         "prealloc-fd",
@@ -86630,6 +86878,7 @@
         "tune.h2.be.max-concurrent-streams",
         "tune.h2.be.max-frames-at-once",
         "tune.h2.be.rxbuf",
+        "tune.h2.fe.enabled",
         "tune.h2.fe.glitches-threshold",
         "tune.h2.fe.initial-window-size",
         "tune.h2.fe.max-concurrent-streams",
@@ -86742,6 +86991,7 @@
         "tune.ssl.hard-maxrecord",
         "tune.ssl.keylog",
         "tune.ssl.keyupdate-rate-limit",
+        "tune.ssl.ktls-unsafe",
         "tune.ssl.lifetime",
         "tune.ssl.maxrecord",
         "tune.ssl.ocsp-update.maxdelay",
@@ -86761,6 +87011,7 @@
         "uid",
         "ulimit-n",
         "unix-bind",
+        "unresolvable-server-fqdn",
         "unsetenv",
         "user",
         "warn-blocked-traffic-after",

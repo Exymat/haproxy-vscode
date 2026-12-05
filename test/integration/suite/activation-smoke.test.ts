@@ -68,4 +68,38 @@ suite("Activation smoke", () => {
     );
     assert.ok(hovers && hovers.length > 0, "No hover result");
   });
+
+  test("inherited settings hover links to the declaring line", async () => {
+    const doc = await openFixture("sample.cfg");
+    const frontend = doc
+      .getText()
+      .split("\n")
+      .findIndex((line) => line.startsWith("frontend web"));
+    assert.ok(frontend >= 0);
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+      "vscode.executeHoverProvider",
+      doc.uri,
+      new vscode.Position(frontend, "frontend ".length),
+    );
+    const markdown = hovers
+      .flatMap((hover) => hover.contents)
+      .map((content) => (typeof content === "string" ? content : content.value))
+      .find((value) => value.includes("Inherited from defaults"))
+      ?.replaceAll("&nbsp;", " ");
+    assert.ok(markdown);
+    assert.match(markdown, /timeout client 30s/);
+    assert.doesNotMatch(markdown, /timeout connect/);
+
+    const link = markdown.match(/mode http.*?command:vscode\.open\?([^>]+)/)?.[1];
+    assert.ok(link);
+    const [uri, options] = JSON.parse(decodeURIComponent(link)) as [
+      vscode.Uri,
+      vscode.TextDocumentShowOptions,
+    ];
+    await vscode.commands.executeCommand("vscode.open", vscode.Uri.from(uri), options);
+    const editor = vscode.window.activeTextEditor;
+    assert.ok(editor);
+    assert.strictEqual(editor.document.uri.toString(), doc.uri.toString());
+    assert.strictEqual(doc.lineAt(editor.selection.active.line).text.trim(), "mode http");
+  });
 });

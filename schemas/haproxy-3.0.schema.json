@@ -26659,6 +26659,59 @@
         }
       ]
     },
+    "ocsp-update.timeout": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "ocsp-update.timeout",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "ocsp-update.timeout <timeout>"
+      ],
+      "sources": [
+        "dkall",
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "ocsp-update.timeout <timeout>"
+          ]
+        }
+      ]
+    },
     "on-error": {
       "argument_model": {
         "max_args": 1,
@@ -49524,6 +49577,65 @@
         }
       ]
     },
+    "unresolvable-server-fqdn": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 0,
+        "slots": [
+          {
+            "enum": [
+              "fail",
+              "warn"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "unresolvable-server-fqdn",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "unresolvable-server-fqdn [ fail | warn ]"
+      ],
+      "sources": [
+        "dkall",
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 0,
+            "slots": [
+              {
+                "enum": [
+                  "fail",
+                  "warn"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "unresolvable-server-fqdn [ fail | warn ]"
+          ]
+        }
+      ]
+    },
     "unsetenv": {
       "argument_model": {
         "max_args": 1,
@@ -69518,7 +69630,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts the Next Protocol Negotiation field from an outgoing connection made via a TLS transport layer. The result is a string containing the protocol name negotiated with the server . The SSL library must have been built with support for TLS extensions enabled (check haproxy -vv). Note that the TLS NPN extension is not advertised unless the \"npn\" keyword on the \"server\" line specifies a protocol list. Also, nothing forces the server to pick a protocol from this list, any other one may be used. Please note that the TLS NPN extension was replaced with ALPN. It can be used in a tcp-check or an http-check ruleset.",
+      "description": "This extracts the Next Protocol Negotiation field from an outgoing connection made via a TLS transport layer. The result is a string containing the protocol name negotiated with the server . The SSL library must have been built with support for TLS extensions enabled (check haproxy -vv). Note that the TLS NPN extension is not advertised unless the \"npn\" keyword on the \"server\" line specifies a protocol list. Also, nothing forces the server to pick a protocol from this list, any other one may be used. Please note that the TLS NPN extension was replaced with ALPN. It can be used in a tcp-check or an http-check ruleset.\n\nCompatibility: OpenSSL >= 1.0.1. Not supported with AWS-LC.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -71744,7 +71856,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts the Next Protocol Negotiation field from an incoming connection made via a TLS transport layer and locally deciphered by HAProxy. The result is a string containing the protocol name advertised by the client. The SSL library must have been built with support for TLS extensions enabled (check haproxy -vv). Note that the TLS NPN extension is not advertised unless the \"npn\" keyword on the \"bind\" line specifies a protocol list. Also, nothing forces the client to pick a protocol from this list, any other one may be requested. Please note that the TLS NPN extension was replaced with ALPN.",
+      "description": "This extracts the Next Protocol Negotiation field from an incoming connection made via a TLS transport layer and locally deciphered by HAProxy. The result is a string containing the protocol name advertised by the client. The SSL library must have been built with support for TLS extensions enabled (check haproxy -vv). Note that the TLS NPN extension is not advertised unless the \"npn\" keyword on the \"bind\" line specifies a protocol list. Also, nothing forces the client to pick a protocol from this list, any other one may be requested. Please note that the TLS NPN extension was replaced with ALPN.\n\nCompatibility: OpenSSL >= 1.0.1. Not supported with AWS-LC.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -74187,6 +74299,7 @@
         "ocsp-update.maxdelay",
         "ocsp-update.mindelay",
         "ocsp-update.mode",
+        "ocsp-update.timeout",
         "pidfile",
         "pp2-never-send-local",
         "prealloc-fd",
@@ -74336,6 +74449,7 @@
         "uid",
         "ulimit-n",
         "unix-bind",
+        "unresolvable-server-fqdn",
         "unsetenv",
         "user",
         "warn-blocked-traffic-after",

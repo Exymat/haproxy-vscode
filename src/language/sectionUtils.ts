@@ -10,7 +10,7 @@ export interface ParsedSectionHeader {
   profileName: string | null;
 }
 
-function defaultsSectionName(schema?: HaproxySchema): string {
+export function defaultsSectionName(schema?: HaproxySchema): string {
   if (schema && typeof schema.symbols?.defaults_section_name === "string") {
     return schema.symbols.defaults_section_name.toLowerCase();
   }

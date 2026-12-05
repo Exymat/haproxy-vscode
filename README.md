@@ -47,6 +47,7 @@ Hover any supported keyword to read summaries sourced from HAProxy's official `c
 - **Rule actions** — parenthesized actions (`set-var(...)`) and sample fetches (`req.hdr(...)`) show distinct documentation
 - **Examples** from the manual where available
 - **Symbol references** — hover a backend name, ACL, server, defaults profile, runtime variable (`var(txn.foo)` / `%[var(txn.foo)]`), or other indexed reference to preview the defining line or full section body in a code block, with a **Peek Definition** link
+- **Inherited settings** — hover a proxy section header to see inherited `mode` and applicable timeout values, with links to their declarations. The hover follows `defaults` chains within the current file and omits settings overridden in the hovered section.
 
 ![Hover documentation with signature and upstream doc link](docs/images/hover-documentation.png)
 
