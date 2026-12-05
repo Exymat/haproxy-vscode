@@ -27229,6 +27229,39 @@
         }
       ]
     },
+    "no-pha": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "no-pha",
+      "sections": [],
+      "signatures": [],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "5.2",
+          "contexts": [],
+          "sections": [],
+          "signatures": [
+            "no-pha"
+          ]
+        }
+      ]
+    },
     "no-quic": {
       "argument_model": {
         "max_args": 0,
@@ -29042,6 +29075,59 @@
           ],
           "signatures": [
             "ocsp-update.mode [ on | off ]"
+          ]
+        }
+      ]
+    },
+    "ocsp-update.timeout": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "ocsp-update.timeout",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "ocsp-update.timeout <timeout>"
+      ],
+      "sources": [
+        "dkall",
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "ocsp-update.timeout <timeout>"
           ]
         }
       ]
@@ -34496,6 +34582,39 @@
           "signatures": [
             "persist rdp-cookie",
             "persist rdp-cookie(<name>)"
+          ]
+        }
+      ]
+    },
+    "pha": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "pha",
+      "sections": [],
+      "signatures": [],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "5.2",
+          "contexts": [],
+          "sections": [],
+          "signatures": [
+            "pha"
           ]
         }
       ]
@@ -55407,6 +55526,65 @@
         }
       ]
     },
+    "unresolvable-server-fqdn": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 0,
+        "slots": [
+          {
+            "enum": [
+              "fail",
+              "warn"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "unresolvable-server-fqdn",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "unresolvable-server-fqdn [ fail | warn ]"
+      ],
+      "sources": [
+        "dkall",
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 0,
+            "slots": [
+              {
+                "enum": [
+                  "fail",
+                  "warn"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "unresolvable-server-fqdn [ fail | warn ]"
+          ]
+        }
+      ]
+    },
     "unsetenv": {
       "argument_model": {
         "max_args": 1,
@@ -58454,7 +58632,7 @@
       "chapter": "7.3.1",
       "contexts": [],
       "deprecated": false,
-      "description": "The json_query converter supports the JSON types string, boolean, number\nand array. Floating point numbers will be returned as a string. By\nspecifying the output_type 'int' the value will be converted to an\nInteger. Arrays will be returned as string, starting and ending with a\nsquare brackets. The content is a CSV. Depending on the data type, the\narray values might be quoted. If the array values are complex types,\nthe string contains the complete json representation of each value\nseparated by a comma. Example result for a roles query to a JWT:\n\n   [\"manage-account\",\"manage-account-links\",\"view-profile\"]\n\nIf conversion is not possible the json_query converter fails.\n\n<json_path> must be a valid JSON Path string as defined in\nhttps://datatracker.ietf.org/doc/draft-ietf-jsonpath-base/\n\nNote: depending on the context and the underlying implementation, extraction\n      of duplicate JSON keys is undefined and might return the first, last,\n      or any other occurrence of the same key from the input content, and if\n      key names are passed encoded, they might not always be matched. In\n      short, this converter is not suitable for content sanitization.",
+      "description": "The json_query converter supports the JSON types string, boolean, number\nand array. Floating point numbers will be returned as a string. By\nspecifying the output_type 'int' the value will be converted to an\nInteger. Arrays will be returned as string, starting and ending with a\nsquare brackets. The content is a CSV. Depending on the data type, the\narray values might be quoted. If the array values are complex types,\nthe string contains the complete json representation of each value\nseparated by a comma. Example result for a roles query to a JWT:\n\n   [\"manage-account\",\"manage-account-links\",\"view-profile\"]\n\nIf conversion is not possible the json_query converter fails.\n\n<json_path> must be a valid JSON Path string as defined in\nhttps://datatracker.ietf.org/doc/draft-ietf-jsonpath-base/\n\nNote: depending on the context and the underlying implementation, extraction\n      of duplicate JSON keys is undefined and might return the first, last,\n      or any other occurrence of the same key from the input content, and if\n      key names are passed encoded, they might not always be matched. The\n      parser also stops at elements nested deeper than 20 levels, and nothing\n      located after such an element is found. In short, this converter is\n      not suitable for content sanitization.",
       "in_type": "any",
       "max_args": 2,
       "min_args": null,
@@ -75892,7 +76070,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts the Next Protocol Negotiation field from an outgoing connection\nmade via a TLS transport layer. The result is a string containing the\nprotocol name negotiated with the server . The SSL library must have been\nbuilt with support for TLS extensions enabled (check haproxy -vv). Note that\nthe TLS NPN extension is not advertised unless the \" npn \" keyword on the\n\" server \" line specifies a protocol list. Also, nothing forces the server to\npick a protocol from this list, any other one may be used. Please note that\nthe TLS NPN extension was replaced with ALPN. It can be used in a tcp-check\nor an http-check ruleset.",
+      "description": "This extracts the Next Protocol Negotiation field from an outgoing connection\nmade via a TLS transport layer. The result is a string containing the\nprotocol name negotiated with the server . The SSL library must have been\nbuilt with support for TLS extensions enabled (check haproxy -vv). Note that\nthe TLS NPN extension is not advertised unless the \" npn \" keyword on the\n\" server \" line specifies a protocol list. Also, nothing forces the server to\npick a protocol from this list, any other one may be used. Please note that\nthe TLS NPN extension was replaced with ALPN. It can be used in a tcp-check\nor an http-check ruleset.\n\nCompatibility: OpenSSL >= 1.0.1. Not supported with AWS-LC.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -78118,7 +78296,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts the Next Protocol Negotiation field from an incoming connection\nmade via a TLS transport layer and locally deciphered by HAProxy. The result\nis a string containing the protocol name advertised by the client. The SSL\nlibrary must have been built with support for TLS extensions enabled (check\nhaproxy -vv). Note that the TLS NPN extension is not advertised unless the\n\" npn \" keyword on the \" bind \" line specifies a protocol list. Also, nothing\nforces the client to pick a protocol from this list, any other one may be\nrequested. Please note that the TLS NPN extension was replaced with ALPN.",
+      "description": "This extracts the Next Protocol Negotiation field from an incoming connection\nmade via a TLS transport layer and locally deciphered by HAProxy. The result\nis a string containing the protocol name advertised by the client. The SSL\nlibrary must have been built with support for TLS extensions enabled (check\nhaproxy -vv). Note that the TLS NPN extension is not advertised unless the\n\" npn \" keyword on the \" bind \" line specifies a protocol list. Also, nothing\nforces the client to pick a protocol from this list, any other one may be\nrequested. Please note that the TLS NPN extension was replaced with ALPN.\n\nCompatibility: OpenSSL >= 1.0.1. Not supported with AWS-LC.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -80663,6 +80841,7 @@
         "ocsp-update.maxdelay",
         "ocsp-update.mindelay",
         "ocsp-update.mode",
+        "ocsp-update.timeout",
         "pidfile",
         "pp2-never-send-local",
         "prealloc-fd",
@@ -80815,6 +80994,7 @@
         "uid",
         "ulimit-n",
         "unix-bind",
+        "unresolvable-server-fqdn",
         "unsetenv",
         "user",
         "waf-body-limit",

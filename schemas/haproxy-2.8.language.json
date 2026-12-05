@@ -19069,7 +19069,7 @@
     },
     "nameserver": {
       "arguments": [],
-      "description": "Used to configure a nameserver. <name> of the nameserver should ne unique. By default the <address> is considered of type datagram. This means if an IPv4 or IPv6 is configured without special address prefixes (paragraph 11.) the UDP protocol will be used.  If an stream protocol address prefix is used, the nameserver will be considered as a stream server (TCP for instance) and \"server\" parameters found in 5.2 paragraph which are relevant for DNS resolving will be considered.  Note: currently, in TCP mode, 4 queries are pipelined on the same connections. A batch of idle connections are removed every 5 seconds. \"maxconn\" can be configured to limit the amount of those concurrent connections and TLS should also usable if the server supports.",
+      "description": "Used to configure a nameserver. <name> of the nameserver should ne unique. By default the <address> is considered of type datagram. This means if an IPv4 or IPv6 is configured without special address prefixes (paragraph 11.) the UDP protocol will be used. If an stream protocol address prefix is used, the nameserver will be considered as a stream server (TCP for instance) and the [param*] arguments are supported. For a datagram nameserver, any argument following the address is ignored and a warning is emitted during the configuration parsing. \"server\" parameters found in 5.2 paragraph which are relevant for DNS resolving will be considered.  Note: currently, in TCP mode, 4 queries are pipelined on the same connections. A batch of idle connections are removed every 5 seconds. \"maxconn\" can be configured to limit the amount of those concurrent connections and TLS should also usable if the server supports.",
       "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#5.3.2-nameserver",
       "examples": [],
       "name": "nameserver",
@@ -19084,7 +19084,7 @@
           "arguments": [],
           "chapter": "5.3.2",
           "contexts": [],
-          "description": "Used to configure a nameserver. <name> of the nameserver should ne unique. By default the <address> is considered of type datagram. This means if an IPv4 or IPv6 is configured without special address prefixes (paragraph 11.) the UDP protocol will be used.  If an stream protocol address prefix is used, the nameserver will be considered as a stream server (TCP for instance) and \"server\" parameters found in 5.2 paragraph which are relevant for DNS resolving will be considered.  Note: currently, in TCP mode, 4 queries are pipelined on the same connections. A batch of idle connections are removed every 5 seconds. \"maxconn\" can be configured to limit the amount of those concurrent connections and TLS should also usable if the server supports.",
+          "description": "Used to configure a nameserver. <name> of the nameserver should ne unique. By default the <address> is considered of type datagram. This means if an IPv4 or IPv6 is configured without special address prefixes (paragraph 11.) the UDP protocol will be used. If an stream protocol address prefix is used, the nameserver will be considered as a stream server (TCP for instance) and the [param*] arguments are supported. For a datagram nameserver, any argument following the address is ignored and a warning is emitted during the configuration parsing. \"server\" parameters found in 5.2 paragraph which are relevant for DNS resolving will be considered.  Note: currently, in TCP mode, 4 queries are pipelined on the same connections. A batch of idle connections are removed every 5 seconds. \"maxconn\" can be configured to limit the amount of those concurrent connections and TLS should also usable if the server supports.",
           "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#5.3.2-nameserver",
           "examples": [],
           "sections": [
@@ -32195,6 +32195,35 @@
           ],
           "signatures": [
             "unix-bind [ prefix <prefix> ] [ mode <mode> ] [ user <user> ] [ uid <uid> ] [ group <group> ] [ gid <gid> ]"
+          ]
+        }
+      ]
+    },
+    "unresolvable-server-fqdn": {
+      "arguments": [],
+      "description": "Server names with more than 63 characters per FQDN component cannot be resolved by DNS (this is a limitation of the DNS protocol, not haproxy). Any server with such a name will never work, and as any configuration error, will trigger a fatal error preventing it from starting. However, some bogus configuration generators may occasionally generate such invalid names without checking them, preventing haproxy from starting. Similarly, hosting providers might face the issue if their customers are free to choose any server name without and input control. If this happens, setting this option to \"warn\" will turn the error into a warning and will force the server into maintenance mode so that it never tries to resolve. The default setting is \"warn\" in versions 3.4 and earlier, and becomes \"fail\" in 3.5 and above.",
+      "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#3.1-unresolvable-server-fqdn",
+      "examples": [],
+      "name": "unresolvable-server-fqdn",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "unresolvable-server-fqdn [ fail | warn ]"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "Server names with more than 63 characters per FQDN component cannot be resolved by DNS (this is a limitation of the DNS protocol, not haproxy). Any server with such a name will never work, and as any configuration error, will trigger a fatal error preventing it from starting. However, some bogus configuration generators may occasionally generate such invalid names without checking them, preventing haproxy from starting. Similarly, hosting providers might face the issue if their customers are free to choose any server name without and input control. If this happens, setting this option to \"warn\" will turn the error into a warning and will force the server into maintenance mode so that it never tries to resolve. The default setting is \"warn\" in versions 3.4 and earlier, and becomes \"fail\" in 3.5 and above.",
+          "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#3.1-unresolvable-server-fqdn",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "unresolvable-server-fqdn [ fail | warn ]"
           ]
         }
       ]

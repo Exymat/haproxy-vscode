@@ -43563,6 +43563,65 @@
         }
       ]
     },
+    "unresolvable-server-fqdn": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 0,
+        "slots": [
+          {
+            "enum": [
+              "fail",
+              "warn"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "unresolvable-server-fqdn",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "unresolvable-server-fqdn [ fail | warn ]"
+      ],
+      "sources": [
+        "dkall",
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 0,
+            "slots": [
+              {
+                "enum": [
+                  "fail",
+                  "warn"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "unresolvable-server-fqdn [ fail | warn ]"
+          ]
+        }
+      ]
+    },
     "unsetenv": {
       "argument_model": {
         "max_args": 1,
@@ -65246,6 +65305,7 @@
         "uid",
         "ulimit-n",
         "unix-bind",
+        "unresolvable-server-fqdn",
         "unsetenv",
         "user",
         "zero-warning"

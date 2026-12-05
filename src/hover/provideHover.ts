@@ -2,6 +2,7 @@
 import * as vscode from "vscode";
 
 import { getLineSemanticContext } from "../parser/lineSemanticContext";
+import { getDocumentAnalysis } from "../parser/documentAnalysis";
 import { HaproxyLanguageData } from "../language/languageData";
 import { HaproxySchema } from "../schema/types";
 import { findSiteAtPosition, getSymbolIndex } from "../symbolIndex";
@@ -10,6 +11,7 @@ import { tryActionHover } from "./handlers/actionHover";
 import { tryConditionalHover } from "./handlers/conditionalHover";
 import { tryDirectiveHover } from "./handlers/directiveHover";
 import { tryExpressionHover } from "./handlers/expressionHover";
+import { tryInheritedSettingsHover } from "./handlers/inheritedSettingsHover";
 import { tryLogFormatHover } from "./handlers/logFormatHover";
 import { tryLineOptionHover } from "./handlers/lineOptionHover";
 import { tryOptionHover } from "./handlers/optionHover";
@@ -23,7 +25,12 @@ export function provideHover(
   schema: HaproxySchema,
   maxSymbolLines?: number,
 ): vscode.Hover | null {
-  const semantic = getLineSemanticContext(document, position, schema, data);
+  const analysis = getDocumentAnalysis(document, schema);
+  const inheritanceHover = tryInheritedSettingsHover(document, position, analysis);
+  if (inheritanceHover) {
+    return inheritanceHover;
+  }
+  const semantic = getLineSemanticContext(document, position, schema, data, analysis);
   const ctx = semantic?.ctx;
   if (!ctx || !ctx.token) {
     return null;

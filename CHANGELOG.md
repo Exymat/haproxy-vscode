@@ -2,6 +2,12 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.23.0
+
+- Refresh all community and HAPEE schemas, language data, and grammars against the latest supported documentation, using OSS 2.6.37, 2.8.33, 3.0.32, 3.2.28, and 3.4.9 keyword inventories.
+- **Inherited settings** — hovering the keyword or name of a `defaults`, `frontend`, `backend`, or `listen` section shows the `mode` and timeout values it inherits from earlier `defaults` sections in the same file. Each value links to the line that sets it. The hover follows `from` chains, uses the nearest preceding `defaults` when the section has no `from`, and leaves out settings the section overrides or that do not apply there (a `backend` keeps `timeout connect` and drops `timeout client`). A `from` name that is missing, duplicated, or not yet defined does not fall back to an implicit profile. Inactive `.if` branches are ignored, and a timeout or `defaults` section whose presence depends on an unknown condition is omitted. Mode-sensitive checks use the same parent chain.
+- **Versioned grammar scopes** — community and HAPEE grammars for 2.6–3.4 use distinct TextMate scopes (`source.haproxy.3.2`, `source.haproxy.3.2.r1`, and the other shipped ids) instead of one shared `source.haproxy` scope. Switching version or edition updates highlighting without **Developer: Reload Window**.
+
 ## 0.22.4
 
 - **Single-file workspace updates** — saving an indexed config, or changing it outside the editor, refreshes only that file in the workspace symbol graph. Neighbors are not stat’d or read. A burst of edits in the same folder is applied together, so the graph is rebuilt once and cross-file diagnostics refresh once.

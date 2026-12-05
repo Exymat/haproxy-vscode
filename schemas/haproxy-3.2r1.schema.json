@@ -1653,6 +1653,7 @@
       "fs.debug_str",
       "fs.id",
       "fs.rst_code",
+      "h2_enabled",
       "hdr",
       "hdr_cnt",
       "hdr_ip",
@@ -3554,16 +3555,9 @@
     },
     "alpn": {
       "argument_model": {
-        "max_args": 1,
-        "min_args": 1,
-        "slots": [
-          {
-            "enum": [],
-            "optional": false,
-            "value_kind": "generic",
-            "variadic": false
-          }
-        ]
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
       },
       "arguments": [],
       "contexts": [],
@@ -3583,14 +3577,33 @@
       ],
       "name": "alpn",
       "sections": [
-        "crt-list"
+        "crt-list",
+        "global"
       ],
-      "signatures": [],
+      "signatures": [
+        "alpn"
+      ],
       "sources": [
         "dkall",
         "doc"
       ],
       "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "3.2",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "alpn"
+          ]
+        },
         {
           "argument_model": {
             "max_args": 1,
@@ -17391,6 +17404,45 @@
           ],
           "signatures": [
             "h2-workaround-bogus-websocket-clients"
+          ]
+        }
+      ]
+    },
+    "h2_enabled": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "h2_enabled",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "h2_enabled"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "3.2",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "h2_enabled"
           ]
         }
       ]
@@ -31440,14 +31492,33 @@
       ],
       "name": "no-alpn",
       "sections": [
-        "crt-list"
+        "crt-list",
+        "global"
       ],
-      "signatures": [],
+      "signatures": [
+        "no-alpn"
+      ],
       "sources": [
         "dkall",
         "doc"
       ],
       "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "3.2",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "no-alpn"
+          ]
+        },
         {
           "argument_model": {
             "max_args": 0,
@@ -31736,6 +31807,39 @@
           ],
           "signatures": [
             "no-memory-trimming"
+          ]
+        }
+      ]
+    },
+    "no-pha": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "no-pha",
+      "sections": [],
+      "signatures": [],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "5.2",
+          "contexts": [],
+          "sections": [],
+          "signatures": [
+            "no-pha"
           ]
         }
       ]
@@ -33607,6 +33711,59 @@
         }
       ]
     },
+    "ocsp-update.timeout": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "ocsp-update.timeout",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "ocsp-update.timeout <timeout>"
+      ],
+      "sources": [
+        "dkall",
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "ocsp-update.timeout <timeout>"
+          ]
+        }
+      ]
+    },
     "oidc-sso-dir": {
       "argument_model": {
         "max_args": 1,
@@ -34692,9 +34849,9 @@
       "line_option_semantics": [],
       "name": "option disable-h2-upgrade",
       "sections": [
-        "backend",
         "defaults",
         "frontend",
+        "global",
         "listen"
       ],
       "signatures": [
@@ -34711,14 +34868,10 @@
             "slots": []
           },
           "arguments": [],
-          "chapter": "4.2",
-          "contexts": [
-            "http"
-          ],
+          "chapter": "3.2",
+          "contexts": [],
           "sections": [
-            "defaults",
-            "frontend",
-            "listen"
+            "global"
           ],
           "signatures": [
             "option disable-h2-upgrade"
@@ -34732,9 +34885,10 @@
           },
           "arguments": [],
           "chapter": "4.2",
-          "contexts": [],
+          "contexts": [
+            "http"
+          ],
           "sections": [
-            "backend",
             "defaults",
             "frontend",
             "listen"
@@ -39674,6 +39828,39 @@
         }
       ]
     },
+    "pha": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "pha",
+      "sections": [],
+      "signatures": [],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "5.2",
+          "contexts": [],
+          "sections": [],
+          "signatures": [
+            "pha"
+          ]
+        }
+      ]
+    },
     "pidfile": {
       "argument_model": {
         "max_args": 1,
@@ -40526,16 +40713,9 @@
     },
     "proto": {
       "argument_model": {
-        "max_args": 1,
-        "min_args": 1,
-        "slots": [
-          {
-            "enum": [],
-            "optional": false,
-            "value_kind": "name",
-            "variadic": false
-          }
-        ]
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
       },
       "arguments": [],
       "contexts": [],
@@ -40554,13 +40734,33 @@
         }
       ],
       "name": "proto",
-      "sections": [],
-      "signatures": [],
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "proto"
+      ],
       "sources": [
         "dkall",
         "doc"
       ],
       "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "3.2",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "proto"
+          ]
+        },
         {
           "argument_model": {
             "max_args": 1,
@@ -58016,6 +58216,65 @@
         }
       ]
     },
+    "tune.h2.fe.enabled": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [
+              "on",
+              "off"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "tune.h2.fe.enabled",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "tune.h2.fe.enabled { on | off }"
+      ],
+      "sources": [
+        "dkall",
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [
+                  "on",
+                  "off"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.2",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "tune.h2.fe.enabled { on | off }"
+          ]
+        }
+      ]
+    },
     "tune.h2.fe.glitches-threshold": {
       "argument_model": {
         "max_args": 1,
@@ -63780,6 +64039,65 @@
           "sections": [],
           "signatures": [
             "unix-bind"
+          ]
+        }
+      ]
+    },
+    "unresolvable-server-fqdn": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 0,
+        "slots": [
+          {
+            "enum": [
+              "fail",
+              "warn"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "unresolvable-server-fqdn",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "unresolvable-server-fqdn [ fail | warn ]"
+      ],
+      "sources": [
+        "dkall",
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 0,
+            "slots": [
+              {
+                "enum": [
+                  "fail",
+                  "warn"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "unresolvable-server-fqdn [ fail | warn ]"
           ]
         }
       ]
@@ -73257,6 +73575,42 @@
       "name": "fs.rst_code",
       "out_type": "sint",
       "signature": "fs.rst_code"
+    },
+    "h2_enabled": {
+      "args": [],
+      "chapter": "7.3.2",
+      "contexts": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "deprecated": false,
+      "description": "Returns true when the support for HTTP/2 was compiled and if HTTP/2 is not\ndisabled on frontends by the \" tune.h2.fe.enabled \" global option. This may be\nused to adapt some rules depending on whether HTTP/2 may be served to\nclients or not, such as filtering, headers, thresholds or redirects. See also\nthe \" tune.h2.fe.enabled \" global option.",
+      "in_type": "",
+      "max_args": 0,
+      "min_args": null,
+      "name": "h2_enabled",
+      "out_type": "bool",
+      "signature": "h2_enabled"
     },
     "hdr": {
       "args": [
@@ -85259,7 +85613,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts the Next Protocol Negotiation field from an outgoing connection\nmade via a TLS transport layer. The result is a string containing the\nprotocol name negotiated with the server . The SSL library must have been\nbuilt with support for TLS extensions enabled (check haproxy -vv). Note that\nthe TLS NPN extension is not advertised unless the \" npn \" keyword on the\n\" server \" line specifies a protocol list. Also, nothing forces the server to\npick a protocol from this list, any other one may be used. Please note that\nthe TLS NPN extension was replaced with ALPN. It can be used in a tcp-check\nor an http-check ruleset.",
+      "description": "This extracts the Next Protocol Negotiation field from an outgoing connection\nmade via a TLS transport layer. The result is a string containing the\nprotocol name negotiated with the server . The SSL library must have been\nbuilt with support for TLS extensions enabled (check haproxy -vv). Note that\nthe TLS NPN extension is not advertised unless the \" npn \" keyword on the\n\" server \" line specifies a protocol list. Also, nothing forces the server to\npick a protocol from this list, any other one may be used. Please note that\nthe TLS NPN extension was replaced with ALPN. It can be used in a tcp-check\nor an http-check ruleset.\n\nCompatibility: OpenSSL >= 1.0.1. Not supported with AWS-LC.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -87557,7 +87911,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts the Next Protocol Negotiation field from an incoming connection\nmade via a TLS transport layer and locally deciphered by HAProxy. The result\nis a string containing the protocol name advertised by the client. The SSL\nlibrary must have been built with support for TLS extensions enabled (check\nhaproxy -vv). Note that the TLS NPN extension is not advertised unless the\n\" npn \" keyword on the \" bind \" line specifies a protocol list. Also, nothing\nforces the client to pick a protocol from this list, any other one may be\nrequested. Please note that the TLS NPN extension was replaced with ALPN.",
+      "description": "This extracts the Next Protocol Negotiation field from an incoming connection\nmade via a TLS transport layer and locally deciphered by HAProxy. The result\nis a string containing the protocol name advertised by the client. The SSL\nlibrary must have been built with support for TLS extensions enabled (check\nhaproxy -vv). Note that the TLS NPN extension is not advertised unless the\n\" npn \" keyword on the \" bind \" line specifies a protocol list. Also, nothing\nforces the client to pick a protocol from this list, any other one may be\nrequested. Please note that the TLS NPN extension was replaced with ALPN.\n\nCompatibility: OpenSSL >= 1.0.1. Not supported with AWS-LC.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -89575,7 +89929,6 @@
         "option checkcache",
         "option clitcpka",
         "option contstats",
-        "option disable-h2-upgrade",
         "option dontlog-normal",
         "option dontlognull",
         "option external-check",
@@ -90199,6 +90552,7 @@
       "keywords": [
         "acme",
         "acme.scheduler",
+        "alpn",
         "anonkey",
         "botmgmt-data-file",
         "busy-polling",
@@ -90234,6 +90588,7 @@
         "h1-case-adjust-file",
         "h1-do-not-close-on-insecure-transfer-encoding",
         "h2-workaround-bogus-websocket-clients",
+        "h2_enabled",
         "hard-stop-after",
         "harden.reject-privileged-ports.quic",
         "harden.reject-privileged-ports.tcp",
@@ -90274,6 +90629,7 @@
         "mworker-max-reloads",
         "nbproc",
         "nbthread",
+        "no-alpn",
         "no-memory-trimming",
         "no-quic",
         "node",
@@ -90290,13 +90646,16 @@
         "ocsp-update.maxdelay",
         "ocsp-update.mindelay",
         "ocsp-update.mode",
+        "ocsp-update.timeout",
         "oidc-sso-dir",
+        "option disable-h2-upgrade",
         "pidfile",
         "pp2-never-send-local",
         "prealloc-fd",
         "presetenv",
         "profiling.memory",
         "profiling.tasks",
+        "proto",
         "quick-exit",
         "quiet",
         "resetenv",
@@ -90366,6 +90725,7 @@
         "tune.h2.be.max-concurrent-streams",
         "tune.h2.be.max-frames-at-once",
         "tune.h2.be.rxbuf",
+        "tune.h2.fe.enabled",
         "tune.h2.fe.glitches-threshold",
         "tune.h2.fe.initial-window-size",
         "tune.h2.fe.max-concurrent-streams",
@@ -90466,6 +90826,7 @@
         "uid",
         "ulimit-n",
         "unix-bind",
+        "unresolvable-server-fqdn",
         "unsetenv",
         "user",
         "waf-body-limit",
