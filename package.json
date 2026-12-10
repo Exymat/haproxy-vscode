@@ -555,14 +555,14 @@
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "glob": "^14.0.7",
-    "globals": "^17.14.0",
+    "globals": "^17.15.0",
     "mocha": "^12.0.3",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.0.0",
     "vscode-oniguruma": "^2.0.1",
-    "vscode-textmate": "^9.4.0"
+    "vscode-textmate": "^9.4.1"
   },
   "overrides": {
     "brace-expansion@2": "2.1.7",
