@@ -2,6 +2,11 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.23.1
+
+- **`httpclient.*` in `global`** — community and HAPEE 2.6–3.4 highlight, complete, and diagnose the httpclient directives in `global`. 2.6 covers `httpclient.resolvers.id`, `httpclient.resolvers.prefer`, `httpclient.ssl.ca-file`, and `httpclient.ssl.verify`. 2.8–3.4 also cover `httpclient.resolvers.disabled`, `httpclient.retries`, and `httpclient.timeout.connect`. The value after each directive is highlighted.
+- **51Degrees (HAPEE)** — Enterprise 2.6r1 recognizes the `global` directives `51degrees-cache-size`, `51degrees-data-file`, `51degrees-property-name-list`, and `51degrees-property-separator`. 2.8r1–3.4r1 also recognize `51degrees-allow-unmatched`, `51degrees-difference`, `51degrees-drift`, `51degrees-use-performance-graph`, and `51degrees-use-predictive-graph`. HAPEE 3.0r1 and 3.2r1 recognize the `http-request` action `51d-set-property-vars`.
+
 ## 0.23.0
 
 - Refresh all community and HAPEE schemas, language data, and grammars against the latest supported documentation, using OSS 2.6.37, 2.8.33, 3.0.32, 3.2.28, and 3.4.9 keyword inventories.

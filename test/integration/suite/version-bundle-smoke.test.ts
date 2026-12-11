@@ -43,6 +43,46 @@ suite("Version bundle smoke", () => {
     }
   });
 
+  for (const edition of ["community", "hapee"] as const) {
+    test(`Global directive completion, hover, and diagnostics in ${edition} bundles`, async function () {
+      this.timeout(90000);
+      await ensureHaproxyEdition(edition);
+
+      for (const version of ["2.6", "2.8", "3.0", "3.2", "3.4"]) {
+        await ensureHaproxyVersion(version);
+        const directives = ["httpclient.ssl.verify required"];
+        if (edition === "hapee") {
+          directives.push("51degrees-cache-size 1000");
+        }
+        const content = [
+          "global",
+          ...directives.map((line) => `    ${line}`),
+          "    ",
+          '    stats socket "',
+        ];
+        const controlLine = content.length - 1;
+        const completionLine = controlLine - 1;
+        const doc = await openHaproxyDocument(content.join("\n") + "\n");
+        const diagnostics = await waitForSchemaDiagnostics(doc.uri, 1);
+        assert.ok(diagnostics.some((diagnostic) => diagnostic.range.start.line === controlLine));
+        const errors = filterDiagnostics(diagnostics, vscode.DiagnosticSeverity.Error);
+        assert.deepStrictEqual(
+          errors.filter((error) => error.range.start.line !== controlLine),
+          [],
+        );
+
+        const labels = await completionLabelsAt(doc.uri, new vscode.Position(completionLine, 4));
+        assert.strictEqual(labels.includes("51degrees-cache-size"), edition === "hapee", version);
+        for (const [index, line] of directives.entries()) {
+          const [name] = line.split(" ");
+          assert.ok(labels.includes(name), `Expected ${name} completion on ${version}`);
+          const hoverText = await hoverTextAt(doc.uri, new vscode.Position(index + 1, 7));
+          assert.ok(hoverText.includes(name), `Expected ${name} hover on ${version}`);
+        }
+      }
+    });
+  }
+
   test("HAPEE profiles select dedicated grammars and Enterprise language data", async function () {
     this.timeout(90000);
 
