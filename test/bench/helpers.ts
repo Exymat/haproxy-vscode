@@ -1,8 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { createDocument, type MockTextDocument } from "../helpers/document";
-
 export function percentile(sorted: number[], p: number): number {
   if (sorted.length === 0) {
     return 0;
@@ -168,19 +166,6 @@ export function tokenizeRateLabel(totalMs: number, lineCount: number): string {
   const msPerLine = lineCount > 0 ? totalMs / lineCount : 0;
   const linesPerSec = totalMs > 0 ? (lineCount / totalMs) * 1000 : 0;
   return `${msPerLine.toFixed(3)} ms/line, ${linesPerSec.toFixed(0)} lines/s`;
-}
-
-export function createEditedDocument(
-  baseContent: string,
-  editLine: number,
-  newLineText: string,
-): MockTextDocument {
-  const lines = baseContent.split(/\r?\n/);
-  if (editLine < 0 || editLine >= lines.length) {
-    throw new Error(`edit line ${editLine} out of range (${lines.length} lines)`);
-  }
-  lines[editLine] = newLineText;
-  return createDocument(lines.join("\n"));
 }
 
 export function findLineContaining(content: string, needle: string): number {

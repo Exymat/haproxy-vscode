@@ -16,7 +16,11 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(__dirname, "..");
 
-const reportPath = process.argv[2] ?? join(repoRoot, "scripts/reports/bench-latest.json");
+const args = process.argv.slice(2);
+const requireAll = args.includes("--require-all");
+const reportPath =
+  args.find((arg) => arg !== "--require-all") ??
+  join(repoRoot, "scripts/reports/bench-latest.json");
 const thresholdsPath = join(repoRoot, "test/bench/thresholds.json");
 
 function loadJson(path) {
@@ -29,7 +33,8 @@ function sampleCount(stats) {
 
 function toBenchResult(name, stats) {
   const count = sampleCount(stats);
-  if (count === 0) {
+  const p995 = stats.p995 ?? stats.p99;
+  if (!Number.isInteger(count) || count <= 0 || !Number.isFinite(p995) || p995 < 0) {
     return null;
   }
   return {
@@ -37,7 +42,7 @@ function toBenchResult(name, stats) {
     mean: stats.mean ?? 0,
     median: stats.median ?? stats.p50 ?? 0,
     p75: stats.p75 ?? stats.median ?? stats.p50 ?? 0,
-    p995: stats.p995 ?? stats.p99 ?? stats.mean ?? 0,
+    p995,
     sampleCount: count,
   };
 }
@@ -91,6 +96,12 @@ function main() {
   const report = loadJson(reportPath);
   const config = loadJson(thresholdsPath);
   const benchmarks = collectBenchmarks(report);
+  if (benchmarks.length === 0) {
+    console.error(`No benchmark latency measurements found in ${reportPath}.`);
+    process.exit(1);
+  }
+  const rules = config.thresholds ?? [];
+  const matchedRules = new Set();
   const failures = [];
   const derived = config.derived ?? {};
 
@@ -119,8 +130,9 @@ function main() {
       }
     }
 
-    const rule = (config.thresholds ?? []).find((entry) => matchesRule(bench.name, entry));
+    const rule = rules.find((entry) => matchesRule(bench.name, entry));
     if (rule) {
+      matchedRules.add(rule);
       const actual = bench.p995;
       const status = actual <= rule.maxMs ? "ok" : "FAIL";
       const baselineHint = rule.baselineMs !== undefined ? `, baseline ${rule.baselineMs}ms` : "";
@@ -141,12 +153,20 @@ function main() {
   }
 
   console.log("");
-  if (failures.length === 0) {
-    console.log("All configured thresholds passed.");
+  const missingRules = requireAll ? rules.filter((rule) => !matchedRules.has(rule)) : [];
+  if (failures.length === 0 && missingRules.length === 0) {
+    console.log(
+      requireAll ? "All configured thresholds passed." : "All measured thresholds passed.",
+    );
     return;
   }
 
-  console.error(`${failures.length} threshold(s) exceeded:`);
+  for (const rule of missingRules) {
+    console.error(`No benchmark measurement for threshold ${rule.name ?? rule.namePattern}`);
+  }
+  if (failures.length > 0) {
+    console.error(`${failures.length} threshold(s) exceeded:`);
+  }
   for (const failure of failures) {
     console.error(
       `  - ${failure.name}: ${failure.actual.toFixed(3)} ${failure.unit} > ${failure.limit} ${failure.unit}`,

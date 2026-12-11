@@ -1,32 +1,14 @@
 import { describe, test } from "vitest";
 
+import { clearDiagnosticsCache } from "../../src/diagnostics";
+import { clearParseCache } from "../../src/parser/parseCache";
+import { createDocument, updateDocument } from "../helpers/document";
 import { loadSchemaBundle } from "../helpers/schema";
-import { createDocument as createDocumentImpl } from "../helpers/document";
-import { getParsedDocument as getParsedDocumentImpl } from "../../src/parser/parseCache";
-import {
-  createDiagnosticsEditRunner as createDiagnosticsEditRunnerImpl,
-  runDiagnosticsAfterEditBaseline as runDiagnosticsAfterEditBaselineImpl,
-  runDiagnosticsCold as runDiagnosticsColdImpl,
-  runDiagnosticsWarm as runDiagnosticsWarmImpl,
-} from "./diagnosticsHelpers";
-import {
-  BENCH_LARGE_MAX_LINES,
-  findLineContaining,
-  fixtureLineCount,
-  fixturesForScenario,
-  readFixture,
-} from "./helpers";
-
-const createDocument = createDocumentImpl;
-const getParsedDocument = getParsedDocumentImpl;
-const createDiagnosticsEditRunner = createDiagnosticsEditRunnerImpl;
-const runDiagnosticsAfterEditBaseline = runDiagnosticsAfterEditBaselineImpl;
-const runDiagnosticsCold = runDiagnosticsColdImpl;
-const runDiagnosticsWarm = runDiagnosticsWarmImpl;
+import { runDiagnostics, type DiagnosticsRunOptions } from "./diagnosticsHelpers";
+import { BENCH_LARGE_MAX_LINES, fixturesForScenario, readFixture } from "./helpers";
 
 const bundle = loadSchemaBundle("3.4");
-
-const logFormatDiagnosticsContent = [
+const logFormatContent = [
   "defaults",
   '    log-format "%{+Q}o %ci"',
   '    error-log-format "%zz"',
@@ -34,212 +16,110 @@ const logFormatDiagnosticsContent = [
   "    bind :80",
 ].join("\n");
 
-const unusedSymbolOptions = {
-  unusedSymbols: true,
-  maxSymbolLines: BENCH_LARGE_MAX_LINES,
-};
+const editScenarios = {
+  "large-valid.cfg": ["global maxconn change", "maxconn 200000", "maxconn 8192"],
+  "large-mixed.cfg": ["repair invalid timeout", "timeout server banana", "timeout server 30s"],
+  "sample.cfg": ["mode line change", "mode http", "mode tcp"],
+  "diagnostics-long.cfg": ["buffer size change", "tune.bufsize 16384", "tune.bufsize 32768"],
+} as const;
 
-describe("diagnostics", () => {
-  const warmDocs = new Map<string, ReturnType<typeof createDocument>>();
-  const warmUnusedDocs = new Map<string, ReturnType<typeof createDocument>>();
+function diagnosticsBenchmarks(
+  content: string,
+  name: string,
+  options?: DiagnosticsRunOptions,
+  edit?: readonly [string, string, string],
+) {
+  const descriptor = edit ? `${name} (${content.split(/\r?\n/).length} lines)` : name;
 
-  function warmDoc(
-    cache: Map<string, ReturnType<typeof createDocument>>,
-    key: string,
-    content: string,
-  ) {
-    let document = cache.get(key);
-    if (!document) {
-      document = createDocument(content);
-      getParsedDocument(document);
-      cache.set(key, document);
-    }
-    return document;
-  }
-
-  for (const fixture of fixturesForScenario("diagnostics")) {
-    const content = readFixture(fixture.file, fixture.from);
-    const lineCount = fixtureLineCount(fixture);
-
-    test(`diagnostics cold: ${fixture.name} (${lineCount} lines)`, async ({ bench }) => {
-      await bench(`diagnostics cold: ${fixture.name} (${lineCount} lines)`, () => {
-        runDiagnosticsCold(content, bundle);
-      }).run();
-    });
-
-    test(`diagnostics warm: ${fixture.name} (${lineCount} lines)`, async ({ bench }) => {
-      await bench(`diagnostics warm: ${fixture.name} (${lineCount} lines)`, () => {
-        runDiagnosticsWarm(warmDoc(warmDocs, fixture.name, content), bundle);
-      }).run({ warmupIterations: 2 });
-    });
-
-    if (fixture.name === "large-valid.cfg") {
-      const editLine = findLineContaining(content, "maxconn 200000");
-      const runner = createDiagnosticsEditRunner(content, bundle, editLine);
-      let nextLine = "    maxconn 8192";
-
-      test(`diagnostics edit baseline: ${fixture.name} (global maxconn change)`, async ({
-        bench,
-      }) => {
-        await bench(`diagnostics edit baseline: ${fixture.name} (global maxconn change)`, () => {
-          runDiagnosticsAfterEditBaseline(content, bundle, editLine, "    maxconn 8192");
-        }).run();
-      });
-      test(`diagnostics edit: ${fixture.name} (global maxconn change)`, async ({ bench }) => {
-        await bench(`diagnostics edit: ${fixture.name} (global maxconn change)`, () => {
-          runner.run(nextLine);
-          nextLine = nextLine === "    maxconn 8192" ? runner.originalLineText : "    maxconn 8192";
-        }).run();
-      });
-    } else if (fixture.name === "large-mixed.cfg") {
-      const editLine = findLineContaining(content, "timeout server banana");
-      const runner = createDiagnosticsEditRunner(content, bundle, editLine);
-      let nextLine = "    timeout server 30s";
-
-      test(`diagnostics edit baseline: ${fixture.name} (repair invalid timeout)`, async ({
-        bench,
-      }) => {
-        await bench(`diagnostics edit baseline: ${fixture.name} (repair invalid timeout)`, () => {
-          runDiagnosticsAfterEditBaseline(content, bundle, editLine, "    timeout server 30s");
-        }).run();
-      });
-      test(`diagnostics edit: ${fixture.name} (repair invalid timeout)`, async ({ bench }) => {
-        await bench(`diagnostics edit: ${fixture.name} (repair invalid timeout)`, () => {
-          runner.run(nextLine);
-          nextLine =
-            nextLine === "    timeout server 30s"
-              ? runner.originalLineText
-              : "    timeout server 30s";
-        }).run();
-      });
-    } else {
-      const editLine = content.split(/\r?\n/).findIndex((line) => line.trim().startsWith("mode "));
-      const runner = createDiagnosticsEditRunner(content, bundle, editLine >= 0 ? editLine : 1);
-      let nextLine = "    mode tcp";
-
-      test(`diagnostics edit baseline: ${fixture.name} (mode line change)`, async ({ bench }) => {
-        await bench(`diagnostics edit baseline: ${fixture.name} (mode line change)`, () => {
-          runDiagnosticsAfterEditBaseline(
-            content,
-            bundle,
-            editLine >= 0 ? editLine : 1,
-            "    mode tcp",
-          );
-        }).run();
-      });
-      test(`diagnostics edit: ${fixture.name} (mode line change)`, async ({ bench }) => {
-        await bench(`diagnostics edit: ${fixture.name} (mode line change)`, () => {
-          runner.run(nextLine);
-          nextLine = nextLine === "    mode tcp" ? runner.originalLineText : "    mode tcp";
-        }).run();
-      });
-    }
-
-    if (fixture.workload === "valid-large" || fixture.workload === "mixed-large") {
-      test(`diagnostics cold: ${fixture.name} unusedSymbols (${lineCount} lines)`, async ({
-        bench,
-      }) => {
-        await bench(`diagnostics cold: ${fixture.name} unusedSymbols (${lineCount} lines)`, () => {
-          runDiagnosticsCold(content, bundle, unusedSymbolOptions);
-        }).run();
-      });
-
-      test(`diagnostics warm: ${fixture.name} unusedSymbols (${lineCount} lines)`, async ({
-        bench,
-      }) => {
-        await bench(`diagnostics warm: ${fixture.name} unusedSymbols (${lineCount} lines)`, () => {
-          runDiagnosticsWarm(
-            warmDoc(warmUnusedDocs, fixture.name, content),
-            bundle,
-            unusedSymbolOptions,
-          );
-        }).run({ warmupIterations: 2 });
-      });
-
-      if (fixture.name === "large-valid.cfg") {
-        const editLine = findLineContaining(content, "maxconn 200000");
-        const runner = createDiagnosticsEditRunner(content, bundle, editLine, unusedSymbolOptions);
-        let nextLine = "    maxconn 8192";
-
-        test(`diagnostics edit baseline: ${fixture.name} unusedSymbols (global maxconn change)`, async ({
-          bench,
-        }) => {
-          await bench(
-            `diagnostics edit baseline: ${fixture.name} unusedSymbols (global maxconn change)`,
-            () => {
-              runDiagnosticsAfterEditBaseline(
-                content,
-                bundle,
-                editLine,
-                "    maxconn 8192",
-                unusedSymbolOptions,
-              );
-            },
-          ).run();
-        });
-        test(`diagnostics edit: ${fixture.name} unusedSymbols (global maxconn change)`, async ({
-          bench,
-        }) => {
-          await bench(
-            `diagnostics edit: ${fixture.name} unusedSymbols (global maxconn change)`,
-            () => {
-              runner.run(nextLine);
-              nextLine =
-                nextLine === "    maxconn 8192" ? runner.originalLineText : "    maxconn 8192";
-            },
-          ).run();
-        });
-      } else if (fixture.name === "large-mixed.cfg") {
-        const editLine = findLineContaining(content, "timeout server banana");
-        const runner = createDiagnosticsEditRunner(content, bundle, editLine, unusedSymbolOptions);
-        let nextLine = "    timeout server 30s";
-
-        test(`diagnostics edit baseline: ${fixture.name} unusedSymbols (repair invalid timeout)`, async ({
-          bench,
-        }) => {
-          await bench(
-            `diagnostics edit baseline: ${fixture.name} unusedSymbols (repair invalid timeout)`,
-            () => {
-              runDiagnosticsAfterEditBaseline(
-                content,
-                bundle,
-                editLine,
-                "    timeout server 30s",
-                unusedSymbolOptions,
-              );
-            },
-          ).run();
-        });
-        test(`diagnostics edit: ${fixture.name} unusedSymbols (repair invalid timeout)`, async ({
-          bench,
-        }) => {
-          await bench(
-            `diagnostics edit: ${fixture.name} unusedSymbols (repair invalid timeout)`,
-            () => {
-              runner.run(nextLine);
-              nextLine =
-                nextLine === "    timeout server 30s"
-                  ? runner.originalLineText
-                  : "    timeout server 30s";
-            },
-          ).run();
-        });
-      }
-    }
-  }
-
-  test("diagnostics cold: log-format validation", async ({ bench }) => {
-    await bench("diagnostics cold: log-format validation", () => {
-      runDiagnosticsCold(logFormatDiagnosticsContent, bundle);
-    }).run();
+  test(`diagnostics reopen: ${descriptor}`, async ({ bench }) => {
+    runDiagnostics(createDocument(content), bundle, options);
+    let doc: ReturnType<typeof createDocument>;
+    await bench(
+      `diagnostics reopen: ${descriptor}`,
+      {
+        beforeEach() {
+          doc = createDocument(content);
+        },
+      },
+      () => {
+        runDiagnostics(doc, bundle, options);
+      },
+    ).run();
   });
 
-  test("diagnostics warm: log-format validation", async ({ bench }) => {
-    await bench("diagnostics warm: log-format validation", () => {
-      runDiagnosticsWarm(
-        warmDoc(warmDocs, "log-format validation", logFormatDiagnosticsContent),
-        bundle,
-      );
+  test(`diagnostics warm: ${descriptor}`, async ({ bench }) => {
+    const doc = createDocument(content);
+    runDiagnostics(doc, bundle, options);
+    await bench(`diagnostics warm: ${descriptor}`, () => {
+      runDiagnostics(doc, bundle, options);
     }).run({ warmupIterations: 2 });
   });
+
+  if (!edit) {
+    return;
+  }
+
+  const [description, original, replacement] = edit;
+  const edited = content.replace(original, replacement);
+  if (edited === content) {
+    throw new Error(`Expected "${original}" in diagnostics fixture ${name}`);
+  }
+  const editName = `${name} (${description})`;
+
+  test(`diagnostics edit baseline: ${editName}`, async ({ bench }) => {
+    let doc: ReturnType<typeof createDocument>;
+    let nextContent = edited;
+    await bench(
+      `diagnostics edit baseline: ${editName}`,
+      {
+        beforeEach() {
+          // A fresh document alone can restore both caches from its URI.
+          clearDiagnosticsCache();
+          clearParseCache();
+          doc = createDocument(nextContent);
+          nextContent = nextContent === edited ? content : edited;
+        },
+      },
+      () => {
+        runDiagnostics(doc, bundle, options);
+      },
+    ).run();
+  });
+
+  test(`diagnostics edit: ${editName}`, async ({ bench }) => {
+    const doc = createDocument(content);
+    runDiagnostics(doc, bundle, options);
+    let nextContent = edited;
+    await bench(
+      `diagnostics edit: ${editName}`,
+      {
+        beforeEach() {
+          updateDocument(doc, nextContent);
+          nextContent = nextContent === edited ? content : edited;
+        },
+      },
+      () => {
+        runDiagnostics(doc, bundle, options);
+      },
+    ).run();
+  });
+}
+
+describe("diagnostics", () => {
+  for (const fixture of fixturesForScenario("diagnostics")) {
+    const content = readFixture(fixture.file, fixture.from);
+    const edit = editScenarios[fixture.name as keyof typeof editScenarios];
+
+    diagnosticsBenchmarks(content, fixture.name, undefined, edit);
+    if (fixture.workload === "valid-large" || fixture.workload === "mixed-large") {
+      diagnosticsBenchmarks(
+        content,
+        `${fixture.name} unusedSymbols`,
+        { unusedSymbols: true, maxSymbolLines: BENCH_LARGE_MAX_LINES },
+        edit,
+      );
+    }
+  }
+
+  diagnosticsBenchmarks(logFormatContent, "log-format validation");
 });

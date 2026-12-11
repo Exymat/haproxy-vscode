@@ -2,6 +2,10 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.23.2
+
+- **Inherited settings across files** — the inherited-settings hover follows `defaults` chains through the workspace symbol index, not only the current file. A value declared in another indexed file links to that file and shows its path. A proxy with no preceding local `defaults` and no `from` uses the last `defaults` section when exactly one other indexed file supplies it. Several candidate files, a duplicated or missing `from` name, or a cycle across files leave the parent unresolved, because the index has no HAProxy load order. Settings in the current file still win. Extensionless fragments such as `haproxy.d/default` are included when `haproxy.workspaceSymbols.include` matches them.
+
 ## 0.23.1
 
 - **`httpclient.*` in `global`** — community and HAPEE 2.6–3.4 highlight, complete, and diagnose the httpclient directives in `global`. 2.6 covers `httpclient.resolvers.id`, `httpclient.resolvers.prefer`, `httpclient.ssl.ca-file`, and `httpclient.ssl.verify`. 2.8–3.4 also cover `httpclient.resolvers.disabled`, `httpclient.retries`, and `httpclient.timeout.connect`. The value after each directive is highlighted.

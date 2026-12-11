@@ -21,6 +21,10 @@ export class DefaultsInheritance<T> {
     return this.proxySections.has(header.sectionType) ? this.latest : undefined;
   }
 
+  hasNamed(name: string): boolean {
+    return this.named.has(name);
+  }
+
   add(header: ParsedSectionHeader, section: T): void {
     if (header.sectionType !== this.defaultsSection) {
       return;
