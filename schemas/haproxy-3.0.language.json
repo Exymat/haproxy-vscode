@@ -20347,7 +20347,9 @@
       "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.resolvers.disabled",
       "examples": [],
       "name": "httpclient.resolvers.disabled",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.disabled <on|off>"
       ],
@@ -20359,7 +20361,9 @@
           "description": "Disable the DNS resolution of the httpclient. Prevent the creation of the \"default\" resolvers section.\n\nDefault value is off.",
           "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.resolvers.disabled",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.disabled <on|off>"
           ]
@@ -20372,7 +20376,9 @@
       "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.resolvers.id",
       "examples": [],
       "name": "httpclient.resolvers.id",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.id <resolvers id>"
       ],
@@ -20384,7 +20390,9 @@
           "description": "This option defines the resolvers section with which the httpclient will try to resolve.\n\nDefault option is the \"default\" resolvers ID. By default, if this option is not used, it will simply disable the resolving if the section is not found.\n\nHowever, when this option is explicitly enabled it will trigger a configuration error if it fails to load.",
           "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.resolvers.id",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.id <resolvers id>"
           ]
@@ -20397,7 +20405,9 @@
       "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.resolvers.prefer",
       "examples": [],
       "name": "httpclient.resolvers.prefer",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.prefer <ipv4|ipv6>"
       ],
@@ -20409,7 +20419,9 @@
           "description": "This option allows to chose which family of IP you want when resolving, which is convenient when IPv6 is not available on your network. Default option is \"ipv6\".",
           "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.resolvers.prefer",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.prefer <ipv4|ipv6>"
           ]
@@ -20422,7 +20434,9 @@
       "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.retries",
       "examples": [],
       "name": "httpclient.retries",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.retries <number>"
       ],
@@ -20434,7 +20448,9 @@
           "description": "This option allows to configure the number of retries attempt of the httpclient when a request failed. This does the same as the \"retries\" keyword in a backend.\n\nDefault value is 3.",
           "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.retries",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.retries <number>"
           ]
@@ -20447,7 +20463,9 @@
       "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.ssl.ca-file",
       "examples": [],
       "name": "httpclient.ssl.ca-file",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.ssl.ca-file <cafile>"
       ],
@@ -20459,7 +20477,9 @@
           "description": "This option defines the ca-file which should be used to verify the server certificate. It takes the same parameters as the \"ca-file\" option on the server line.\n\nBy default and when this option is not used, the value is \"@system-ca\" which tries to load the CA of the system. If it fails the SSL will be disabled for the httpclient.\n\nHowever, when this option is explicitly enabled it will trigger a configuration error if it fails.",
           "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.ssl.ca-file",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.ca-file <cafile>"
           ]
@@ -20472,7 +20492,9 @@
       "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.ssl.verify",
       "examples": [],
       "name": "httpclient.ssl.verify",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.ssl.verify [none|required]"
       ],
@@ -20484,7 +20506,9 @@
           "description": "Works the same way as the verify option on server lines. If specified to 'none', servers certificates are not verified. Default option is \"required\".\n\nBy default and when this option is not used, the value is \"required\". If it fails the SSL will be disabled for the httpclient.\n\nHowever, when this option is explicitly enabled it will trigger a configuration error if it fails.",
           "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.ssl.verify",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.verify [none|required]"
           ]
@@ -20503,7 +20527,9 @@
       "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.timeout.connect",
       "examples": [],
       "name": "httpclient.timeout.connect",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.timeout.connect <timeout>"
       ],
@@ -20521,7 +20547,9 @@
           "description": "Set the maximum time to wait for a connection attempt by default for the httpclient.\n\nThe default value is 5000ms.",
           "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.11-httpclient.timeout.connect",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.timeout.connect <timeout>"
           ]

@@ -2101,6 +2101,16 @@
     ],
     "http_request_actions": [
       {
+        "description": "This will set variables based on properties specified with the global\noption \" 51degrees-property-name-list \". Each variable name is generated\nusing the <scope>, the <prefix> and the property name (dot-separated).\n\nAdditionally, besides the properties variables, the following variables\nrepresenting data file's metadata will be automatically set:\n<scope>.<prefix>._meta.data_file_version and\n<scope>.<prefix>._meta.data_file_date.\n\nThe device is identified using all the important HTTP headers from the\nrequest. If a property can't be found, the value \"NoData\" is used.\n\nPlease note that this action is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#4.4-51d-set-property-vars",
+        "examples": [],
+        "name": "51d-set-property-vars",
+        "rulesets": [
+          "http-request"
+        ],
+        "signature": "51d-set-property-vars(<scope>,<prefix>) [ { if | unless } <condition> ]"
+      },
+      {
         "description": "This is used to add a new entry into an ACL. The ACL must be loaded from a\nfile (even a dummy empty file). The file name of the ACL to be updated is\npassed between parentheses. It takes one argument: <key fmt>, which follows\nCustom log format rules described in section 8.2.6 , to collect content of the\nnew entry. It performs a lookup in the ACL before insertion, to avoid\nduplicated (or more) values. It is the equivalent of the \"add acl\" command\nfrom the stats socket, but can be triggered by an HTTP request.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#4.4-add-acl",
         "examples": [],
@@ -13770,6 +13780,267 @@
     ]
   },
   "keywords": {
+    "51degrees-allow-unmatched": {
+      "arguments": [],
+      "description": "Enables ('on') or disables ('off') the use of unmatched nodes in the\ndetection process. The default value depends on 51Degrees library.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-allow-unmatched",
+      "examples": [],
+      "name": "51degrees-allow-unmatched",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-allow-unmatched { on | off }"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "Enables ('on') or disables ('off') the use of unmatched nodes in the\ndetection process. The default value depends on 51Degrees library.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-allow-unmatched",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-allow-unmatched { on | off }"
+          ]
+        }
+      ]
+    },
+    "51degrees-cache-size": {
+      "arguments": [],
+      "description": "Sets the size of the 51Degrees converter cache to <number> entries. This\nis an LRU cache which reminds previous device detections and their results.\nBy default, this cache is disabled.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-cache-size",
+      "examples": [],
+      "name": "51degrees-cache-size",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-cache-size <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "Sets the size of the 51Degrees converter cache to <number> entries. This\nis an LRU cache which reminds previous device detections and their results.\nBy default, this cache is disabled.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-cache-size",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-cache-size <number>"
+          ]
+        }
+      ]
+    },
+    "51degrees-data-file": {
+      "arguments": [],
+      "description": "The path of the 51Degrees data file to provide device detection services. The\nfile should be unzipped and accessible by HAProxy with relevant permissions.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-data-file",
+      "examples": [],
+      "name": "51degrees-data-file",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-data-file <file path>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "The path of the 51Degrees data file to provide device detection services. The\nfile should be unzipped and accessible by HAProxy with relevant permissions.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-data-file",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-data-file <file path>"
+          ]
+        }
+      ]
+    },
+    "51degrees-difference": {
+      "arguments": [],
+      "description": "Sets the difference value that a detection can allow.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-difference",
+      "examples": [],
+      "name": "51degrees-difference",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-difference <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "Sets the difference value that a detection can allow.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-difference",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-difference <number>"
+          ]
+        }
+      ]
+    },
+    "51degrees-drift": {
+      "arguments": [],
+      "description": "Sets the drift value that a detection can allow.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-drift",
+      "examples": [],
+      "name": "51degrees-drift",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-drift <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "Sets the drift value that a detection can allow.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-drift",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-drift <number>"
+          ]
+        }
+      ]
+    },
+    "51degrees-property-name-list": {
+      "arguments": [],
+      "description": "A list of 51Degrees property names to be load from the dataset. A full list\nof names is available on the 51Degrees website:\nhttps://51degrees.com/resources/property-dictionary\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-property-name-list",
+      "examples": [],
+      "name": "51degrees-property-name-list",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-property-name-list [<string> ...]"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "A list of 51Degrees property names to be load from the dataset. A full list\nof names is available on the 51Degrees website:\nhttps://51degrees.com/resources/property-dictionary\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-property-name-list",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-property-name-list [<string> ...]"
+          ]
+        }
+      ]
+    },
+    "51degrees-property-separator": {
+      "arguments": [],
+      "description": "A char that will be appended to every property value in a response header\ncontaining 51Degrees results. If not set that will be set as ','.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-property-separator",
+      "examples": [],
+      "name": "51degrees-property-separator",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-property-separator <char>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "A char that will be appended to every property value in a response header\ncontaining 51Degrees results. If not set that will be set as ','.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-property-separator",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-property-separator <char>"
+          ]
+        }
+      ]
+    },
+    "51degrees-use-performance-graph": {
+      "arguments": [],
+      "description": "Enables ('on') or disables ('off') the use of the performance graph in\nthe detection process. The default value depends on 51Degrees library.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-use-performance-graph",
+      "examples": [],
+      "name": "51degrees-use-performance-graph",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-use-performance-graph { on | off }"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "Enables ('on') or disables ('off') the use of the performance graph in\nthe detection process. The default value depends on 51Degrees library.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-use-performance-graph",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-use-performance-graph { on | off }"
+          ]
+        }
+      ]
+    },
+    "51degrees-use-predictive-graph": {
+      "arguments": [],
+      "description": "Enables ('on') or disables ('off') the use of the predictive graph in\nthe detection process. The default value depends on 51Degrees library.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-use-predictive-graph",
+      "examples": [],
+      "name": "51degrees-use-predictive-graph",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-use-predictive-graph { on | off }"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "Enables ('on') or disables ('off') the use of the predictive graph in\nthe detection process. The default value depends on 51Degrees library.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.1-51degrees-use-predictive-graph",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-use-predictive-graph { on | off }"
+          ]
+        }
+      ]
+    },
     "accepted_payload_size": {
       "arguments": [],
       "description": "Defines the maximum payload size accepted by HAProxy and announced to all the\nname servers configured in this resolvers section.\n<nb> is in bytes. If not set, HAProxy announces 512. (minimal value defined\n     by RFC 6891)\n\nNote: the maximum allowed value is 65535. Recommended value for UDP is\n      4096 and it is not recommended to exceed 8192 except if you are sure\n      that your system and network can handle this (over 65507 makes no sense\n      since is the maximum UDP payload size). If you are using only TCP\n      nameservers to handle huge DNS responses, you should put this value\n      to the max: 65535.",
@@ -21792,7 +22063,9 @@
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.resolvers.disabled",
       "examples": [],
       "name": "httpclient.resolvers.disabled",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.disabled <on|off>"
       ],
@@ -21804,7 +22077,9 @@
           "description": "Disable the DNS resolution of the httpclient. Prevent the creation of the\n\"default\" resolvers section.\n\nDefault value is off.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.resolvers.disabled",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.disabled <on|off>"
           ]
@@ -21817,7 +22092,9 @@
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.resolvers.id",
       "examples": [],
       "name": "httpclient.resolvers.id",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.id <resolvers id>"
       ],
@@ -21829,7 +22106,9 @@
           "description": "This option defines the resolvers section with which the httpclient will try\nto resolve.\n\nDefault option is the \"default\" resolvers ID. By default, if this option is\nnot used, it will simply disable the resolving if the section is not found.\n\nHowever, when this option is explicitly enabled it will trigger a\nconfiguration error if it fails to load.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.resolvers.id",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.id <resolvers id>"
           ]
@@ -21842,7 +22121,9 @@
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.resolvers.prefer",
       "examples": [],
       "name": "httpclient.resolvers.prefer",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.prefer <ipv4|ipv6>"
       ],
@@ -21854,7 +22135,9 @@
           "description": "This option allows to chose which family of IP you want when resolving,\nwhich is convenient when IPv6 is not available on your network. Default\noption is \" ipv6 \".",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.resolvers.prefer",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.prefer <ipv4|ipv6>"
           ]
@@ -21867,7 +22150,9 @@
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.retries",
       "examples": [],
       "name": "httpclient.retries",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.retries <number>"
       ],
@@ -21879,7 +22164,9 @@
           "description": "This option allows to configure the number of retries attempt of the\nhttpclient when a request failed. This does the same as the \" retries \" keyword\nin a backend.\n\nDefault value is 3.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.retries",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.retries <number>"
           ]
@@ -21892,7 +22179,9 @@
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.ssl.ca-file",
       "examples": [],
       "name": "httpclient.ssl.ca-file",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.ssl.ca-file <cafile>"
       ],
@@ -21904,7 +22193,9 @@
           "description": "This option defines the ca-file which should be used to verify the server\ncertificate. It takes the same parameters as the \" ca-file \" option on the\nserver line.\n\nBy default and when this option is not used, the value is\n\"@system-ca\" which tries to load the CA of the system. If it fails the SSL\nwill be disabled for the httpclient.\n\nHowever, when this option is explicitly enabled it will trigger a\nconfiguration error if it fails.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.ssl.ca-file",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.ca-file <cafile>"
           ]
@@ -21917,7 +22208,9 @@
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.ssl.verify",
       "examples": [],
       "name": "httpclient.ssl.verify",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.ssl.verify [none|required]"
       ],
@@ -21929,7 +22222,9 @@
           "description": "Works the same way as the verify option on server lines. If specified to 'none',\nservers certificates are not verified. Default option is \"required\".\n\nBy default and when this option is not used, the value is\n\"required\". If it fails the SSL will be disabled for the httpclient.\n\nHowever, when this option is explicitly enabled it will trigger a\nconfiguration error if it fails.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.ssl.verify",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.verify [none|required]"
           ]
@@ -21948,7 +22243,9 @@
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.timeout.connect",
       "examples": [],
       "name": "httpclient.timeout.connect",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.timeout.connect <timeout>"
       ],
@@ -21966,7 +22263,9 @@
           "description": "Set the maximum time to wait for a connection attempt by default for the\nhttpclient.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.11-httpclient.timeout.connect",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.timeout.connect <timeout>"
           ]

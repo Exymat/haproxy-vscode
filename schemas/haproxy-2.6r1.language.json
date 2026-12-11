@@ -10399,6 +10399,122 @@
     ]
   },
   "keywords": {
+    "51degrees-cache-size": {
+      "arguments": [],
+      "description": "Sets the size of the 51Degrees converter cache to <number> entries. This\nis an LRU cache which reminds previous device detections and their results.\nBy default, this cache is disabled.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.1-51degrees-cache-size",
+      "examples": [],
+      "name": "51degrees-cache-size",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-cache-size <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "Sets the size of the 51Degrees converter cache to <number> entries. This\nis an LRU cache which reminds previous device detections and their results.\nBy default, this cache is disabled.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.1-51degrees-cache-size",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-cache-size <number>"
+          ]
+        }
+      ]
+    },
+    "51degrees-data-file": {
+      "arguments": [],
+      "description": "The path of the 51Degrees data file to provide device detection services. The\nfile should be unzipped and accessible by HAProxy with relevant permissions.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.1-51degrees-data-file",
+      "examples": [],
+      "name": "51degrees-data-file",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-data-file <file path>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "The path of the 51Degrees data file to provide device detection services. The\nfile should be unzipped and accessible by HAProxy with relevant permissions.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.1-51degrees-data-file",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-data-file <file path>"
+          ]
+        }
+      ]
+    },
+    "51degrees-property-name-list": {
+      "arguments": [],
+      "description": "A list of 51Degrees property names to be load from the dataset. A full list\nof names is available on the 51Degrees website:\nhttps://51degrees.com/resources/property-dictionary\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.1-51degrees-property-name-list",
+      "examples": [],
+      "name": "51degrees-property-name-list",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-property-name-list [<string> ...]"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "A list of 51Degrees property names to be load from the dataset. A full list\nof names is available on the 51Degrees website:\nhttps://51degrees.com/resources/property-dictionary\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.1-51degrees-property-name-list",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-property-name-list [<string> ...]"
+          ]
+        }
+      ]
+    },
+    "51degrees-property-separator": {
+      "arguments": [],
+      "description": "A char that will be appended to every property value in a response header\ncontaining 51Degrees results. If not set that will be set as ','.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.1-51degrees-property-separator",
+      "examples": [],
+      "name": "51degrees-property-separator",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-property-separator <char>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "description": "A char that will be appended to every property value in a response header\ncontaining 51Degrees results. If not set that will be set as ','.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.1-51degrees-property-separator",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-property-separator <char>"
+          ]
+        }
+      ]
+    },
     "accepted_payload_size": {
       "arguments": [],
       "description": "Defines the maximum payload size accepted by HAProxy and announced to all the\nname servers configured in this resolvers section.\n<nb> is in bytes. If not set, HAProxy announces 512. (minimal value defined\n     by RFC 6891)\n\nNote: the maximum allowed value is 65535. Recommended value for UDP is\n      4096 and it is not recommended to exceed 8192 except if you are sure\n      that your system and network can handle this (over 65507 makes no sense\n      since is the maximum UDP payload size). If you are using only TCP\n      nameservers to handle huge DNS responses, you should put this value\n      to the max: 65535.",
@@ -17530,7 +17646,9 @@
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.11-httpclient.resolvers.id",
       "examples": [],
       "name": "httpclient.resolvers.id",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.id <resolvers id>"
       ],
@@ -17542,7 +17660,23 @@
           "description": "This option defines the resolvers section with which the httpclient will try to resolve.\n\nDefault option is the \"default\" resolvers ID. By default, if this option is not used, it will simply disable the resolving if the section is not found.\n\nHowever, when this option is explicitly enabled it will trigger a configuration error if it fails to load.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.11-httpclient.resolvers.id",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "httpclient.resolvers.id <resolvers id>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "3.12",
+          "contexts": [],
+          "description": "This option defines the resolvers section with which the httpclient will try\nto resolve.\n\nDefault option is the \"default\" resolvers ID. By default, if this option is\nnot used, it will simply disable the resolving if the section is not found.\n\nHowever, when this option is explicitly enabled it will trigger a\nconfiguration error if it fails to load.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.12-httpclient.resolvers.id",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.id <resolvers id>"
           ]
@@ -17555,7 +17689,9 @@
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.11-httpclient.resolvers.prefer",
       "examples": [],
       "name": "httpclient.resolvers.prefer",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.prefer <ipv4|ipv6>"
       ],
@@ -17567,7 +17703,23 @@
           "description": "This option allows to chose which family of IP you want when resolving, which is convenient when IPv6 is not available on your network. Default option is \"ipv6\".",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.11-httpclient.resolvers.prefer",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "httpclient.resolvers.prefer <ipv4|ipv6>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "3.12",
+          "contexts": [],
+          "description": "This option allows to chose which family of IP you want when resolving,\nwhich is convenient when IPv6 is not available on your network. Default\noption is \" ipv6 \".",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.12-httpclient.resolvers.prefer",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.prefer <ipv4|ipv6>"
           ]
@@ -17580,7 +17732,9 @@
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.11-httpclient.ssl.ca-file",
       "examples": [],
       "name": "httpclient.ssl.ca-file",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.ssl.ca-file <cafile>"
       ],
@@ -17592,7 +17746,23 @@
           "description": "This option defines the ca-file which should be used to verify the server certificate. It takes the same parameters as the \"ca-file\" option on the server line.\n\nBy default and when this option is not used, the value is \"@system-ca\" which tries to load the CA of the system. If it fails the SSL will be disabled for the httpclient.\n\nHowever, when this option is explicitly enabled it will trigger a configuration error if it fails.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.11-httpclient.ssl.ca-file",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "httpclient.ssl.ca-file <cafile>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "3.12",
+          "contexts": [],
+          "description": "This option defines the ca-file which should be used to verify the server\ncertificate. It takes the same parameters as the \" ca-file \" option on the\nserver line.\n\nBy default and when this option is not used, the value is\n\"@system-ca\" which tries to load the CA of the system. If it fails the SSL\nwill be disabled for the httpclient.\n\nHowever, when this option is explicitly enabled it will trigger a\nconfiguration error if it fails.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.12-httpclient.ssl.ca-file",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.ca-file <cafile>"
           ]
@@ -17605,7 +17775,9 @@
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.11-httpclient.ssl.verify",
       "examples": [],
       "name": "httpclient.ssl.verify",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.ssl.verify [none|required]"
       ],
@@ -17617,7 +17789,23 @@
           "description": "Works the same way as the verify option on server lines. If specified to 'none', servers certificates are not verified. Default option is \"required\".\n\nBy default and when this option is not used, the value is \"required\". If it fails the SSL will be disabled for the httpclient.\n\nHowever, when this option is explicitly enabled it will trigger a configuration error if it fails.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.11-httpclient.ssl.verify",
           "examples": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "httpclient.ssl.verify [none|required]"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "3.12",
+          "contexts": [],
+          "description": "Works the same way as the verify option on server lines. If specified to 'none',\nservers certificates are not verified. Default option is \"required\".\n\nBy default and when this option is not used, the value is\n\"required\". If it fails the SSL will be disabled for the httpclient.\n\nHowever, when this option is explicitly enabled it will trigger a\nconfiguration error if it fails. 4. Proxies Proxy configuration can be located in a set of sections :\n - defaults [<name>] [ from <defaults_name> ]\n - frontend <name>   [ from <defaults_name> ]\n - backend  <name>   [ from <defaults_name> ]\n - listen   <name>   [ from <defaults_name> ]\n\nA \"frontend\" section describes a set of listening sockets accepting client\nconnections.\n\nA \"backend\" section describes a set of servers to which the proxy will connect\nto forward incoming connections.\n\nA \"listen\" section defines a complete proxy with its frontend and backend\nparts combined in one section. It is generally useful for TCP-only traffic.\n\nA \"defaults\" section resets all settings to the documented ones and presets new\nones for use by subsequent sections. All of \"frontend\", \"backend\" and \"listen\"\nsections always take their initial settings from a defaults section, by default\nthe latest one that appears before the newly created section. It is possible to\nexplicitly designate a specific \"defaults\" section to load the initial settings\nfrom by indicating its name on the section line after the optional keyword\n\"from\". While \"defaults\" section do not impose a name, this use is encouraged\nfor better readability. It is also the only way to designate a specific section\nto use instead of the default previous one. Since \"defaults\" section names are\noptional, by default a very permissive check is applied on their name and these\nare even permitted to overlap. However if a \"defaults\" section is referenced by\nany other section, its name must comply with the syntax imposed on all proxy\nnames, and this name must be unique among the defaults sections. Please note\nthat regardless of what is currently permitted, it is recommended to avoid\nduplicate section names in general and to respect the same syntax as for proxy\nnames. This rule might be enforced in a future version. In addition, a warning\nis emitted if a defaults section is explicitly used by a proxy while it is also\nimplicitly used by another one because it is the last one defined. It is highly\nencouraged to not mix both usages by always using explicit references or by\nadding a last common defaults section reserved for all implicit uses.\n\nNote that it is even possible for a defaults section to take its initial\nsettings from another one, and as such, inherit settings across multiple levels\nof defaults sections. This can be convenient to establish certain configuration\nprofiles to carry groups of default settings (e.g. TCP vs HTTP or short vs long\ntimeouts) but can quickly become confusing to follow.\n\nAll proxy names must be formed from upper and lower case letters, digits,\n'-' (dash), '_' (underscore) , '.' (dot) and ':' (colon). ACL names are\ncase-sensitive, which means that \"www\" and \"WWW\" are two different proxies.\n\nHistorically, all proxy names could overlap, it just caused troubles in the\nlogs. Since the introduction of content switching, it is mandatory that two\nproxies with overlapping capabilities (frontend/backend) have different names.\nHowever, it is still permitted that a frontend and a backend share the same\nname, as this configuration seems to be commonly encountered.\n\nRight now, two major proxy modes are supported : \"tcp\", also known as layer 4,\nand \"http\", also known as layer 7. In layer 4 mode, HAProxy simply forwards\nbidirectional traffic between two sides. In layer 7 mode, HAProxy analyzes the\nprotocol, and can interact with it by allowing, blocking, switching, adding,\nmodifying, or removing arbitrary contents in requests or responses, based on\narbitrary criteria.\n\nIn HTTP mode, the processing applied to requests and responses flowing over\na connection depends in the combination of the frontend's HTTP options and\nthe backend's. HAProxy supports 3 connection modes :\n\n  - KAL : keep alive (\" option http-keep-alive \") which is the default mode : all\n    requests and responses are processed, and connections remain open but idle\n    between responses and new requests.\n\n  - SCL: server close (\" option http-server-close \") : the server-facing\n    connection is closed after the end of the response is received, but the\n    client-facing connection remains open.\n\n  - CLO: close (\" option httpclose \"): the connection is closed after the end of\n    the response and \"Connection: close\" appended in both directions.\n\nThe effective mode that will be applied to a connection passing through a\nfrontend and a backend can be determined by both proxy modes according to the\nfollowing matrix, but in short, the modes are symmetric, keep-alive is the\nweakest option and close is the strongest.\n\n                   Backend mode\n\n                | KAL | SCL | CLO\n            ----+-----+-----+----\n            KAL | KAL | SCL | CLO\n            ----+-----+-----+----\n   mode     SCL | SCL | SCL | CLO\n            ----+-----+-----+----\n            CLO | CLO | CLO | CLO\n\nIt is possible to chain a TCP frontend to an HTTP backend. It is pointless if\nonly HTTP traffic is handled. But it may be used to handle several protocols\nwithin the same frontend. In this case, the client's connection is first handled\nas a raw tcp connection before being upgraded to HTTP. Before the upgrade, the\ncontent processings are performend on raw data. Once upgraded, data is parsed\nand stored using an internal representation called HTX and it is no longer\npossible to rely on raw representation. There is no way to go back.\n\nThere are two kind of upgrades, in-place upgrades and destructive upgrades. The\nfirst ones involves a TCP to HTTP/1 upgrade. In HTTP/1, the request\nprocessings are serialized, thus the applicative stream can be preserved. The\nsecond one involves a TCP to HTTP/2 upgrade. Because it is a multiplexed\nprotocol, the applicative stream cannot be associated to any HTTP/2 stream and\nis destroyed. New applicative streams are then created when HAProxy receives\nnew HTTP/2 streams at the lower level, in the H2 multiplexer. It is important\nto understand this difference because that drastically changes the way to\nprocess data. When an HTTP/1 upgrade is performed, the content processings\nalready performed on raw data are neither lost nor reexecuted while for an\nHTTP/2 upgrade, applicative streams are distinct and all frontend rules are\nevaluated systematically on each one. And as said, the first stream, the TCP\none, is destroyed, but only after the frontend rules were evaluated.\n\nThere is another importnat point to understand when HTTP processings are\nperformed from a TCP proxy. While HAProxy is able to parse HTTP/1 in-fly from\ntcp-request content rules, it is not possible for HTTP/2. Only the HTTP/2\npreface can be parsed. This is a huge limitation regarding the HTTP content\nanalysis in TCP. Concretely it is only possible to know if received data are\nHTTP. For instance, it is not possible to choose a backend based on the Host\nheader value while it is trivial in HTTP/1. Hopefully, there is a solution to\nmitigate this drawback.\n\nThere are two ways to perform an HTTP upgrade. The first one, the historical\nmethod, is to select an HTTP backend. The upgrade happens when the backend is\nset. Thus, for in-place upgrades, only the backend configuration is considered\nin the HTTP data processing. For destructive upgrades, the applicative stream\nis destroyed, thus its processing is stopped. With this method, possibilities\nto choose a backend with an HTTP/2 connection are really limited, as mentioned\nabove, and a bit useless because the stream is destroyed. The second method is\nto upgrade during the tcp-request content rules evaluation, thanks to the\n\"switch-mode http\" action. In this case, the upgrade is performed in the\nfrontend context and it is possible to define HTTP directives in this\nfrontend. For in-place upgrades, it offers all the power of the HTTP analysis\nas soon as possible. It is not that far from an HTTP frontend. For destructive\nupgrades, it does not change anything except it is useless to choose a backend\non limited information. It is of course the recommended method. Thus, testing\nthe request protocol from the tcp-request content rules to perform an HTTP\nupgrade is enough. All the remaining HTTP manipulation may be moved to the\nfrontend http-request ruleset. But keep in mind that tcp-request content rules\nremains evaluated on each streams, that can't be changed.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-6r1#3.12-httpclient.ssl.verify",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.verify [none|required]"
           ]

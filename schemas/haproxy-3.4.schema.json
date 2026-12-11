@@ -19661,7 +19661,9 @@
       "contexts": [],
       "line_option_semantics": [],
       "name": "httpclient.resolvers.disabled",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.disabled <on|off>"
       ],
@@ -19686,7 +19688,9 @@
           "arguments": [],
           "chapter": "3.4",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.disabled <on|off>"
           ]
@@ -19710,7 +19714,9 @@
       "contexts": [],
       "line_option_semantics": [],
       "name": "httpclient.resolvers.id",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.id <resolvers id>"
       ],
@@ -19735,7 +19741,9 @@
           "arguments": [],
           "chapter": "3.4",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.id <resolvers id>"
           ]
@@ -19759,7 +19767,9 @@
       "contexts": [],
       "line_option_semantics": [],
       "name": "httpclient.resolvers.prefer",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.prefer <ipv4|ipv6>"
       ],
@@ -19784,7 +19794,9 @@
           "arguments": [],
           "chapter": "3.4",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.prefer <ipv4|ipv6>"
           ]
@@ -19808,7 +19820,9 @@
       "contexts": [],
       "line_option_semantics": [],
       "name": "httpclient.retries",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.retries <number>"
       ],
@@ -19833,7 +19847,9 @@
           "arguments": [],
           "chapter": "3.4",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.retries <number>"
           ]
@@ -19857,7 +19873,9 @@
       "contexts": [],
       "line_option_semantics": [],
       "name": "httpclient.ssl.ca-file",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.ssl.ca-file <cafile>"
       ],
@@ -19882,7 +19900,9 @@
           "arguments": [],
           "chapter": "3.4",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.ca-file <cafile>"
           ]
@@ -19909,7 +19929,9 @@
       "contexts": [],
       "line_option_semantics": [],
       "name": "httpclient.ssl.verify",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.ssl.verify [none|required]"
       ],
@@ -19937,7 +19959,9 @@
           "arguments": [],
           "chapter": "3.4",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.verify [none|required]"
           ]
@@ -19967,7 +19991,9 @@
       "contexts": [],
       "line_option_semantics": [],
       "name": "httpclient.timeout.connect",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.timeout.connect <timeout>"
       ],
@@ -19998,7 +20024,9 @@
           ],
           "chapter": "3.4",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.timeout.connect <timeout>"
           ]
@@ -86750,6 +86778,13 @@
         "harden.reject-privileged-ports.tcp",
         "http-err-codes",
         "http-fail-codes",
+        "httpclient.resolvers.disabled",
+        "httpclient.resolvers.id",
+        "httpclient.resolvers.prefer",
+        "httpclient.retries",
+        "httpclient.ssl.ca-file",
+        "httpclient.ssl.verify",
+        "httpclient.timeout.connect",
         "insecure-fork-wanted",
         "insecure-setuid-wanted",
         "issuers-chain-path",

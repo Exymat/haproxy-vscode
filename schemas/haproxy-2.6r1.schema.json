@@ -1273,6 +1273,214 @@
     ]
   },
   "keywords": {
+    "51degrees-cache-size": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-cache-size",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-cache-size <number>"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-cache-size <number>"
+          ]
+        }
+      ]
+    },
+    "51degrees-data-file": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "path",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-data-file",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-data-file <file path>"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "path",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-data-file <file path>"
+          ]
+        }
+      ]
+    },
+    "51degrees-property-name-list": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 0,
+        "slots": [
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-property-name-list",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-property-name-list [<string> ...]"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 0,
+            "slots": [
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-property-name-list [<string> ...]"
+          ]
+        }
+      ]
+    },
+    "51degrees-property-separator": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-property-separator",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-property-separator <char>"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-property-separator <char>"
+          ]
+        }
+      ]
+    },
     "accept-netscaler-cip": {
       "argument_model": {
         "max_args": 1,
@@ -15770,7 +15978,32 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "httpclient.resolvers.id <resolvers id>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.12",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.id <resolvers id>"
           ]
@@ -15821,7 +16054,32 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "httpclient.resolvers.prefer <ipv4|ipv6>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.12",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.prefer <ipv4|ipv6>"
           ]
@@ -15872,7 +16130,32 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "httpclient.ssl.ca-file <cafile>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "path",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.12",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.ca-file <cafile>"
           ]
@@ -15929,7 +16212,35 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "httpclient.ssl.verify [none|required]"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 0,
+            "slots": [
+              {
+                "enum": [
+                  "none",
+                  "required"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.12",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.verify [none|required]"
           ]
@@ -66819,6 +67130,10 @@
     },
     "global": {
       "keywords": [
+        "51degrees-cache-size",
+        "51degrees-data-file",
+        "51degrees-property-name-list",
+        "51degrees-property-separator",
         "busy-polling",
         "ca-base",
         "chroot",

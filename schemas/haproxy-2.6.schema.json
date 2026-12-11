@@ -13771,7 +13771,9 @@
       "contexts": [],
       "line_option_semantics": [],
       "name": "httpclient.resolvers.id",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.id <resolvers id>"
       ],
@@ -13796,7 +13798,9 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.id <resolvers id>"
           ]
@@ -13820,7 +13824,9 @@
       "contexts": [],
       "line_option_semantics": [],
       "name": "httpclient.resolvers.prefer",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.resolvers.prefer <ipv4|ipv6>"
       ],
@@ -13845,7 +13851,9 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.prefer <ipv4|ipv6>"
           ]
@@ -13869,7 +13877,9 @@
       "contexts": [],
       "line_option_semantics": [],
       "name": "httpclient.ssl.ca-file",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.ssl.ca-file <cafile>"
       ],
@@ -13894,7 +13904,9 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.ca-file <cafile>"
           ]
@@ -13921,7 +13933,9 @@
       "contexts": [],
       "line_option_semantics": [],
       "name": "httpclient.ssl.verify",
-      "sections": [],
+      "sections": [
+        "global"
+      ],
       "signatures": [
         "httpclient.ssl.verify [none|required]"
       ],
@@ -13949,7 +13963,9 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.verify [none|required]"
           ]
@@ -61648,6 +61664,10 @@
         "hard-stop-after",
         "harden.reject-privileged-ports.quic",
         "harden.reject-privileged-ports.tcp",
+        "httpclient.resolvers.id",
+        "httpclient.resolvers.prefer",
+        "httpclient.ssl.ca-file",
+        "httpclient.ssl.verify",
         "insecure-fork-wanted",
         "insecure-setuid-wanted",
         "issuers-chain-path",

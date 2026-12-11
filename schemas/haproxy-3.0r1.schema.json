@@ -1068,6 +1068,7 @@
       "unset-var"
     ],
     "http_request_actions": [
+      "51d-set-property-vars",
       "add-acl",
       "add-header",
       "allow",
@@ -2293,6 +2294,492 @@
     ]
   },
   "keywords": {
+    "51degrees-allow-unmatched": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [
+              "on",
+              "off"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-allow-unmatched",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-allow-unmatched { on | off }"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [
+                  "on",
+                  "off"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-allow-unmatched { on | off }"
+          ]
+        }
+      ]
+    },
+    "51degrees-cache-size": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-cache-size",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-cache-size <number>"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-cache-size <number>"
+          ]
+        }
+      ]
+    },
+    "51degrees-data-file": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "path",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-data-file",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-data-file <file path>"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "path",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-data-file <file path>"
+          ]
+        }
+      ]
+    },
+    "51degrees-difference": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-difference",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-difference <number>"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-difference <number>"
+          ]
+        }
+      ]
+    },
+    "51degrees-drift": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-drift",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-drift <number>"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-drift <number>"
+          ]
+        }
+      ]
+    },
+    "51degrees-property-name-list": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 0,
+        "slots": [
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-property-name-list",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-property-name-list [<string> ...]"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 0,
+            "slots": [
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-property-name-list [<string> ...]"
+          ]
+        }
+      ]
+    },
+    "51degrees-property-separator": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-property-separator",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-property-separator <char>"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-property-separator <char>"
+          ]
+        }
+      ]
+    },
+    "51degrees-use-performance-graph": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [
+              "on",
+              "off"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-use-performance-graph",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-use-performance-graph { on | off }"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [
+                  "on",
+                  "off"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-use-performance-graph { on | off }"
+          ]
+        }
+      ]
+    },
+    "51degrees-use-predictive-graph": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [
+              "on",
+              "off"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-use-predictive-graph",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-use-predictive-graph { on | off }"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [
+                  "on",
+                  "off"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "3.1",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-use-predictive-graph { on | off }"
+          ]
+        }
+      ]
+    },
     "accept-netscaler-cip": {
       "argument_model": {
         "max_args": 1,
@@ -18634,7 +19121,9 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.disabled <on|off>"
           ]
@@ -18685,7 +19174,9 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.id <resolvers id>"
           ]
@@ -18736,7 +19227,9 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.resolvers.prefer <ipv4|ipv6>"
           ]
@@ -18787,7 +19280,9 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.retries <number>"
           ]
@@ -18838,7 +19333,9 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.ca-file <cafile>"
           ]
@@ -18895,7 +19392,9 @@
           "arguments": [],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.ssl.verify [none|required]"
           ]
@@ -18958,7 +19457,9 @@
           ],
           "chapter": "3.11",
           "contexts": [],
-          "sections": [],
+          "sections": [
+            "global"
+          ],
           "signatures": [
             "httpclient.timeout.connect <timeout>"
           ]
@@ -80755,6 +81256,15 @@
     },
     "global": {
       "keywords": [
+        "51degrees-allow-unmatched",
+        "51degrees-cache-size",
+        "51degrees-data-file",
+        "51degrees-difference",
+        "51degrees-drift",
+        "51degrees-property-name-list",
+        "51degrees-property-separator",
+        "51degrees-use-performance-graph",
+        "51degrees-use-predictive-graph",
         "anonkey",
         "botmgmt-data-file",
         "busy-polling",
