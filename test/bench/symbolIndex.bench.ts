@@ -1,6 +1,6 @@
+import { ok } from "node:assert/strict";
 import { describe, test } from "vitest";
 
-import { getParsedDocument as getParsedDocumentImpl } from "../../src/parser/parseCache";
 import { parseDocument as parseDocumentImpl } from "../helpers/parse";
 import {
   buildSymbolIndex as buildSymbolIndexImpl,
@@ -18,7 +18,6 @@ import {
   readFixture,
 } from "./helpers";
 
-const getParsedDocument = getParsedDocumentImpl;
 const parseDocument = parseDocumentImpl;
 const buildSymbolIndex = buildSymbolIndexImpl;
 const findSiteAtPosition = findSiteAtPositionImpl;
@@ -34,7 +33,6 @@ const largeDefaultBackendLine = findLineContaining(largeContent, "default_backen
 const largeDefaultBackendCharacter = largeContent
   .split(/\r?\n/)
   [largeDefaultBackendLine].indexOf("bench_api_0000");
-const benignEditLine = findLineContaining(largeContent, "maxconn 200000");
 
 describe("symbolIndex", () => {
   test("buildSymbolIndex cold: large-valid.cfg", async ({ bench }) => {
@@ -63,17 +61,27 @@ describe("symbolIndex", () => {
   });
 
   test("incremental reuse: single-line edit", async ({ bench }) => {
-    await bench("incremental reuse: single-line edit", () => {
-      getParsedDocument(largeDoc);
-      getSymbolIndex(largeDoc, bundle.schema, BENCH_LARGE_MAX_LINES);
-      const lines = largeContent.split(/\r?\n/);
-      const original = lines[benignEditLine];
-      const toggled = original.endsWith(" ") ? original.trimEnd() : `${original} `;
-      lines[benignEditLine] = toggled;
-      updateDocument(largeDoc, lines.join("\n"));
-      getSymbolIndex(largeDoc, bundle.schema, BENCH_LARGE_MAX_LINES);
-      lines[benignEditLine] = original;
-      updateDocument(largeDoc, lines.join("\n"));
-    }).run();
+    const editedContent = largeContent.replace("maxconn 200000", "maxconn 200001");
+    ok(editedContent !== largeContent, "Expected maxconn directive in the benchmark fixture");
+
+    const doc = createDocument(largeContent);
+    const index = getSymbolIndex(doc, bundle.schema, BENCH_LARGE_MAX_LINES);
+    ok(index, "Expected a cached symbol index before the edit");
+
+    let nextContent = editedContent;
+    await bench(
+      "incremental reuse: single-line edit",
+      {
+        // The mock rebuilds its line offsets on each update. Time the index refresh alone.
+        beforeEach() {
+          updateDocument(doc, nextContent);
+          nextContent = nextContent === editedContent ? largeContent : editedContent;
+        },
+      },
+      () => {
+        const updatedIndex = getSymbolIndex(doc, bundle.schema, BENCH_LARGE_MAX_LINES);
+        ok(updatedIndex === index, "Expected the edit to reuse the cached symbol index");
+      },
+    ).run();
   });
 });

@@ -25,14 +25,15 @@ function main() {
   console.log(`Integration perf threshold check: ${reportPath}`);
   console.log("");
 
-  for (const entry of report.benchmarks ?? []) {
-    const rule = (config.thresholds ?? []).find((candidate) => candidate.name === entry.name);
-    if (!rule) {
-      console.log(`[info] ${entry.name}: no threshold configured`);
+  const missing = [];
+  for (const rule of config.thresholds) {
+    const entry = report.benchmarks?.find((candidate) => candidate.name === rule.name);
+    const actual = entry?.stats?.p95;
+    if (!Number.isFinite(actual) || actual < 0 || !(entry.stats.count > 0)) {
+      missing.push(rule.name);
       continue;
     }
 
-    const actual = entry.stats?.p95 ?? entry.stats?.mean ?? 0;
     const status = actual <= rule.maxMs ? "ok" : "FAIL";
     const baselineHint = rule.baselineMs !== undefined ? `, baseline ${rule.baselineMs}ms` : "";
     console.log(
@@ -48,12 +49,17 @@ function main() {
   }
 
   console.log("");
-  if (failures.length === 0) {
+  if (failures.length === 0 && missing.length === 0) {
     console.log("All configured integration perf thresholds passed.");
     return;
   }
 
-  console.error(`${failures.length} threshold(s) exceeded:`);
+  for (const name of missing) {
+    console.error(`No integration benchmark measurement for threshold ${name}`);
+  }
+  if (failures.length > 0) {
+    console.error(`${failures.length} threshold(s) exceeded:`);
+  }
   for (const failure of failures) {
     console.error(`  - ${failure.name}: ${failure.actual.toFixed(3)}ms > ${failure.limit}ms`);
   }

@@ -32,7 +32,7 @@
       "rawMaxMs": 1873.038
     },
     {
-      "namePattern": "^diagnostics cold: large-valid\\.cfg \\(",
+      "namePattern": "^diagnostics reopen: large-valid\\.cfg \\(",
       "maxMs": 40,
       "baselineMs": 28.139,
       "statisticalMarginMs": 1.3132,
@@ -53,7 +53,7 @@
       "rawMaxMs": 26.727
     },
     {
-      "namePattern": "^diagnostics cold: large-valid\\.cfg unusedSymbols",
+      "namePattern": "^diagnostics reopen: large-valid\\.cfg unusedSymbols",
       "maxMs": 40,
       "baselineMs": 28.549,
       "statisticalMarginMs": 0.8129,
@@ -74,7 +74,7 @@
       "rawMaxMs": 49.911
     },
     {
-      "namePattern": "^diagnostics cold: large-mixed\\.cfg \\(",
+      "namePattern": "^diagnostics reopen: large-mixed\\.cfg \\(",
       "maxMs": 55,
       "baselineMs": 43.017,
       "statisticalMarginMs": 2.9259,
@@ -95,7 +95,7 @@
       "rawMaxMs": 29.736
     },
     {
-      "namePattern": "^diagnostics cold: large-mixed\\.cfg unusedSymbols",
+      "namePattern": "^diagnostics reopen: large-mixed\\.cfg unusedSymbols",
       "maxMs": 40,
       "baselineMs": 31.528,
       "statisticalMarginMs": 0.9222,
@@ -116,7 +116,7 @@
       "rawMaxMs": 31.047
     },
     {
-      "namePattern": "^diagnostics cold: log-format validation",
+      "namePattern": "^diagnostics reopen: log-format validation",
       "maxMs": 2,
       "baselineMs": 0.023,
       "statisticalMarginMs": 0.0012,

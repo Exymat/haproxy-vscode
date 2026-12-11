@@ -1,3 +1,4 @@
+import { ok } from "node:assert/strict";
 import { describe, test } from "vitest";
 
 import { provideDocumentSymbols as provideDocumentSymbolsImpl } from "../../src/navigation/documentSymbols";
@@ -27,6 +28,8 @@ const BENCH_LARGE_MAX_LINES = BENCH_LARGE_MAX_LINES_IMPL;
 const bundle = loadSchemaBundle("3.2");
 const largeContent = readFixture("large-valid.cfg", "bench");
 const largeDoc = createDocument(largeContent);
+const largeLines = largeContent.split(/\r?\n/);
+const sampleContent = readFixture("sample.cfg", "integration");
 const largeDefaultBackendLine = findLineContaining(largeContent, "default_backend bench_api_0000");
 const largeCacheUseLine = findLineContaining(largeContent, "http-request cache-use bench_cache");
 const largeResolversLine = findLineContaining(
@@ -141,7 +144,7 @@ describe("navigation", () => {
 
   test("document symbols: sample.cfg", async ({ bench }) => {
     await bench("document symbols: sample.cfg", () => {
-      const doc = createDocument(readFixture("sample.cfg", "integration"));
+      const doc = createDocument(sampleContent);
       provideDocumentSymbols(doc, bundle.schema);
     }).run();
   });
@@ -153,9 +156,8 @@ describe("navigation", () => {
   });
 
   test("definition warm: large-valid.cfg default_backend", async ({ bench }) => {
+    const character = largeLines[largeDefaultBackendLine].indexOf("bench_api_0000");
     await bench("definition warm: large-valid.cfg default_backend", () => {
-      const target = "bench_api_0000";
-      const character = largeContent.split(/\r?\n/)[largeDefaultBackendLine].indexOf(target);
       for (let i = 0; i < 50; i += 1) {
         provideDefinition(
           largeDoc,
@@ -168,8 +170,8 @@ describe("navigation", () => {
   });
 
   test("definition: large-valid.cfg cache-use", async ({ bench }) => {
+    const character = largeLines[largeCacheUseLine].indexOf("bench_cache");
     await bench("definition: large-valid.cfg cache-use", () => {
-      const character = largeContent.split(/\r?\n/)[largeCacheUseLine].indexOf("bench_cache");
       provideDefinition(
         largeDoc,
         { line: largeCacheUseLine, character } as never,
@@ -180,8 +182,9 @@ describe("navigation", () => {
   });
 
   test("definition: large-valid.cfg resolvers", async ({ bench }) => {
+    const character = largeLines[largeResolversLine].indexOf("bench_dns");
+    ok(character >= 0, "Expected resolvers name on the server-template line");
     await bench("definition: large-valid.cfg resolvers", () => {
-      const character = largeContent.split(/\r?\n/)[largeResolversLine].indexOf("bench_dns");
       provideDefinition(
         largeDoc,
         { line: largeResolversLine, character } as never,
@@ -192,8 +195,8 @@ describe("navigation", () => {
   });
 
   test("definition: large-valid.cfg inline ACL", async ({ bench }) => {
+    const character = largeLines[largeInlineAclLine].indexOf("is_api");
     await bench("definition: large-valid.cfg inline ACL", () => {
-      const character = largeContent.split(/\r?\n/)[largeInlineAclLine].indexOf("is_api");
       provideDefinition(
         largeDoc,
         { line: largeInlineAclLine, character } as never,
@@ -204,8 +207,8 @@ describe("navigation", () => {
   });
 
   test("references: large-valid.cfg peers section", async ({ bench }) => {
+    const character = largeLines[largePeersLine].indexOf("bench_peers");
     await bench("references: large-valid.cfg peers section", () => {
-      const character = largeContent.split(/\r?\n/)[largePeersLine].indexOf("bench_peers");
       provideReferences(
         largeDoc,
         { line: largePeersLine, character } as never,
@@ -217,17 +220,16 @@ describe("navigation", () => {
   });
 
   test("missing references warm: large-valid.cfg", async ({ bench }) => {
+    const index = getSymbolIndex(largeDoc, bundle.schema, BENCH_LARGE_MAX_LINES);
+    ok(index, "Expected a symbol index for the large navigation fixture");
     await bench("missing references warm: large-valid.cfg", () => {
-      const index = getSymbolIndex(largeDoc, bundle.schema, BENCH_LARGE_MAX_LINES);
-      if (index) {
-        missingReferenceDiagnostics(index, bundle.schema);
-      }
+      missingReferenceDiagnostics(index, bundle.schema);
     }).run();
   });
 
   test("definition warm: large-valid.cfg inline ACL", async ({ bench }) => {
+    const character = largeLines[largeInlineAclLine].indexOf("is_api");
     await bench("definition warm: large-valid.cfg inline ACL", () => {
-      const character = largeContent.split(/\r?\n/)[largeInlineAclLine].indexOf("is_api");
       for (let i = 0; i < 50; i += 1) {
         provideDefinition(
           largeDoc,

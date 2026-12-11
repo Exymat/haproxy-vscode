@@ -47,7 +47,7 @@ Hover any supported keyword to read summaries sourced from HAProxy's official `c
 - **Rule actions** — parenthesized actions (`set-var(...)`) and sample fetches (`req.hdr(...)`) show distinct documentation
 - **Examples** from the manual where available
 - **Symbol references** — hover a backend name, ACL, server, defaults profile, runtime variable (`var(txn.foo)` / `%[var(txn.foo)]`), or other indexed reference to preview the defining line or full section body in a code block, with a **Peek Definition** link
-- **Inherited settings** — hover a proxy section header to see inherited `mode` and applicable timeout values, with links to their declarations. The hover follows `defaults` chains within the current file and omits settings overridden in the hovered section.
+- **Inherited settings** — hover a proxy section header to see inherited `mode` and applicable timeout values, with links to their declarations. The hover follows `defaults` chains across indexed workspace files and omits settings overridden in the hovered section. When a proxy lacks preceding local defaults and omits `from`, the hover uses the last defaults section from a single candidate file. Multiple candidate files leave the implicit parent unresolved because the workspace index has no HAProxy load order.
 
 ![Hover documentation with signature and upstream doc link](docs/images/hover-documentation.png)
 
@@ -149,6 +149,8 @@ The workspace symbol graph is built from **VS Code glob patterns** (`haproxy.wor
 | Fragment files       | Need section headers in each indexed `.cfg` | Can be spliced after a file that opened a section |
 
 Use `haproxy.workspaceSymbols.roots` to narrow discovery **inside** a workspace folder to known config trees (for example `haproxy.d` or `etc/haproxy`). It does not create a separate graph per subdirectory; put independent configs in separate VS Code workspace folders. Narrow `include` when unrelated `.cfg` files share names and would collide on cross-file rename.
+
+For extensionless fragments, add a matching glob to `haproxy.workspaceSymbols.include`. For example, `["**/*.cfg", "**/haproxy.d/**/*"]` also discovers files such as `haproxy.d/default` and `haproxy.d/backends/api`.
 
 ### Go to definition, find references, and rename
 
@@ -286,8 +288,8 @@ The extension is built for interactive editing. The table below shows **median**
 **What this means in practice**
 
 - **Everyday configs** (hundreds to a few thousand lines) stay responsive: diagnostics, completion, and hover are sub-millisecond to low tens of milliseconds per operation.
-- **Incremental diagnostics are now the fast path during editing.** On the 24k-line stress fixtures, a single-line edit revalidates in about **20 ms** without unused-symbol hints and **25 ms** with them enabled. The same edits take about **236 ms** and **361 ms** respectively when forced through a full recompute baseline.
-- **Diagnostics still dominate** full-pass cost on very large files - the main reason `haproxy.diagnostics.maxLines` defaults to **4000** and very large files skip validation unless you raise that limit. CI guards the incremental stress-edit path at p99.5 under **45 ms** without unused-symbol hints and **65 ms** with them (robust thresholds from 21 CI runs), while full-pass stress benchmarks remain guarded separately.
+- **Incremental diagnostics are the fast path during editing.** The 24k-line stress fixtures exercise single-line edits with and without unused-symbol hints. Each incremental benchmark and its full-recompute baseline alternate between the same two document versions.
+- **Diagnostics still dominate** full-pass cost on very large files. By default, `haproxy.diagnostics.maxLines` skips validation above **4000** lines. CI applies p99.5 limits to incremental stress edits and cached reopens. The full-recompute edit benchmarks clear both diagnostics and parsed-document caches before each sample and report timings for comparison.
 - **Highlighting** scales with file size; the editor tokenizes incrementally, so the stress numbers above are a full-file worst case, not what you pay on every keystroke. Grammars are **line-isolated** (no `begin`/`end` region may carry state past end-of-line), so tokenization cost reflects correct per-line highlighting even when earlier lines contain deliberate syntax errors.
 - **Stress fixtures:** `large-valid.cfg` (mostly valid) tokenizes at ~**2.2 s** median; `large-mixed.cfg` (valid baseline plus injected invalid lines every ~5 blocks) at ~**1.8 s** median. The p99.5 tokenization thresholds are **2.7 s** and **2.2 s** respectively.
 - **Startup** pays a one-time ~19 ms JSON parse when the extension first loads language data for your selected HAProxy version and edition; the p99.5 threshold is **30 ms**.
