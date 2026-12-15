@@ -2,6 +2,10 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.23.3
+
+- **Frontend and backend names** — on HAProxy 3.2 a frontend and a backend that share a name warn (`proxy-name-collision`); on 3.3 and later the same clash is an error. A quick fix renames them to `FE_<name>` and `BE_<name>` and updates `use_backend`, `default_backend`, `table`, `stats scope`, `track`, and backend or frontend sample fetches. A `listen` that shares a name is still the existing `duplicate-section` warning. HAProxy 3.0 and earlier are unchanged.
+
 ## 0.23.2
 
 - **Inherited settings across files** — the inherited-settings hover follows `defaults` chains through the workspace symbol index, not only the current file. A value declared in another indexed file links to that file and shows its path. A proxy with no preceding local `defaults` and no `from` uses the last `defaults` section when exactly one other indexed file supplies it. Several candidate files, a duplicated or missing `from` name, or a cycle across files leave the parent unresolved, because the index has no HAProxy load order. Settings in the current file still win. Extensionless fragments such as `haproxy.d/default` are included when `haproxy.workspaceSymbols.include` matches them.
