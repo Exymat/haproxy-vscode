@@ -18,6 +18,7 @@ import { entryPointWithoutBindDiagnostics } from "./entryPointDiagnostics";
 import { missingReferenceDiagnostics } from "./missingReferenceDiagnostics";
 import { unusedSymbolDiagnostics } from "./unusedSymbolDiagnostics";
 import { duplicateSectionDiagnostics } from "./duplicateSymbolDiagnostics";
+import { proxyNameCollisionDiagnostics } from "./proxyNameCollisionDiagnostics";
 import type { SymbolIndex, WorkspaceSymbolIndex } from "../symbolIndex";
 import { applyDiagnosticSuppressions } from "./diagnosticSuppressions";
 
@@ -130,6 +131,7 @@ function computeDocumentSymbolDiagnostics(
   }
   diagnostics.push(
     ...duplicateSectionDiagnostics(document, ctx.parsed, workspaceIndex, ctx.schema),
+    ...proxyNameCollisionDiagnostics(document, workspaceIndex, ctx.schema),
   );
 
   return diagnostics;

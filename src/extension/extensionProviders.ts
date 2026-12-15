@@ -4,6 +4,7 @@ import * as vscode from "vscode";
 import { provideCompletionItems } from "../completion";
 import { provideDiagnosticSuppressionCodeActions } from "../diagnostics/diagnosticCodeActions";
 import { provideMissingBackendStubCodeActions } from "../diagnostics/missingBackendCodeAction";
+import { provideProxyNameCollisionCodeActions } from "../diagnostics/proxyNameCollisionCodeAction";
 import { provideDocumentHighlights } from "../navigation/documentHighlights";
 import { provideDocumentSymbols } from "../navigation/documentSymbols";
 import { ExtensionBundle } from "./extensionBundle";
@@ -80,8 +81,18 @@ export function registerExtensionProviders(
     vscode.languages.registerCodeActionsProvider(
       selector,
       {
-        provideCodeActions(document, _range, context) {
+        async provideCodeActions(document, _range, context) {
+          const bundle = await options.safeEnsureBundle(document.uri);
+          const collision = bundle
+            ? provideProxyNameCollisionCodeActions(
+                document,
+                context,
+                bundle.schema,
+                options.getSettings().maxSymbolLines,
+              )
+            : [];
           return [
+            ...collision,
             ...provideMissingBackendStubCodeActions(document, context),
             ...provideDiagnosticSuppressionCodeActions(document, context),
           ];

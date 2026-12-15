@@ -37,8 +37,9 @@ export class Selection extends Range {
 
 export class Diagnostic {
   source?: string;
-  code?: string;
+  code?: string | { value: string | number; target?: unknown };
   tags?: number[];
+  relatedInformation?: DiagnosticRelatedInformation[];
 
   constructor(
     public range: Range,
@@ -236,6 +237,13 @@ export class Location {
   constructor(
     public uri: unknown,
     public range: Range,
+  ) {}
+}
+
+export class DiagnosticRelatedInformation {
+  constructor(
+    public location: Location,
+    public message: string,
   ) {}
 }
 

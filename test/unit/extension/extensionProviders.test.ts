@@ -245,7 +245,7 @@ describe("extension providers", () => {
         doc: unknown,
         range: unknown,
         context: { diagnostics: Diagnostic[] },
-      ) => unknown[];
+      ) => Promise<unknown[]>;
     };
     const diagnostic = new Diagnostic(
       new Range(1, 4, 1, 16),
@@ -255,8 +255,45 @@ describe("extension providers", () => {
     diagnostic.source = "haproxy";
     diagnostic.code = "unknown-action";
 
-    const actions = codeActions.provideCodeActions(doc, undefined, { diagnostics: [diagnostic] });
+    const actions = await codeActions.provideCodeActions(doc, undefined, {
+      diagnostics: [diagnostic],
+    });
     expect(actions).toHaveLength(1);
+  });
+
+  it("keeps other quick fixes when the schema bundle cannot load", async () => {
+    const spy = vi
+      .spyOn(schema, "loadSchemaAsync")
+      .mockRejectedValue(new Error("schema unavailable"));
+    try {
+      const doc = haproxyDocument("frontend web\n    http-request module-action if TRUE");
+      mockTextDocuments.push(doc);
+
+      activate(mockExtensionContext() as never);
+      await vi.runAllTimersAsync();
+
+      const codeActions = capturedProviders.codeActions as {
+        provideCodeActions: (
+          doc: unknown,
+          range: unknown,
+          context: { diagnostics: Diagnostic[] },
+        ) => Promise<unknown[]>;
+      };
+      const diagnostic = new Diagnostic(
+        new Range(1, 4, 1, 16),
+        "Unknown http-request action 'module-action'",
+        DiagnosticSeverity.Warning,
+      );
+      diagnostic.source = "haproxy";
+      diagnostic.code = "unknown-action";
+
+      const actions = await codeActions.provideCodeActions(doc, undefined, {
+        diagnostics: [diagnostic],
+      });
+      expect(actions).toHaveLength(1);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("rejects malformed peek definition positions", async () => {
