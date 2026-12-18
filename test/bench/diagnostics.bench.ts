@@ -1,11 +1,21 @@
 import { describe, test } from "vitest";
 
-import { clearDiagnosticsCache } from "../../src/diagnostics";
-import { clearParseCache } from "../../src/parser/parseCache";
-import { createDocument, updateDocument } from "../helpers/document";
+import { createDocument as createDocumentImpl, updateDocument as updateDocumentImpl } from "../helpers/document";
 import { loadSchemaBundle } from "../helpers/schema";
-import { runDiagnostics, type DiagnosticsRunOptions } from "./diagnosticsHelpers";
+import {
+  clearDiagnosticsCache as clearDiagnosticsCacheImpl,
+  clearParseCache as clearParseCacheImpl,
+  runDiagnostics as runDiagnosticsImpl,
+  type DiagnosticsRunOptions,
+} from "./generated/diagnosticsBundle";
 import { BENCH_LARGE_MAX_LINES, fixturesForScenario, readFixture } from "./helpers";
+
+// Copied once so timed iterations do not read Vite export getters.
+const clearDiagnosticsCache = clearDiagnosticsCacheImpl;
+const clearParseCache = clearParseCacheImpl;
+const createDocument = createDocumentImpl;
+const updateDocument = updateDocumentImpl;
+const runDiagnostics = runDiagnosticsImpl;
 
 const bundle = loadSchemaBundle("3.4");
 const logFormatContent = [
