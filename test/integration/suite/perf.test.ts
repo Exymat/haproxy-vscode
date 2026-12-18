@@ -21,6 +21,64 @@ const reportPath = path.resolve(__dirname, "../../../../scripts/reports/perf-int
 
 const testFn = runPerf ? test : test.skip;
 
+async function delay(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function waitForWorkspaceSymbol(query: string, timeoutMs = 10000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const symbols = await vscode.commands.executeCommand<unknown[]>(
+      "vscode.executeWorkspaceSymbolProvider",
+      query,
+    );
+    if (symbols && symbols.length > 0) {
+      return;
+    }
+    await delay(50);
+  }
+  assert.fail(`Workspace symbols for "${query}" did not become ready`);
+}
+
+async function waitForHoverIdle(uri: vscode.Uri, doc: vscode.TextDocument): Promise<void> {
+  await waitForHaproxyGrammarLanguage(doc);
+  await waitForSchemaDiagnostics(uri, 0, 20000);
+  const workspaceDebounceMs = vscode.workspace
+    .getConfiguration("haproxy")
+    .get<number>("workspaceSymbols.debounceMs", 750);
+  await delay(workspaceDebounceMs + 250);
+  await waitForWorkspaceSymbol("api");
+  // Index publication re-runs diagnostics on open documents.
+  await waitForSchemaDiagnostics(uri, 0, 20000);
+}
+
+async function waitForStableHover(
+  uri: vscode.Uri,
+  position: vscode.Position,
+  timeoutMs = 10000,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  let streak = 0;
+  while (Date.now() < deadline) {
+    const start = performance.now();
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+      "vscode.executeHoverProvider",
+      uri,
+      position,
+    );
+    const elapsed = performance.now() - start;
+    if (hovers && hovers.length > 0 && elapsed < 50) {
+      streak += 1;
+      if (streak >= 5) {
+        return;
+      }
+    } else {
+      streak = 0;
+    }
+  }
+  assert.fail("Hover provider did not stabilize");
+}
+
 suite("Perf", function () {
   this.timeout(120000);
 
@@ -79,11 +137,14 @@ suite("Perf", function () {
     const uri = vscode.Uri.file(fixturePath("sample.cfg"));
     const doc = await vscode.workspace.openTextDocument(uri);
     await vscode.window.showTextDocument(doc);
+    // Perf keeps the fixture 750ms workspace debounce, so wait out indexing first.
+    await waitForHoverIdle(uri, doc);
 
     const lines = doc.getText().split("\n");
     const balanceLine = lines.findIndex((line) => line.trim().startsWith("balance roundrobin"));
     assert.ok(balanceLine >= 0, "balance directive not found in fixture");
     const pos = new vscode.Position(balanceLine, 6);
+    await waitForStableHover(uri, pos);
 
     const stats = await measureAsync(
       async () => {
@@ -94,7 +155,7 @@ suite("Perf", function () {
         );
         assert.ok(hovers && hovers.length > 0, "No hover result");
       },
-      { warmup: 2, iterations: 10 },
+      { warmup: 5, iterations: 20 },
     );
 
     results.push({

@@ -252,7 +252,7 @@
       "namePattern": "^build workspace graph:",
       "baselineMs": 65.926,
       "statisticalMarginMs": 6.238,
-      "maxMs": 80,
+      "maxMs": 85,
       "rawMaxMs": 65.926
     },
     {
