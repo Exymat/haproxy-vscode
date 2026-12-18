@@ -1,6 +1,9 @@
 import { describe, test } from "vitest";
 
-import { createDocument as createDocumentImpl, updateDocument as updateDocumentImpl } from "../helpers/document";
+import {
+  createDocument as createDocumentImpl,
+  updateDocument as updateDocumentImpl,
+} from "../helpers/document";
 import { loadSchemaBundle } from "../helpers/schema";
 import {
   clearDiagnosticsCache as clearDiagnosticsCacheImpl,
