@@ -1,5 +1,33 @@
 import path from "node:path";
+import esbuild from "esbuild";
 import { defineConfig } from "vitest/config";
+
+const root = import.meta.dirname;
+const extensionDir = path.resolve(root, "src/extension");
+
+// One module for the timed diagnostics path. Live source imports stay on
+// Vite's module runner, whose export getters dominate short iterations and
+// large-file passes. See test/bench/diagnosticsBundleEntry.ts.
+await esbuild.build({
+  entryPoints: [path.resolve(root, "test/bench/diagnosticsBundleEntry.ts")],
+  bundle: true,
+  outfile: path.resolve(root, "test/bench/generated/diagnosticsBundle.js"),
+  platform: "node",
+  format: "esm",
+  target: "es2024",
+  alias: {
+    vscode: path.resolve(root, "test/__mocks__/vscode.ts"),
+  },
+  external: ["vitest"],
+  // version.ts discovers schemas from __dirname. The ESM bundle has no
+  // CommonJS __dirname, and that scan runs at import time.
+  banner: {
+    js: `const __filename = ${JSON.stringify(path.join(extensionDir, "version.ts"))};\nconst __dirname = ${JSON.stringify(extensionDir)};`,
+  },
+  legalComments: "none",
+  sourcemap: true,
+  logLevel: "warning",
+});
 
 export default defineConfig({
   test: {
