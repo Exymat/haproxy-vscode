@@ -9,6 +9,7 @@ import { deprecatedDiagnostics } from "./deprecatedDiagnostics";
 import { expressionDiagnostics } from "./expressionDiagnostics";
 import { logFormatDiagnostics } from "./logFormatDiagnostics";
 import { namedDefaultsDiagnostics } from "./namedDefaultsDiagnostics";
+import { runLineVersionedRules } from "./versionedRules";
 import {
   contextDiagnostics,
   topLevelDiagnostics,
@@ -31,14 +32,16 @@ type LineDiagnosticPhase = (
 const CORE_PHASES: LineDiagnosticPhase[] = [
   (ctx, line, memo) => {
     const topDiags = topLevelDiagnostics(ctx, line);
+    const removed = runLineVersionedRules("line-early", ctx, line, memo);
     if (topDiags.length > 0) {
-      return topDiags;
+      return [...topDiags, ...removed];
     }
     return [
       ...statementDiagnostics(line, ctx.schema, memo.statementRule),
       ...contextDiagnostics(ctx, line),
       ...unknownNestedDiagnostics(ctx, line),
       ...argumentModelDiagnostics(line, ctx.schema, memo, ctx.noPrefix),
+      ...removed,
     ];
   },
 ];
@@ -61,6 +64,7 @@ const TRAILING_PHASES: LineDiagnosticPhase[] = [
       ? deprecatedDiagnostics(ctx, line, memo, ctx.deprecatedIndex, ctx.suppressDeprecated)
       : [],
   (ctx, line) => namedDefaultsDiagnostics(line, ctx.schema),
+  (ctx, line, memo) => runLineVersionedRules("line", ctx, line, memo),
 ];
 
 export function runLineDiagnosticPipeline(
@@ -79,7 +83,10 @@ export function runLineDiagnosticPipeline(
 
   const effectiveLine = ctx.effectiveLine(line);
   if (effectiveLine.isSectionHeader) {
-    return sectionHeaderDiagnostics(effectiveLine, ctx);
+    return [
+      ...sectionHeaderDiagnostics(effectiveLine, ctx),
+      ...runLineVersionedRules("section", ctx, effectiveLine, undefined),
+    ];
   }
 
   const memo = ctx.getLineMemo(effectiveLine);

@@ -2,6 +2,17 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.24.0
+
+- **Shared section names** — a named `defaults` that shares a name with a `frontend`, `backend`, or `listen` warns on HAProxy 3.2 (`proxy-name-collision`) and is an error on 3.4. A `log-forward` that shares a name with a `frontend`, `backend`, or `listen` is an error on every supported version. A `log-forward` that shares a name with a named `defaults` warns from 3.2. Frontend and backend clashes stay as in 0.23.3.
+- **Duplicate server names** — two `server` or `server-template` lines with the same name in one `backend` or `listen` are reported (`duplicate-server`). Without an explicit `id`, this is an error on every supported version. With an `id` on either line, HAProxy 3.0 and earlier stay silent, 3.2 warns, and 3.4 reports an error.
+- **Empty arguments** — a quoted empty argument such as `""` or `''` warns on HAProxy 3.2 (`empty-argument`) and is an error on 3.4. HAProxy 3.0 and earlier are unchanged.
+- **`program` and mailers** — a `program` section is an error on HAProxy 3.2 unless `expose-deprecated-directives` appears in `global` before it (`deprecated-program-section`). On 3.4 the section is rejected. `email-alert mailers` warns on 3.2 (`deprecated-mailers`). On 3.4 it warns when Lua mailers are not loaded.
+- **Removed keywords** — `nbproc`, `tune.chksize`, proxy `grace`, `clitimeout`, `contimeout`, and `srvtimeout` are errors on every supported version (`removed-keyword`). `bind-process` warns on 2.6 (`deprecated-keyword`). `bind … process` is an error from 2.8.
+- **Dynamic server `enabled`** — `server-template … enabled` warns on HAProxy 2.8 (`dynamic-server-enabled`) and is an error from 3.0. HAProxy 2.6 is unchanged.
+- **Experimental features** — experimental keywords, actions, bind options, and server addresses such as `normalize-uri`, `acme`, `rhttp@`, `quic4@`, and `quic6@` are errors unless `expose-experimental-directives` appears earlier in the file (`experimental-keyword`). On 3.4, setting that flag with no experimental feature in use warns (`unused-experimental-directives`).
+- **3.4 value caps** — `tune.stick-counters` outside 1–100 and `tune.maxpollevents` above 1000000 are errors (`invalid-value`).
+
 ## 0.23.4
 
 - **Full-line and trailing comments** — an indented `#` line is a single comment in every community and HAPEE grammar for 2.6–3.4. The parser does not scan quotes, keywords, or braces after that `#`. A trailing `#` after a long dotted name stays a comment instead of highlighting stopping before it.
