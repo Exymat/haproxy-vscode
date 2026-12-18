@@ -48,6 +48,7 @@ export class DiagnosticContext {
   readonly bindDetectKeywords: Set<string>;
   readonly deprecatedIndex: DeprecatedIndex | undefined;
   readonly suppressDeprecated: boolean;
+  readonly languageData: HaproxyLanguageData | undefined;
   /** True when the document loads Lua (custom fetches/converters may exist). */
   readonly hasLuaLoad: boolean;
 
@@ -73,6 +74,7 @@ export class DiagnosticContext {
     this.entryPointSections = analysis.entryPointSections;
     this.bindDetectKeywords = analysis.bindDetectKeywords;
     this.hasLuaLoad = session.hasLuaLoad;
+    this.languageData = options.languageData;
     const deprecatedWarnings = options.deprecatedWarnings !== false;
     this.deprecatedIndex = deprecatedWarnings
       ? buildDeprecatedIndex(schema, options.languageData)

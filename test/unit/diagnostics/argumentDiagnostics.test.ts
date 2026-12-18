@@ -347,6 +347,21 @@ describe("argumentDiagnostics", () => {
       customSchema,
     );
     expect(future.some((d) => d.code === "unknown-value")).toBe(false);
+
+    customSchema.validation_rules = {
+      ...customSchema.validation_rules,
+      special_argument_rules: {
+        ...(customSchema.validation_rules?.special_argument_rules ?? {}),
+        "http-send-name-header": {
+          forbidden_first_arg_by_min_version: { nope: ["host"] },
+        },
+      },
+    };
+    expect(
+      argDiagsForBundle("listen l1\n    http-send-name-header host", 1, customSchema).some(
+        (d) => d.code === "unknown-value",
+      ),
+    ).toBe(false);
   });
 
   it("requires special argument rule metadata", () => {

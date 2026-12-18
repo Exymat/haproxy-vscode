@@ -140,6 +140,62 @@ describe("proxy name collision diagnostics", () => {
     expect(backend[0]?.message).toContain("in another workspace file");
     expect(backend[0]?.message).not.toContain("2 other");
   });
+
+  it("warns on 3.2 and errors on 3.4 when defaults share a proxy name", () => {
+    const { documents, workspaceIndex } = indexed([
+      { uri: "file:///defaults.cfg", text: "defaults web\nfrontend web\nlisten api\ndefaults api" },
+    ]);
+    const [document] = documents;
+
+    expect(collisions(document, workspaceIndex, withVersion("3.0"))).toEqual([]);
+
+    const warning = collisions(document, workspaceIndex, withVersion("3.2"));
+    expect(warning.map((diagnostic) => diagnostic.range.start.line).sort()).toEqual([0, 1, 2, 3]);
+    expect(
+      warning.every((diagnostic) => diagnostic.severity === vscode.DiagnosticSeverity.Warning),
+    ).toBe(true);
+    expect(warning.some((diagnostic) => diagnostic.message.includes("defaults 'web'"))).toBe(true);
+    expect(warning.some((diagnostic) => diagnostic.message.includes("listen 'api'"))).toBe(true);
+
+    const error = collisions(document, workspaceIndex, schema);
+    expect(error[0]?.severity).toBe(vscode.DiagnosticSeverity.Error);
+  });
+
+  it("errors when log-forward shares a proxy name and warns against named defaults", () => {
+    const proxyClash = indexed([{ uri: "file:///log.cfg", text: "frontend web\nlog-forward web" }]);
+    const proxyDiagnostics = collisions(
+      proxyClash.documents[0],
+      proxyClash.workspaceIndex,
+      withVersion("3.0"),
+    );
+    expect(proxyDiagnostics).toHaveLength(2);
+    expect(proxyDiagnostics[0]?.severity).toBe(vscode.DiagnosticSeverity.Error);
+
+    const defaultsClash = indexed([
+      { uri: "file:///log-defaults.cfg", text: "defaults shared\nlog-forward shared" },
+    ]);
+    expect(
+      collisions(defaultsClash.documents[0], defaultsClash.workspaceIndex, withVersion("3.0")),
+    ).toEqual([]);
+    const warning = collisions(defaultsClash.documents[0], defaultsClash.workspaceIndex, schema);
+    expect(warning).toHaveLength(2);
+    expect(
+      warning.every((diagnostic) => diagnostic.severity === vscode.DiagnosticSeverity.Warning),
+    ).toBe(true);
+  });
+
+  it("labels a colliding proxy that is neither frontend, backend, nor listen", () => {
+    const { documents, workspaceIndex } = indexed([
+      { uri: "file:///proxy-label.cfg", text: "defaults web\nfrontend web" },
+    ]);
+    const defs = workspaceIndex.definitions.get("proxy-section:web");
+    if (defs?.[0]) {
+      defs[0] = { ...defs[0], proxyCapabilities: undefined };
+    }
+
+    const diagnostics = collisions(documents[0], workspaceIndex, schema);
+    expect(diagnostics.some((diagnostic) => diagnostic.message.includes("proxy 'web'"))).toBe(true);
+  });
 });
 
 describe("proxy name collision diagnostics from the workspace index", () => {

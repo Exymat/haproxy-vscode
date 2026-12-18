@@ -1,8 +1,9 @@
-/** Flags a frontend and a backend that share a name on HAProxy 3.2+. */
+/** Flags shared section names that HAProxy warns about or rejects. */
 
 import * as vscode from "vscode";
 
 import { makeDiagnostic } from "./diagnosticUtils";
+import { parseHaproxyVersion } from "./haproxyVersion";
 import { HaproxySchema } from "../schema/types";
 import type { ProxyCapability } from "../symbolIndex/types";
 import {
@@ -13,13 +14,7 @@ import {
 
 export const PROXY_NAME_COLLISION_CODE = "proxy-name-collision";
 
-function parseHaproxyVersion(version: string): { major: number; minor: number } | null {
-  const match = /^(\d+)\.(\d+)/.exec(version);
-  if (!match) {
-    return null;
-  }
-  return { major: Number(match[1]), minor: Number(match[2]) };
-}
+export { parseHaproxyVersion } from "./haproxyVersion";
 
 /** Warning on 3.2, error from 3.3, and silent before 3.2. */
 export function proxyNameCollisionSeverity(version: string): vscode.DiagnosticSeverity | null {
@@ -58,18 +53,144 @@ function otherFilePhrase(others: WorkspaceSymbolSite[], currentKey: string): str
 }
 
 function collisionMessage(
-  selfLabel: "frontend" | "backend",
-  otherLabel: "frontend" | "backend",
+  selfLabel: string,
+  otherLabel: string,
   name: string,
   where: string | null,
   severity: vscode.DiagnosticSeverity,
+  support: string,
 ): string {
   const location = where ? ` ${where}` : "";
-  const support =
-    severity === vscode.DiagnosticSeverity.Error
-      ? "This is no longer supported as of HAProxy 3.3."
-      : "This will not be supported in HAProxy 3.3.";
   return `${selfLabel} '${name}' has the same name as ${otherLabel} '${name}'${location}. ${support}`;
+}
+
+function supportPhrase(severity: vscode.DiagnosticSeverity): string {
+  return severity === vscode.DiagnosticSeverity.Error
+    ? "This is no longer supported as of HAProxy 3.3."
+    : "This will not be supported in HAProxy 3.3.";
+}
+
+function siteLabel(site: WorkspaceSymbolSite): string {
+  if (site.kind === "defaults-profile") {
+    return "defaults";
+  }
+  if (site.kind === "log-forward") {
+    return "log-forward";
+  }
+  if (isOnlyCapability(site.proxyCapabilities, "frontend")) {
+    return "frontend";
+  }
+  if (isOnlyCapability(site.proxyCapabilities, "backend")) {
+    return "backend";
+  }
+  if (site.proxyCapabilities?.includes("frontend") && site.proxyCapabilities.includes("backend")) {
+    return "listen";
+  }
+  return "proxy";
+}
+
+function relatedLabel(site: WorkspaceSymbolSite, name: string): string {
+  return `${siteLabel(site)} '${name}'`;
+}
+
+interface NameGroup {
+  proxies: WorkspaceSymbolSite[];
+  defaults: WorkspaceSymbolSite[];
+  logForwards: WorkspaceSymbolSite[];
+}
+
+function collectNameGroups(workspaceIndex: WorkspaceSymbolIndex): Map<string, NameGroup> {
+  const groups = new Map<string, NameGroup>();
+  for (const definitions of workspaceIndex.definitions.values()) {
+    for (const site of definitions) {
+      if (
+        site.kind !== "proxy-section" &&
+        site.kind !== "defaults-profile" &&
+        site.kind !== "log-forward"
+      ) {
+        continue;
+      }
+      let group = groups.get(site.name);
+      if (!group) {
+        group = { proxies: [], defaults: [], logForwards: [] };
+        groups.set(site.name, group);
+      }
+      if (site.kind === "proxy-section") {
+        group.proxies.push(site);
+      } else if (site.kind === "defaults-profile") {
+        group.defaults.push(site);
+      } else {
+        group.logForwards.push(site);
+      }
+    }
+  }
+  return groups;
+}
+
+function pushCollision(
+  diagnostics: vscode.Diagnostic[],
+  reported: Set<string>,
+  site: WorkspaceSymbolSite,
+  documentKey: string,
+  others: WorkspaceSymbolSite[],
+  name: string,
+  severity: vscode.DiagnosticSeverity,
+  message: string,
+): void {
+  if (site.uriKey !== documentKey) {
+    return;
+  }
+  const key = [site.kind, site.line, site.start, site.end].join("\0");
+  if (reported.has(key)) {
+    return;
+  }
+  reported.add(key);
+  const diagnostic = makeDiagnostic(siteRange(site), message, severity, PROXY_NAME_COLLISION_CODE);
+  diagnostic.relatedInformation = others.map(
+    (other) =>
+      new vscode.DiagnosticRelatedInformation(
+        new vscode.Location(other.uri, siteRange(other)),
+        relatedLabel(other, name),
+      ),
+  );
+  diagnostics.push(diagnostic);
+}
+
+function reportPairedCollisions(
+  diagnostics: vscode.Diagnostic[],
+  reported: Set<string>,
+  documentKey: string,
+  name: string,
+  left: WorkspaceSymbolSite[],
+  right: WorkspaceSymbolSite[],
+  severity: vscode.DiagnosticSeverity,
+  support: string,
+  otherLabelFor: (site: WorkspaceSymbolSite, others: WorkspaceSymbolSite[]) => string,
+): void {
+  if (left.length === 0 || right.length === 0) {
+    return;
+  }
+  for (const site of [...left, ...right]) {
+    const others = left.includes(site) ? right : left;
+    const where = otherFilePhrase(others, documentKey);
+    pushCollision(
+      diagnostics,
+      reported,
+      site,
+      documentKey,
+      others,
+      name,
+      severity,
+      collisionMessage(
+        siteLabel(site),
+        otherLabelFor(site, others),
+        name,
+        where,
+        severity,
+        support,
+      ),
+    );
+  }
 }
 
 export function proxyNameCollisionDiagnostics(
@@ -77,61 +198,71 @@ export function proxyNameCollisionDiagnostics(
   workspaceIndex: WorkspaceSymbolIndex | null,
   schema: HaproxySchema,
 ): vscode.Diagnostic[] {
-  const severity = proxyNameCollisionSeverity(schema.version);
   const documentKey = workspaceUriKey(document.uri);
-  if (severity === null || !workspaceIndex || !workspaceIndex.documents.has(documentKey)) {
+  if (!workspaceIndex || !workspaceIndex.documents.has(documentKey)) {
     return [];
   }
 
+  const differentCapabilitySeverity = proxyNameCollisionSeverity(schema.version);
   const diagnostics: vscode.Diagnostic[] = [];
   const reported = new Set<string>();
+  const groups = collectNameGroups(workspaceIndex);
 
-  for (const definitions of workspaceIndex.definitions.values()) {
-    if (definitions.length < 2 || definitions[0].kind !== "proxy-section") {
-      continue;
-    }
-
-    const frontends = definitions.filter((site) =>
+  for (const [name, group] of groups) {
+    const frontends = group.proxies.filter((site) =>
       isOnlyCapability(site.proxyCapabilities, "frontend"),
     );
-    const backends = definitions.filter((site) =>
+    const backends = group.proxies.filter((site) =>
       isOnlyCapability(site.proxyCapabilities, "backend"),
     );
-    if (frontends.length === 0 || backends.length === 0) {
-      continue;
+
+    if (differentCapabilitySeverity !== null) {
+      reportPairedCollisions(
+        diagnostics,
+        reported,
+        documentKey,
+        name,
+        frontends,
+        backends,
+        differentCapabilitySeverity,
+        supportPhrase(differentCapabilitySeverity),
+        (site) => (isOnlyCapability(site.proxyCapabilities, "frontend") ? "backend" : "frontend"),
+      );
+      reportPairedCollisions(
+        diagnostics,
+        reported,
+        documentKey,
+        name,
+        group.defaults,
+        group.proxies,
+        differentCapabilitySeverity,
+        supportPhrase(differentCapabilitySeverity),
+        (site, others) => (site.kind === "defaults-profile" ? siteLabel(others[0]) : "defaults"),
+      );
+      reportPairedCollisions(
+        diagnostics,
+        reported,
+        documentKey,
+        name,
+        group.logForwards,
+        group.defaults,
+        vscode.DiagnosticSeverity.Warning,
+        "This will not be supported in HAProxy 3.3.",
+        (site) => (site.kind === "log-forward" ? "defaults" : "log-forward"),
+      );
     }
 
-    const name = frontends[0].name;
-    for (const site of [...frontends, ...backends]) {
-      if (site.uriKey !== documentKey) {
-        continue;
-      }
-      const key = [site.line, site.start, site.end].join("\0");
-      if (reported.has(key)) {
-        continue;
-      }
-      reported.add(key);
-
-      const isFrontend = isOnlyCapability(site.proxyCapabilities, "frontend");
-      const selfLabel = isFrontend ? "frontend" : "backend";
-      const otherLabel = isFrontend ? "backend" : "frontend";
-      const others = isFrontend ? backends : frontends;
-      const where = otherFilePhrase(others, documentKey);
-      const diagnostic = makeDiagnostic(
-        siteRange(site),
-        collisionMessage(selfLabel, otherLabel, name, where, severity),
-        severity,
-        PROXY_NAME_COLLISION_CODE,
-      );
-      diagnostic.relatedInformation = others.map(
-        (other) =>
-          new vscode.DiagnosticRelatedInformation(
-            new vscode.Location(other.uri, siteRange(other)),
-            `${otherLabel} '${name}'`,
-          ),
-      );
-      diagnostics.push(diagnostic);
-    }
+    reportPairedCollisions(
+      diagnostics,
+      reported,
+      documentKey,
+      name,
+      group.logForwards,
+      group.proxies,
+      vscode.DiagnosticSeverity.Error,
+      "HAProxy rejects this name clash.",
+      (site, others) => (site.kind === "log-forward" ? siteLabel(others[0]) : "log-forward"),
+    );
   }
 
   return diagnostics;

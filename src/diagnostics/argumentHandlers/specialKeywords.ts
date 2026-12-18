@@ -3,6 +3,7 @@
 import * as vscode from "vscode";
 
 import { makeLineDiagnostic } from "../diagnosticUtils";
+import { parseHaproxyVersion, versionAtLeast } from "../haproxyVersion";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
 import { validationRecord } from "../../schema/validation";
@@ -101,7 +102,7 @@ export function httpSendNameHeaderDiagnostics(
   version: string,
   schema: HaproxySchema,
 ): vscode.Diagnostic[] {
-  if (Number.parseFloat(version) < 3.4) {
+  if (!versionAtLeast(version, 3, 4)) {
     return [];
   }
   if (argIndices.length === 0) {
@@ -120,14 +121,16 @@ export function httpSendNameHeaderDiagnostics(
       "validation_rules.special_argument_rules.http-send-name-header.forbidden_first_arg_by_min_version",
     );
   }
-  const forbidden = Object.entries(byVersion).flatMap(([minVersion, values]) =>
-    Number.parseFloat(version) >= Number.parseFloat(minVersion)
+  const forbidden = Object.entries(byVersion).flatMap(([minVersion, values]) => {
+    const parsedMin = parseHaproxyVersion(minVersion);
+    const applies = parsedMin ? versionAtLeast(version, parsedMin.major, parsedMin.minor) : false;
+    return applies
       ? stringList(
           values,
           `validation_rules.special_argument_rules.http-send-name-header.forbidden_first_arg_by_min_version.${minVersion}`,
         )
-      : [],
-  );
+      : [];
+  });
   if (!forbidden.includes(name.toLowerCase())) {
     return [];
   }
