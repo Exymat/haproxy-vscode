@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { analyzeDocument, findTokenOnLine, tokenizeDocument } from "../../helpers/highlight";
+import {
+  analyzeDocument,
+  createHaproxyGrammar,
+  findTokenOnLine,
+  tokenizeDocument,
+} from "../../helpers/highlight";
 
 const fixturesDir = join(__dirname, "..", "..", "fixtures");
 
@@ -181,6 +186,41 @@ it("keeps directive words in values and call arguments out of directive scopes",
   expect(findTokenOnLine(tokens, 4, "defined").displayScope).toBe(
     "support.function.builtin.haproxy",
   );
+});
+
+it("colors a trailing comment after a long dotted name within the tokenization budget", async () => {
+  const grammar = await createHaproxyGrammar("3.4");
+  const line = `${"a.".repeat(4000)} # trailing`;
+  grammar.tokenizeLine(line, null);
+  const started = performance.now();
+  const { tokens, stoppedEarly } = grammar.tokenizeLine(line, null, 32);
+  expect(performance.now() - started).toBeLessThan(50);
+  expect(stoppedEarly).toBe(false);
+  const hash = line.indexOf("#");
+  const token = tokens.find((entry, index) => {
+    const end = tokens[index + 1]?.startIndex ?? line.length;
+    return hash >= entry.startIndex && hash < end;
+  });
+  expect(token?.scopes.some((scope) => scope.startsWith("comment.line"))).toBe(true);
+});
+
+it("treats an indented hash line as one comment and skips the rest", async () => {
+  const grammar = await createHaproxyGrammar("3.4");
+  const line = `    # bind ${"a.".repeat(4000)}cfg "quotes" { braces }`;
+  grammar.tokenizeLine(line, null);
+  const started = performance.now();
+  const { tokens, stoppedEarly } = grammar.tokenizeLine(line, null, 32);
+  expect(performance.now() - started).toBeLessThan(50);
+  expect(stoppedEarly).toBe(false);
+  expect(tokens).toHaveLength(1);
+  expect(tokens[0]?.startIndex).toBe(0);
+  expect(tokens[0]?.endIndex).toBe(line.length);
+  expect(tokens[0]?.scopes.some((scope) => scope.startsWith("comment.line"))).toBe(true);
+});
+
+it("scopes multi-dot filenames", async () => {
+  const tokens = await tokenizeDocument("file.name.crt\n");
+  expect(findTokenOnLine(tokens, 1, "file.name.crt").displayScope).toBe("string.unquoted.haproxy");
 });
 
 it.each(["2.6", "2.6r1", "2.8", "2.8r1", "3.0", "3.0r1", "3.2", "3.2r1", "3.4", "3.4r1"])(

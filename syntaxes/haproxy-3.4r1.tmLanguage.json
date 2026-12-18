@@ -108,6 +108,10 @@
       "patterns": [
         {
           "name": "comment.line.number-sign.haproxy",
+          "match": "^[ \\t]*#.*$"
+        },
+        {
+          "name": "comment.line.number-sign.haproxy",
           "match": "(?<!\\\\)#.*$"
         }
       ]
@@ -1588,7 +1592,7 @@
       "patterns": [
         {
           "name": "string.unquoted.haproxy",
-          "match": "\\b[\\w.-]+\\.(?:lua|pem|crt|key|cfg|txt|json|xml|html|so|bin)\\b"
+          "match": "(?<![\\w.-])[\\w-]+(?:\\.[\\w-]+){0,6}\\.(?:lua|pem|crt|key|cfg|txt|json|xml|html|so|bin)(?![\\w.-])"
         }
       ]
     },

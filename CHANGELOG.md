@@ -2,6 +2,11 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.23.4
+
+- **Full-line and trailing comments** — an indented `#` line is a single comment in every community and HAPEE grammar for 2.6–3.4. The parser does not scan quotes, keywords, or braces after that `#`. A trailing `#` after a long dotted name stays a comment instead of highlighting stopping before it.
+- **Multi-dot filenames** — a name such as `file.name.crt` is highlighted as an unquoted string. The same rule covers `lua`, `pem`, `key`, `cfg`, `txt`, `json`, `xml`, `html`, `so`, and `bin`.
+
 ## 0.23.3
 
 - **Frontend and backend names** — on HAProxy 3.2 a frontend and a backend that share a name warn (`proxy-name-collision`); on 3.3 and later the same clash is an error. A quick fix renames them to `FE_<name>` and `BE_<name>` and updates `use_backend`, `default_backend`, `table`, `stats scope`, `track`, and backend or frontend sample fetches. A `listen` that shares a name is still the existing `duplicate-section` warning. HAProxy 3.0 and earlier are unchanged.

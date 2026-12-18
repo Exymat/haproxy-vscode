@@ -36,15 +36,36 @@ function isAsciiWhitespace(ch: string): boolean {
   return code === 32 || (code >= 9 && code <= 13);
 }
 
+/** Index of `#` when the line has only leading spaces or tabs before it. */
+function leadingCommentIndex(line: string): number {
+  let i = 0;
+  const length = line.length;
+  while (i < length) {
+    const code = line.charCodeAt(i);
+    if (code !== 32 && code !== 9) {
+      break;
+    }
+    i += 1;
+  }
+  return i < length && line.charCodeAt(i) === 35 ? i : -1;
+}
+
 /**
  * Splits one HAProxy configuration line without decoding token contents.
  *
  * HAProxy treats every unprotected hash as a comment delimiter, permits
  * backslash escaping outside quotes and in weak quotes, and treats backslashes
- * literally in strong quotes. Keeping the raw source text here lets callers
- * retain exact ranges and formatting while sharing the same boundary rules.
+ * literally in strong quotes. A line whose first non-space character is `#`
+ * is a comment, so the rest of that line is not scanned. Keeping the raw
+ * source text here lets callers retain exact ranges and formatting while
+ * sharing the same boundary rules.
  */
 function scanLine(line: string, tokens?: ParsedToken[]): number {
+  const leadingComment = leadingCommentIndex(line);
+  if (leadingComment >= 0) {
+    return leadingComment;
+  }
+
   let i = 0;
   let tokenStart = -1;
   let quote: '"' | "'" | null = null;
