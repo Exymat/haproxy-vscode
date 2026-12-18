@@ -79,6 +79,12 @@ describe("tokenizeLine", () => {
       tokens: [],
       commentStart: 4,
     },
+    {
+      name: "comment-only line ignores quotes, keywords, and braces",
+      line: '    # "quote" bind { not-code',
+      tokens: [],
+      commentStart: 4,
+    },
   ];
 
   for (const testCase of commentBoundaryCases) {
