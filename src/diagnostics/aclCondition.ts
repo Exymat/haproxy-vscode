@@ -15,8 +15,9 @@ import {
   SampleDiagnostic,
   validateExpressionBody,
 } from "../language/sampleExpression";
+import { sampleIssue } from "../parser/expressionTypes";
 
-export function isAclOnlyCriterion(
+function isAclOnlyCriterion(
   name: string,
   aclCriteria: Set<string>,
   fetchNames: Set<string>,
@@ -67,6 +68,7 @@ export function validateAclConditions(lineText: string, schema: HaproxySchema): 
   for (const span of extractAclConditionSpans(lineText)) {
     const body = span.text;
     let pos = 0;
+    let leading = true;
     while (pos < body.length) {
       pos = skipSpace(body, pos);
       if (pos >= body.length) {
@@ -87,6 +89,7 @@ export function validateAclConditions(lineText: string, schema: HaproxySchema): 
           ),
         );
         pos = end;
+        leading = false;
         continue;
       }
       const idStart = skipSpace(body, pos);
@@ -101,6 +104,7 @@ export function validateAclConditions(lineText: string, schema: HaproxySchema): 
         const end = findExprEnd(body, after);
         if (aclOnly) {
           pos = end;
+          leading = false;
           continue;
         }
         const slice = body.slice(pos, end);
@@ -116,7 +120,21 @@ export function validateAclConditions(lineText: string, schema: HaproxySchema): 
           ),
         );
         pos = end;
+        leading = false;
         continue;
+      }
+      const knownFetch =
+        fetchNames.has(id.name.toLowerCase()) ||
+        Boolean(fetches[id.name] || fetches[id.name.toLowerCase()]);
+      if (leading && !aclOnly && !knownFetch && !id.name.startsWith("wurfl-")) {
+        issues.push(
+          sampleIssue(
+            span.start + idStart,
+            span.start + id.end,
+            `unknown fetch method '${id.name}'`,
+            "sample-unknown-fetch",
+          ),
+        );
       }
       const tail = skipSpace(body, id.end);
       if (tail >= body.length && fetchNames.has(id.name)) {
@@ -133,6 +151,7 @@ export function validateAclConditions(lineText: string, schema: HaproxySchema): 
         );
       }
       pos = id.end;
+      leading = false;
     }
   }
   return issues;

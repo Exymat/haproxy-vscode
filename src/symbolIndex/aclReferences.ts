@@ -1,11 +1,8 @@
 /** Collects ACL name references from condition expressions on parsed lines. */
-import { isAclOnlyCriterion } from "../diagnostics/aclCondition";
 import { ParsedLine } from "../parser";
 import { HaproxySchema } from "../schema/types";
 
 import { SymbolSite } from "./types";
-
-const SAMPLE_FETCH_REF = /^([a-z_][\w.-]*)\(([^)]*)\)$/i;
 
 function aclConditionIntroducer(
   schema: HaproxySchema,
@@ -48,23 +45,18 @@ function aclReferenceContextAfterPrev(
   schema: HaproxySchema,
   prev: string | undefined,
   aclOperators: Set<string>,
-  allowChainedReferences: boolean,
 ): boolean {
   if (!prev) {
     return false;
   }
   if (
     aclConditionIntroducer(schema, prev, aclOperators) ||
-    prev === "{" ||
     prev === "}" ||
     prev === "!" ||
     prev === "(" ||
     prev === ")"
   ) {
     return true;
-  }
-  if (!allowChainedReferences) {
-    return false;
   }
   return isPlainAclNameToken(prev);
 }
@@ -84,8 +76,8 @@ export function aclReferenceExpectedAt(
   line: ParsedLine,
   tokenIndex: number,
   aclOperators: Set<string>,
-  fetchNames: Set<string>,
-  aclCriteria: Set<string>,
+  _fetchNames: Set<string>,
+  _aclCriteria: Set<string>,
 ): boolean {
   const tokens = line.tokens;
   const conditionStart = aclConditionStartIndex(tokens);
@@ -93,9 +85,13 @@ export function aclReferenceExpectedAt(
     return false;
   }
 
+  const braceDepth = braceDepthAt(tokens, tokenIndex, conditionStart);
+  if (braceDepth > 0) {
+    return false;
+  }
+
   const token = tokens[tokenIndex];
   const prev = tokens[tokenIndex - 1]?.text;
-  const allowChainedReferences = braceDepthAt(tokens, tokenIndex, conditionStart) === 0;
 
   if (token) {
     if (
@@ -106,26 +102,13 @@ export function aclReferenceExpectedAt(
     ) {
       return false;
     }
-    if (prev === "{" && fetchNames.has(token.text.toLowerCase())) {
-      return false;
-    }
-    const fetchCall = SAMPLE_FETCH_REF.exec(token.text);
-    if (prev === "{" && fetchCall && fetchNames.has(fetchCall[1].toLowerCase())) {
-      return false;
-    }
-    if (
-      prev === "{" &&
-      isAclOnlyCriterion(token.text, aclCriteria, fetchNames, schema.sample_fetches ?? {})
-    ) {
-      return false;
-    }
-    if (!aclReferenceContextAfterPrev(schema, prev, aclOperators, allowChainedReferences)) {
+    if (!aclReferenceContextAfterPrev(schema, prev, aclOperators)) {
       return false;
     }
     return isPlainAclNameToken(token.text);
   }
 
-  if (!aclReferenceContextAfterPrev(schema, prev, aclOperators, allowChainedReferences)) {
+  if (!aclReferenceContextAfterPrev(schema, prev, aclOperators)) {
     return false;
   }
 
@@ -137,8 +120,8 @@ export function aclReferenceAt(
   line: ParsedLine,
   tokenIndex: number,
   aclOperators: Set<string>,
-  fetchNames: Set<string>,
-  aclCriteria: Set<string>,
+  _fetchNames: Set<string>,
+  _aclCriteria: Set<string>,
 ): { name: string; tokenIndex: number; start: number; end: number } | null {
   const tokens = line.tokens;
   const token = tokens[tokenIndex];
@@ -148,6 +131,10 @@ export function aclReferenceAt(
 
   const conditionStart = aclConditionStartIndex(tokens);
   if (conditionStart === null || tokenIndex < conditionStart) {
+    return null;
+  }
+
+  if (braceDepthAt(tokens, tokenIndex, conditionStart) > 0) {
     return null;
   }
 
@@ -161,25 +148,8 @@ export function aclReferenceAt(
   }
 
   const prev = tokens[tokenIndex - 1]?.text;
-  const allowChainedReferences = braceDepthAt(tokens, tokenIndex, conditionStart) === 0;
 
-  if (prev === "{" && fetchNames.has(token.text.toLowerCase())) {
-    return null;
-  }
-
-  const fetchCall = SAMPLE_FETCH_REF.exec(token.text);
-  if (prev === "{" && fetchCall && fetchNames.has(fetchCall[1].toLowerCase())) {
-    return null;
-  }
-
-  if (
-    prev === "{" &&
-    isAclOnlyCriterion(token.text, aclCriteria, fetchNames, schema.sample_fetches ?? {})
-  ) {
-    return null;
-  }
-
-  if (!aclReferenceContextAfterPrev(schema, prev, aclOperators, allowChainedReferences)) {
+  if (!aclReferenceContextAfterPrev(schema, prev, aclOperators)) {
     return null;
   }
 

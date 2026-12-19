@@ -233,6 +233,36 @@ describe("extension providers", () => {
     expect(commands.executeCommand).toHaveBeenCalledWith("editor.action.peekDefinition");
   });
 
+  it("registers a quick fix for duplicate server names", async () => {
+    const doc = haproxyDocument(
+      "backend web\n    server s1 127.0.0.1:80\n    server s1 127.0.0.1:81",
+    );
+    mockTextDocuments.push(doc);
+
+    activate(mockExtensionContext() as never);
+    await vi.runAllTimersAsync();
+
+    const codeActions = capturedProviders.codeActions as {
+      provideCodeActions: (
+        doc: unknown,
+        range: unknown,
+        context: { diagnostics: Diagnostic[] },
+      ) => Promise<unknown[]>;
+    };
+    const diagnostic = new Diagnostic(
+      new Range(2, 11, 2, 13),
+      "Another server named 's1' was already defined at line 2. Please use distinct names.",
+      DiagnosticSeverity.Error,
+    );
+    diagnostic.source = "haproxy";
+    diagnostic.code = "duplicate-server";
+
+    const actions = (await codeActions.provideCodeActions(doc, undefined, {
+      diagnostics: [diagnostic],
+    })) as Array<{ title: string }>;
+    expect(actions.some((action) => action.title === "Rename server 's1' to 's2'")).toBe(true);
+  });
+
   it("registers a quick fix for inline diagnostic suppression", async () => {
     const doc = haproxyDocument("frontend web\n    http-request module-action if TRUE");
     mockTextDocuments.push(doc);

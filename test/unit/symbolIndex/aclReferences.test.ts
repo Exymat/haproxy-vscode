@@ -41,10 +41,20 @@ describe("symbolIndex acl references", () => {
     ).toBe(false);
   });
 
-  it("tracks acl references inside inline brace blocks", () => {
+  it("does not treat anonymous brace expressions as named acl references", () => {
     const parsed = parseDocument(
       doc(
         "frontend web\n    acl blocked path_beg /admin\n    http-request deny if { blocked -m found }",
+      ),
+    );
+    const index = buildSymbolIndex(parsed, schema);
+    expect(findReferences(index, "acl", "blocked", "frontend:web")).toHaveLength(0);
+  });
+
+  it("tracks acl references from the acl() sample fetch", () => {
+    const parsed = parseDocument(
+      doc(
+        "frontend web\n    acl blocked path_beg /admin\n    http-request deny if { acl(blocked) }",
       ),
     );
     const index = buildSymbolIndex(parsed, schema);
@@ -173,13 +183,11 @@ describe("symbolIndex acl references", () => {
     ).toBeNull();
 
     const inBrace = parseDocument(
-      doc(
-        "frontend web\n    acl blocked path_beg /x\n    http-request deny if { blocked -m found }",
-      ),
+      doc("frontend web\n    acl blocked path_beg /x\n    http-request deny if { acl(blocked) }"),
     )[2];
-    const foundIdx = inBrace.tokens.findIndex((token) => token.text === "found");
+    const aclFetchIdx = inBrace.tokens.findIndex((token) => token.text === "acl(blocked)");
     expect(
-      aclReferenceAt(schema, inBrace, foundIdx, aclOperators, fetchNames, aclCriteria),
+      aclReferenceAt(schema, inBrace, aclFetchIdx, aclOperators, fetchNames, aclCriteria),
     ).toBeNull();
 
     const afterBrace = parseDocument(
@@ -218,7 +226,7 @@ describe("symbolIndex acl references", () => {
       ),
     ).toBe(false);
     expect(
-      aclReferenceExpectedAt(schema, inBrace, foundIdx, aclOperators, fetchNames, aclCriteria),
+      aclReferenceExpectedAt(schema, inBrace, aclFetchIdx, aclOperators, fetchNames, aclCriteria),
     ).toBe(false);
     expect(
       aclReferenceExpectedAt(
@@ -275,6 +283,31 @@ describe("symbolIndex acl references", () => {
         schema,
         parseDocument(doc("frontend web\n    http-request deny if { a1 "))[1],
         6,
+        aclOperators,
+        fetchNames,
+        aclCriteria,
+      ),
+    ).toBe(false);
+
+    const afterNumber = parseDocument(doc("frontend web\n    http-request deny if 80 acl1"))[1];
+    const aclAfterNumber = afterNumber.tokens.findIndex((token) => token.text === "acl1");
+    expect(
+      aclReferenceExpectedAt(
+        schema,
+        afterNumber,
+        aclAfterNumber,
+        aclOperators,
+        fetchNames,
+        aclCriteria,
+      ),
+    ).toBe(false);
+
+    const trailingNumber = parseDocument(doc("frontend web\n    http-request deny if 80"))[1];
+    expect(
+      aclReferenceExpectedAt(
+        schema,
+        trailingNumber,
+        trailingNumber.tokens.length,
         aclOperators,
         fetchNames,
         aclCriteria,

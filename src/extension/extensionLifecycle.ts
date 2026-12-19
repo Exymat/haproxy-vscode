@@ -39,6 +39,7 @@ interface ExtensionLifecycleOptions {
   diagnostics: ExtensionDiagnosticsService;
   bundle: ExtensionBundleService;
   workspaceSymbols: ExtensionWorkspaceSymbolService;
+  notifySemanticTokensChanged?: () => void;
 }
 
 export function registerExtensionLifecycle(options: ExtensionLifecycleOptions): void {
@@ -122,6 +123,7 @@ export function registerExtensionLifecycle(options: ExtensionLifecycleOptions): 
       }
       scheduler.schedule(event.document);
       if (isHaproxyLanguageId(event.document.languageId)) {
+        options.notifySemanticTokensChanged?.();
         void workspaceSymbols.schedule("incremental", event.document);
         return;
       }

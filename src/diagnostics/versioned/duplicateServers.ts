@@ -10,7 +10,7 @@ import type { DocumentVersionedRule } from "./types";
 
 export const DUPLICATE_SERVER_CODE = "duplicate-server";
 
-interface ServerSite {
+export interface ServerSite {
   name: string;
   line: number;
   start: number;
@@ -28,7 +28,7 @@ function serverHasExplicitId(line: ParsedLine): boolean {
   return false;
 }
 
-function collectServers(parsed: ParsedLine[]): ServerSite[] {
+export function collectServers(parsed: ParsedLine[]): ServerSite[] {
   const servers: ServerSite[] = [];
   let sectionKey: string | null = null;
 

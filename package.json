@@ -44,17 +44,6 @@
     "url": "https://github.com/Exymat"
   },
   "activationEvents": [
-    "onLanguage:haproxy",
-    "onLanguage:haproxy-2.6",
-    "onLanguage:haproxy-2.8",
-    "onLanguage:haproxy-3.0",
-    "onLanguage:haproxy-3.2",
-    "onLanguage:haproxy-3.4",
-    "onLanguage:haproxy-2.6r1",
-    "onLanguage:haproxy-2.8r1",
-    "onLanguage:haproxy-3.0r1",
-    "onLanguage:haproxy-3.2r1",
-    "onLanguage:haproxy-3.4r1",
     "onLanguage:plaintext",
     "onStartupFinished"
   ],

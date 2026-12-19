@@ -49,6 +49,13 @@ export function fetchReferenceRules(schema: HaproxySchema): Record<string, Fetch
       };
     }
   }
+  if (!result.acl) {
+    result.acl = {
+      reference_kind: "acl",
+      argument_index: 0,
+      scope: "section",
+    };
+  }
   fetchReferenceRulesCache.set(schema, result);
   return result;
 }

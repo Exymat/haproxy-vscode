@@ -176,6 +176,19 @@ function singleDirtyLineNo(parseEntry: ParsedDocumentEntry): number | null {
   return parseEntry.reuse.prefixLines;
 }
 
+/**
+ * The first index build skips fingerprint strings. An empty string then means
+ * both "this line has no symbols" and "fingerprints were not computed". A line
+ * that already has sites cannot have an uncomputed fingerprint treated as unchanged.
+ */
+function lineFingerprintIsKnown(cached: DocumentSessionSymbols, lineNo: number): boolean {
+  const fingerprint = cached.lineFingerprints[lineNo] ?? "";
+  if (fingerprint !== "") {
+    return true;
+  }
+  return (cached.index?.sitesByLine[lineNo]?.length ?? 0) === 0;
+}
+
 function canReuseSymbolIndex(
   cached: DocumentSessionSymbols,
   parseEntry: ParsedDocumentEntry,
@@ -187,6 +200,9 @@ function canReuseSymbolIndex(
     return false;
   }
   if (parseEntry.parsed.length !== cached.lineFingerprints.length) {
+    return false;
+  }
+  if (!lineFingerprintIsKnown(cached, dirtyLineNo)) {
     return false;
   }
   const line = parseEntry.parsed[dirtyLineNo];

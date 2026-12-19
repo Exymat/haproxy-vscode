@@ -31,6 +31,19 @@ describe("expressionDiagnostics", () => {
     expect(diags.some((d) => formatDiagnosticCode(d.code).includes("sample"))).toBe(true);
   });
 
+  it("reports unknown bare fetches in anonymous ACL conditions", () => {
+    const content = "frontend web\n    http-request silent-drop if { req.url -i /health }";
+    const doc = createDocument(content);
+    const line = parseDocument(doc)[1];
+    const diags = expressionDiagnostics(line, doc.lineAt(1).text, schema);
+    expect(diags).toEqual([
+      expect.objectContaining({
+        code: "sample-unknown-fetch",
+        message: "unknown fetch method 'req.url'",
+      }),
+    ]);
+  });
+
   it("keeps unknown fetches as errors without lua-load", () => {
     const content = ["frontend web", "    http-request set-header X-A %[custom_lua_fetch()]"].join(
       "\n",

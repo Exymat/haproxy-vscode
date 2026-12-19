@@ -2,6 +2,12 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.24.1
+
+- **Anonymous ACL conditions** — names inside `{ ... }` are sample fetches or ACL criteria, not named ACL references. `{ req.url -i /health }` no longer warns that ACL `req.url` is undefined, and unknown inline fetches are reported as `unknown fetch method`. Named ACLs still resolve in `if` / `unless` conditions and in `{ acl(name) }`.
+- **Duplicate server quick fix** — a `duplicate-server` diagnostic can keep the first name and rename a later copy to the next unused name in that section (`s1` to `s2`, `web` to `web_2`). When three or more copies share the name, another fix renames every later copy. An identical later line can be deleted. `use-server` stays on the original name.
+- **Commented symbol colors** — commenting a line drops that line's symbol highlighting immediately. `my-backend` on `# use_backend my-backend` no longer keeps the backend color after the rest of the line is a comment.
+
 ## 0.24.0
 
 - **Shared section names** — a named `defaults` that shares a name with a `frontend`, `backend`, or `listen` warns on HAProxy 3.2 (`proxy-name-collision`) and is an error on 3.4. A `log-forward` that shares a name with a `frontend`, `backend`, or `listen` is an error on every supported version. A `log-forward` that shares a name with a named `defaults` warns from 3.2. Frontend and backend clashes stay as in 0.23.3.
