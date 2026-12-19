@@ -202,6 +202,26 @@ export const SymbolKind = {
   Method: 6,
 };
 
+export class EventEmitter<T = void> {
+  private listeners: Array<(event: T) => void> = [];
+  readonly event = (listener: (event: T) => void) => {
+    this.listeners.push(listener);
+    return {
+      dispose: () => {
+        this.listeners = this.listeners.filter((entry) => entry !== listener);
+      },
+    };
+  };
+  fire(event: T): void {
+    for (const listener of this.listeners) {
+      listener(event);
+    }
+  }
+  dispose(): void {
+    this.listeners = [];
+  }
+}
+
 export class SemanticTokensLegend {
   constructor(
     public tokenTypes: string[],

@@ -178,6 +178,16 @@ describe("expectedReference", () => {
     });
   });
 
+  it("detects ACL references inside the acl() sample fetch", () => {
+    const line = "    http-request deny if { acl(blocked) }";
+    const doc = createDocument(`frontend web\n    acl blocked path_beg /admin\n${line}`);
+    const col = line.indexOf("blocked") + 2;
+    expect(resolveExpectedSymbolReferenceAtCompletion(doc, pos(2, col), schema)).toEqual({
+      kind: "acl",
+      scopeKey: "frontend:web",
+    });
+  });
+
   it("ignores sample-fetch tokens without configured reference rules", () => {
     const doc = createDocument("frontend web\n    acl X unknown_fetch(users)");
     const col = "    acl X unknown_fetch(users)".indexOf("users");

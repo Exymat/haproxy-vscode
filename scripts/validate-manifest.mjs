@@ -188,8 +188,11 @@ if (isMainModule) {
     if (!grammarLanguages.has(language.id)) {
       fail(`language id has no grammar: ${language.id}`);
     }
-    if (!activationEvents.has(`onLanguage:${language.id}`)) {
-      fail(`language id has no activation event: ${language.id}`);
+    // VS Code 1.74+ infers onLanguage:<id> from contributes.languages.
+    if (activationEvents.has(`onLanguage:${language.id}`)) {
+      fail(
+        `redundant activation event onLanguage:${language.id}; VS Code generates this from contributes.languages`,
+      );
     }
     if (language.configuration) {
       requireFile(language.configuration);

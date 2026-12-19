@@ -30,7 +30,7 @@ describe("missingReferenceDiagnostics", () => {
       "frontend web",
       "    http-request deny if missing",
       "    http-request deny unless !blocked",
-      "    http-request deny if { inline_missing -m found }",
+      "    http-request deny if { acl(inline_missing) }",
       "    http-request deny if first_missing || second_missing",
     ].join("\n");
     const diags = missingRefs(content);
@@ -78,6 +78,16 @@ describe("missingReferenceDiagnostics", () => {
     );
     const authDiag = diags.find((d) => d.message.includes("stats-auth"));
     expect(authDiag?.range.start.character).toBe("    acl AUTH http_auth(".length);
+  });
+
+  it("does not treat anonymous brace expressions as missing ACL references", () => {
+    const content = [
+      "frontend web",
+      "    http-request silent-drop if { req.url -i /health }",
+      "    http-request silent-drop if { url -i /health }",
+      "    http-request deny if { blocked -m found }",
+    ].join("\n");
+    expect(missingRefs(content)).toEqual([]);
   });
 
   it("does not treat inline sample fetches or dynamic backends as missing references", () => {

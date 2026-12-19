@@ -60,6 +60,25 @@ describe("validateAclConditions", () => {
     expect(issues).toEqual([]);
   });
 
+  it("reports unknown bare fetches inside anonymous ACL braces", () => {
+    const issues = validateAclConditions(
+      "http-request silent-drop if { req.url -i /health }",
+      schema,
+    );
+    expect(issues).toEqual([
+      expect.objectContaining({
+        code: "sample-unknown-fetch",
+        message: "unknown fetch method 'req.url'",
+      }),
+    ]);
+  });
+
+  it("accepts the url fetch in anonymous ACL braces", () => {
+    expect(validateAclConditions("http-request silent-drop if { url -i /health }", schema)).toEqual(
+      [],
+    );
+  });
+
   it("validates truncated bare fetches that require arguments", () => {
     const customSchema = structuredClone(schema);
     customSchema.sample_fetches = {

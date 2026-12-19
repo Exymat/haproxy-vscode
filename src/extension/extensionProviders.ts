@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 
 import { provideCompletionItems } from "../completion";
 import { provideDiagnosticSuppressionCodeActions } from "../diagnostics/diagnosticCodeActions";
+import { provideDuplicateServerCodeActions } from "../diagnostics/duplicateServerCodeAction";
 import { provideMissingBackendStubCodeActions } from "../diagnostics/missingBackendCodeAction";
 import { provideProxyNameCollisionCodeActions } from "../diagnostics/proxyNameCollisionCodeAction";
 import { provideDocumentHighlights } from "../navigation/documentHighlights";
@@ -24,6 +25,7 @@ import { provideSignatureHelp } from "../signatureHelp";
 interface ExtensionProviderOptions {
   getSettings: () => HaproxyExtensionSettings;
   safeEnsureBundle: (uri?: vscode.Uri) => Promise<ExtensionBundle | undefined>;
+  onDidChangeSemanticTokens?: vscode.Event<void>;
 }
 
 export function registerExtensionProviders(
@@ -93,6 +95,7 @@ export function registerExtensionProviders(
             : [];
           return [
             ...collision,
+            ...provideDuplicateServerCodeActions(document, context),
             ...provideMissingBackendStubCodeActions(document, context),
             ...provideDiagnosticSuppressionCodeActions(document, context),
           ];
@@ -220,6 +223,7 @@ export function registerExtensionProviders(
     vscode.languages.registerDocumentSemanticTokensProvider(
       selector,
       {
+        onDidChangeSemanticTokens: options.onDidChangeSemanticTokens,
         async provideDocumentSemanticTokens(document) {
           const b = await options.safeEnsureBundle(document.uri);
           if (!b) {

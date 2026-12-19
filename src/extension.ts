@@ -63,6 +63,9 @@ export function activate(context: vscode.ExtensionContext): void {
 
   workspaceSymbols.configureWatchers();
 
+  const semanticTokensChanged = new vscode.EventEmitter<void>();
+  context.subscriptions.push(semanticTokensChanged);
+
   registerExtensionLifecycle({
     context,
     extensionVersion,
@@ -71,11 +74,13 @@ export function activate(context: vscode.ExtensionContext): void {
     bundle,
     diagnostics,
     workspaceSymbols,
+    notifySemanticTokensChanged: () => semanticTokensChanged.fire(),
   });
 
   registerExtensionProviders(context, {
     getSettings,
     safeEnsureBundle: bundle.safeEnsureBundle,
+    onDidChangeSemanticTokens: semanticTokensChanged.event,
   });
 }
 

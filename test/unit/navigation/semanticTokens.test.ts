@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { provideSemanticTokens } from "../../../src/navigation/semanticTokens";
+import { getSymbolIndex } from "../../../src/symbolIndex";
 import * as symbolIndexModule from "../../../src/symbolIndex";
-import { createDocument } from "../../helpers/document";
+import { createDocument, updateDocument } from "../../helpers/document";
 import { loadSchema } from "../../helpers/schema";
 
 const schema = loadSchema("3.4");
@@ -157,4 +158,17 @@ it("highlights parsed variable declarations and reads", () => {
   for (let i = 0; i < data.length; i += 5) if (data[i + 3] === 3) variables.push(data[i + 4]);
   expect(variables).toContain(1);
   expect(variables).toContain(0);
+});
+
+it("drops a backend reference from the symbol index after the line is commented", () => {
+  const before = ["frontend web", "    use_backend my-backend", "backend my-backend"].join("\n");
+  const doc = createDocument(before);
+  expect(
+    getSymbolIndex(doc, schema, 4000)?.references.some((site) => site.name === "my-backend"),
+  ).toBe(true);
+  updateDocument(doc, before.replace("    use_backend my-backend", "    #use_backend my-backend"));
+  const refs =
+    getSymbolIndex(doc, schema, 4000)?.references.filter((site) => site.kind === "proxy-section") ??
+    [];
+  expect(refs).toEqual([]);
 });

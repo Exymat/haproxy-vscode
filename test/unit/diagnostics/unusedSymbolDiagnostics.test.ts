@@ -97,9 +97,9 @@ backend ${name}
     expect(diags.filter((d) => d.code === "unused-acl")).toHaveLength(0);
   });
 
-  it("suppresses unused ACL when referenced in inline blocks", () => {
+  it("suppresses unused ACL when referenced through the acl() fetch", () => {
     const diags = unusedDiags(
-      "frontend web\n    acl blocked path_beg /admin\n    http-request deny if { blocked -m found }",
+      "frontend web\n    acl blocked path_beg /admin\n    http-request deny if { acl(blocked) }",
     );
     expect(diags.filter((d) => d.code === "unused-acl")).toHaveLength(0);
   });

@@ -63,7 +63,7 @@ const resolversNavigationContent = [
 const inlineAclNavigationContent = [
   "frontend web",
   "    acl is_api path_beg /api",
-  "    http-request deny if { is_api }",
+  "    http-request deny if { acl(is_api) }",
 ].join("\n");
 
 const peersNavigationContent = [
@@ -122,7 +122,7 @@ describe("navigation", () => {
     await bench("definition: inline ACL reference", () => {
       const doc = createDocument(inlineAclNavigationContent);
       const line = 2;
-      const character = "    http-request deny if { is_api }".indexOf("is_api");
+      const character = "    http-request deny if { acl(is_api) }".indexOf("is_api");
       provideDefinition(doc, { line, character } as never, bundle.schema, BENCH_LARGE_MAX_LINES);
     }).run();
   });
