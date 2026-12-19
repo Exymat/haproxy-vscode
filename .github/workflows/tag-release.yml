@@ -1,0 +1,80 @@
+name: Tag release
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "package.json"
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Detect package version change
+        id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Manual run for $version"
+            exit 0
+          fi
+
+          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          previous="$(git show "${BEFORE_SHA}:package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")"
+          if [ "$version" = "$previous" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "package.json changed, but version is still $version"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Version changed from $previous to $version"
+          fi
+
+      - name: Create tag when package version changes
+        run: node scripts/tag-release.mjs --push
+
+      - name: Install dependencies
+        if: steps.version.outputs.changed == 'true'
+        run: npm ci
+
+      - name: Package extension
+        if: steps.version.outputs.changed == 'true'
+        run: npx @vscode/vsce package --no-dependencies --out "haproxy-config-${{ steps.version.outputs.version }}.vsix"
+
+      - name: Publish to Visual Studio Marketplace
+        if: steps.version.outputs.changed == 'true'
+        run: npx @vscode/vsce publish --oidc --packagePath "haproxy-config-${{ steps.version.outputs.version }}.vsix" --skip-duplicate
+
+      - name: Publish to Open VSX
+        if: steps.version.outputs.changed == 'true'
+        run: npx ovsx publish "haproxy-config-${{ steps.version.outputs.version }}.vsix" --trusted-publishing --skip-duplicate
