@@ -67,9 +67,7 @@ function findVersionCommit(version) {
 function main() {
   const version = versionAt("HEAD");
   if (!version || !VERSION_PATTERN.test(version)) {
-    throw new Error(
-      `package.json version must look like 0.24.0, got ${JSON.stringify(version)}`,
-    );
+    throw new Error(`package.json version must look like 0.24.0, got ${JSON.stringify(version)}`);
   }
 
   const versionCommit = findVersionCommit(version);
