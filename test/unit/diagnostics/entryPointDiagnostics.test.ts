@@ -56,6 +56,13 @@ describe("entryPointDiagnostics", () => {
     expect(entryPointWithoutBindDiagnostics(document, parsed, entryCtx)).toEqual([]);
   });
 
+  it("does not count a bind token used as the value of an unrelated directive", () => {
+    const document = createDocument("frontend web\n    http-request set-header X-Header bind");
+    expect(entryPointWithoutBindDiagnostics(document, parseDocument(document), entryCtx)).toEqual([
+      expect.objectContaining({ code: "no-bind-entry-point" }),
+    ]);
+  });
+
   it("inherits bind from previous unnamed defaults", () => {
     const document = createDocument("defaults\n    bind :80\nfrontend web\n    mode http");
     const parsed = parseDocument(document);

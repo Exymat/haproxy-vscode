@@ -100,9 +100,15 @@ describe("documentContext", () => {
     const fetchCol = fetchLine.split("\n")[1].length;
     expect(ctx(fetchLine, 1, fetchCol)?.kind).toBe("expression-fetch");
 
-    const convLine = "frontend web\n    http-request set-header X %[path(0):lower";
+    const convLine = "frontend web\n    http-request set-header X %[req.hdr(host),lower";
     const convCol = convLine.split("\n")[1].length;
     expect(ctx(convLine, 1, convCol)?.kind).toBe("expression-converter");
+    const fetchArguments = "frontend web\n    http-request set-header X %[req.hdr(host,1";
+    expect(ctx(fetchArguments, 1, fetchArguments.split("\n")[1].length)?.kind).not.toBe(
+      "expression-fetch",
+    );
+    const closed = "frontend web\n    http-request set-header X %[req.hdr(host)] ";
+    expect(ctx(closed, 1, closed.split("\n")[1].length)?.kind).toBe("http-request");
   });
 
   it("classifies statement rule kinds", () => {
@@ -181,8 +187,8 @@ describe("documentContext", () => {
   it("resolves token index before first token content", () => {
     const lineText = "    mode http";
     const hit = ctx(`defaults\n${lineText}`, 1, 2);
-    expect(hit?.tokenIndex).toBe(1);
-    expect(hit?.token?.text).toBe("http");
+    expect(hit?.tokenIndex).toBe(0);
+    expect(hit?.token).toBeNull();
   });
 
   it("ignores multi-word statement rule prefixes", () => {
@@ -301,8 +307,8 @@ describe("documentContext", () => {
     expect(first.size).toBeGreaterThan(0);
   });
 
-  it("returns directive kind for comment lines", () => {
-    expect(ctx("defaults\n    # comment", 1, 6)?.kind).toBe("directive");
+  it("returns no context inside comments", () => {
+    expect(ctx("defaults\n    # comment", 1, 6)).toBeNull();
   });
 
   it("keywordsForSection and sectionKeywordNames filter by section", () => {

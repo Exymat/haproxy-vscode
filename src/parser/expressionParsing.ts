@@ -286,23 +286,38 @@ export function sampleMaxArgs(spec: SampleFunction): number {
   return spec.args.length;
 }
 
+function consumeQuotedChar(
+  text: string,
+  index: number,
+  squote: boolean,
+  dquote: boolean,
+): { index: number; squote: boolean; dquote: boolean; quoted: boolean } {
+  const ch = text[index];
+  if (dquote && ch === "\\" && index + 1 < text.length) {
+    return { index: index + 1, squote, dquote, quoted: true };
+  }
+  if (ch === '"' && !squote) {
+    return { index, squote, dquote: !dquote, quoted: true };
+  }
+  if (ch === "'" && !dquote) {
+    return { index, squote: !squote, dquote, quoted: true };
+  }
+  return { index, squote, dquote, quoted: squote || dquote };
+}
+
 export function findExprEnd(text: string, openParen: number): number {
   let depth = 0;
   let squote = false;
   let dquote = false;
   for (let i = openParen; i < text.length; i++) {
+    const next = consumeQuotedChar(text, i, squote, dquote);
+    i = next.index;
+    squote = next.squote;
+    dquote = next.dquote;
+    if (next.quoted) {
+      continue;
+    }
     const ch = text[i];
-    if (ch === '"' && !squote) {
-      dquote = !dquote;
-      continue;
-    }
-    if (ch === "'" && !dquote) {
-      squote = !squote;
-      continue;
-    }
-    if (squote || dquote) {
-      continue;
-    }
     if (ch === "(") {
       depth++;
     } else if (ch === ")") {
@@ -320,15 +335,10 @@ export function isInsideQuotedString(text: string, pos: number): boolean {
   let squote = false;
   let dquote = false;
   for (let i = 0; i < pos; i += 1) {
-    const ch = text[i];
-    if (ch === '"' && !squote) {
-      dquote = !dquote;
-      continue;
-    }
-    if (ch === "'" && !dquote) {
-      squote = !squote;
-      continue;
-    }
+    const next = consumeQuotedChar(text, i, squote, dquote);
+    i = next.index;
+    squote = next.squote;
+    dquote = next.dquote;
   }
   return squote || dquote;
 }
@@ -343,18 +353,14 @@ function findClosingPair(
   let squote = false;
   let dquote = false;
   for (let i = open; i < lineText.length; i++) {
+    const next = consumeQuotedChar(lineText, i, squote, dquote);
+    i = next.index;
+    squote = next.squote;
+    dquote = next.dquote;
+    if (next.quoted) {
+      continue;
+    }
     const ch = lineText[i];
-    if (ch === '"' && !squote) {
-      dquote = !dquote;
-      continue;
-    }
-    if (ch === "'" && !dquote) {
-      squote = !squote;
-      continue;
-    }
-    if (squote || dquote) {
-      continue;
-    }
     if (ch === openChar) {
       depth++;
     } else if (ch === closeChar) {

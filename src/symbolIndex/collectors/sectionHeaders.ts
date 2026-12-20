@@ -19,7 +19,7 @@ export function collectSectionHeaderSites(
   scopedSymbolKinds: Set<SymbolKind>,
 ): void {
   const header = parseSectionHeader(line, schema);
-  if (!header || line.tokens.length < 2) {
+  if (!header) {
     return;
   }
 
@@ -28,23 +28,25 @@ export function collectSectionHeaderSites(
     return;
   }
 
-  const nameToken = line.tokens[1];
-  const defSite: SymbolSite = {
-    kind: defKind,
-    name: nameToken.text,
-    line: line.line,
-    start: nameToken.start,
-    end: nameToken.end,
-    scopeKey: null,
-    role: "definition",
-  };
-  const proxyCapabilities = proxyCapabilitiesForSectionType(header.sectionType);
-  if (proxyCapabilities) {
-    defSite.proxyCapabilities = proxyCapabilities;
+  if (header.name !== null && line.tokens[1]) {
+    const nameToken = line.tokens[1];
+    const defSite: SymbolSite = {
+      kind: defKind,
+      name: header.name,
+      line: line.line,
+      start: nameToken.start,
+      end: nameToken.end,
+      scopeKey: null,
+      role: "definition",
+    };
+    const proxyCapabilities = proxyCapabilitiesForSectionType(header.sectionType);
+    if (proxyCapabilities) {
+      defSite.proxyCapabilities = proxyCapabilities;
+    }
+    addSite(scopedSymbolKinds, definitions, references, defSite);
   }
-  addSite(scopedSymbolKinds, definitions, references, defSite);
 
-  if (header.fromIndex >= 0 && header.profileName) {
+  if (header.fromIndex >= 0 && header.profileName && line.tokens[header.fromIndex + 1]) {
     const refToken = line.tokens[header.fromIndex + 1];
     addSite(scopedSymbolKinds, definitions, references, {
       kind: "defaults-profile",

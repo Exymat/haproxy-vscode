@@ -3,7 +3,10 @@ import { HaproxySchema, SampleFunction } from "../schema/types";
 import { validationRecord } from "../schema/validation";
 import { sampleExpressionNameSets } from "../schema/tokens";
 import { canCast, resolveOutType, SampleDiagnostic, sampleIssue } from "../parser/expressionTypes";
+import { commentStartIndex } from "../parser";
 import {
+  findClosingSquareBracket,
+  isInsideQuotedString,
   parseArgList,
   readIdentifier,
   sampleMaxArgs,
@@ -21,19 +24,25 @@ export interface ExpressionSpan {
 
 export function extractExpressionSpans(lineText: string): ExpressionSpan[] {
   const spans: ExpressionSpan[] = [];
+  const comment = commentStartIndex(lineText);
+  const source = comment < 0 ? lineText : lineText.slice(0, comment);
   let idx = 0;
-  while (idx < lineText.length) {
-    const pct = lineText.indexOf("%[", idx);
+  while (idx < source.length) {
+    const pct = source.indexOf("%[", idx);
     if (pct < 0) {
       break;
     }
+    if (isInsideQuotedString(source, pct)) {
+      idx = pct + 2;
+      continue;
+    }
     const start = pct + 2;
-    const end = lineText.indexOf("]", start);
+    const end = findClosingSquareBracket(source, pct + 1);
     if (end < 0) {
-      spans.push({ text: lineText.slice(start), start });
+      spans.push({ text: source.slice(start), start });
       break;
     }
-    spans.push({ text: lineText.slice(start, end), start });
+    spans.push({ text: source.slice(start, end), start });
     idx = end + 1;
   }
 

@@ -10,6 +10,7 @@ import {
   setMockConfigForUri,
   setMockWorkspaceFile,
   setMockWorkspaceFolders,
+  triggerMockCloseTextDocument,
   triggerMockConfigurationChange,
   triggerMockFolderConfigurationChange,
   triggerMockWorkspaceFoldersChange,
@@ -65,6 +66,27 @@ describe("extension workspace symbol integration", () => {
     deactivate();
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it("replaces discarded buffer symbols with on-disk symbols when a document closes", async () => {
+    setMockConfig("haproxy", "workspaceSymbols.enabled", true);
+    const uri = "file:///repo/backend.cfg";
+    setMockWorkspaceFolders([workspaceFolder("file:///repo")]);
+    setMockWorkspaceFile(uri, "backend saved");
+    const document = createDocument("backend discarded", uri);
+    mockTextDocuments.push(document as never);
+    activate(mockExtensionContext() as never);
+    await waitUntilIndexed(uri);
+    expect(
+      symbolIndex.getWorkspaceSymbolIndex(document)?.definitions.has("proxy-section:discarded"),
+    ).toBe(true);
+
+    mockTextDocuments.length = 0;
+    triggerMockCloseTextDocument(document as never);
+    await pumpRebuildTimers();
+    const index = symbolIndex.getWorkspaceSymbolIndex(document);
+    expect(index?.definitions.has("proxy-section:saved")).toBe(true);
+    expect(index?.definitions.has("proxy-section:discarded")).toBe(false);
   });
 
   it("ignores excluded watcher events", async () => {

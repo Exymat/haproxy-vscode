@@ -6,7 +6,7 @@ import {
   scheduleWorkspaceSymbolIndexRebuild,
 } from "../../../src/symbolIndex";
 import { mockTextDocuments, resetMockVscode, setMockWorkspaceFile } from "../../helpers/vscode";
-import { createDocument } from "../../helpers/document";
+import { createDocument, updateDocument } from "../../helpers/document";
 import { loadSchema } from "../../helpers/schema";
 import { defaultWorkspaceSymbolSettings } from "../workspaceSymbolIndex/helpers";
 
@@ -205,6 +205,32 @@ describe("rename provider", () => {
     ]);
     clearWorkspaceSymbolIndex();
     vi.useRealTimers();
+  });
+
+  it("does not return edits at stale offsets in another open buffer", async () => {
+    vi.useFakeTimers();
+    try {
+      resetRenameTestState();
+      const backend = createDocument("backend api", "file:///backends/api.cfg");
+      const frontend = createDocument(
+        "frontend web\n    use_backend api",
+        "file:///frontends/web.cfg",
+      );
+      for (const document of [backend, frontend]) {
+        setMockWorkspaceFile(document.uri.toString(), document.getText());
+        mockTextDocuments.push(document as never);
+      }
+      scheduleWorkspaceSymbolIndexRebuild(schema, defaultWorkspaceSymbolSettings(), 4000);
+      await vi.runAllTimersAsync();
+      updateDocument(frontend, "frontend web\n    # inserted\n    use_backend api");
+
+      expect(() => provideRenameEdits(backend, pos(0, 8), "renamed", schema, 4000)).toThrow(
+        "Workspace symbols are updating",
+      );
+    } finally {
+      clearWorkspaceSymbolIndex();
+      vi.useRealTimers();
+    }
   });
 
   it("renames an unresolved local reference when its document is workspace-indexed", async () => {

@@ -21,6 +21,12 @@ describe("semanticTokens", () => {
     expect(tokens.data.length).toBeGreaterThan(0);
   });
 
+  it("highlights a backend reference after tab-delimited directives", () => {
+    const doc = createDocument("frontend web\n\tuse_backend\tapi\nbackend api");
+    const tokens = provideSemanticTokens(doc, schema, 4000);
+    expect(Array.from(tokens.data).filter((_, index) => index % 5 === 3)).toContain(0);
+  });
+
   it("skips oversized documents, missing indexes, and non-backend proxy refs", () => {
     const doc = createDocument(
       [

@@ -227,6 +227,9 @@ export function createExtensionWorkspaceSymbolService(
           void schedule("full", undefined, folder.uri);
         }
       }
+      if (currentFolders.size === 0) {
+        void schedule("full");
+      }
       for (const document of openHaproxyDocuments()) {
         const owner = vscode.workspace.getWorkspaceFolder?.(document.uri);
         const ownerKey = owner ? workspaceUriKey(owner.uri) : undefined;

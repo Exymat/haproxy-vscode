@@ -81,9 +81,9 @@ function nextFreeServerName(name: string, taken: ReadonlySet<string>): string {
   if (match) {
     const prefix = match[1] ?? "";
     const digits = match[2] ?? "";
-    let value = Number.parseInt(digits, 10);
+    let value = BigInt(digits);
     for (;;) {
-      value += 1;
+      value += 1n;
       const candidate = `${prefix}${String(value).padStart(digits.length, "0")}`;
       if (!taken.has(candidate)) {
         return candidate;

@@ -39,6 +39,11 @@ describe("completion core", () => {
     expect(await completionLabels("frontend web", 0, "frontend web".indexOf("web"))).toEqual([]);
   });
 
+  it("does not offer configuration completions inside comments", async () => {
+    expect(await completionLabels("defaults\n    # balan", 1)).toEqual([]);
+    expect(await completionLabels("defaults\n    mode http # ", 1)).toEqual([]);
+  });
+
   it("suggests from after named from-capable section headers", async () => {
     expect(await completionLabels("frontend web ", 0)).toEqual(["from"]);
     expect(await completionLabels("backend api ", 0)).toEqual(["from"]);

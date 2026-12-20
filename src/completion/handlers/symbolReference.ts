@@ -141,7 +141,12 @@ export function trySymbolReferenceCompletion(
   cc: CompletionContext,
   maxLines: number,
 ): vscode.CompletionItem[] | null {
-  const expected = resolveExpectedSymbolReferenceAtCompletion(cc.document, cc.position, cc.schema);
+  const expected = resolveExpectedSymbolReferenceAtCompletion(
+    cc.document,
+    cc.position,
+    cc.schema,
+    getSymbolIndex(cc.document, cc.schema, maxLines)?.scopeKeyByLine,
+  );
   if (!expected) {
     return null;
   }
@@ -163,6 +168,14 @@ export function trySymbolReferenceCompletion(
     item.detail = SYMBOL_KIND_DETAIL[expected.kind] ?? expected.kind;
     return item;
   });
+
+  const line = cc.document.lineAt(cc.position.line).text;
+  if (
+    /\bstats\s+scope\s+\S*$/i.test(line.slice(0, cc.position.character)) &&
+    ".".startsWith(cc.partial)
+  ) {
+    items.push(new vscode.CompletionItem(".", vscode.CompletionItemKind.Value));
+  }
 
   if (expected.kind === "variable") {
     for (const scope of RUNTIME_VARIABLE_SCOPES) {

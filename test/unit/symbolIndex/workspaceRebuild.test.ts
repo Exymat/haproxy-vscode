@@ -188,6 +188,30 @@ describe("workspaceRebuild scheduling", () => {
     );
   });
 
+  it("recovers from a schema failure during an incremental rebuild", async () => {
+    const document = createDocument("backend api", "file:///a.cfg");
+    setMockWorkspaceFiles([document]);
+    await seedFolderIndex(document);
+    const listener = vi.fn();
+    setWorkspaceSymbolIndexChangeListener(listener);
+    const settings = delayedSettings();
+    scheduleWorkspaceSymbolIndexRebuild(
+      () => Promise.reject(new Error("schema unavailable")),
+      settings,
+      4000,
+      {
+        scope: "incremental",
+        document,
+      },
+    );
+    await flushRebuildTimers();
+    expect(getWorkspaceSymbolIndex(document)).toBeNull();
+    expect(listener).toHaveBeenCalledOnce();
+
+    await seedFolderIndex(document);
+    expect(getWorkspaceSymbolIndex(document)?.definitions.has("proxy-section:api")).toBe(true);
+  });
+
   it("does not cancel an independent root while it is rebuilding", async () => {
     const a = createDocument("backend a", "file:///folder-a/a.cfg");
     const b = createDocument("backend b", "file:///folder-b/b.cfg");
@@ -390,6 +414,27 @@ describe("workspaceRebuild scheduling", () => {
     expect(resolveSchema).not.toHaveBeenCalled();
     expect(getWorkspaceSymbolIndex(b)).toBeNull();
     expect(isWorkspaceRebuildPending()).toBe(false);
+  });
+
+  it("drops an indexed document that no longer qualifies during an incremental rebuild", async () => {
+    const document = createDocument(
+      "backend api\n    server s1 127.0.0.1:80",
+      "file:///folder-a/a.cfg",
+    );
+    setMockWorkspaceFolders([workspaceFolder("file:///folder-a")]);
+    setMockWorkspaceFiles([document]);
+    await seedFolderIndex(document);
+    expect(getWorkspaceSymbolIndex(document)?.documents.has(document.uri.toString())).toBe(true);
+
+    Object.defineProperty(document, "languageId", { value: "json" });
+    scheduleWorkspaceSymbolIndexRebuild(schema, delayedSettings(), 4000, {
+      scope: "incremental",
+      document,
+    });
+    await flushRebuildTimers();
+    expect(getWorkspaceSymbolIndex(document)?.documents.has(document.uri.toString()) ?? false).toBe(
+      false,
+    );
   });
 
   it("drops queued document edits when their root is removed", async () => {

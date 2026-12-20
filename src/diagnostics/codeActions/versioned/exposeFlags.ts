@@ -4,7 +4,11 @@ import * as vscode from "vscode";
 
 import { haproxyDiagnosticCode, makeQuickFix } from "../helpers";
 import type { CodeActionProvideContext, CodeActionRule } from "../types";
-import { parseDocument, tokenizeLine } from "../../../parser";
+import { parseDocument } from "../../../parser";
+import {
+  conditionalBranchInfoForDocument,
+  isInactiveConditionalBranch,
+} from "../../../parser/conditionalDirectives";
 import { EXPERIMENTAL_CODE } from "../../experimentalDiagnostics";
 import { PROGRAM_SECTION_CODE } from "../../versioned/programSection";
 
@@ -21,8 +25,15 @@ function globalHeaderLine(document: vscode.TextDocument): number | null {
 }
 
 function documentHasFlag(document: vscode.TextDocument, flag: string): boolean {
-  for (let line = 0; line < document.lineCount; line += 1) {
-    if (tokenizeLine(document.lineAt(line).text)[0]?.text.toLowerCase() === flag) {
+  const parsed = parseDocument(document, {
+    sectionHeaders: new Set(["global", "defaults", "frontend", "backend", "listen"]),
+  });
+  const branches = conditionalBranchInfoForDocument(parsed);
+  for (const line of parsed) {
+    if (isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active")) {
+      continue;
+    }
+    if (line.tokens[0]?.text.toLowerCase() === flag) {
       return true;
     }
   }

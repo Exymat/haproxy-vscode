@@ -208,6 +208,24 @@ describe("extensionBundle", () => {
     expect(getLoadedBundle("3.2")).toBeUndefined();
   });
 
+  it("rejects an in-flight bundle when all versions are invalidated", async () => {
+    let finish!: (value: HaproxySchema) => void;
+    vi.spyOn(schema, "loadSchemaAsync").mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    vi.spyOn(languageData, "loadLanguageDataAsync").mockResolvedValue(fixture.languageData);
+    const { ensureBundle, invalidate } = createBundleLoader(mockExtensionContext() as never);
+    const pending = ensureBundle("3.2").catch((error: unknown) => error);
+    await flushImmediate();
+    invalidate();
+    finish(fixture.schema);
+    expect(await pending).toBeInstanceOf(BundleLoadStaleError);
+    expect(getLoadedBundle("3.2")).toBeUndefined();
+  });
+
   it("invalidates only the targeted version", async () => {
     vi.spyOn(schema, "loadSchemaAsync").mockImplementation((_context, version) =>
       Promise.resolve(version === "3.4" ? fixture34.schema : fixture.schema),

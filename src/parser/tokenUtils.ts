@@ -20,22 +20,16 @@ export function resolveTokenIndex(
   line: ParsedLine,
   character: number,
 ): { index: number; token: ParsedToken | null } {
-  const hit = tokenAtPosition(line, character);
-  if (hit) {
-    return hit;
-  }
   for (let i = 0; i < line.tokens.length; i += 1) {
-    const tok = line.tokens[i];
-    if (character <= tok.end) {
-      break;
+    const token = line.tokens[i];
+    if (character < token.start) {
+      return { index: i, token: null };
     }
-    const next = line.tokens[i + 1];
-    if (!next || character < next.start) {
-      return { index: i + 1, token: null };
+    if (character <= token.end) {
+      return { index: i, token };
     }
   }
-  const last = Math.max(0, line.tokens.length - 1);
-  return { index: last, token: line.tokens[last] ?? null };
+  return { index: line.tokens.length, token: null };
 }
 
 /** Token index at a character offset; returns null when outside all tokens. */

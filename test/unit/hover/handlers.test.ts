@@ -364,7 +364,7 @@ describe("hover handlers", () => {
 
       const gapLine = '    log-format "%o  ci"';
       expect(
-        tryLogFormatHover(logFormatHoverContext(gapLine, gapLine.indexOf("  ") + 1)),
+        tryLogFormatHover(logFormatHoverContext(gapLine, gapLine.indexOf("%o  ") + 3)),
       ).toBeNull();
 
       const plusLine = '    log-format "%{+Q}"';

@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 import { makeDiagnostic } from "../diagnosticUtils";
 import { parseHaproxyVersion } from "../haproxyVersion";
 import { ParsedLine } from "../../parser";
+import { conditionalBranchInfoForDocument } from "../../parser/conditionalDirectives";
 import { HaproxySchema } from "../../schema/types";
 import type { DocumentVersionedRule } from "./types";
 
@@ -31,8 +32,12 @@ function serverHasExplicitId(line: ParsedLine): boolean {
 export function collectServers(parsed: ParsedLine[]): ServerSite[] {
   const servers: ServerSite[] = [];
   let sectionKey: string | null = null;
+  const branches = conditionalBranchInfoForDocument(parsed);
 
   for (const line of parsed) {
+    if (branches[line.line]?.branchState === "inactive") {
+      continue;
+    }
     if (line.isSectionHeader) {
       const keyword = line.tokens[0]?.text.toLowerCase();
       if ((keyword === "backend" || keyword === "listen") && line.tokens[1]) {
@@ -42,6 +47,7 @@ export function collectServers(parsed: ParsedLine[]): ServerSite[] {
       }
       continue;
     }
+    const branchKey = branches[line.line]?.branchKey ?? "";
     if (!sectionKey || line.tokens.length < 2) {
       continue;
     }
@@ -56,7 +62,7 @@ export function collectServers(parsed: ParsedLine[]): ServerSite[] {
       start: nameToken.start,
       end: nameToken.end,
       hasExplicitId: serverHasExplicitId(line),
-      sectionKey,
+      sectionKey: `${sectionKey}:${branchKey}`,
     });
   }
   return servers;

@@ -8,13 +8,13 @@ import {
 } from "../core/uriKey";
 import { isHaproxyLanguageId } from "../extension/grammar";
 import { parseCacheFns } from "../parser/parseCache";
-import { parseDocumentLines, ParsedLine, tokenizeLine } from "../parser";
+import { parseDocumentLines, ParsedLine, splitConfigLines, tokenizeLine } from "../parser";
 import { HaproxySchema } from "../schema/types";
 import { sectionHeaderSet } from "../schema/layout";
 
 import { buildSymbolIndex } from "./build";
 import { getSymbolIndex } from "./cache";
-import { buildReferencesByKey, sameSymbolGraph } from "./utils";
+import { buildReferencesByKey } from "./utils";
 import { SymbolKind, SymbolSite } from "./types";
 import { bumpWorkspaceContentRevision } from "./workspaceState";
 import { WorkspaceEntrySkipReason } from "../extension/outputChannel";
@@ -221,7 +221,11 @@ export function createOpenDocumentEntry(
   cached?: WorkspaceDocumentSymbols,
   limits: WorkspaceIndexByteLimits = defaultWorkspaceIndexByteLimits(),
 ): WorkspaceEntryLoadResult {
-  if (!isHaproxyLanguageId(document.languageId)) {
+  if (
+    !isHaproxyLanguageId(document.languageId) &&
+    document.languageId !== "plaintext" &&
+    document.languageId !== "properties"
+  ) {
     return skipEntry("unsupported-language");
   }
   if (document.lineCount > maxLines) {
@@ -239,10 +243,7 @@ export function createOpenDocumentEntry(
   if (!looksLikeHaproxyConfig(lines, headers)) {
     return skipEntry("not-haproxy-config");
   }
-  const byteLength =
-    cached && sameLineTexts(cached.lineTexts, lines)
-      ? cached.byteLength
-      : encodedTextByteLength(document.getText());
+  const byteLength = encodedTextByteLength(document.getText());
   if (exceedsLimit(byteLength, limits.maxFileBytes)) {
     return skipEntry("file-too-large");
   }
@@ -271,26 +272,6 @@ export function createOpenDocumentEntry(
     return skipEntry("too-many-lines");
   }
   const tokens = firstTokensFromParsed(parsed);
-  if (entryHasSchemaIdentity(cached, schema) && sameSymbolGraph(cached.index, index)) {
-    return {
-      entry: entryForSchema(
-        {
-          ...cached,
-          uri: document.uri,
-          uriKey: workspaceUriKey(document.uri),
-          version: document.version,
-          fingerprint,
-          diskStatKey: null,
-          byteLength,
-          lineCount: parsed.length,
-          lineTexts: lines,
-          firstTokens: tokens,
-          index,
-        },
-        schema,
-      ),
-    };
-  }
   return {
     entry: entryForSchema(
       {
@@ -351,13 +332,19 @@ export async function loadDiskEntry(
       cached.diskStatKey === statKey &&
       cached.version === null
     ) {
+      if (cached.lineCount > maxLines) {
+        return skipEntry("too-many-lines");
+      }
+      if (lineExceedsMaxBytes(cached.lineTexts, limits.maxLineBytes)) {
+        return skipEntry("line-too-long");
+      }
       return { entry: cached };
     }
 
     const bytes = await workspace.fs.readFile(uri);
     const text = new TextDecoder("utf-8").decode(bytes);
     const byteLength = bytes.byteLength;
-    const lines = text.split(/\r?\n/);
+    const lines = splitConfigLines(text);
     if (lines.length > maxLines) {
       return skipEntry("too-many-lines");
     }

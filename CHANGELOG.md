@@ -2,6 +2,15 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.24.3
+
+- **Inactive `.if` branches** — an inactive section header leaves the following lines in the previous section, so completion, spelling fixes, and `expose-deprecated-directives` stay on that section. An inactive `bind` does not satisfy a frontend, an inactive `lua-load` does not soften unknown fetches or mailers, and an inactive `expose-experimental-directives` does not allow experimental keywords. Duplicate `server` names in exclusive `.if`, `.elif`, and `.else` arms are not reported. The `mode http` fix and the ACL stub use the active section.
+- **Sample expressions** — `{ ... }` and `%[...]` in comments and quoted strings are ignored, and escaped quotes are honored. Uppercase fetch names and converter chains inside ACL braces are validated. Completion and hover stay inside the fetch call, so a fetch argument such as `req.hdr(Host)` does not offer actions or an unrelated keyword. `nbsrv(api)` inside expressions, braces, and `log-format` strings is a backend reference.
+- **Backend references** — `nbsrv(...)`, `track <backend>/<server>`, and `stats scope <name>` are backend references for missing-reference diagnostics, rename, and completion. `stats scope .` is the current proxy. Completion after `stats scope` offers proxy names and `.`, and completion after `track` offers backends. `track missingbe` without a slash is left alone.
+- **ACL and defaults names** — predefined conditions such as `HTTP`, `WAIT_END`, and `REQ_CONTENT` are accepted without a local `acl` line and are not rename targets. `defaults from base` treats `base` as the profile. Multiply negated ACL names such as `!!allowed` resolve to `allowed`.
+- **Completion, signature help, and line endings** — path completion replaces the whole path token and quotes paths that contain spaces, `#`, quotes, or backslashes, including `bind` options such as `crt`. Configuration completion is not offered inside comments. Signature help labels optional slots and keeps later arguments on a variadic slot. Parsing, Format Document, and workspace indexing accept lone CR line endings. A backend reference after tab-delimited directives is highlighted.
+- **Diagnostics and the workspace index** — diagnostic underlines move when lines are inserted above them, and a branch that becomes active is rechecked. Rename waits with `Workspace symbols are updating` when another open buffer has moved a reference. An open config still classified as Plain Text or Properties is indexed. The workspace graph is built on activation when folders exist and no HAProxy document is open. Nested folders no longer hide parent configs when the first discovery page is full.
+
 ## 0.24.2
 
 - **Did-you-mean quick fixes** — an unknown keyword, action, sample fetch, converter, or service can be replaced with a close name from the selected schema. `use-backend` suggests `use_backend`. Up to three suggestions are offered, and the closest is preferred. A name of four characters or fewer must be one edit away; a longer name may be two edits away. Hyphens and underscores count as the same.

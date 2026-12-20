@@ -154,7 +154,7 @@ export async function buildFolderWorkspaceIndex(
   };
   let discoverySettings = settings;
   let discovery = await getDiscoveryResult(discoverySettings, folder, folderKey, forceRediscover);
-  let expandedDiscovery = false;
+  let discoveryExtra = 0;
   const loadCache = discovery.capped
     ? new Map<string, Promise<WorkspaceEntryLoadResult>>()
     : undefined;
@@ -200,11 +200,17 @@ export async function buildFolderWorkspaceIndex(
       documents.set(entry.uriKey, entry);
     }
 
-    if (!capReason && discovery.capped && hasSkipReasons(skipReasons) && !expandedDiscovery) {
-      expandedDiscovery = true;
+    if (
+      !capReason &&
+      discovery.capped &&
+      settings.maxFiles > 0 &&
+      documents.size < settings.maxFiles &&
+      hasSkipReasons(skipReasons)
+    ) {
+      discoveryExtra += FOREIGN_CFG_DISCOVERY_EXTRA;
       discoverySettings = {
         ...settings,
-        maxFiles: settings.maxFiles + FOREIGN_CFG_DISCOVERY_EXTRA,
+        maxFiles: settings.maxFiles + discoveryExtra,
       };
       discovery = await getDiscoveryResult(discoverySettings, folder, folderKey, true);
       continue;

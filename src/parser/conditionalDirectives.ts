@@ -19,6 +19,8 @@ export interface ConditionalLineInfo {
   nestDepth: number;
   branchState: ConditionalBranchState;
   effectiveSection: string | null;
+  /** Path of enclosing conditional branches, used to keep exclusive arms apart. */
+  branchKey: string;
 }
 
 const CONDITIONAL_BLOCK_DIRECTIVES = new Set([".if", ".elif", ".else", ".endif"]);
@@ -79,6 +81,35 @@ function predicateTextFromLine(line: ParsedLine): string {
     .trim();
 }
 
+function parseStreqArgs(expr: string): [string, string] | null {
+  const open = /^streq\s*\(/i.exec(expr);
+  if (!open || !expr.endsWith(")")) {
+    return null;
+  }
+  const inner = expr.slice(open[0].length, -1);
+  let squote = false;
+  let dquote = false;
+  for (let i = 0; i < inner.length; i += 1) {
+    const ch = inner[i];
+    if (dquote && ch === "\\" && i + 1 < inner.length) {
+      i += 1;
+      continue;
+    }
+    if (ch === '"' && !squote) {
+      dquote = !dquote;
+      continue;
+    }
+    if (ch === "'" && !dquote) {
+      squote = !squote;
+      continue;
+    }
+    if (ch === "," && !squote && !dquote) {
+      return [inner.slice(0, i).trim(), inner.slice(i + 1).trim()];
+    }
+  }
+  return null;
+}
+
 function stripQuotes(value: string): string {
   if (
     (value.startsWith('"') && value.endsWith('"')) ||
@@ -117,10 +148,10 @@ function evaluatePredicate(text: string): PredicateResult {
   } else if (lower.startsWith("defined(")) {
     result = "unknown";
   } else {
-    const streqMatch = /^streq\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)$/i.exec(expr);
+    const streqMatch = parseStreqArgs(expr);
     if (streqMatch) {
-      const leftRaw = streqMatch[1].trim();
-      const rightRaw = streqMatch[2].trim();
+      const leftRaw = streqMatch[0];
+      const rightRaw = streqMatch[1];
       const left = stripQuotes(leftRaw);
       const right = stripQuotes(rightRaw);
       if (left === right) {
@@ -208,11 +239,19 @@ export function conditionalBranchInfoForDocument(parsed: ParsedLine[]): Conditio
     nestDepth: 0,
     branchState: "active",
     effectiveSection: null,
+    branchKey: "",
   }));
   const stack: ConditionalFrame[] = [];
+  const branchPath: string[] = [];
+  const frameIds: number[] = [];
+  const elifCounts: number[] = [];
+  let nextFrameId = 0;
   let effectiveSection: string | null = null;
 
   for (const line of parsed) {
+    if (!line) {
+      continue;
+    }
     const branchState = branchStateFromStack(stack);
     if (line.isSectionHeader && branchState !== "inactive") {
       effectiveSection = line.tokens[0]?.text.toLowerCase() ?? effectiveSection;
@@ -221,23 +260,42 @@ export function conditionalBranchInfoForDocument(parsed: ParsedLine[]): Conditio
       nestDepth: stack.length,
       branchState,
       effectiveSection,
+      branchKey: branchPath.join("/"),
     };
 
     const directive = line.tokens[0]?.text.toLowerCase();
     if (directive === ".if") {
       handleIfDirective(stack, line);
+      const id = nextFrameId;
+      nextFrameId += 1;
+      frameIds.push(id);
+      elifCounts.push(0);
+      branchPath.push(`${id}:0`);
       continue;
     }
     if (directive === ".elif") {
       handleElifDirective(stack, line);
+      const id = frameIds[frameIds.length - 1];
+      if (id !== undefined) {
+        const countIndex = elifCounts.length - 1;
+        elifCounts[countIndex] += 1;
+        branchPath[branchPath.length - 1] = `${id}:${elifCounts[countIndex]}`;
+      }
       continue;
     }
     if (directive === ".else") {
       handleElseDirective(stack);
+      const id = frameIds[frameIds.length - 1];
+      if (id !== undefined) {
+        branchPath[branchPath.length - 1] = `${id}:else`;
+      }
       continue;
     }
     if (directive === ".endif") {
       stack.pop();
+      frameIds.pop();
+      elifCounts.pop();
+      branchPath.pop();
     }
   }
 

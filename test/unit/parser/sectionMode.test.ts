@@ -20,6 +20,17 @@ const schema = loadSchema("3.4");
 const parseOptions = parseOptionsWithSchema("3.4");
 
 describe("sectionMode", () => {
+  it("ignores mode directives and section headers in inactive branches", () => {
+    const parsed = parseDocument(
+      createDocument(
+        "defaults\n    mode http\n.if FALSE\n    mode tcp\nbackend hidden\n.endif\n    timeout connect 5s\nfrontend web",
+      ),
+      "3.4",
+    );
+    const modes = runtimeModeForLine(parsed, schema);
+    expect(modes[6]).toBe("http");
+    expect(modes[7]).toBe("http");
+  });
   it("resolves inherited runtime mode from defaults", () => {
     const doc = createDocument(
       ["defaults", "    mode http", "frontend web", "    bind :80"].join("\n"),

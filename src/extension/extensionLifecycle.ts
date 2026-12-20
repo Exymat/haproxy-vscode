@@ -140,6 +140,9 @@ export function registerExtensionLifecycle(options: ExtensionLifecycleOptions): 
       finalizeParseCacheForClosedDocument(document);
       finalizeDiagnosticsCacheForClosedDocument(document);
       scheduler.disposeDocument(document);
+      if (isHaproxyLanguageId(document.languageId) && workspaceSymbols.settings().enabled) {
+        void workspaceSymbols.scheduleForUri(document.uri, "incremental");
+      }
     }),
     onVersionConfigurationChanged((change) => {
       void reloadBundleForChange(change);
@@ -173,15 +176,24 @@ export function registerExtensionLifecycle(options: ExtensionLifecycleOptions): 
         (document) =>
           isHaproxyLanguageId(document.languageId) && isWorkspaceSymbolUri(document.uri),
       );
-      if (openHaproxyDocs.length === 0) {
+      const hasWorkspaceFolders = (vscode.workspace.workspaceFolders?.length ?? 0) > 0;
+      if (openHaproxyDocs.length === 0 && !hasWorkspaceFolders) {
         return;
       }
-      for (const document of openHaproxyDocs) {
-        const loadedBundle = await bundle.safeEnsureBundle(document.uri);
+      if (openHaproxyDocs.length === 0) {
+        const loadedBundle = await bundle.safeEnsureBundle();
         if (!loadedBundle) {
           return;
         }
         logSupportSnapshotIfReady(loadedBundle.version);
+      } else {
+        for (const document of openHaproxyDocs) {
+          const loadedBundle = await bundle.safeEnsureBundle(document.uri);
+          if (!loadedBundle) {
+            return;
+          }
+          logSupportSnapshotIfReady(loadedBundle.version);
+        }
       }
       await syncAllOpenDocumentGrammarLanguages();
       workspaceSymbols.scheduleRebuildWithReadyBundle("full");

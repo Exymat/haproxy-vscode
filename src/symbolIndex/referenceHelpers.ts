@@ -31,8 +31,9 @@ export function pushReferenceRange(
   start: number,
   end: number,
   scopeKey: string | null,
+  proxyCapabilities?: SymbolSite["proxyCapabilities"],
 ): void {
-  references.push({
+  const site: SymbolSite = {
     kind,
     name,
     line: line.line,
@@ -40,5 +41,9 @@ export function pushReferenceRange(
     end,
     scopeKey,
     role: "reference",
-  });
+  };
+  if (proxyCapabilities) {
+    site.proxyCapabilities = proxyCapabilities;
+  }
+  references.push(site);
 }

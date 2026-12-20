@@ -37,7 +37,10 @@ export function missingReferenceDiagnostics(
   const scopeLabel = options?.scope === "workspace" ? "in this workspace" : "in this file";
 
   for (const reference of index.unresolvedReferences) {
-    if (reference.kind === "environment-variable") {
+    if (
+      reference.kind === "environment-variable" ||
+      (reference.kind === "acl" && schema.tokens.acl_predefined?.includes(reference.name))
+    ) {
       continue;
     }
     const key = siteKey(reference);

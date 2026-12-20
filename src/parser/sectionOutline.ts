@@ -44,7 +44,7 @@ function sectionSymbolFromEntry(
 
 const sectionOutlineCache = new WeakMap<
   vscode.TextDocument,
-  { version: number; lineCount: number; symbols: SectionSymbolInfo[] }
+  { parsed: ParsedLine[]; lineCount: number; symbols: SectionSymbolInfo[] }
 >();
 
 export function getSectionOutline(
@@ -53,11 +53,11 @@ export function getSectionOutline(
 ): SectionSymbolInfo[] {
   const lineCount = document.lineCount;
   const hit = sectionOutlineCache.get(document);
-  if (hit && hit.version === document.version && hit.lineCount === lineCount) {
+  if (hit && hit.parsed === parsed && hit.lineCount === lineCount) {
     return hit.symbols;
   }
   const symbols = buildSectionSymbols(parsed, lineCount);
-  sectionOutlineCache.set(document, { version: document.version, lineCount, symbols });
+  sectionOutlineCache.set(document, { parsed, lineCount, symbols });
   return symbols;
 }
 

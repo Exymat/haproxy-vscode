@@ -4,8 +4,11 @@ import * as vscode from "vscode";
 import { DocumentAnalysis, getDocumentAnalysis } from "./documentAnalysis";
 import { CompletionKind, EDITOR_KINDS } from "../core/editorKinds";
 import { HaproxyLanguageData } from "../language/languageData";
-import { isConditionalOrStatusDirective } from "./conditionalDirectives";
-import { ParsedLine, ParsedToken } from "./index";
+import {
+  conditionalBranchInfoForDocument,
+  isConditionalOrStatusDirective,
+} from "./conditionalDirectives";
+import { commentStartIndex, ParsedLine, ParsedToken } from "./index";
 import { HaproxySchema } from "../schema/types";
 import { sortedSectionHeaders } from "../schema/layout";
 import { candidateRules, ruleMatchesLine } from "../schema/statementLayout";
@@ -16,6 +19,14 @@ import {
   sectionHeaderFromProfileTokenIndex,
 } from "../language/sectionUtils";
 import { resolveTokenIndex } from "./tokenUtils";
+import {
+  findClosingBrace,
+  findClosingSquareBracket,
+  findExprEnd,
+  isInsideQuotedString,
+  readIdentifier,
+  skipSpace,
+} from "./expressionParsing";
 
 export type { CompletionKind } from "../core/editorKinds";
 export { EDITOR_KINDS } from "../core/editorKinds";
@@ -31,6 +42,11 @@ export interface DocumentContext {
 
 function linePrefixBeforeCursor(lineText: string, character: number): string {
   return lineText.slice(0, character);
+}
+
+function lineWithEffectiveSection(parsed: ParsedLine[], line: ParsedLine): ParsedLine {
+  const effectiveSection = conditionalBranchInfoForDocument(parsed)[line.line].effectiveSection;
+  return effectiveSection === line.section ? line : { ...line, section: effectiveSection };
 }
 
 function classifyByRules(
@@ -59,17 +75,57 @@ function classifyByRules(
   return null;
 }
 
+function insideUnclosedFetchArgument(lineText: string, character: number): boolean {
+  const before = lineText.slice(0, character);
+  const sampleStart = before.lastIndexOf("%[");
+  const aclStart = before.lastIndexOf("{");
+  const sampleOpen =
+    sampleStart >= 0 &&
+    !isInsideQuotedString(lineText, sampleStart) &&
+    findClosingSquareBracket(before, sampleStart + 1) < 0;
+  const aclOpen =
+    aclStart >= 0 &&
+    before[aclStart - 1] !== "%" &&
+    !isInsideQuotedString(lineText, aclStart) &&
+    findClosingBrace(before, aclStart) < 0;
+  if (!sampleOpen && !aclOpen) {
+    return false;
+  }
+  const expression = before.slice(sampleOpen ? sampleStart + 2 : aclStart + 1);
+  const fetch = readIdentifier(expression, 0);
+  const end = skipSpace(expression, fetch.end);
+  if (expression[end] !== "(") {
+    return false;
+  }
+  const afterArgs = findExprEnd(expression, end);
+  return afterArgs >= expression.length && expression[expression.length - 1] !== ")";
+}
+
 function expressionKindAt(lineText: string, character: number): CompletionKind | null {
   const before = lineText.slice(0, character);
-  const exprStart = Math.max(before.lastIndexOf("%["), before.lastIndexOf("{"));
-  if (exprStart < 0) {
+  const sampleStart = before.lastIndexOf("%[");
+  const aclStart = before.lastIndexOf("{");
+  const sampleOpen =
+    sampleStart >= 0 &&
+    !isInsideQuotedString(lineText, sampleStart) &&
+    findClosingSquareBracket(before, sampleStart + 1) < 0;
+  const aclOpen =
+    aclStart >= 0 &&
+    before[aclStart - 1] !== "%" &&
+    !isInsideQuotedString(lineText, aclStart) &&
+    findClosingBrace(before, aclStart) < 0;
+  if (!sampleOpen && !aclOpen) {
     return null;
   }
-  const inner = before.slice(exprStart);
-  if (inner.includes(":") && !inner.endsWith(":")) {
-    return EDITOR_KINDS.expressionConverter;
+  const expression = before.slice(sampleOpen ? sampleStart + 2 : aclStart + 1);
+  const fetch = readIdentifier(expression, 0);
+  let end = skipSpace(expression, fetch.end);
+  if (expression[end] === "(") {
+    end = findExprEnd(expression, end);
   }
-  return EDITOR_KINDS.expressionFetch;
+  return expression[skipSpace(expression, end)] === ","
+    ? EDITOR_KINDS.expressionConverter
+    : EDITOR_KINDS.expressionFetch;
 }
 
 export function getDocumentContext(
@@ -78,16 +134,24 @@ export function getDocumentContext(
   schema: HaproxySchema,
   analysis: DocumentAnalysis = getDocumentAnalysis(document, schema),
 ): DocumentContext | null {
-  const line = analysis.parsed[position.line];
-  if (!line) {
+  const parsedLine = analysis.parsed[position.line];
+  if (!parsedLine) {
     return null;
   }
+  const line = lineWithEffectiveSection(analysis.parsed, parsedLine);
 
   const lineText = document.lineAt(position.line).text;
+  const comment = commentStartIndex(lineText);
+  if (comment >= 0 && position.character >= comment) {
+    return null;
+  }
   const resolved = resolveTokenIndex(line, position.character);
   const tokenIndex = resolved.index;
   const token = resolved.token;
   const prefix = linePrefixBeforeCursor(lineText, position.character);
+  if (insideUnclosedFetchArgument(lineText, position.character)) {
+    return { line, lineText, tokenIndex, token, kind: EDITOR_KINDS.directiveArgument, prefix };
+  }
 
   if (line.isSectionHeader && tokenIndex > 0) {
     if (isSectionHeaderFromModifierCompletion(line, tokenIndex, schema)) {

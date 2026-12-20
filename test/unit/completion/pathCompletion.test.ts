@@ -5,6 +5,7 @@ import {
   clearPathCompletionCache,
   tryPathCompletion,
 } from "../../../src/completion/handlers/pathCompletion";
+import { provideCompletionItems } from "../../../src/completion";
 import { cursorAtLineEnd, cursorAtToken } from "../../helpers/cursor";
 import { createDocument } from "../../helpers/document";
 import { loadSchemaBundle } from "../../helpers/schema";
@@ -87,6 +88,23 @@ describe("pathCompletion", () => {
     expect(items).toHaveLength(1);
     expect(items?.[0]?.label).toBe("certs/site cert.pem");
     expect(items?.[0]?.insertText).toBe('"certs/site cert.pem"');
+  });
+
+  it("replaces the full path token and quotes spaces and hashes", async () => {
+    setMockWorkspaceFolders([{ uri: Uri.parse("file:///repo"), name: "repo" }]);
+    setMockWorkspaceFile("file:///repo/certs/site #1.pem", "cert");
+    const line = '    bind :443 ssl crt "certs/si';
+    const text = "frontend web\n" + line;
+    const document = createDocument(text, "file:///repo/haproxy.cfg");
+    const items = await provideCompletionItems(
+      document,
+      cursorAtLineEnd(text, 1),
+      bundle.languageData,
+      bundle.schema,
+    );
+    const item = items.find(({ label }) => label === "certs/site #1.pem");
+    expect(item?.insertText).toBe('"certs/site #1.pem"');
+    expect(item?.range).toEqual(new vscode.Range(1, line.indexOf('"'), 1, line.length));
   });
 
   it("completes bind-line crt paths and rejects non-path slots", async () => {

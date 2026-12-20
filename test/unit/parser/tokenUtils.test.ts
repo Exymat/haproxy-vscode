@@ -10,6 +10,7 @@ import {
   resolveDirectiveSpan,
   resolveLongestDirectiveMatch,
   resolveSubcommandSpan,
+  resolveTokenIndex,
 } from "../../../src/parser/tokenUtils";
 import { prefixFamilies } from "../../../src/schema/layout";
 import { parseDocument } from "../../helpers/parse";
@@ -54,6 +55,10 @@ describe("tokenUtils", () => {
   it("joinTokens combines slice", () => {
     const line = parsedLine("stats socket /run/haproxy.sock level admin");
     expect(joinTokens(line.tokens, 0, 1)).toBe("stats socket");
+  });
+
+  it("resolves leading whitespace as the position before the first token", () => {
+    expect(resolveTokenIndex(parsedLine("    mode http"), 2)).toEqual({ index: 0, token: null });
   });
 
   it("resolveLongestDirectiveMatch finds multi-token keywords", () => {

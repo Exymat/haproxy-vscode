@@ -6,12 +6,22 @@ import { makeDiagnostic, makeLineDiagnostic } from "../diagnosticUtils";
 import { parseHaproxyVersion } from "../haproxyVersion";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
+import {
+  conditionalBranchInfoForDocument,
+  isInactiveConditionalBranch,
+} from "../../parser/conditionalDirectives";
 import type { DocumentVersionedRule } from "./types";
 
 export const MAILERS_CODE = "deprecated-mailers";
 
-function documentHasLuaLoad(parsed: ParsedLine[]): boolean {
+function documentHasLuaLoad(
+  parsed: ParsedLine[],
+  branches: ReturnType<typeof conditionalBranchInfoForDocument>,
+): boolean {
   return parsed.some((line) => {
+    if (isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active")) {
+      return false;
+    }
     const first = line.tokens[0]?.text.toLowerCase();
     return first === "lua-load" || first === "lua-load-per-thread";
   });
@@ -45,9 +55,13 @@ export function mailersDiagnostics(
 
   const diagnostics: vscode.Diagnostic[] = [];
   const is32 = parsedVersion.major === 3 && parsedVersion.minor === 2;
-  const luaConfigured = documentHasLuaLoad(parsed);
+  const branches = conditionalBranchInfoForDocument(parsed);
+  const luaConfigured = documentHasLuaLoad(parsed, branches);
 
   for (const line of parsed) {
+    if (isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active")) {
+      continue;
+    }
     const mailersName = mailersReferenceName(line);
     if (!mailersName) {
       continue;

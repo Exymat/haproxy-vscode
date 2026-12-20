@@ -11,6 +11,10 @@ import {
 } from "./helpers";
 import type { CodeActionProvideContext } from "./types";
 import { parseDocument } from "../../parser";
+import {
+  conditionalBranchInfoForDocument,
+  isInactiveConditionalBranch,
+} from "../../parser/conditionalDirectives";
 import { sectionHeaderSet } from "../../schema/layout";
 
 const MISSING_ACL = /^Acl '([^']+)' is referenced but not defined /;
@@ -25,8 +29,12 @@ function sectionEndLine(
   schemaHeaders: Set<string>,
 ): number {
   const parsed = parseDocument(document, { sectionHeaders: schemaHeaders });
+  const branches = conditionalBranchInfoForDocument(parsed);
   for (let line = lineNo + 1; line < parsed.length; line += 1) {
-    if (parsed[line]?.isSectionHeader) {
+    if (
+      parsed[line]?.isSectionHeader &&
+      !isInactiveConditionalBranch(branches[line]?.branchState ?? "active")
+    ) {
       return line - 1;
     }
   }

@@ -6,16 +6,24 @@ import { makeLineDiagnostic } from "../diagnosticUtils";
 import { parseHaproxyVersion } from "../haproxyVersion";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
+import {
+  conditionalBranchInfoForDocument,
+  isInactiveConditionalBranch,
+} from "../../parser/conditionalDirectives";
 import type { LineVersionedRule } from "./types";
 
 export const PROGRAM_SECTION_CODE = "deprecated-program-section";
 
 function exposeDeprecatedBefore(parsed: ParsedLine[], lineNo: number): boolean {
+  const branches = conditionalBranchInfoForDocument(parsed);
   for (const line of parsed) {
     if (line.line >= lineNo) {
       break;
     }
     if (line.section !== "global" || line.tokens.length === 0) {
+      continue;
+    }
+    if (isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active")) {
       continue;
     }
     if (line.tokens[0].text.toLowerCase() === "expose-deprecated-directives") {

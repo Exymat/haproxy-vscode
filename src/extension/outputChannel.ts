@@ -190,7 +190,7 @@ export function logWorkspaceIndexSchemaLoadFailed(
   scope: WorkspaceRebuildScope,
   error: unknown,
 ): void {
-  if (scope === "incremental" || scope === "none") {
+  if (scope === "none") {
     return;
   }
   const message = error instanceof Error ? error.message : String(error);

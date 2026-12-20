@@ -158,6 +158,35 @@ describe("getParsedDocument", () => {
     expect(hasUriParseCache(reopened)).toBe(true);
   });
 
+  it("does not restore a parse for an edit that was never parsed before close", () => {
+    const doc = createDocument("backend old", "file:///unparsed-close.cfg");
+    getParsedDocument(doc, parseOptions);
+    updateDocument(doc, "backend new");
+    finalizeParseCacheForClosedDocument(doc);
+    const reopened = createDocument("backend new", doc.uri.toString());
+    expect(getParsedDocument(reopened, parseOptions)[0].tokens[1].text).toBe("new");
+  });
+
+  it("does not repopulate an invalidated cache when an old document closes", () => {
+    const doc = createDocument("backend api", "file:///invalidated-close.cfg");
+    getParsedDocument(doc, parseOptions);
+    clearParseCache();
+    finalizeParseCacheForClosedDocument(doc);
+    expect(hasUriParseCache(createDocument(doc.getText(), doc.uri.toString()))).toBe(false);
+  });
+
+  it("parses lone CR line endings alongside CRLF and LF", () => {
+    const doc = createDocument("frontend web\r    bind :80\r\nbackend api\n");
+    const entry = getParsedDocumentEntry(doc, parseOptions);
+    expect(entry.lineTexts).toEqual(["frontend web", "    bind :80", "backend api", ""]);
+    expect(entry.parsed.map((line) => line.section)).toEqual([
+      "frontend",
+      "frontend",
+      "backend",
+      "backend",
+    ]);
+  });
+
   it("reuses suffix object identity through several single-line edits", () => {
     const doc = createDocument(
       ["frontend web", "    bind :80", "    mode http", "    default_backend api"].join("\n"),

@@ -87,6 +87,11 @@ describe("formatter", () => {
       expected: "global\n    daemon\n",
     },
     {
+      name: "normalizes lone CR delimiters and preserves the final newline",
+      input: "  global\r  daemon\r",
+      expected: "global\n    daemon\n",
+    },
+    {
       name: "normalizes CRLF line endings to LF by default",
       input: "global\r\n    daemon\r\n",
       expected: "global\n    daemon\n",

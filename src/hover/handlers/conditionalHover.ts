@@ -6,13 +6,19 @@ import {
   lookupConditionalDirective,
 } from "../../parser/conditionalDirectives";
 import { hoverMarkdown } from "../markdown";
-import { HoverContext } from "../types";
+import { HaproxyLanguageData } from "../../language/languageData";
+import { ParsedToken } from "../../parser";
 
-export function tryConditionalHover(hc: HoverContext): vscode.Hover | null {
-  const { ctx, data, range } = hc;
-
-  const conditional = lookupConditionalDirective(data, ctx.token.text);
-  if (!conditional || ctx.tokenIndex !== 0) {
+export function tryConditionalHover(
+  token: ParsedToken | undefined,
+  position: vscode.Position,
+  data: HaproxyLanguageData,
+): vscode.Hover | null {
+  if (!token || position.character < token.start || position.character > token.end) {
+    return null;
+  }
+  const conditional = lookupConditionalDirective(data, token.text);
+  if (!conditional) {
     return null;
   }
 
@@ -25,6 +31,6 @@ export function tryConditionalHover(hc: HoverContext): vscode.Hover | null {
       [],
       conditionalBlocksDocsUrl(data, version),
     ),
-    range,
+    new vscode.Range(position.line, token.start, position.line, token.end),
   );
 }

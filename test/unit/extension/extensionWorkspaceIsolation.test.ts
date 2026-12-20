@@ -194,6 +194,14 @@ describe("workspace root isolation", () => {
     expect(fixture.runNow).toHaveBeenCalledExactlyOnceWith(a);
   });
 
+  it("rebuilds the global graph after the last workspace folder is removed", async () => {
+    await seedDocuments();
+    setMockWorkspaceFolders([]);
+    fixture.service.handleWorkspaceFoldersChanged();
+    await vi.runAllTimersAsync();
+    expect(getWorkspaceSymbolIndex()).not.toBeNull();
+  });
+
   it("drops events from a parent watcher when a nested root owns the changed file", async () => {
     setMockWorkspaceFolders([workspaceFolder("file:///a"), workspaceFolder("file:///a/child")]);
     const changes: Array<(uri: unknown) => void> = [];

@@ -88,20 +88,62 @@ describe("extension lifecycle", () => {
     expect(uri?.toString()).toBe("file:///folder-a");
   });
 
-  it.each([undefined, "git", "untitled"])(
-    "does not index on activation with only non-workspace documents (%s)",
+  it("indexes the workspace on activation when folders exist and no HAProxy document is open", async () => {
+    setMockWorkspaceFolders([workspaceFolder("file:///folder-a")]);
+    const scheduleRebuildWithReadyBundle = vi.fn();
+    const diagnostics = {
+      scheduler: {
+        schedule: vi.fn(),
+        runNow: vi.fn(),
+        disposeDocument: vi.fn(),
+        clearPending: vi.fn(),
+      },
+      refreshAllDocuments: vi.fn(),
+      refreshDocumentsInWorkspaceFolders: vi.fn(),
+      dispose: vi.fn(),
+    };
+
+    registerExtensionLifecycle({
+      context: mockExtensionContext() as never,
+      extensionVersion: "test",
+      getSettings: getExtensionSettings,
+      refreshSettings: vi.fn(),
+      diagnostics,
+      bundle: {
+        ensureBundleResilient: vi.fn(() => Promise.resolve(bundle)),
+        safeEnsureBundle: vi.fn(() => Promise.resolve(bundle)),
+        resolveWorkspaceSchema: vi.fn(() => Promise.resolve(bundle.schema)),
+        invalidate: vi.fn(),
+        reportBundleError: vi.fn(),
+        resetErrorReporting: vi.fn(),
+        dispose: vi.fn(),
+      },
+      workspaceSymbols: {
+        settings: () => defaultWorkspaceSymbolSettings(),
+        scheduleForUri: vi.fn(),
+        schedule: vi.fn(() => Promise.resolve()),
+        scheduleRebuildWithReadyBundle,
+        configureWatchers: vi.fn(),
+        handleWorkspaceFoldersChanged: vi.fn(),
+      } as never,
+    });
+
+    await vi.runAllTimersAsync();
+    expect(scheduleRebuildWithReadyBundle).toHaveBeenCalledWith("full");
+  });
+
+  it.each(["git", "untitled"])(
+    "indexes workspace folders even when only non-workspace documents are open (%s)",
     async (scheme) => {
       setMockWorkspaceFolders([workspaceFolder("file:///folder-a")]);
-      if (scheme) {
-        mockTextDocuments.push({
-          uri: { toString: () => `${scheme}:/folder-a/haproxy.cfg`, scheme },
-          languageId: "haproxy",
-          version: 1,
-          lineCount: 1,
-          lineAt: () => ({ text: "global" }),
-          getText: () => "global",
-        } as never);
-      }
+      mockTextDocuments.push({
+        uri: { toString: () => `${scheme}:/folder-a/haproxy.cfg`, scheme },
+        languageId: "haproxy",
+        version: 1,
+        lineCount: 1,
+        lineAt: () => ({ text: "global" }),
+        getText: () => "global",
+      } as never);
       const scheduleRebuildWithReadyBundle = vi.fn();
       const diagnostics = {
         scheduler: {
@@ -141,7 +183,7 @@ describe("extension lifecycle", () => {
       });
 
       await vi.runAllTimersAsync();
-      expect(scheduleRebuildWithReadyBundle).not.toHaveBeenCalled();
+      expect(scheduleRebuildWithReadyBundle).toHaveBeenCalledWith("full");
     },
   );
 

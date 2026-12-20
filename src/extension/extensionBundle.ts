@@ -39,7 +39,6 @@ interface BundleCacheEntry {
   bundle?: ExtensionBundle;
   loadPromise?: Promise<ExtensionBundle>;
   loadError?: Error;
-  generation: number;
   pendingLoadReject?: (error: BundleLoadStaleError) => void;
 }
 
@@ -55,7 +54,7 @@ function cacheKey(
 function getOrCreateEntry(key: string): BundleCacheEntry {
   let entry = bundlesByKey.get(key);
   if (!entry) {
-    entry = { generation: 0 };
+    entry = {};
     bundlesByKey.set(key, entry);
   }
   return entry;
@@ -81,21 +80,13 @@ function keysForVersion(version: HaproxyVersion): string[] {
 export function invalidateBundleLoad(version?: HaproxyVersion): void {
   invalidateAllExtensionCaches();
 
-  if (version) {
-    for (const key of keysForVersion(version)) {
-      const entry = bundlesByKey.get(key);
-      if (entry) {
-        entry.generation += 1;
-        entry.bundle = undefined;
-        entry.loadPromise = undefined;
-        entry.loadError = undefined;
-        rejectPendingLoad(entry);
-      }
+  for (const key of version ? keysForVersion(version) : bundlesByKey.keys()) {
+    const entry = bundlesByKey.get(key);
+    if (entry) {
+      bundlesByKey.delete(key);
+      rejectPendingLoad(entry);
     }
-    return;
   }
-
-  bundlesByKey.clear();
 }
 
 export function getLoadedBundle(
@@ -134,8 +125,7 @@ export function createBundleLoader(context: vscode.ExtensionContext): {
       return Promise.reject(entry.loadError);
     }
     if (!entry.loadPromise) {
-      const generation = entry.generation;
-      const isStale = (): boolean => generation !== entry.generation;
+      const isStale = (): boolean => bundlesByKey.get(key) !== entry;
       entry.loadPromise = new Promise((resolve, reject) => {
         entry.pendingLoadReject = reject;
         const rejectLoad = (error: Error): void => {
@@ -158,6 +148,10 @@ export function createBundleLoader(context: vscode.ExtensionContext): {
               loadSchemaAsync(context, artifactId),
               loadLanguageDataAsync(context, artifactId),
             ]);
+            if (isStale()) {
+              rejectLoad(new BundleLoadStaleError());
+              return;
+            }
             if (schemaResult.status === "fulfilled") {
               loadedSchema = schemaResult.value;
             } else {
@@ -190,10 +184,6 @@ export function createBundleLoader(context: vscode.ExtensionContext): {
               schema: loadedSchema!,
               languageData: loadedLanguageData!,
             };
-            if (isStale()) {
-              rejectLoad(new BundleLoadStaleError());
-              return;
-            }
             entry.bundle = loaded;
             logBundleLoadSucceeded(version, resolvedEdition);
             resolveLoad(loaded);

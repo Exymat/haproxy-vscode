@@ -7,7 +7,9 @@ import {
   parseDocumentLines,
   parseLine,
   ParsedLine,
+  splitConfigLines,
 } from "./index";
+import { applyEffectiveParseState } from "./effectiveParseState";
 
 export interface ParsedDocumentReuse {
   previousVersion: number | null;
@@ -41,7 +43,7 @@ export function parseOptionsKey(options?: ParseOptions): string {
 }
 
 export function lineTextsForDocument(document: vscode.TextDocument): string[] {
-  return document.getText().split(/\r?\n/);
+  return splitConfigLines(document.getText());
 }
 
 export function emptyParseReuse(): ParsedDocumentReuse {
@@ -196,7 +198,7 @@ export function parseDocumentIncremental(
       return {
         version: document.version,
         lineTexts,
-        parsed,
+        parsed: applyEffectiveParseState(parsed),
         reuse: {
           previousVersion: previous.version,
           prefixLines,
@@ -212,7 +214,7 @@ export function parseDocumentIncremental(
   return {
     version: document.version,
     lineTexts,
-    parsed,
+    parsed: applyEffectiveParseState(parsed),
     reuse: {
       previousVersion: previous.version,
       prefixLines,

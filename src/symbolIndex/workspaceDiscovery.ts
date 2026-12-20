@@ -15,6 +15,7 @@ interface DiscoveryCacheEntry {
 }
 
 const discoveryCache = new Map<string, DiscoveryCacheEntry>();
+const discoveryRequests = new Map<string, symbol>();
 
 export interface WorkspaceDiscoveryResult {
   uris: vscode.Uri[];
@@ -81,8 +82,10 @@ function discoverySettingsKey(settings: WorkspaceSymbolSettings, folderKey: stri
 export function invalidateDiscoveryCache(folderKey?: string): void {
   if (folderKey !== undefined) {
     discoveryCache.delete(folderKey);
+    discoveryRequests.delete(folderKey);
   } else {
     discoveryCache.clear();
+    discoveryRequests.clear();
   }
 }
 
@@ -403,26 +406,33 @@ async function discoverUris(
   const maxResults = maxDiscoveryResults(settings);
   const expectedFolderKey = folder ? workspaceFolderKey(folder) : undefined;
   const includePatterns = effectiveWorkspaceSymbolIncludePatterns(settings);
+  const isOwned = (uri: vscode.Uri): boolean =>
+    (expectedFolderKey === undefined ||
+      workspaceFolderKey(workspaceFolderForUri(uri)) === expectedFolderKey) &&
+    uriUnderConfiguredRoots(uri, settings, folder);
   const found = await Promise.all(
-    includePatterns.map((include) =>
-      findWorkspaceFiles(
-        relativePattern(folder, include),
-        exclude ? relativePattern(folder, exclude) : undefined,
-        maxResults,
-      ),
-    ),
+    includePatterns.map(async (include) => {
+      const includeGlob = relativePattern(folder, include);
+      const excludeGlob = exclude ? relativePattern(folder, exclude) : undefined;
+      let limit = maxResults;
+      for (;;) {
+        const uris = await findWorkspaceFiles(includeGlob, excludeGlob, limit);
+        const owned = uris.filter(isOwned);
+        if (
+          maxResults === undefined ||
+          limit === undefined ||
+          uris.length < limit ||
+          owned.length >= maxResults
+        ) {
+          return owned;
+        }
+        // A nested root can consume the whole result limit before ownership filtering.
+        limit *= 2;
+      }
+    }),
   );
   for (const uris of found) {
     for (const uri of uris) {
-      if (
-        expectedFolderKey !== undefined &&
-        workspaceFolderKey(workspaceFolderForUri(uri)) !== expectedFolderKey
-      ) {
-        continue;
-      }
-      if (!uriUnderConfiguredRoots(uri, settings, folder)) {
-        continue;
-      }
       discovered.set(workspaceUriKey(uri), uri);
       if (maxResults !== undefined && discovered.size >= maxResults) {
         return { uris: [...discovered.values()], capped: true };
@@ -443,9 +453,19 @@ export async function getDiscoveryResult(
   if (!forceRediscover && cached && cached.settingsKey === settingsKey) {
     return cached.result;
   }
-  const result = await discoverUris(settings, folder);
-  discoveryCache.set(folderKey, { settingsKey, result });
-  return result;
+  const request = Symbol();
+  discoveryRequests.set(folderKey, request);
+  try {
+    const result = await discoverUris(settings, folder);
+    if (discoveryRequests.get(folderKey) === request) {
+      discoveryCache.set(folderKey, { settingsKey, result });
+    }
+    return result;
+  } finally {
+    if (discoveryRequests.get(folderKey) === request) {
+      discoveryRequests.delete(folderKey);
+    }
+  }
 }
 
 export async function getDiscoveredUris(

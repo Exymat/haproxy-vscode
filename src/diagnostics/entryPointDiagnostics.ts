@@ -10,6 +10,10 @@ import { HaproxySchema } from "../schema/types";
 import { symbolStringMap } from "../schema/symbols";
 import { validationStringValue } from "../schema/validation";
 import { parseSectionHeader } from "../language/sectionUtils";
+import {
+  conditionalBranchInfoForDocument,
+  isInactiveConditionalBranch,
+} from "../parser/conditionalDirectives";
 
 interface SectionBlock {
   kind: string;
@@ -22,8 +26,12 @@ interface SectionBlock {
 
 function buildSectionBlocks(parsed: ParsedLine[], schema: HaproxySchema): SectionBlock[] {
   const blocks: SectionBlock[] = [];
+  const branches = conditionalBranchInfoForDocument(parsed);
   for (const line of parsed) {
     if (!line.isSectionHeader) {
+      continue;
+    }
+    if (isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active")) {
       continue;
     }
     const header = parseSectionHeader(line, schema);
@@ -49,15 +57,7 @@ function buildSectionBlocks(parsed: ParsedLine[], schema: HaproxySchema): Sectio
 }
 
 function lineHasBindToken(line: ParsedLine | undefined, bindTokens: Set<string>): boolean {
-  if (!line) {
-    return false;
-  }
-  for (const token of line.tokens) {
-    if (bindTokens.has(token.text.toLowerCase())) {
-      return true;
-    }
-  }
-  return false;
+  return bindTokens.has(line?.tokens[0]?.text.toLowerCase() ?? "");
 }
 
 function blockBodyHasBind(
@@ -66,7 +66,11 @@ function blockBodyHasBind(
   endLine: number,
   bindTokens: Set<string>,
 ): boolean {
+  const branches = conditionalBranchInfoForDocument(parsed);
   for (let i = startLine + 1; i <= endLine; i += 1) {
+    if (isInactiveConditionalBranch(branches[i]?.branchState ?? "active")) {
+      continue;
+    }
     if (lineHasBindToken(parsed[i], bindTokens)) {
       return true;
     }
@@ -174,8 +178,8 @@ function makeNoBindWarning(
 }
 
 interface EntryPointDiagCacheEntry {
-  version: number;
-  outlineVersion: number;
+  parsed: ParsedLine[];
+  schema: HaproxySchema;
   diagnostics: vscode.Diagnostic[];
 }
 
@@ -224,14 +228,14 @@ export function entryPointWithoutBindDiagnostics(
   ctx: Pick<DiagnosticContext, "entryPointSections" | "bindDetectKeywords" | "schema">,
 ): vscode.Diagnostic[] {
   const hit = entryPointDiagCache.get(document);
-  if (hit && hit.version === document.version) {
+  if (hit && hit.parsed === parsed && hit.schema === ctx.schema) {
     return hit.diagnostics;
   }
 
   const diagnostics = computeEntryPointDiagnostics(document, parsed, ctx);
   entryPointDiagCache.set(document, {
-    version: document.version,
-    outlineVersion: document.version,
+    parsed,
+    schema: ctx.schema,
     diagnostics,
   });
   return diagnostics;
