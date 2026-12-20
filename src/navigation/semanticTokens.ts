@@ -14,13 +14,8 @@ export const backendReferenceLegend = new vscode.SemanticTokensLegend(
 const BACKEND_REFERENCE_KEYWORDS = new Set(["use_backend", "default_backend"]);
 
 function isBackendReferenceLine(lineText: string): boolean {
-  const trimmed = lineText.trimStart().toLowerCase();
-  for (const keyword of BACKEND_REFERENCE_KEYWORDS) {
-    if (trimmed.startsWith(`${keyword} `) || trimmed === keyword) {
-      return true;
-    }
-  }
-  return false;
+  const [directive] = lineText.trimStart().split(/\s+/, 1);
+  return BACKEND_REFERENCE_KEYWORDS.has(directive.toLowerCase());
 }
 
 export function provideSemanticTokens(

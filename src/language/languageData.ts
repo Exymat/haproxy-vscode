@@ -68,7 +68,7 @@ export interface ConditionalDirectiveInfo {
   docsChapter?: string;
 }
 
-const languageDataCache = new Map<HaproxyVersion, HaproxyLanguageData>();
+let languageDataCache = new Map<HaproxyVersion, HaproxyLanguageData>();
 
 function assertLanguageDataContract(data: HaproxyLanguageData): void {
   if (!data.version || typeof data.version !== "string") {
@@ -88,7 +88,7 @@ function normalizeLanguageData(data: HaproxyLanguageData): HaproxyLanguageData {
 }
 
 export function clearLanguageDataCache(): void {
-  languageDataCache.clear();
+  languageDataCache = new Map();
   clearLanguageDataIndexCache();
 }
 
@@ -119,15 +119,17 @@ export async function loadLanguageDataAsync(
   context: vscode.ExtensionContext,
   version: HaproxyVersion = DEFAULT_HAPROXY_VERSION,
 ): Promise<HaproxyLanguageData> {
-  const cached = languageDataCache.get(version);
+  const cache = languageDataCache;
+  const cached = cache.get(version);
   if (cached) {
     return cached;
   }
   const filePath = path.join(context.extensionPath, "schemas", `haproxy-${version}.language.json`);
   try {
     const raw = await fs.promises.readFile(filePath, "utf-8");
-    const data = normalizeLanguageData(JSON.parse(raw) as HaproxyLanguageData);
-    languageDataCache.set(version, data);
+    const data =
+      cache.get(version) ?? normalizeLanguageData(JSON.parse(raw) as HaproxyLanguageData);
+    cache.set(version, data);
     return data;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

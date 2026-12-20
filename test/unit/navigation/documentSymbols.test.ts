@@ -1,5 +1,5 @@
 import { parseDocument } from "../../helpers/parse";
-import { buildSectionSymbols } from "../../../src/navigation/sectionOutline";
+import { buildSectionSymbols, getSectionOutline } from "../../../src/navigation/sectionOutline";
 import { createDocument } from "../../helpers/document";
 
 function runCase(
@@ -19,6 +19,15 @@ function runCase(
 }
 
 describe("document symbols", () => {
+  it("rebuilds the outline when the same document is parsed under different section rules", () => {
+    const document = createDocument("global\nhealthcheck api\n    tcp-check connect");
+    expect(
+      getSectionOutline(document, parseDocument(document, "3.2")).map(({ name }) => name),
+    ).toEqual(["global"]);
+    expect(
+      getSectionOutline(document, parseDocument(document, "3.4")).map(({ name }) => name),
+    ).toEqual(["global", "healthcheck api"]);
+  });
   it("basic sections", () => {
     runCase("basic sections", "global\n    daemon\n\ndefaults\n    mode http\n", [
       { name: "global", startLine: 0, endLine: 2 },

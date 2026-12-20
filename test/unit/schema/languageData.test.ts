@@ -48,6 +48,28 @@ describe("loadLanguageData", () => {
     expect(after.version).toBe("3.4");
   });
 
+  it("keeps the freshly loaded language data when a pre-invalidation read finishes last", async () => {
+    let finish!: (raw: string) => void;
+    const oldData = JSON.stringify(loadFixtureLanguageData("3.4"));
+    const read = vi.spyOn(fs.promises, "readFile").mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    try {
+      const context = mockExtensionContext() as never;
+      const old = loadLanguageDataAsync(context, "3.4");
+      clearLanguageDataCache();
+      const fresh = loadLanguageData(context, "3.4");
+      finish(oldData);
+      await old;
+      expect(loadLanguageData(context, "3.4")).toBe(fresh);
+    } finally {
+      read.mockRestore();
+    }
+  });
+
   it("throws when language data file is missing", () => {
     expect(() => loadLanguageData({ extensionPath: "/nonexistent" } as never, "3.4")).toThrow(
       /Failed to load HAProxy language data for 3\.4/,

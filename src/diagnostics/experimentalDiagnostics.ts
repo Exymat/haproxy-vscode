@@ -10,6 +10,10 @@ import { HaproxyLanguageData } from "../language/languageData";
 import { HaproxySchema } from "../schema/types";
 import { resolveActionTokenIndex } from "../schema/statementLayout";
 import { normalizeActionName } from "../parser/tokenUtils";
+import {
+  conditionalBranchInfoForDocument,
+  isInactiveConditionalBranch,
+} from "../parser/conditionalDirectives";
 
 export const EXPERIMENTAL_CODE = "experimental-keyword";
 export const UNUSED_EXPERIMENTAL_FLAG_CODE = "unused-experimental-directives";
@@ -123,9 +127,13 @@ export function buildExperimentalIndex(
 }
 
 function exposeExperimentalBefore(parsed: ParsedLine[], lineNo: number): boolean {
+  const branches = conditionalBranchInfoForDocument(parsed);
   for (const line of parsed) {
     if (line.line >= lineNo) {
       break;
+    }
+    if (isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active")) {
+      continue;
     }
     if (line.tokens[0]?.text.toLowerCase() === "expose-experimental-directives") {
       return true;
@@ -288,14 +296,21 @@ export function unusedExperimentalFlagDiagnostics(
   if (!versionAtLeast(schema.version, 3, 4)) {
     return [];
   }
+  const branches = conditionalBranchInfoForDocument(parsed);
   const flagLine = parsed.find(
-    (line) => line.tokens[0]?.text.toLowerCase() === "expose-experimental-directives",
+    (line) =>
+      !isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active") &&
+      line.tokens[0]?.text.toLowerCase() === "expose-experimental-directives",
   );
   if (!flagLine) {
     return [];
   }
   const index = buildExperimentalIndex(schema, languageData);
-  const used = parsed.some((line) => lineUsesExperimental(line, schema, undefined, index));
+  const used = parsed.some(
+    (line) =>
+      !isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active") &&
+      lineUsesExperimental(line, schema, undefined, index),
+  );
   if (used) {
     return [];
   }

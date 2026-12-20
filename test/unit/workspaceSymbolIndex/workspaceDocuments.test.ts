@@ -14,11 +14,34 @@ import {
   setMockWorkspaceFile,
   Uri,
 } from "../../helpers/vscode";
-import { createDocument } from "../../helpers/document";
+import { createDocument, updateDocument } from "../../helpers/document";
 import { loadSchema } from "../../helpers/schema";
 
 const schema = loadSchema("3.4");
 const headers = sectionHeaderSet(schema);
+
+it("updates section ranges when only the length of a section's last line changes", () => {
+  const document = createDocument("backend api\n    # short");
+  const cached = createOpenDocumentEntry(document, schema, 4000).entry;
+  expect(cached).not.toBeNull();
+  updateDocument(document, "backend api\n    # a longer comment");
+  const updated = createOpenDocumentEntry(document, schema, 4000, cached ?? undefined).entry;
+  expect(updated?.sectionRangesByStartLine.get(0)?.endColumn).toBe("    # a longer comment".length);
+});
+
+it("accounts for changed line endings in open-document byte limits", () => {
+  const text = "backend api\n    # comment";
+  const document = createDocument(text);
+  const cached = createOpenDocumentEntry(document, schema, 4000).entry;
+  expect(cached).not.toBeNull();
+  updateDocument(document, text.replace("\n", "\r\n"));
+  expect(
+    createOpenDocumentEntry(document, schema, 4000, cached ?? undefined, {
+      maxFileBytes: text.length,
+      maxLineBytes: Infinity,
+    }).skipReason,
+  ).toBe("file-too-large");
+});
 
 describe("looksLikeHaproxyConfig", () => {
   it("accepts configs that start with a known section header", () => {
@@ -59,6 +82,20 @@ describe("createDiskEntry", () => {
   beforeEach(() => {
     resetMockVscode();
     mockTextDocuments.length = 0;
+  });
+
+  it("rechecks an unchanged disk entry against tighter line limits", async () => {
+    const uri = Uri.file("file:///changed-limits.cfg") as never;
+    setMockWorkspaceFile("file:///changed-limits.cfg", "backend api\n    # comment");
+    const cached = (await createDiskEntry(uri, schema, 4000)) ?? undefined;
+    expect(cached).toBeDefined();
+    expect(await createDiskEntry(uri, schema, 1, cached)).toBeNull();
+    expect(
+      await createDiskEntry(uri, schema, 4000, cached, {
+        maxFileBytes: Infinity,
+        maxLineBytes: 11,
+      }),
+    ).toBeNull();
   });
 
   it("returns null for nginx-like .cfg files on disk", async () => {

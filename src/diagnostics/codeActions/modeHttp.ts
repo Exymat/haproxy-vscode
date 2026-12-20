@@ -7,6 +7,10 @@ import type { CodeActionProvideContext } from "./types";
 import { parseDocument, tokenizeLine } from "../../parser";
 import { sectionHeaderSet } from "../../schema/layout";
 import { HaproxySchema } from "../../schema/types";
+import {
+  conditionalBranchInfoForDocument,
+  isInactiveConditionalBranch,
+} from "../../parser/conditionalDirectives";
 
 function allowsHttp(message: string): boolean {
   const match = /allowed in: ([^)]+)\)/.exec(message);
@@ -25,8 +29,12 @@ function sectionHeaderLine(
   schema: HaproxySchema,
 ): number | null {
   const parsed = parseDocument(document, { sectionHeaders: sectionHeaderSet(schema) });
+  const branches = conditionalBranchInfoForDocument(parsed);
   for (let line = Math.min(lineNo, parsed.length - 1); line >= 0; line -= 1) {
-    if (parsed[line]?.isSectionHeader) {
+    if (
+      parsed[line]?.isSectionHeader &&
+      !isInactiveConditionalBranch(branches[line]?.branchState ?? "active")
+    ) {
       return line;
     }
   }
@@ -39,7 +47,11 @@ function sectionModeLine(
   schema: HaproxySchema,
 ): number | null {
   const parsed = parseDocument(document, { sectionHeaders: sectionHeaderSet(schema) });
+  const branches = conditionalBranchInfoForDocument(parsed);
   for (let line = headerLine + 1; line < parsed.length; line += 1) {
+    if (isInactiveConditionalBranch(branches[line]?.branchState ?? "active")) {
+      continue;
+    }
     if (parsed[line]?.isSectionHeader) {
       return null;
     }

@@ -89,7 +89,9 @@ function sampleGroupHover(
         break;
       }
     }
-    group ??= findGroupItem(data, candidate, (groupName) => aclRefGroupApplies(hc, groupName));
+    if (!group && groups.length > 1) {
+      group = findGroupItem(data, candidate, (groupName) => aclRefGroupApplies(hc, groupName));
+    }
     if (group) {
       return new vscode.Hover(
         hoverMarkdown(

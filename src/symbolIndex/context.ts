@@ -5,13 +5,26 @@ import { keywordGroupSet } from "../schema/keywords";
 import { sampleExpressionNameSets } from "../schema/tokens";
 import { isSymbolKind } from "../core/editorKinds";
 
-import { scopedSymbolKindSet, SymbolKind } from "./types";
+import { ProxyCapability, scopedSymbolKindSet, SymbolKind } from "./types";
 
 export interface FetchReferenceRule {
   reference_kind: SymbolKind;
   argument_index?: number;
   scope?: string;
+  proxyCapabilities?: readonly ProxyCapability[];
 }
+
+const BACKEND_FETCH_REFERENCES = [
+  "avg_queue",
+  "be_conn",
+  "be_conn_free",
+  "be_sess_rate",
+  "connslots",
+  "nbsrv",
+  "queue",
+] as const;
+
+const FRONTEND_FETCH_REFERENCES = ["fe_conn", "fe_req_rate", "fe_sess_rate"] as const;
 
 export interface SymbolBuildContext {
   aclCriteria: Set<string>;
@@ -54,6 +67,22 @@ export function fetchReferenceRules(schema: HaproxySchema): Record<string, Fetch
       reference_kind: "acl",
       argument_index: 0,
       scope: "section",
+    };
+  }
+  for (const name of BACKEND_FETCH_REFERENCES) {
+    result[name] ??= {
+      reference_kind: "proxy-section",
+      argument_index: 0,
+      scope: "global",
+      proxyCapabilities: ["backend"],
+    };
+  }
+  for (const name of FRONTEND_FETCH_REFERENCES) {
+    result[name] ??= {
+      reference_kind: "proxy-section",
+      argument_index: 0,
+      scope: "global",
+      proxyCapabilities: ["frontend"],
     };
   }
   fetchReferenceRulesCache.set(schema, result);

@@ -7,6 +7,7 @@ import {
   logWorkspaceIndexSchemaLoadFailed,
 } from "../extension/outputChannel";
 import { HaproxySchema } from "../schema/types";
+import { lineTextsForDocument } from "../parser/parseIncremental";
 
 import { buildFolderWorkspaceIndex } from "./workspaceFolderBuild";
 import { sameSymbolGraph } from "./utils";
@@ -247,18 +248,23 @@ export function resolveWorkspaceRebuildScopeOnOpen(
     return "full";
   }
 
-  if (entry.version !== null && entry.version === document.version) {
-    return "none";
-  }
-  if (sameLineTexts(entry.lineTexts, document.getText().split(/\r?\n/))) {
+  if (sameLineTexts(entry.lineTexts, lineTextsForDocument(document))) {
     return "none";
   }
 
   return "incremental";
 }
 
-export function isWorkspaceRebuildPending(): boolean {
-  return rebuildTimer !== undefined || pendingFolderKeys(pendingRebuild).size > 0;
+export function isWorkspaceRebuildPending(document?: vscode.TextDocument): boolean {
+  const keys = pendingFolderKeys(pendingRebuild);
+  if (inFlightRebuild) {
+    for (const key of pendingFolderKeys(inFlightRebuild)) {
+      keys.add(key);
+    }
+  }
+  return document
+    ? keys.has(workspaceFolderKey(workspaceFolderForUri(document.uri)))
+    : keys.size > 0;
 }
 
 async function updateFolderDocuments(
@@ -286,7 +292,17 @@ async function updateFolderDocuments(
     return false;
   }
 
-  const schema = await resolveSchema(folder);
+  let schema: HaproxySchema;
+  try {
+    schema = await resolveSchema(folder);
+  } catch (error) {
+    assertCurrentWorkspaceGeneration(generation);
+    logWorkspaceIndexSchemaLoadFailed(folderLabel(folder, folderKey), "incremental", error);
+    const indexes = getActiveWorkspaceIndexes();
+    indexes.delete(folderKey);
+    rebuildCappedFolderKeys(indexes);
+    return true;
+  }
   assertCurrentWorkspaceGeneration(generation);
   const { documents, totalLines, totalBytes, graphChanged, documentsChanged } =
     await stageFolderDocumentUpdates(existing, targets, schema, settings, maxLines, generation);
@@ -324,9 +340,10 @@ async function stageFolderDocumentUpdates(
   for (const target of targets) {
     const key = workspaceUriKey(target.uri);
     const previous = existing.documents.get(key)!;
-    const { entry } = target.document
-      ? createOpenDocumentEntry(target.document, schema, maxLines, previous, byteLimits)
-      : await loadDiskEntry(target.uri, schema, maxLines, previous, byteLimits);
+    const { entry } =
+      target.document && !target.document.isClosed
+        ? createOpenDocumentEntry(target.document, schema, maxLines, previous, byteLimits)
+        : await loadDiskEntry(target.uri, schema, maxLines, previous, byteLimits);
     assertCurrentWorkspaceGeneration(generation);
     documentsChanged ||= previous !== entry;
     totalLines += (entry?.lineCount ?? 0) - previous.lineCount;
@@ -413,6 +430,7 @@ async function rebuildWorkspaceIndexes(
     try {
       schema = await resolveSchema(folder);
     } catch (error) {
+      assertCurrentWorkspaceGeneration(generation);
       logWorkspaceIndexSchemaLoadFailed(folderLabel(folder, folderKey), scope, error);
       graphChanged = true;
       continue;
@@ -528,7 +546,7 @@ export function scheduleWorkspaceSymbolIndexRebuild(
   rebuildTimer = setTimeout(() => {
     rebuildTimer = undefined;
     if (inFlightPromise) {
-      void inFlightPromise.then(run);
+      void inFlightPromise.then(run, run);
     } else {
       run();
     }

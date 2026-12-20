@@ -48,6 +48,10 @@ function restoreUriParse(
     modes: undefined,
     branches: undefined,
     hasLuaLoad: undefined,
+    symbols:
+      uriHit.symbols?.parsed === uriHit.parse.parsed
+        ? { ...uriHit.symbols, version: document.version }
+        : undefined,
   };
   setLiveSession(document, restored);
   return restored.parse;

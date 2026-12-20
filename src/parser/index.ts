@@ -1,6 +1,8 @@
 /** Core HAProxy config line tokenizer and document parse types. */
 import * as vscode from "vscode";
 
+import { applyEffectiveParseState } from "./effectiveParseState";
+
 export interface ParseOptions {
   sectionHeaders?: ReadonlySet<string>;
 }
@@ -196,9 +198,13 @@ export function parseDocumentLines(lineTexts: string[], options?: ParseOptions):
     out.push(next.parsed);
     state = next.nextState;
   }
-  return out;
+  return applyEffectiveParseState(out);
 }
 
 export function parseDocument(document: vscode.TextDocument, options?: ParseOptions): ParsedLine[] {
-  return parseDocumentLines(document.getText().split(/\r?\n/), options);
+  return parseDocumentLines(splitConfigLines(document.getText()), options);
+}
+
+export function splitConfigLines(text: string): string[] {
+  return text.split(/\r\n|\r|\n/);
 }

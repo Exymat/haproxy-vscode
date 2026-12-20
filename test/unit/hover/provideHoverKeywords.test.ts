@@ -273,20 +273,6 @@ describe("provideHover keyword docs", () => {
   it("covers conditional directives and whitespace-only sample candidates", () => {
     const doc = createDocument("global\n    .if { always_true }");
     const bundle = bundles["3.4"];
-    vi.spyOn(documentContext, "getDocumentContext").mockReturnValue({
-      line: {
-        line: 1,
-        section: "global",
-        tokens: [{ text: ".if", start: 4, end: 7 }],
-        isSectionHeader: false,
-        anonymousDefaults: false,
-      },
-      lineText: "    .if { always_true }",
-      tokenIndex: 0,
-      token: { text: ".if", start: 4, end: 7 },
-      kind: "directive",
-      prefix: "    .if",
-    });
     const conditionalHover = provideHover(
       doc,
       { line: 1, character: 5 } as never,

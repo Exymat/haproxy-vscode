@@ -91,4 +91,48 @@ export function collectConfiguredReferences(
   }
 
   collectSampleFetchReferences(line, scopeKey, references, fetchRules);
+  collectTrackAndStatsScopeReferences(line, references);
+}
+
+function collectTrackAndStatsScopeReferences(line: ParsedLine, references: SymbolSite[]): void {
+  for (let index = 1; index < line.tokens.length; index += 1) {
+    const previous = line.tokens[index - 1]?.text.toLowerCase();
+    const token = line.tokens[index];
+    if (!token) {
+      continue;
+    }
+    if (previous === "track") {
+      const slash = token.text.indexOf("/");
+      if (slash <= 0) {
+        continue;
+      }
+      references.push({
+        kind: "proxy-section",
+        name: token.text.slice(0, slash),
+        line: line.line,
+        start: token.start,
+        end: token.start + slash,
+        scopeKey: null,
+        role: "reference",
+        proxyCapabilities: ["backend"],
+      });
+      continue;
+    }
+    if (
+      index >= 2 &&
+      line.tokens[index - 2]?.text.toLowerCase() === "stats" &&
+      previous === "scope" &&
+      token.text !== "."
+    ) {
+      references.push({
+        kind: "proxy-section",
+        name: token.text,
+        line: line.line,
+        start: token.start,
+        end: token.end,
+        scopeKey: null,
+        role: "reference",
+      });
+    }
+  }
 }

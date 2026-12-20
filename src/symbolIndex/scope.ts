@@ -1,5 +1,9 @@
 /** Computes per-line proxy scope keys from section headers. */
 import { ParsedLine } from "../parser";
+import {
+  conditionalBranchInfoForDocument,
+  isInactiveConditionalBranch,
+} from "../parser/conditionalDirectives";
 import { isTopLevelSectionHeader as isTopLevelSectionHeaderImpl } from "../language/sectionUtils";
 import { HaproxySchema } from "../schema/types";
 
@@ -30,9 +34,14 @@ export function scopeKeyAtLine(
     return scopeKeyByLine[lineNo] ?? null;
   }
   const proxySections = proxySectionSet(schema);
+  const branches = conditionalBranchInfoForDocument(parsed);
   for (let i = Math.min(lineNo, parsed.length - 1); i >= 0; i -= 1) {
     const line = parsed[i];
-    if (!line || !isTopLevelSectionHeader(line)) {
+    if (
+      !line ||
+      !isTopLevelSectionHeader(line) ||
+      isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active")
+    ) {
       continue;
     }
     return updateScopeKeyForLine(line, proxySections, { currentScopeKey: null });

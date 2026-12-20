@@ -40,6 +40,12 @@ describe("missingReferenceDiagnostics", () => {
     );
   });
 
+  it("accepts predefined ACLs without a local declaration", () => {
+    expect(
+      missingRefs("frontend web\n    tcp-request content reject if WAIT_END !REQ_CONTENT"),
+    ).toEqual([]);
+  });
+
   it("does not use definitions from another proxy scope", () => {
     const content = [
       "frontend one",

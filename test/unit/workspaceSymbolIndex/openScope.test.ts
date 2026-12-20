@@ -54,6 +54,18 @@ describe("workspace open scope and uri targeting", () => {
     expect(resolveWorkspaceRebuildScopeOnOpen(opened)).toBe("none");
   });
 
+  it("compares reopened text even when the previous buffer had the same version", async () => {
+    const uri = "file:///frontends/reopened.cfg";
+    setMockWorkspaceFile(uri, "backend old");
+    const previous = createDocument("backend old", uri);
+    mockTextDocuments.push(previous as never);
+    await buildWorkspace();
+
+    const reopened = createDocument("backend new", uri);
+    expect(reopened.version).toBe(previous.version);
+    expect(resolveWorkspaceRebuildScopeOnOpen(reopened)).toBe("incremental");
+  });
+
   it.each(["git:/repo/a.cfg?ref=HEAD", "untitled:Untitled-1", "file:///outside/a.cfg"])(
     "does not rebuild for a virtual or outside document: %s",
     async (uri) => {

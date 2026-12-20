@@ -6,6 +6,7 @@ import { HaproxySchema } from "../schema/types";
 import { symbolStringSet } from "../schema/symbols";
 import { parseSectionHeader } from "../language/sectionUtils";
 import { DefaultsInheritance } from "./defaultsInheritance";
+import { conditionalBranchInfoForDocument } from "./conditionalDirectives";
 
 export type { RuntimeMode } from "../core/editorKinds";
 
@@ -26,12 +27,17 @@ export function isRuntimeMode(value: string, schema: HaproxySchema): value is Ru
 export function runtimeModeForLine(
   parsed: ParsedLine[],
   schema: HaproxySchema,
+  branches = conditionalBranchInfoForDocument(parsed),
 ): Array<RuntimeMode | null> {
   const blocks: SectionBlock[] = [];
   const blockByLine: number[] = [];
   const defaults = new DefaultsInheritance<number>(schema);
   let currentBlock = -1;
   for (const line of parsed) {
+    if (branches[line.line]?.branchState === "inactive") {
+      blockByLine.push(currentBlock);
+      continue;
+    }
     if (line.isSectionHeader) {
       const header = parseSectionHeader(line, schema);
       if (header) {
@@ -78,6 +84,7 @@ export function runtimeModeForDocument(
   reuse: ParsedDocumentReuse,
   previous: RuntimeModeCacheEntry | undefined,
   schema: HaproxySchema,
+  branches?: ReturnType<typeof conditionalBranchInfoForDocument>,
 ): RuntimeModeCacheEntry {
   if (
     previous &&
@@ -92,6 +99,6 @@ export function runtimeModeForDocument(
   }
   return {
     version,
-    modes: runtimeModeForLine(parsed, schema),
+    modes: runtimeModeForLine(parsed, schema, branches),
   };
 }

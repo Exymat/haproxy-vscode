@@ -21,6 +21,7 @@ import { duplicateSectionDiagnostics } from "./duplicateSymbolDiagnostics";
 import { runDocumentVersionedRules, runWorkspaceVersionedRules } from "./versionedRules";
 import type { SymbolIndex, WorkspaceSymbolIndex } from "../symbolIndex";
 import { applyDiagnosticSuppressions } from "./diagnosticSuppressions";
+import type { ParsedLine } from "../parser";
 
 const getSymbolIndex = getSymbolIndexImpl;
 const getWorkspaceSymbolIndex = getWorkspaceSymbolIndexImpl;
@@ -39,14 +40,20 @@ interface DiagnosticsCacheKey {
 interface DiagnosticsCacheEntry {
   version: number;
   key: DiagnosticsCacheKey;
-  suppressDeprecated: boolean;
+  lineContext: LineCacheContext;
   lineDiagnostics: vscode.Diagnostic[][];
   diagnostics: vscode.Diagnostic[];
-  cachedSymbolIndex: SymbolIndex | null;
-  documentSymbolDiagnostics: vscode.Diagnostic[];
 }
 
-const diagnosticsCache = new WeakMap<vscode.TextDocument, DiagnosticsCacheEntry>();
+type LineCacheContext = Pick<
+  DiagnosticContext,
+  "hasLuaLoad" | "suppressDeprecated" | "modesByLine" | "branchInfoByLine"
+> & {
+  experimentalFlagLine: number;
+  deprecatedFlagLine: number;
+};
+
+let diagnosticsCache = new WeakMap<vscode.TextDocument, DiagnosticsCacheEntry>();
 const uriDiagnosticsCache = new UriLruCache<DiagnosticsCacheEntry>(32);
 
 export interface ComputeDiagnosticsOptions {
@@ -150,6 +157,7 @@ function symbolContextFromAnalysis(
 
 function fillLineDiagnostics(
   ctx: DiagnosticContext,
+  current: LineCacheContext,
   cached: DiagnosticsCacheEntry | undefined,
   key: DiagnosticsCacheKey,
 ): vscode.Diagnostic[][] {
@@ -158,36 +166,47 @@ function fillLineDiagnostics(
     cached &&
     cached.version === reuse.previousVersion &&
     sameLineCacheKey(cached.key, key) &&
-    cached.suppressDeprecated === ctx.suppressDeprecated
+    cached.lineContext.suppressDeprecated === current.suppressDeprecated &&
+    cached.lineContext.hasLuaLoad === current.hasLuaLoad &&
+    cached.lineContext.experimentalFlagLine === current.experimentalFlagLine &&
+    cached.lineContext.deprecatedFlagLine === current.deprecatedFlagLine
       ? cached
       : undefined;
 
-  const lineDiagnostics = new Array<vscode.Diagnostic[]>(ctx.parsed.length);
-  if (previous) {
-    for (let i = 0; i < reuse.prefixLines; i += 1) {
-      const reused = previous.lineDiagnostics[i];
-      if (reused) {
-        lineDiagnostics[i] = reused;
+  return ctx.parsed.map((line, i) => {
+    const samePosition =
+      i < reuse.prefixLines ||
+      (i >= reuse.newSuffixStart && reuse.oldSuffixStart === reuse.newSuffixStart);
+    if (previous && samePosition) {
+      const old = previous.lineContext;
+      if (
+        old.modesByLine[i] === current.modesByLine[i] &&
+        old.branchInfoByLine[i]?.branchState === current.branchInfoByLine[i]?.branchState &&
+        old.branchInfoByLine[i]?.effectiveSection === current.branchInfoByLine[i]?.effectiveSection
+      ) {
+        return previous.lineDiagnostics[i];
       }
     }
-    if (reuse.suffixLines > 0) {
-      const delta = ctx.parsed.length - previous.lineDiagnostics.length;
-      for (let i = reuse.newSuffixStart; i < ctx.parsed.length; i += 1) {
-        const reused = previous.lineDiagnostics[i - delta];
-        if (reused) {
-          lineDiagnostics[i] = reused;
-        }
-      }
-    }
-  }
+    return runLineDiagnosticPipeline(ctx, line);
+  });
+}
 
-  for (let i = 0; i < ctx.parsed.length; i += 1) {
-    if (lineDiagnostics[i]) {
-      continue;
-    }
-    lineDiagnostics[i] = runLineDiagnosticPipeline(ctx, ctx.parsed[i]);
-  }
-  return lineDiagnostics;
+function firstDirectiveLine(parsed: ParsedLine[], keyword: string, section?: string): number {
+  return parsed.findIndex(
+    (line) =>
+      (!section || line.section === section) && line.tokens[0]?.text.toLowerCase() === keyword,
+  );
+}
+
+function lineCacheContext(ctx: DiagnosticContext): LineCacheContext {
+  return {
+    hasLuaLoad: ctx.hasLuaLoad,
+    suppressDeprecated: ctx.suppressDeprecated,
+    modesByLine: ctx.modesByLine,
+    branchInfoByLine: ctx.branchInfoByLine,
+    experimentalFlagLine: firstDirectiveLine(ctx.parsed, "expose-experimental-directives"),
+    deprecatedFlagLine: firstDirectiveLine(ctx.parsed, "expose-deprecated-directives", "global"),
+  };
 }
 
 function lookupUriDiagnostics(
@@ -216,30 +235,25 @@ function appendSymbolDiagnostics(
   document: vscode.TextDocument,
   schema: HaproxySchema,
   options: ComputeDiagnosticsOptions,
-  key: DiagnosticsCacheKey,
-  cached: DiagnosticsCacheEntry | undefined,
   symbolCtx: SymbolDiagnosticContext,
   workspaceIndex: WorkspaceSymbolIndex | null,
   maxSymbolLines: number,
   diagnostics: vscode.Diagnostic[],
-): { cachedSymbolIndex: SymbolIndex | null; documentSymbolDiagnostics: vscode.Diagnostic[] } {
+): void {
   const needSymbolDiagnostics = options.unusedSymbols || options.missingReferences !== false;
   if (!needSymbolDiagnostics) {
-    return { cachedSymbolIndex: null, documentSymbolDiagnostics: [] };
+    return;
   }
   const index = getSymbolIndex(document, schema, maxSymbolLines);
   if (!index) {
     if (options.unusedSymbols) {
       diagnostics.push(...entryPointWithoutBindDiagnostics(document, symbolCtx.parsed, symbolCtx));
     }
-    return { cachedSymbolIndex: null, documentSymbolDiagnostics: [] };
+    return;
   }
-  const documentSymbolDiagnostics =
-    cached?.cachedSymbolIndex === index && sameCacheKey(cached.key, key)
-      ? cached.documentSymbolDiagnostics
-      : computeDocumentSymbolDiagnostics(document, symbolCtx, index, workspaceIndex, options);
-  diagnostics.push(...documentSymbolDiagnostics);
-  return { cachedSymbolIndex: index, documentSymbolDiagnostics };
+  diagnostics.push(
+    ...computeDocumentSymbolDiagnostics(document, symbolCtx, index, workspaceIndex, options),
+  );
 }
 
 export function computeDiagnostics(
@@ -265,16 +279,16 @@ export function computeDiagnostics(
 
   const analysis = getDocumentAnalysis(document, schema);
   let lineDiagnostics: vscode.Diagnostic[][];
-  let suppressDeprecated: boolean;
+  let lineContext: LineCacheContext;
   let symbolCtx: SymbolDiagnosticContext;
   if (uriHit && sameLineCacheKey(uriHit.key, key)) {
     lineDiagnostics = uriHit.lineDiagnostics;
-    suppressDeprecated = uriHit.suppressDeprecated;
+    lineContext = uriHit.lineContext;
     symbolCtx = symbolContextFromAnalysis(analysis);
   } else {
     const ctx = new DiagnosticContext(document, schema, options, analysis);
-    lineDiagnostics = fillLineDiagnostics(ctx, cached, key);
-    suppressDeprecated = ctx.suppressDeprecated;
+    lineContext = lineCacheContext(ctx);
+    lineDiagnostics = fillLineDiagnostics(ctx, lineContext, cached, key);
     symbolCtx = ctx;
   }
 
@@ -282,12 +296,10 @@ export function computeDiagnostics(
   diagnostics.push(
     ...runDocumentVersionedRules(document, analysis.parsed, schema, options.languageData),
   );
-  const { cachedSymbolIndex, documentSymbolDiagnostics } = appendSymbolDiagnostics(
+  appendSymbolDiagnostics(
     document,
     schema,
     options,
-    key,
-    cached,
     symbolCtx,
     workspaceIndex,
     maxSymbolLines,
@@ -299,11 +311,9 @@ export function computeDiagnostics(
   const entry: DiagnosticsCacheEntry = {
     version: document.version,
     key,
-    suppressDeprecated,
+    lineContext,
     lineDiagnostics,
     diagnostics: finalDiagnostics,
-    cachedSymbolIndex,
-    documentSymbolDiagnostics,
   };
   diagnosticsCache.set(document, entry);
   if (!cached) {
@@ -315,7 +325,7 @@ export function computeDiagnostics(
 
 export function finalizeDiagnosticsCacheForClosedDocument(document: vscode.TextDocument): void {
   const cached = diagnosticsCache.get(document);
-  if (!cached) {
+  if (!cached || cached.version !== document.version) {
     return;
   }
   uriDiagnosticsCache.set(
@@ -326,5 +336,6 @@ export function finalizeDiagnosticsCacheForClosedDocument(document: vscode.TextD
 }
 
 export function clearDiagnosticsCache(): void {
+  diagnosticsCache = new WeakMap();
   uriDiagnosticsCache.clear();
 }

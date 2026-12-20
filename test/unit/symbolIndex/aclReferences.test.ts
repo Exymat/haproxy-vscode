@@ -31,6 +31,15 @@ describe("symbolIndex acl references", () => {
     expect(findReferences(index, "acl", "var(http_host)", "frontend:web")).toHaveLength(0);
   });
 
+  it("skips negated anonymous conditions and preserves the range of multiply negated names", () => {
+    const line = "    http-request deny if !{ ssl_fc } !!blocked";
+    const parsed = parseDocument(doc("frontend web\n    acl blocked path /admin\n" + line));
+    const refs = buildSymbolIndex(parsed, schema).references.filter((site) => site.kind === "acl");
+    expect(refs).toEqual([
+      expect.objectContaining({ name: "blocked", start: line.indexOf("blocked") }),
+    ]);
+  });
+
   it("does not register sample-expression use_backend targets as proxy references", () => {
     const parsed = parseDocument(
       doc("frontend web\n    use_backend %[var(http_host)] if { var(http_host) }"),

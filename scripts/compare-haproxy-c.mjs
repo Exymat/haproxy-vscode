@@ -89,7 +89,8 @@ function isExtensionSeverity(severity) {
   return severity === DiagnosticSeverity.Error || severity === DiagnosticSeverity.Warning;
 }
 
-const HAPROXY_CMD = process.env.HAPROXY_CMD ?? "wsl haproxy";
+const HAPROXY_CMD =
+  process.env.HAPROXY_CMD ?? (process.platform === "win32" ? "wsl haproxy" : "haproxy");
 const HAPROXY_DOCKER_IMAGE = process.env.HAPROXY_DOCKER_IMAGE ?? `haproxy:${version}-trixie`;
 const HAPROXY_DOCKER_CMD =
   process.env.HAPROXY_DOCKER_CMD ?? (process.platform === "win32" ? "wsl docker" : "docker");
@@ -104,7 +105,7 @@ const SKIPPABLE_HAPROXY_FAILURE_RE =
 const DOCKER_INFRA_FAILURE_RE =
   /invalid volume specification|Cannot connect to the Docker daemon|error during connect|is the docker daemon running|docker: command not found/i;
 const WSL_INFRA_FAILURE_RE =
-  /Windows Subsystem for Linux.*no installed distributions|Sous-syst[eè]me Windows pour Linux.*aucune distribution|wsl\.exe --install/i;
+  /Windows Subsystem for Linux.*no installed distributions|Sous-syst[eè]me Windows pour Linux.*aucune distribution|wsl\.exe --install|\bWsl\/E_ACCESSDENIED\b/i;
 
 /** HAProxy upstream configs that intentionally exercise sample-expression validation. */
 const SAMPLE_EXPRESSION_TEST_FILES = new Set([

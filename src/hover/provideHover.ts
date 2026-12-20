@@ -26,6 +26,14 @@ export function provideHover(
   maxSymbolLines?: number,
 ): vscode.Hover | null {
   const analysis = getDocumentAnalysis(document, schema);
+  const conditionalHover = tryConditionalHover(
+    analysis.parsed[position.line]?.tokens[0],
+    position,
+    data,
+  );
+  if (conditionalHover) {
+    return conditionalHover;
+  }
   const inheritanceHover = tryInheritedSettingsHover(document, position, analysis);
   if (inheritanceHover) {
     return inheritanceHover;
@@ -62,7 +70,6 @@ export function provideHover(
   return (
     tryOptionHover(hc) ??
     tryLineOptionHover(hc) ??
-    tryConditionalHover(hc) ??
     tryLogFormatHover(hc) ??
     tryExpressionHover(hc) ??
     trySymbolHover(hc) ??

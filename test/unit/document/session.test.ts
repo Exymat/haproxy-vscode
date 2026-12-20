@@ -92,4 +92,58 @@ describe("document session", () => {
     expect(second.parse).not.toBe(first.parse);
     expect(second.symbols).not.toBeNull();
   });
+
+  it("rebuilds symbols after an intermediate edit was only parsed", () => {
+    const document = createDocument("frontend web\n    use_backend old\n    default_backend old");
+    getSymbolIndex(document, schema, 4000);
+    updateDocument(document, "frontend web\n    use_backend new\n    default_backend old");
+    getDocumentDerivedState(document, schema);
+    updateDocument(document, "frontend web\n    use_backend new\n    default_backend new");
+    const index = getSymbolIndex(document, schema, 4000);
+    expect(index?.referencesByKey.get("proxy-section:new")).toHaveLength(2);
+    expect(index?.referencesByKey.has("proxy-section:old")).toBe(false);
+  });
+
+  it("rebuilds scopes when a section header is replaced with a comment", () => {
+    const document = createDocument("backend first\nbackend second\n    server s1 127.0.0.1:80");
+    getSymbolIndex(document, schema, 4000);
+    updateDocument(document, "backend first\n# removed\n    server s1 127.0.0.1:80");
+    const index = getSymbolIndex(document, schema, 4000);
+    expect(index?.definitions.has("proxy-section:second")).toBe(false);
+    expect(index?.scopeKeyByLine[2]).toBe(index?.scopeKeyByLine[0]);
+  });
+
+  it("rebuilds symbols when a line is inserted before an unchanged reference", () => {
+    const document = createDocument("frontend web\n    default_backend api");
+    getSymbolIndex(document, schema, 4000);
+    updateDocument(document, "frontend web\n    # inserted\n    default_backend api");
+    const index = getSymbolIndex(document, schema, 4000);
+    expect(index?.referencesByKey.get("proxy-section:api")?.map((site) => site.line)).toEqual([2]);
+  });
+
+  it("rebuilds symbols when a conditional opener is replaced with a comment", () => {
+    const document = createDocument("frontend web\n.if FALSE\n    default_backend api\n.endif");
+    const before = getSymbolIndex(document, schema, 4000);
+    expect(before?.referencesByKey.has("proxy-section:api")).toBe(false);
+    updateDocument(document, "frontend web\n# removed\n    default_backend api\n.endif");
+    const index = getSymbolIndex(document, schema, 4000);
+    expect(index?.referencesByKey.get("proxy-section:api")).toHaveLength(1);
+  });
+
+  it("updates the cached symbol version when the document version changes without a text edit", () => {
+    const document = createDocument("backend api\n    server s1 127.0.0.1:80");
+    expect(getSymbolIndex(document, schema, 4000)).not.toBeNull();
+    Object.defineProperty(document, "version", { value: document.version + 1 });
+    expect(getSymbolIndex(document, schema, 4000)).not.toBeNull();
+    expect(getSymbolIndexVersion(document)).toBe(document.version);
+  });
+
+  it("patches symbols after editing an inactive line", () => {
+    const document = createDocument("frontend web\n.if FALSE\n    default_backend api\n.endif");
+    getSymbolIndex(document, schema, 4000);
+    updateDocument(document, "frontend web\n.if FALSE\n    default_backend other\n.endif");
+    expect(getSymbolIndex(document, schema, 4000)?.referencesByKey.has("proxy-section:other")).toBe(
+      false,
+    );
+  });
 });

@@ -190,11 +190,15 @@ describe("outputChannel", () => {
     expect(lines.some((line) => line.includes("skip reasons: none"))).toBe(true);
   });
 
-  it("does not log schema load failures for incremental rebuild scopes", () => {
+  it("logs incremental schema failures and ignores the no-rebuild scope", () => {
     logWorkspaceIndexSchemaLoadFailed("workspace", "incremental", new Error("schema unavailable"));
     logWorkspaceIndexSchemaLoadFailed("workspace", "none", new Error("schema unavailable"));
 
-    expect(lines).toHaveLength(0);
+    expect(lines).toEqual([
+      expect.stringContaining(
+        "Workspace index schema resolution failed (incremental) for workspace; skipping folder: schema unavailable",
+      ),
+    ]);
   });
 
   it("logs non-Error schema load failures for full rebuild scopes", () => {

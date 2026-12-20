@@ -17,6 +17,7 @@ import { isLikelyValue, resolveTokenIndex } from "../parser/tokenUtils";
 import { runtimeVariableNameExpectedAt } from "../core/runtimeVariables";
 
 import { aclReferenceExpectedAt } from "./aclReferences";
+import { findSampleFetchCalls, lineTextFromParsed } from "./collectors/sampleFetch";
 import { fetchReferenceRules } from "./context";
 import { scopeKeyAtLine } from "./scope";
 import { symbolNameTokenIndex } from "./utils";
@@ -212,7 +213,11 @@ function expectedReferencePatternAt(
   const kind = pattern.reference_kind;
 
   if (!line.tokens[tokenIndex] && referencePatternPrefixMatches(line.tokens, pattern, tokenIndex)) {
-    return { kind, scopeKey: refScopeKey };
+    return {
+      kind,
+      scopeKey: refScopeKey,
+      proxyCapabilities: proxyCapabilitiesForReference(kind, pattern.match_tokens[0]),
+    };
   }
 
   for (const hit of findReferencePatternMatches(line.tokens, pattern)) {
@@ -223,7 +228,11 @@ function expectedReferencePatternAt(
     const targetToken = hit.targetToken;
     if (!pattern.split) {
       if (character >= targetToken.start && character <= targetToken.end) {
-        return { kind, scopeKey: refScopeKey };
+        return {
+          kind,
+          scopeKey: refScopeKey,
+          proxyCapabilities: proxyCapabilitiesForReference(kind, pattern.match_tokens[0]),
+        };
       }
       continue;
     }
@@ -232,7 +241,11 @@ function expectedReferencePatternAt(
       continue;
     }
 
-    return { kind, scopeKey: refScopeKey };
+    return {
+      kind,
+      scopeKey: refScopeKey,
+      proxyCapabilities: proxyCapabilitiesForReference(kind, pattern.match_tokens[0]),
+    };
   }
 
   return null;
@@ -244,43 +257,55 @@ function expectedSampleFetchReferenceAt(
   rules: ReturnType<typeof fetchReferenceRules>,
   scopeKey: string | null,
 ): ExpectedSymbolReference | null {
-  for (const token of line.tokens) {
-    const parsedFetch = parseSampleFetchToken(token.text);
-    if (!parsedFetch) {
-      continue;
-    }
-    const fetch = parsedFetch.fetch.toLowerCase();
-    const rule = rules[fetch];
+  for (const call of findSampleFetchCalls(lineTextFromParsed(line))) {
+    const rule = rules[call.fetch.toLowerCase()];
     if (!rule) {
       continue;
     }
-
-    const openParen = token.text.indexOf("(");
-    const closeParen = token.text.lastIndexOf(")");
-    const argsStart = token.start + openParen + 1;
-    const argsEnd = closeParen > openParen ? token.start + closeParen : token.end;
-    if (character < argsStart || character > argsEnd) {
+    if (character < call.argsStart || character > call.argsEnd) {
       continue;
     }
-
     const argIndex = rule.argument_index ?? 0;
-    const rawArgs = parsedFetch.args;
-    const argParts = rawArgs.split(",");
+    const argParts = call.args.split(",");
     let rawArgStart = 0;
     for (let partIndex = 0; partIndex < argIndex; partIndex += 1) {
-      rawArgStart += (argParts[partIndex]?.length ?? 0) + 1;
+      rawArgStart += argParts[partIndex].length + 1;
     }
     const rawArg = argParts[argIndex] ?? "";
-    const argStart = argsStart + rawArgStart;
+    const argStart = call.argsStart + rawArgStart;
     const argEnd = argStart + rawArg.length;
     if (character < argStart || character > Math.max(argEnd, argStart)) {
       continue;
     }
-
-    const refScope = rule.scope === "section" ? scopeKey : null;
-    return { kind: rule.reference_kind, scopeKey: refScope };
+    return {
+      kind: rule.reference_kind,
+      scopeKey: rule.scope === "section" ? scopeKey : null,
+      proxyCapabilities: rule.proxyCapabilities,
+    };
   }
+  return null;
+}
 
+function expectedTrackOrStatsScopeAt(
+  line: ParsedLine,
+  tokenIndex: number,
+  character: number,
+): ExpectedSymbolReference | null {
+  const previous = line.tokens[tokenIndex - 1]?.text.toLowerCase();
+  const current = line.tokens[tokenIndex];
+  const beforeCurrent = line.tokens[tokenIndex - 2]?.text.toLowerCase();
+  if (
+    previous === "track" ||
+    (current?.text.toLowerCase() === "track" && character >= current.end)
+  ) {
+    return { kind: "proxy-section", scopeKey: null, proxyCapabilities: ["backend"] };
+  }
+  if (
+    (beforeCurrent === "stats" && previous === "scope") ||
+    (previous === "stats" && current?.text.toLowerCase() === "scope" && character >= current.end)
+  ) {
+    return { kind: "proxy-section", scopeKey: null };
+  }
   return null;
 }
 
@@ -330,7 +355,7 @@ function expectedReferenceAtTokenIndex(
     return fetchRef;
   }
 
-  return null;
+  return expectedTrackOrStatsScopeAt(line, tokenIndex, character);
 }
 
 export function resolveExpectedSymbolReferenceAtCompletion(

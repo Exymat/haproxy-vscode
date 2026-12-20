@@ -8,6 +8,7 @@ import {
   getLineSemanticContext,
 } from "../../parser/lineSemanticContext";
 import { SchemaKeyword } from "../../schema/types";
+import { lineOptionGroupForKind } from "../../schema/semantic";
 import { CompletionContext } from "../types";
 
 const MAX_PATH_RESULTS = 100;
@@ -23,6 +24,16 @@ const pathSearchCache = new Map<string, PathSearchCacheEntry>();
 
 function pathPrefix(partial: string): string {
   return partial.replace(/^['"]|['"]$/g, "");
+}
+
+function quotePath(path: string): string {
+  if (!/[\s#'"\\]/.test(path)) {
+    return path;
+  }
+  return `"${path
+    .replace(/[\\"$]/g, "\\$&")
+    .replace(/\r/g, "\\r")
+    .replace(/\n/g, "\\n")}"`;
 }
 
 function fileName(uri: vscode.Uri): string {
@@ -104,7 +115,7 @@ export function clearPathCompletionCache(): void {
 export async function tryPathCompletion(
   cc: CompletionContext,
 ): Promise<vscode.CompletionItem[] | null> {
-  if (cc.ctx.kind !== "directive-argument") {
+  if (cc.ctx.kind !== "directive-argument" && !lineOptionGroupForKind(cc.schema, cc.ctx.kind)) {
     return null;
   }
 
@@ -119,7 +130,10 @@ export async function tryPathCompletion(
   }
 
   const folder = vscode.workspace.getWorkspaceFolder(cc.document.uri);
-  const prefix = pathPrefix(cc.partial);
+  const token = semantic.ctx.token;
+  const prefix = pathPrefix(
+    token?.text.slice(0, cc.position.character - token.start) ?? cc.partial,
+  );
   const uris = await cachedWorkspaceFiles(folder, pathSearchPattern(prefix));
   const items: vscode.CompletionItem[] = [];
   for (const uri of uris) {
@@ -127,12 +141,19 @@ export async function tryPathCompletion(
     if (!pathMatchesPrefix(name, prefix) && !pathMatchesPrefix(uri.fsPath, prefix)) {
       continue;
     }
-    const relative = folder
-      ? vscode.workspace.asRelativePath(uri, false)
-      : uri.fsPath.replace(/\\/g, "/");
+    const relative = (folder ? vscode.workspace.asRelativePath(uri, false) : uri.fsPath).replace(
+      /\\/g,
+      "/",
+    );
     const item = new vscode.CompletionItem(relative, vscode.CompletionItemKind.File);
     item.detail = keyword;
-    item.insertText = relative.includes(" ") ? `"${relative}"` : relative;
+    item.insertText = quotePath(relative);
+    item.range = new vscode.Range(
+      cc.position.line,
+      token?.start ?? cc.position.character,
+      cc.position.line,
+      token?.end ?? cc.position.character,
+    );
     items.push(item);
     if (items.length >= MAX_PATH_RESULTS) {
       break;

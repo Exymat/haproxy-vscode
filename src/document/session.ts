@@ -105,8 +105,14 @@ function requireLiveRecord(
   return liveRecordForParse(document, schema, parse);
 }
 
-function documentHasLuaLoad(parsed: ParsedLine[]): boolean {
+function documentHasLuaLoad(
+  parsed: ParsedLine[],
+  branches: NonNullable<DocumentSessionRecord["branches"]>,
+): boolean {
   return parsed.some((line) => {
+    if (isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active")) {
+      return false;
+    }
     const first = line.tokens[0]?.text.toLowerCase();
     return first === "lua-load" || first === "lua-load-per-thread";
   });
@@ -145,6 +151,7 @@ function ensureModes(record: DocumentSessionRecord, schema: HaproxySchema): Runt
     record.parse.reuse,
     record.modes,
     schema,
+    ensureBranches(record),
   );
   return record.modes;
 }
@@ -160,7 +167,7 @@ function ensureBranches(
 
 function ensureLuaLoad(record: DocumentSessionRecord): boolean {
   if (record.hasLuaLoad === undefined) {
-    record.hasLuaLoad = documentHasLuaLoad(record.parse.parsed);
+    record.hasLuaLoad = documentHasLuaLoad(record.parse.parsed, ensureBranches(record));
   }
   return record.hasLuaLoad;
 }
@@ -195,20 +202,11 @@ function canReuseSymbolIndex(
   schema: HaproxySchema,
   branches: NonNullable<DocumentSessionRecord["branches"]>,
 ): boolean {
-  const dirtyLineNo = singleDirtyLineNo(parseEntry);
-  if (dirtyLineNo === null || parseEntry.reuse.previousVersion === null) {
-    return false;
-  }
-  if (parseEntry.parsed.length !== cached.lineFingerprints.length) {
-    return false;
-  }
+  const dirtyLineNo = parseEntry.reuse.prefixLines;
   if (!lineFingerprintIsKnown(cached, dirtyLineNo)) {
     return false;
   }
   const line = parseEntry.parsed[dirtyLineNo];
-  if (!line || isTopLevelSectionHeader(line) || isConditionalBlockDirective(line.tokens[0]?.text)) {
-    return false;
-  }
   if (isInactiveConditionalBranch(branches[dirtyLineNo]?.branchState ?? "active")) {
     return symbolSiteFingerprint([]) === cached.lineFingerprints[dirtyLineNo];
   }
@@ -220,45 +218,52 @@ function canReuseSymbolIndex(
   );
 }
 
-function canIncrementalPatch(parseEntry: ParsedDocumentEntry): boolean {
+function canIncrementalPatch(
+  cached: DocumentSessionSymbols,
+  parseEntry: ParsedDocumentEntry,
+): boolean {
   const dirtyLineNo = singleDirtyLineNo(parseEntry);
-  if (dirtyLineNo === null) {
+  if (
+    dirtyLineNo === null ||
+    parseEntry.reuse.previousVersion !== cached.version ||
+    parseEntry.parsed.length !== cached.parsed.length
+  ) {
     return false;
   }
-  const line = parseEntry.parsed[dirtyLineNo];
-  return Boolean(
-    line && !isTopLevelSectionHeader(line) && !isConditionalBlockDirective(line.tokens[0]?.text),
+  const isLocalEditLine = (line: ParsedLine): boolean =>
+    !isTopLevelSectionHeader(line) && !isConditionalBlockDirective(line.tokens[0]?.text);
+  return (
+    isLocalEditLine(cached.parsed[dirtyLineNo]) && isLocalEditLine(parseEntry.parsed[dirtyLineNo])
   );
 }
 
 function patchSymbolsForDirtyLine(
   cached: DocumentSessionSymbols,
+  index: SymbolIndex,
   parseEntry: ParsedDocumentEntry,
   schema: HaproxySchema,
   branches: NonNullable<DocumentSessionRecord["branches"]>,
-): DocumentSessionSymbols | undefined {
-  if (!cached.index || !canIncrementalPatch(parseEntry)) {
-    return undefined;
-  }
+): DocumentSessionSymbols {
   const dirtyLineNo = parseEntry.reuse.prefixLines;
   const line = parseEntry.parsed[dirtyLineNo];
   const buildContext = createSymbolBuildContext(schema);
   const sites = isInactiveConditionalBranch(branches[dirtyLineNo]?.branchState ?? "active")
     ? []
-    : collectLineSymbolSites(
-        line,
-        schema,
-        cached.index.scopeKeyByLine[dirtyLineNo] ?? null,
-        buildContext,
-      );
-  const { index, lineFingerprints } = patchSymbolIndexLine(cached.index, line, sites, buildContext);
+    : collectLineSymbolSites(line, schema, index.scopeKeyByLine[dirtyLineNo] ?? null, buildContext);
+  const { index: patchedIndex, lineFingerprints } = patchSymbolIndexLine(
+    index,
+    line,
+    sites,
+    buildContext,
+  );
   const nextFingerprints = [...cached.lineFingerprints];
   nextFingerprints[dirtyLineNo] = lineFingerprints[0] ?? "";
   return {
-    index,
+    index: patchedIndex,
+    parsed: parseEntry.parsed,
     lineFingerprints: nextFingerprints,
     maxLines: cached.maxLines,
-    version: cached.version,
+    version: parseEntry.version,
   };
 }
 
@@ -273,7 +278,7 @@ function buildSymbols(
     computeFingerprints: hadPrevious,
     buildSitesByLine: true,
   });
-  return { index, lineFingerprints, maxLines, version };
+  return { index, parsed: parseEntry.parsed, lineFingerprints, maxLines, version };
 }
 
 function ensureSymbols(
@@ -283,29 +288,33 @@ function ensureSymbols(
   maxLines: number,
 ): DocumentSessionSymbols {
   const cached = record.symbols;
-  if (cached && cached.version === document.version && cached.maxLines === maxLines) {
+  if (cached && cached.parsed === record.parse.parsed && cached.maxLines === maxLines) {
     if (cached.index !== null || document.lineCount > maxLines) {
-      return cached;
+      if (cached.version !== document.version) {
+        record.symbols = { ...cached, version: document.version };
+      }
+      return record.symbols!;
     }
   }
   if (document.lineCount > maxLines) {
-    record.symbols = { index: null, lineFingerprints: [], maxLines, version: document.version };
+    record.symbols = {
+      index: null,
+      parsed: record.parse.parsed,
+      lineFingerprints: [],
+      maxLines,
+      version: document.version,
+    };
     return record.symbols;
   }
 
   const branches = ensureBranches(record);
-  if (cached?.index && cached.maxLines === maxLines) {
+  if (cached?.index && cached.maxLines === maxLines && canIncrementalPatch(cached, record.parse)) {
     if (canReuseSymbolIndex(cached, record.parse, schema, branches)) {
-      record.symbols = { ...cached, maxLines, version: document.version };
+      record.symbols = { ...cached, parsed: record.parse.parsed, version: document.version };
       return record.symbols;
     }
-    const patched = patchSymbolsForDirtyLine(cached, record.parse, schema, branches);
-    if (patched) {
-      patched.maxLines = maxLines;
-      patched.version = document.version;
-      record.symbols = patched;
-      return patched;
-    }
+    record.symbols = patchSymbolsForDirtyLine(cached, cached.index, record.parse, schema, branches);
+    return record.symbols;
   }
 
   record.symbols = buildSymbols(record.parse, schema, maxLines, Boolean(cached), document.version);

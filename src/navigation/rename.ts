@@ -13,10 +13,13 @@ import {
   findWorkspaceDefinitions,
   getSymbolIndex,
   getWorkspaceSymbolIndex,
+  isWorkspaceRebuildPending,
   workspaceUriKey,
 } from "../symbolIndex";
 import { SymbolSite } from "../symbolIndex/types";
 import { WorkspaceSymbolSite } from "../symbolIndex/workspace";
+import { sameLineTexts } from "../symbolIndex/workspaceDocuments";
+import { lineTextsForDocument } from "../parser/parseIncremental";
 
 function siteRange(site: SymbolSite): vscode.Range {
   return new vscode.Range(site.line, site.start, site.line, site.end);
@@ -120,6 +123,18 @@ export function provideRenameEdits(
   const oldName = site.name;
   const unchangedName = oldName === newName;
   const workspaceIndex = workspaceIndexForDocument(document);
+  if (
+    workspaceIndex &&
+    (isWorkspaceRebuildPending(document) ||
+      [document, ...vscode.workspace.textDocuments].some((open) => {
+        const indexed = workspaceIndex.documents.get(workspaceUriKey(open.uri));
+        return indexed && !sameLineTexts(indexed.lineTexts, lineTextsForDocument(open));
+      }))
+  ) {
+    throw new Error(
+      "Workspace symbols are updating. Try renaming again after the index refreshes.",
+    );
+  }
 
   if (!unchangedName) {
     if (workspaceIndex) {

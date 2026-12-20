@@ -56,6 +56,28 @@ describe("loadSchema", () => {
     clearSchemaCache();
   });
 
+  it("does not repopulate the cache with a read started before invalidation", async () => {
+    let finish!: (raw: string) => void;
+    const oldData = JSON.stringify(loadFixtureSchema("3.4"));
+    const read = vi.spyOn(fs.promises, "readFile").mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    try {
+      const context = mockExtensionContext() as never;
+      const old = loadSchemaAsync(context, "3.4");
+      clearSchemaCache();
+      const fresh = loadSchema(context, "3.4");
+      finish(oldData);
+      await old;
+      expect(loadSchema(context, "3.4")).toBe(fresh);
+    } finally {
+      read.mockRestore();
+    }
+  });
+
   function validGeneratedSchemaFixture(): Record<string, unknown> {
     return {
       version: "3.4",

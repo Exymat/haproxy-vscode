@@ -4,23 +4,16 @@ import { HaproxySchema } from "../schema/types";
 
 import { SymbolSite } from "./types";
 
-function aclConditionIntroducer(
-  schema: HaproxySchema,
-  text: string,
-  aclOperators: Set<string>,
-): boolean {
+function aclConditionIntroducer(text: string, aclOperators: Set<string>): boolean {
   const lower = text.toLowerCase();
-  return lower === "if" || lower === "unless" || aclOperators.has(text);
+  return lower === "if" || lower === "unless" || aclOperators.has(lower);
 }
 
-function isNegatedAclToken(text: string): boolean {
-  return text.startsWith("!") && text.length > 1;
+function withoutNegation(text: string): string {
+  return text.replace(/^!+/, "");
 }
 
 function isPlainAclNameToken(text: string): boolean {
-  if (isNegatedAclToken(text)) {
-    return true;
-  }
   return /^[A-Za-z_][A-Za-z0-9_.-]*$/.test(text);
 }
 
@@ -31,7 +24,7 @@ function braceDepthAt(
 ): number {
   let depth = 0;
   for (let i = conditionStart; i < tokenIndex; i += 1) {
-    const text = tokens[i]?.text;
+    const text = withoutNegation(tokens[i]?.text ?? "");
     if (text === "{") {
       depth += 1;
     } else if (text === "}") {
@@ -42,7 +35,6 @@ function braceDepthAt(
 }
 
 function aclReferenceContextAfterPrev(
-  schema: HaproxySchema,
   prev: string | undefined,
   aclOperators: Set<string>,
 ): boolean {
@@ -50,15 +42,15 @@ function aclReferenceContextAfterPrev(
     return false;
   }
   if (
-    aclConditionIntroducer(schema, prev, aclOperators) ||
+    aclConditionIntroducer(withoutNegation(prev), aclOperators) ||
     prev === "}" ||
-    prev === "!" ||
+    withoutNegation(prev) === "" ||
     prev === "(" ||
     prev === ")"
   ) {
     return true;
   }
-  return isPlainAclNameToken(prev);
+  return isPlainAclNameToken(withoutNegation(prev));
 }
 
 function aclConditionStartIndex(tokens: ParsedLine["tokens"]): number | null {
@@ -72,7 +64,7 @@ function aclConditionStartIndex(tokens: ParsedLine["tokens"]): number | null {
 }
 
 export function aclReferenceExpectedAt(
-  schema: HaproxySchema,
+  _schema: HaproxySchema,
   line: ParsedLine,
   tokenIndex: number,
   aclOperators: Set<string>,
@@ -94,25 +86,15 @@ export function aclReferenceExpectedAt(
   const prev = tokens[tokenIndex - 1]?.text;
 
   if (token) {
-    if (
-      token.text === "{" ||
-      token.text === "}" ||
-      token.text === "!" ||
-      aclOperators.has(token.text)
-    ) {
-      return false;
-    }
-    if (!aclReferenceContextAfterPrev(schema, prev, aclOperators)) {
-      return false;
-    }
-    return isPlainAclNameToken(token.text);
+    const name = withoutNegation(token.text);
+    return (
+      isPlainAclNameToken(name) &&
+      !aclOperators.has(name.toLowerCase()) &&
+      aclReferenceContextAfterPrev(prev, aclOperators)
+    );
   }
 
-  if (!aclReferenceContextAfterPrev(schema, prev, aclOperators)) {
-    return false;
-  }
-
-  return true;
+  return aclReferenceContextAfterPrev(prev, aclOperators);
 }
 
 export function aclReferenceAt(
@@ -125,42 +107,17 @@ export function aclReferenceAt(
 ): { name: string; tokenIndex: number; start: number; end: number } | null {
   const tokens = line.tokens;
   const token = tokens[tokenIndex];
-  if (!token) {
-    return null;
-  }
-
-  const conditionStart = aclConditionStartIndex(tokens);
-  if (conditionStart === null || tokenIndex < conditionStart) {
-    return null;
-  }
-
-  if (braceDepthAt(tokens, tokenIndex, conditionStart) > 0) {
-    return null;
-  }
-
   if (
-    token.text === "{" ||
-    token.text === "}" ||
-    token.text === "!" ||
-    aclOperators.has(token.text)
+    !token ||
+    !aclReferenceExpectedAt(schema, line, tokenIndex, aclOperators, _fetchNames, _aclCriteria)
   ) {
     return null;
   }
-
-  const prev = tokens[tokenIndex - 1]?.text;
-
-  if (!aclReferenceContextAfterPrev(schema, prev, aclOperators)) {
+  const name = withoutNegation(token.text);
+  if (schema.tokens.acl_predefined?.includes(name)) {
     return null;
   }
-
-  if (!isPlainAclNameToken(token.text)) {
-    return null;
-  }
-
-  if (isNegatedAclToken(token.text)) {
-    return { name: token.text.slice(1), tokenIndex, start: token.start + 1, end: token.end };
-  }
-  return { name: token.text, tokenIndex, start: token.start, end: token.end };
+  return { name, tokenIndex, start: token.end - name.length, end: token.end };
 }
 
 export function collectAclReferences(

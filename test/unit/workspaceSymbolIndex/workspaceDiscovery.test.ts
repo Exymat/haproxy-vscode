@@ -98,6 +98,54 @@ describe("workspace symbol discovery bounds", () => {
     expect(result.capped).toBe(false);
   });
 
+  it("finds parent configs when nested-folder results fill the first discovery page", async () => {
+    const root = workspaceFolder("file:///repo");
+    const nested = workspaceFolder("file:///repo/nested");
+    setMockWorkspaceFolders([root, nested]);
+    const candidates = [
+      Uri.file("file:///repo/nested/a.cfg"),
+      Uri.file("file:///repo/nested/b.cfg"),
+      Uri.file("file:///repo/parent.cfg"),
+    ];
+    vi.spyOn(workspace, "findFiles").mockImplementation((_include, _exclude, max) =>
+      Promise.resolve(candidates.slice(0, max)),
+    );
+    const result = await getDiscoveryResult(
+      defaultWorkspaceSymbolSettings({ maxFiles: 1 }),
+      root as never,
+      "file:///repo",
+      true,
+    );
+    expect(result.uris).toEqual([candidates[2]]);
+    expect(result.capped).toBe(false);
+  });
+
+  it("keeps the newest discovery when an older search finishes last", async () => {
+    const oldUri = Uri.file("file:///old.cfg");
+    const newUri = Uri.file("file:///new.cfg");
+    let finishOld!: (uris: (typeof oldUri)[]) => void;
+    vi.spyOn(workspace, "findFiles")
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finishOld = resolve;
+          }),
+      )
+      .mockResolvedValueOnce([newUri]);
+    const settings = defaultWorkspaceSymbolSettings();
+    const older = getDiscoveryResult(settings, undefined, GLOBAL_WORKSPACE_FOLDER_KEY, true);
+    await getDiscoveryResult(settings, undefined, GLOBAL_WORKSPACE_FOLDER_KEY, true);
+    finishOld([oldUri]);
+    await older;
+    const cached = await getDiscoveryResult(
+      settings,
+      undefined,
+      GLOBAL_WORKSPACE_FOLDER_KEY,
+      false,
+    );
+    expect(cached.uris).toEqual([newUri]);
+  });
+
   it("scopes discovery to configured roots", async () => {
     const folder = workspaceFolder("file:///repo");
     setMockWorkspaceFolders([folder]);

@@ -8,6 +8,66 @@ import { loadSchemaBundle } from "../../helpers/schema";
 describe("diagnostics core branches", () => {
   const bundle34 = loadSchemaBundle("3.4");
 
+  it("moves cached diagnostic ranges when lines are inserted above them", () => {
+    const text = "global\n    unknown-directive";
+    const document = createDocument(text);
+    computeDiagnostics(document, bundle34.schema);
+    updateDocument(document, "# inserted\n" + text);
+    const unknown = computeDiagnostics(document, bundle34.schema).find(
+      (diagnostic) => diagnostic.code === "unknown-keyword",
+    );
+    expect(unknown?.range.start.line).toBe(2);
+  });
+
+  it("rechecks unchanged lines when their conditional branch becomes active", () => {
+    const document = createDocument("global\n.if FALSE\n    unknown-directive\n.endif");
+    expect(computeDiagnostics(document, bundle34.schema)).toEqual([]);
+    updateDocument(document, "global\n.if TRUE\n    unknown-directive\n.endif");
+    expect(computeDiagnostics(document, bundle34.schema)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ code: "unknown-keyword" })]),
+    );
+  });
+
+  it("rechecks bind warnings when an edit leaves the symbol graph unchanged", () => {
+    const document = createDocument("frontend web\n    # no bind");
+    const options = { unusedSymbols: true };
+    expect(
+      computeDiagnostics(document, bundle34.schema, options).some(
+        (diagnostic) => diagnostic.code === "no-bind-entry-point",
+      ),
+    ).toBe(true);
+    updateDocument(document, "frontend web\n    bind :80");
+    expect(
+      computeDiagnostics(document, bundle34.schema, options).some(
+        (diagnostic) => diagnostic.code === "no-bind-entry-point",
+      ),
+    ).toBe(false);
+  });
+
+  it("does not restore diagnostics for edits made after the last validation", () => {
+    const document = createDocument(
+      "global\n    unknown-directive",
+      "file:///diagnostics-stale.cfg",
+    );
+    const options = { missingReferences: false };
+    expect(computeDiagnostics(document, bundle34.schema, options)).not.toHaveLength(0);
+    updateDocument(document, "global\n    daemon");
+    finalizeDiagnosticsCacheForClosedDocument(document);
+    const reopened = createDocument(document.getText(), document.uri.toString());
+    expect(computeDiagnostics(reopened, bundle34.schema, options)).toEqual([]);
+  });
+
+  it("does not report duplicate servers that only exist in inactive branches", () => {
+    const document = createDocument(
+      "backend api\n    server one 127.0.0.1:80\n.if FALSE\n    server one 127.0.0.1:81\n.endif",
+    );
+    expect(
+      computeDiagnostics(document, bundle34.schema).some(
+        (diagnostic) => diagnostic.code === "duplicate-server",
+      ),
+    ).toBe(false);
+  });
+
   it("covers macro, stats, action, and service diagnostics", () => {
     const macros = bundle34.schema.tokens.macros ?? [];
     const macroHasUnknownKeyword =

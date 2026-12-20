@@ -1,7 +1,7 @@
 /** Provides parameter hints for HAProxy directive signatures. */
 import * as vscode from "vscode";
 
-import { slotForPosition } from "../diagnostics/argumentSlotValidation";
+import { ResolvedSchemaKeyword } from "../language/keywordVariant";
 import { HaproxyLanguageData } from "../language/languageData";
 import { getLineSemanticContext, directiveArgumentPosition } from "../parser/lineSemanticContext";
 import { HaproxySchema } from "../schema/types";
@@ -13,18 +13,10 @@ function parameterLabel(slot: { optional?: boolean; value_kind?: string }): stri
 }
 
 function buildParameters(
-  schema: HaproxySchema,
-  keyword: string,
-  model: NonNullable<
-    NonNullable<ReturnType<typeof getLineSemanticContext>>["resolvedSchemaKeyword"]
-  >["argument_model"],
+  keyword: ResolvedSchemaKeyword | undefined,
 ): vscode.ParameterInformation[] {
-  if (!model) {
-    return [];
-  }
-  return model.slots.map((slot, index) => {
-    const schemaKw = schema.keywords[keyword.toLowerCase()];
-    const param = schemaKw?.arguments?.[index];
+  return (keyword?.argument_model?.slots ?? []).map((slot, index) => {
+    const param = keyword?.arguments?.[index];
     const doc = param?.parameter ?? param?.description;
     return new vscode.ParameterInformation(
       parameterLabel(slot),
@@ -58,21 +50,14 @@ export function provideSignatureHelp(
 
   const signatureInfos = signatures.map((signature) => {
     const info = new vscode.SignatureInformation(signature);
-    info.parameters = buildParameters(schema, semantic.directive.keyword, schemaKw?.argument_model);
+    info.parameters = buildParameters(schemaKw);
     return info;
   });
 
-  let activeParameter = 0;
-  if (semantic.ctx.tokenIndex > semantic.directive.end) {
-    activeParameter = directiveArgumentPosition(semantic);
-    const model = schemaKw?.argument_model;
-    if (model) {
-      const slot = slotForPosition(model, activeParameter);
-      if (!slot && !model.slots.at(-1)?.variadic) {
-        activeParameter = Math.max(0, model.slots.length - 1);
-      }
-    }
-  }
+  const activeParameter = Math.max(
+    0,
+    Math.min(directiveArgumentPosition(semantic), signatureInfos[0].parameters.length - 1),
+  );
 
   return {
     signatures: signatureInfos,

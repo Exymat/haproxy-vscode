@@ -47,4 +47,19 @@ describe("sectionHeaders collector", () => {
     expect(definitions.size).toBe(0);
     expect(references).toEqual([]);
   });
+
+  it("ignores lines that are not section headers", () => {
+    const parsed = parseDocument(doc("frontend web\n    bind :80"), "3.4");
+    const definitions = new Map<string, SymbolSite[]>();
+    const references: SymbolSite[] = [];
+    collectSectionHeaderSites(
+      parsed[1],
+      schema,
+      definitions,
+      references,
+      scopedSymbolKindSet(schema),
+    );
+    expect(definitions.size).toBe(0);
+    expect(references).toEqual([]);
+  });
 });

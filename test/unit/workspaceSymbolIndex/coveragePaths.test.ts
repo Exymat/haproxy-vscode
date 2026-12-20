@@ -368,7 +368,7 @@ describe("workspace symbol coverage paths", () => {
     await vi.runAllTimersAsync();
     await Promise.resolve();
 
-    expect(workspaceEntryForDocument(doc)).toBeUndefined();
+    expect(workspaceEntryForDocument(doc)?.index.definitions.has("proxy-section:api")).toBe(true);
   });
 
   it("falls back to full rebuild when incremental update targets an unindexed document", async () => {

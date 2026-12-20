@@ -7,10 +7,10 @@ import { DEFAULT_HAPROXY_VERSION, HaproxyVersion } from "../extension/version";
 import { normalizeSchemaData } from "./contract";
 import type { HaproxySchema } from "./types";
 
-const schemaCache = new Map<HaproxyVersion, HaproxySchema>();
+let schemaCache = new Map<HaproxyVersion, HaproxySchema>();
 
 export function clearSchemaCache(): void {
-  schemaCache.clear();
+  schemaCache = new Map();
 }
 
 export function loadSchema(
@@ -39,15 +39,16 @@ export async function loadSchemaAsync(
   context: vscode.ExtensionContext,
   version: HaproxyVersion = DEFAULT_HAPROXY_VERSION,
 ): Promise<HaproxySchema> {
-  const cached = schemaCache.get(version);
+  const cache = schemaCache;
+  const cached = cache.get(version);
   if (cached) {
     return cached;
   }
   const schemaPath = path.join(context.extensionPath, "schemas", `haproxy-${version}.schema.json`);
   try {
     const raw = await fs.promises.readFile(schemaPath, "utf-8");
-    const data = normalizeSchemaData(JSON.parse(raw) as unknown);
-    schemaCache.set(version, data);
+    const data = cache.get(version) ?? normalizeSchemaData(JSON.parse(raw) as unknown);
+    cache.set(version, data);
     return data;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

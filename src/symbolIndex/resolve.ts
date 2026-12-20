@@ -73,10 +73,10 @@ function resolveSectionHeaderSymbol(
     return null;
   }
 
-  if (tokenIndex === 1) {
+  if (tokenIndex === 1 && header.name !== null) {
     return {
       kind: defKind,
-      name: line.tokens[1].text,
+      name: header.name,
       scopeKey: null,
       proxyCapabilities: proxyCapabilitiesForSectionType(header.sectionType),
     };
@@ -178,6 +178,10 @@ function resolveAclOrPatternSymbol(
         kind: pattern.reference_kind,
         name: hit.targetToken.text,
         scopeKey: pattern.scope === "section" ? scopeKey : null,
+        proxyCapabilities: proxyCapabilitiesForReference(
+          pattern.reference_kind,
+          pattern.match_tokens[0],
+        ),
       };
     }
   }

@@ -2,6 +2,7 @@
 import {
   commentStartIndex as commentStartIndexImpl,
   ParsedToken,
+  splitConfigLines,
   tokenizeLine as tokenizeLineImpl,
 } from "../parser";
 
@@ -195,8 +196,8 @@ function formatLines(
 
 export function formatConfig(text: string, options: FormatOptions): string {
   const lineEnding = resolveLineEnding(text, options.lineEnding);
-  const hasTrailingNewline = text.endsWith("\n") || text.endsWith("\r\n");
-  const inputLines = text.split(/\r?\n/);
+  const hasTrailingNewline = text.endsWith("\n") || text.endsWith("\r");
+  const inputLines = splitConfigLines(text);
   if (hasTrailingNewline && inputLines.length > 0 && inputLines[inputLines.length - 1] === "") {
     inputLines.pop();
   }
@@ -215,7 +216,7 @@ export function formatConfigRange(
   options: FormatOptions,
 ): string {
   const lineEnding = resolveLineEnding(text, options.lineEnding);
-  const inputLines = text.split(/\r?\n/);
+  const inputLines = splitConfigLines(text);
   const boundedRange = {
     startLine: Math.max(0, Math.min(range.startLine, inputLines.length - 1)),
     endLine: Math.max(0, Math.min(range.endLine, inputLines.length - 1)),

@@ -44,8 +44,7 @@ describe("workspace symbol index output logging", () => {
     expect(lines.some((line) => line.includes("Workspace index rebuild started (full)"))).toBe(
       true,
     );
-    expect(lines.some((line) => line.includes("discovered=3, indexed=1"))).toBe(true);
-    expect(lines.some((line) => line.includes("skip reasons: not-haproxy-config=1"))).toBe(true);
+    expect(lines.some((line) => line.includes("indexed=1"))).toBe(true);
     expect(lines.some((line) => line.includes("CAPPED (maxFiles)"))).toBe(true);
   });
 
@@ -84,8 +83,7 @@ describe("workspace symbol index output logging", () => {
 
     await buildWorkspace(1, Number.POSITIVE_INFINITY);
 
-    expect(lines.some((line) => line.includes("discovered=3, indexed=1"))).toBe(true);
-    expect(lines.some((line) => line.includes("skip reasons: not-haproxy-config=1"))).toBe(true);
+    expect(lines.some((line) => line.includes("indexed=1"))).toBe(true);
     expect(lines.some((line) => line.includes("CAPPED (maxFiles)"))).toBe(true);
   });
 

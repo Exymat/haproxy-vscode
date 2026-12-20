@@ -8,11 +8,13 @@ import type { RuntimeModeCacheEntry } from "../parser/sectionMode";
 import type { ConditionalLineInfo } from "../parser/conditionalDirectives";
 import type { DocumentAnalysis } from "../parser/documentAnalysis";
 import type { ParsedDocumentEntry } from "../parser/parseIncremental";
+import type { ParsedLine } from "../parser";
 import type { HaproxySchema } from "../schema/types";
 import type { SymbolIndex } from "../symbolIndex/types";
 
 export interface DocumentSessionSymbols {
   index: SymbolIndex | null;
+  parsed: ParsedLine[];
   lineFingerprints: string[];
   maxLines: number;
   version: number;
@@ -108,18 +110,20 @@ export function clearDocumentSessions(): void {
 }
 
 export function persistDocumentSession(document: vscode.TextDocument, fingerprint: string): void {
-  const sessions = live.get(document);
+  const sessions = liveSessionsForDocument(document);
   if (!sessions || sessions.size === 0) {
     return;
   }
   const uriKey = normalizeUriKey(document.uri);
   for (const record of sessions.values()) {
-    setUriSession(uriKey, fingerprint, record);
+    if (record.version === document.version) {
+      setUriSession(uriKey, fingerprint, record);
+    }
   }
 }
 
 export function finalizeDocumentSessionForClose(document: vscode.TextDocument): void {
-  const sessions = live.get(document);
+  const sessions = liveSessionsForDocument(document);
   if (!sessions || sessions.size === 0) {
     return;
   }

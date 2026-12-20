@@ -130,6 +130,16 @@ describe("duplicate server quick fix", () => {
     expect(actionByTitle(actions, "Rename server 's01' to 's02'")).toBeDefined();
   });
 
+  it("increments suffixes without rounding beyond the safe integer range", () => {
+    const document = createDocument(
+      "backend web\n    server s9007199254740993 127.0.0.1:80\n    server s9007199254740993 127.0.0.1:81",
+    );
+    const actions = actionsFor(document, [diagnosticFor(document, 2)]);
+    expect(
+      actionByTitle(actions, "Rename server 's9007199254740993' to 's9007199254740994'"),
+    ).toBeDefined();
+  });
+
   it("renames the later line when the lightbulb is on the first definition", () => {
     const content = [
       "backend web",
