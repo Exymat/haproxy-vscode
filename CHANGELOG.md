@@ -2,6 +2,13 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.24.2
+
+- **Did-you-mean quick fixes** — an unknown keyword, action, sample fetch, converter, or service can be replaced with a close name from the selected schema. `use-backend` suggests `use_backend`. Up to three suggestions are offered, and the closest is preferred. A name of four characters or fewer must be one edit away; a longer name may be two edits away. Hyphens and underscores count as the same.
+- **Removed keyword rewrites** — `clitimeout`, `contimeout`, and `srvtimeout` become `timeout client`, `timeout connect`, and `timeout server`. `tune.chksize` becomes `tune.bufsize`. `bind … process` becomes `bind … thread`.
+- **Delimiters, mode, and flags** — an unclosed quote, parenthesis, or bracket can be closed at the end of the line, before a trailing comment. An HTTP-only directive in TCP mode can insert `mode http`, or change an existing `mode` line to `http`. An experimental keyword can insert `expose-experimental-directives` in `global`, creating that section if needed. On 3.2, a `program` section can insert `expose-deprecated-directives` the same way. On 3.4, an unused `expose-experimental-directives` line can be deleted.
+- **ACL stubs and leftover tokens** — a missing ACL can be stubbed as `acl <name> always_true` at the end of the section, and an unused ACL line can be deleted. From 2.8, `enabled` can be removed from a `server-template` line. From 3.2, an empty argument such as `""` can be removed. HAProxy 3.0 and earlier do not offer the empty-argument fix.
+
 ## 0.24.1
 
 - **Anonymous ACL conditions** — names inside `{ ... }` are sample fetches or ACL criteria, not named ACL references. `{ req.url -i /health }` no longer warns that ACL `req.url` is undefined, and unknown inline fetches are reported as `unknown fetch method`. Named ACLs still resolve in `if` / `unless` conditions and in `{ acl(name) }`.

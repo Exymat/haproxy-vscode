@@ -1,0 +1,101 @@
+/** Quick fix that sets mode http when an HTTP-only directive is used in TCP mode. */
+
+import * as vscode from "vscode";
+
+import { haproxyDiagnosticCode, leadingIndent, makeQuickFix } from "./helpers";
+import type { CodeActionProvideContext } from "./types";
+import { parseDocument, tokenizeLine } from "../../parser";
+import { sectionHeaderSet } from "../../schema/layout";
+import { HaproxySchema } from "../../schema/types";
+
+function allowsHttp(message: string): boolean {
+  const match = /allowed in: ([^)]+)\)/.exec(message);
+  if (!match?.[1]) {
+    return false;
+  }
+  return match[1]
+    .split(",")
+    .map((part) => part.trim().toLowerCase())
+    .includes("http");
+}
+
+function sectionHeaderLine(
+  document: vscode.TextDocument,
+  lineNo: number,
+  schema: HaproxySchema,
+): number | null {
+  const parsed = parseDocument(document, { sectionHeaders: sectionHeaderSet(schema) });
+  for (let line = Math.min(lineNo, parsed.length - 1); line >= 0; line -= 1) {
+    if (parsed[line]?.isSectionHeader) {
+      return line;
+    }
+  }
+  return null;
+}
+
+function sectionModeLine(
+  document: vscode.TextDocument,
+  headerLine: number,
+  schema: HaproxySchema,
+): number | null {
+  const parsed = parseDocument(document, { sectionHeaders: sectionHeaderSet(schema) });
+  for (let line = headerLine + 1; line < parsed.length; line += 1) {
+    if (parsed[line]?.isSectionHeader) {
+      return null;
+    }
+    const tokens = tokenizeLine(document.lineAt(line).text);
+    if (tokens[0]?.text.toLowerCase() === "mode") {
+      return line;
+    }
+  }
+  return null;
+}
+
+export function provideModeHttpCodeActions(ctx: CodeActionProvideContext): vscode.CodeAction[] {
+  const schema = ctx.schema;
+  if (!schema) {
+    return [];
+  }
+
+  const actions: vscode.CodeAction[] = [];
+  const seen = new Set<number>();
+  for (const diagnostic of ctx.context.diagnostics) {
+    if (haproxyDiagnosticCode(diagnostic) !== "wrong-context" || !allowsHttp(diagnostic.message)) {
+      continue;
+    }
+    const headerLine = sectionHeaderLine(ctx.document, diagnostic.range.start.line, schema);
+    if (headerLine === null || seen.has(headerLine)) {
+      continue;
+    }
+    seen.add(headerLine);
+
+    const modeLine = sectionModeLine(ctx.document, headerLine, schema);
+    const edit = new vscode.WorkspaceEdit();
+    if (modeLine !== null) {
+      const tokens = tokenizeLine(ctx.document.lineAt(modeLine).text);
+      if (tokens[1]?.text.toLowerCase() === "http") {
+        continue;
+      }
+      if (!tokens[1]) {
+        continue;
+      }
+      edit.replace(
+        ctx.document.uri,
+        new vscode.Range(modeLine, tokens[1].start, modeLine, tokens[1].end),
+        "http",
+      );
+      actions.push(makeQuickFix("Change mode to http", diagnostic, edit, true));
+      continue;
+    }
+
+    const indent = leadingIndent(ctx.document.lineAt(diagnostic.range.start.line).text) || "    ";
+    const headerText = ctx.document.lineAt(headerLine).text;
+    edit.insert(
+      ctx.document.uri,
+      new vscode.Position(headerLine, headerText.length),
+      `\n${indent}mode http`,
+    );
+    actions.push(makeQuickFix("Insert 'mode http'", diagnostic, edit, true));
+  }
+  return actions;
+}
