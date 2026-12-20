@@ -1,0 +1,99 @@
+/** Runs HAProxy quick-fix rules for the current document and schema version. */
+
+import * as vscode from "vscode";
+
+import { diagnosticCodeText } from "../diagnosticSuppressions";
+import { versionInRange } from "../haproxyVersion";
+import { provideUnusedAclCodeActions, provideMissingAclStubCodeActions } from "./aclFixes";
+import { provideCloseDelimiterCodeActions } from "./closeDelimiters";
+import { provideDuplicateServerCodeActions } from "./duplicateServer";
+import { provideMissingBackendStubCodeActions } from "./missingBackendStub";
+import { provideModeHttpCodeActions } from "./modeHttp";
+import { provideProxyNameCollisionCodeActions } from "./proxyNameCollision";
+import { provideSpellingCodeActions } from "./spelling";
+import { provideDiagnosticSuppressionCodeActions } from "./suppression";
+import type { CodeActionProvideContext, CodeActionRule } from "./types";
+import { VERSIONED_CODE_ACTION_RULES } from "./versioned/registry";
+
+function wrap(
+  id: string,
+  codes: CodeActionRule["codes"],
+  needsSchema: boolean,
+  provide: CodeActionRule["provide"],
+): CodeActionRule {
+  return { id, codes, appliesTo: {}, needsSchema, provide };
+}
+
+export const CODE_ACTION_RULES: readonly CodeActionRule[] = [
+  wrap("proxy-name-collision", ["proxy-name-collision"], true, (ctx) =>
+    ctx.schema
+      ? provideProxyNameCollisionCodeActions(
+          ctx.document,
+          ctx.context,
+          ctx.schema,
+          ctx.maxSymbolLines,
+        )
+      : [],
+  ),
+  wrap("duplicate-server", ["duplicate-server"], false, (ctx) =>
+    provideDuplicateServerCodeActions(ctx.document, ctx.context),
+  ),
+  wrap("missing-backend-stub", ["missing-reference"], false, (ctx) =>
+    provideMissingBackendStubCodeActions(ctx.document, ctx.context),
+  ),
+  wrap("missing-acl-stub", ["missing-reference"], true, provideMissingAclStubCodeActions),
+  wrap("unused-acl", ["unused-acl"], false, provideUnusedAclCodeActions),
+  wrap(
+    "spelling",
+    [
+      "unknown-keyword",
+      "unknown-action",
+      "sample-unknown-fetch",
+      "sample-unknown-converter",
+      "unknown-service",
+    ],
+    true,
+    provideSpellingCodeActions,
+  ),
+  wrap("close-delimiters", ["delimiter-unclosed"], false, provideCloseDelimiterCodeActions),
+  wrap("mode-http", ["wrong-context"], true, provideModeHttpCodeActions),
+  ...VERSIONED_CODE_ACTION_RULES,
+  wrap("diagnostic-suppression", "*", false, (ctx) =>
+    provideDiagnosticSuppressionCodeActions(ctx.document, ctx.context),
+  ),
+];
+
+function ruleMatchesDiagnostic(rule: CodeActionRule, codes: Set<string>): boolean {
+  if (rule.codes === "*") {
+    return codes.size > 0;
+  }
+  return rule.codes.some((code) => codes.has(code));
+}
+
+export function provideHaproxyCodeActions(ctx: CodeActionProvideContext): vscode.CodeAction[] {
+  const codes = new Set<string>();
+  for (const diagnostic of ctx.context.diagnostics) {
+    const code = diagnosticCodeText(diagnostic.code)?.toLowerCase();
+    if (code) {
+      codes.add(code);
+    }
+  }
+
+  const actions: vscode.CodeAction[] = [];
+  for (const rule of CODE_ACTION_RULES) {
+    if (rule.needsSchema && !ctx.schema) {
+      continue;
+    }
+    if (ctx.schema && !versionInRange(ctx.schema.version, rule.appliesTo)) {
+      continue;
+    }
+    if (!ctx.schema && Object.keys(rule.appliesTo).length > 0) {
+      continue;
+    }
+    if (!ruleMatchesDiagnostic(rule, codes)) {
+      continue;
+    }
+    actions.push(...rule.provide(ctx));
+  }
+  return actions;
+}

@@ -2,10 +2,7 @@
 import * as vscode from "vscode";
 
 import { provideCompletionItems } from "../completion";
-import { provideDiagnosticSuppressionCodeActions } from "../diagnostics/diagnosticCodeActions";
-import { provideDuplicateServerCodeActions } from "../diagnostics/duplicateServerCodeAction";
-import { provideMissingBackendStubCodeActions } from "../diagnostics/missingBackendCodeAction";
-import { provideProxyNameCollisionCodeActions } from "../diagnostics/proxyNameCollisionCodeAction";
+import { provideHaproxyCodeActions } from "../diagnostics/codeActions";
 import { provideDocumentHighlights } from "../navigation/documentHighlights";
 import { provideDocumentSymbols } from "../navigation/documentSymbols";
 import { ExtensionBundle } from "./extensionBundle";
@@ -85,20 +82,13 @@ export function registerExtensionProviders(
       {
         async provideCodeActions(document, _range, context) {
           const bundle = await options.safeEnsureBundle(document.uri);
-          const collision = bundle
-            ? provideProxyNameCollisionCodeActions(
-                document,
-                context,
-                bundle.schema,
-                options.getSettings().maxSymbolLines,
-              )
-            : [];
-          return [
-            ...collision,
-            ...provideDuplicateServerCodeActions(document, context),
-            ...provideMissingBackendStubCodeActions(document, context),
-            ...provideDiagnosticSuppressionCodeActions(document, context),
-          ];
+          return provideHaproxyCodeActions({
+            document,
+            context,
+            schema: bundle?.schema,
+            languageData: bundle?.languageData,
+            maxSymbolLines: options.getSettings().maxSymbolLines,
+          });
         },
       },
       { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] },
