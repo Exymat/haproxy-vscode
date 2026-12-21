@@ -1,16 +1,14 @@
 import { describe, test } from "vitest";
 
-import {
-  createDocument as createDocumentImpl,
-  updateDocument as updateDocumentImpl,
-} from "../helpers/document";
 import { loadSchemaBundle } from "../helpers/schema";
 import {
   clearDiagnosticsCache as clearDiagnosticsCacheImpl,
   clearParseCache as clearParseCacheImpl,
+  createDocument as createDocumentImpl,
   runDiagnostics as runDiagnosticsImpl,
+  updateDocument as updateDocumentImpl,
   type DiagnosticsRunOptions,
-} from "./generated/diagnosticsBundle";
+} from "./generated/featureBundle";
 import { BENCH_LARGE_MAX_LINES, fixturesForScenario, readFixture } from "./helpers";
 
 // Copied once so timed iterations do not read Vite export getters.

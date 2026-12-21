@@ -1,15 +1,15 @@
 import { ok } from "node:assert/strict";
 import { describe, test } from "vitest";
 
-import { provideDocumentSymbols as provideDocumentSymbolsImpl } from "../../src/navigation/documentSymbols";
-import { missingReferenceDiagnostics as missingReferenceDiagnosticsImpl } from "../../src/diagnostics/missingReferenceDiagnostics";
 import {
+  createDocument as createDocumentImpl,
+  getSymbolIndex as getSymbolIndexImpl,
+  missingReferenceDiagnostics as missingReferenceDiagnosticsImpl,
   provideDefinition as provideDefinitionImpl,
+  provideDocumentSymbols as provideDocumentSymbolsImpl,
   provideReferences as provideReferencesImpl,
-} from "../../src/navigation";
-import { getSymbolIndex as getSymbolIndexImpl } from "../../src/symbolIndex";
+} from "./generated/featureBundle";
 import { loadSchemaBundle } from "../helpers/schema";
-import { createDocument as createDocumentImpl } from "../helpers/document";
 import {
   BENCH_LARGE_MAX_LINES as BENCH_LARGE_MAX_LINES_IMPL,
   findLineContaining,

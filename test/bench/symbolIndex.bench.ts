@@ -1,17 +1,16 @@
 import { ok } from "node:assert/strict";
 import { describe, test } from "vitest";
 
-import { parseDocument as parseDocumentImpl } from "../helpers/parse";
+import { parseOptionsWithSchema as parseOptionsWithSchemaImpl } from "../helpers/formatOptions";
 import {
   buildSymbolIndex as buildSymbolIndexImpl,
+  createDocument as createDocumentImpl,
   findSiteAtPosition as findSiteAtPositionImpl,
   getSymbolIndex as getSymbolIndexImpl,
-} from "../../src/symbolIndex";
-import { loadSchemaBundle } from "../helpers/schema";
-import {
-  createDocument as createDocumentImpl,
+  parseDocument as parseDocumentImpl,
   updateDocument as updateDocumentImpl,
-} from "../helpers/document";
+} from "./generated/featureBundle";
+import { loadSchemaBundle } from "../helpers/schema";
 import {
   BENCH_LARGE_MAX_LINES as BENCH_LARGE_MAX_LINES_IMPL,
   findLineContaining,
@@ -19,6 +18,7 @@ import {
 } from "./helpers";
 
 const parseDocument = parseDocumentImpl;
+const parseOptionsWithSchema = parseOptionsWithSchemaImpl;
 const buildSymbolIndex = buildSymbolIndexImpl;
 const findSiteAtPosition = findSiteAtPositionImpl;
 const getSymbolIndex = getSymbolIndexImpl;
@@ -37,7 +37,7 @@ const largeDefaultBackendCharacter = largeContent
 describe("symbolIndex", () => {
   test("buildSymbolIndex cold: large-valid.cfg", async ({ bench }) => {
     await bench("buildSymbolIndex cold: large-valid.cfg", () => {
-      const parsed = parseDocument(createDocument(largeContent));
+      const parsed = parseDocument(createDocument(largeContent), parseOptionsWithSchema());
       buildSymbolIndex(parsed, bundle.schema);
     }).run();
   });
