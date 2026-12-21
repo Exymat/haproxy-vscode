@@ -16,11 +16,11 @@ export interface ConditionalDirectiveInfo {
 export type ConditionalBranchState = "active" | "inactive" | "unknown";
 
 export interface ConditionalLineInfo {
-  nestDepth: number;
-  branchState: ConditionalBranchState;
-  effectiveSection: string | null;
+  readonly nestDepth: number;
+  readonly branchState: ConditionalBranchState;
+  readonly effectiveSection: string | null;
   /** Path of enclosing conditional branches, used to keep exclusive arms apart. */
-  branchKey: string;
+  readonly branchKey: string;
 }
 
 const CONDITIONAL_BLOCK_DIRECTIVES = new Set([".if", ".elif", ".else", ".endif"]);
@@ -233,37 +233,50 @@ function handleElseDirective(stack: ConditionalFrame[]): void {
   };
 }
 
-/** Maps each parsed line to conditional nest depth and branch activity. */
-export function conditionalBranchInfoForDocument(parsed: ParsedLine[]): ConditionalLineInfo[] {
-  const info: ConditionalLineInfo[] = Array.from({ length: parsed.length }, () => ({
+const branchInfoCache = new WeakMap<ParsedLine[], ConditionalLineInfo[]>();
+
+function computeConditionalBranchInfo(parsed: ParsedLine[]): ConditionalLineInfo[] {
+  const initial: ConditionalLineInfo = {
     nestDepth: 0,
     branchState: "active",
     effectiveSection: null,
     branchKey: "",
-  }));
+  };
+  const info = new Array<ConditionalLineInfo>(parsed.length).fill(initial);
   const stack: ConditionalFrame[] = [];
   const branchPath: string[] = [];
   const frameIds: number[] = [];
   const elifCounts: number[] = [];
   let nextFrameId = 0;
   let effectiveSection: string | null = null;
+  let state = initial;
+  let branchChanged = false;
 
   for (const line of parsed) {
     if (!line) {
       continue;
     }
-    const branchState = branchStateFromStack(stack);
-    if (line.isSectionHeader && branchState !== "inactive") {
-      effectiveSection = line.tokens[0]?.text.toLowerCase() ?? effectiveSection;
+    const first = line.tokens[0]?.text;
+    if (branchChanged || line.isSectionHeader) {
+      const branchState = branchStateFromStack(stack);
+      if (line.isSectionHeader && branchState !== "inactive") {
+        effectiveSection = first?.toLowerCase() ?? effectiveSection;
+      }
+      state = {
+        nestDepth: stack.length,
+        branchState,
+        effectiveSection,
+        branchKey: branchPath.join("/"),
+      };
+      branchChanged = false;
     }
-    info[line.line] = {
-      nestDepth: stack.length,
-      branchState,
-      effectiveSection,
-      branchKey: branchPath.join("/"),
-    };
+    info[line.line] = state;
 
-    const directive = line.tokens[0]?.text.toLowerCase();
+    if (first?.[0] !== ".") {
+      continue;
+    }
+    const directive = first.toLowerCase();
+    branchChanged = isConditionalBlockDirective(directive);
     if (directive === ".if") {
       handleIfDirective(stack, line);
       const id = nextFrameId;
@@ -300,4 +313,21 @@ export function conditionalBranchInfoForDocument(parsed: ParsedLine[]): Conditio
   }
 
   return info;
+}
+
+/** Reuses derived branch state for consumers of the same parsed snapshot. */
+export function conditionalBranchInfoForDocument(parsed: ParsedLine[]): ConditionalLineInfo[] {
+  let info = branchInfoCache.get(parsed);
+  if (!info) {
+    info = computeConditionalBranchInfo(parsed);
+    branchInfoCache.set(parsed, info);
+  }
+  return info;
+}
+
+export function reuseConditionalBranchInfo(previous: ParsedLine[], parsed: ParsedLine[]): void {
+  const info = branchInfoCache.get(previous);
+  if (info) {
+    branchInfoCache.set(parsed, info);
+  }
 }

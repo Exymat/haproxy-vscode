@@ -4,10 +4,7 @@ import * as vscode from "vscode";
 import { DocumentAnalysis, getDocumentAnalysis } from "./documentAnalysis";
 import { CompletionKind, EDITOR_KINDS } from "../core/editorKinds";
 import { HaproxyLanguageData } from "../language/languageData";
-import {
-  conditionalBranchInfoForDocument,
-  isConditionalOrStatusDirective,
-} from "./conditionalDirectives";
+import { isConditionalOrStatusDirective } from "./conditionalDirectives";
 import { commentStartIndex, ParsedLine, ParsedToken } from "./index";
 import { HaproxySchema } from "../schema/types";
 import { sortedSectionHeaders } from "../schema/layout";
@@ -42,11 +39,6 @@ export interface DocumentContext {
 
 function linePrefixBeforeCursor(lineText: string, character: number): string {
   return lineText.slice(0, character);
-}
-
-function lineWithEffectiveSection(parsed: ParsedLine[], line: ParsedLine): ParsedLine {
-  const effectiveSection = conditionalBranchInfoForDocument(parsed)[line.line].effectiveSection;
-  return effectiveSection === line.section ? line : { ...line, section: effectiveSection };
 }
 
 function classifyByRules(
@@ -134,11 +126,10 @@ export function getDocumentContext(
   schema: HaproxySchema,
   analysis: DocumentAnalysis = getDocumentAnalysis(document, schema),
 ): DocumentContext | null {
-  const parsedLine = analysis.parsed[position.line];
-  if (!parsedLine) {
+  const line = analysis.parsed[position.line];
+  if (!line) {
     return null;
   }
-  const line = lineWithEffectiveSection(analysis.parsed, parsedLine);
 
   const lineText = document.lineAt(position.line).text;
   const comment = commentStartIndex(lineText);

@@ -10,6 +10,7 @@ import {
   splitConfigLines,
 } from "./index";
 import { applyEffectiveParseState } from "./effectiveParseState";
+import { isConditionalBlockDirective, reuseConditionalBranchInfo } from "./conditionalDirectives";
 
 export interface ParsedDocumentReuse {
   previousVersion: number | null;
@@ -157,6 +158,36 @@ function copySuffixLines(
   }
 }
 
+function changesConditionalStructure(line: ParsedLine): boolean {
+  const first = line.tokens[0]?.text;
+  return line.isSectionHeader || (first?.[0] === "." && isConditionalBlockDirective(first));
+}
+
+function finishIncrementalParse(
+  previous: ParsedDocumentEntry,
+  parsed: ParsedLine[],
+  unchangedPrefix: number,
+  unchangedSuffixStart: number,
+): ParsedLine[] {
+  if (previous.parsed.length === parsed.length) {
+    let canReuse = true;
+    for (let i = unchangedPrefix; i < unchangedSuffixStart; i += 1) {
+      if (
+        changesConditionalStructure(previous.parsed[i]) ||
+        changesConditionalStructure(parsed[i])
+      ) {
+        canReuse = false;
+        break;
+      }
+    }
+    if (canReuse) {
+      reuseConditionalBranchInfo(previous.parsed, parsed);
+      return parsed;
+    }
+  }
+  return applyEffectiveParseState(parsed);
+}
+
 export function parseDocumentIncremental(
   previous: ParsedDocumentEntry,
   document: vscode.TextDocument,
@@ -198,7 +229,7 @@ export function parseDocumentIncremental(
       return {
         version: document.version,
         lineTexts,
-        parsed: applyEffectiveParseState(parsed),
+        parsed: finishIncrementalParse(previous, parsed, prefixLines, newSuffixStart),
         reuse: {
           previousVersion: previous.version,
           prefixLines,
@@ -214,7 +245,7 @@ export function parseDocumentIncremental(
   return {
     version: document.version,
     lineTexts,
-    parsed: applyEffectiveParseState(parsed),
+    parsed: finishIncrementalParse(previous, parsed, prefixLines, parsed.length),
     reuse: {
       previousVersion: previous.version,
       prefixLines,
