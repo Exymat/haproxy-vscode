@@ -1,34 +1,36 @@
 import { describe, expect, test, vi } from "vitest";
 import type { WorkspaceFolder } from "vscode";
 
+import type { WorkspaceSymbolSettings } from "../../src/symbolIndex";
+import { loadSchemaBundle } from "../helpers/schema";
 import {
+  benchVscode,
   buildWorkspaceSymbolIndexFromOpenDocuments as buildWorkspaceSymbolIndexFromOpenDocumentsImpl,
+  clearWorkspaceSymbolIndex as clearWorkspaceSymbolIndexImpl,
+  createDocument as createDocumentImpl,
   fingerprintText as fingerprintTextImpl,
-  clearWorkspaceSymbolIndex,
-  getWorkspaceSymbolIndex,
-  scheduleWorkspaceSymbolIndexRebuild,
-  type WorkspaceSymbolSettings,
-} from "../../src/symbolIndex";
-import { getDiscoveredUris as getDiscoveredUrisImpl } from "../../src/symbolIndex/workspaceDiscovery";
-import * as workspaceDocuments from "../../src/symbolIndex/workspaceDocuments";
-import { loadDiskEntry as loadDiskEntryImpl } from "../../src/symbolIndex/workspaceDocuments";
-import {
+  getDiscoveredUris as getDiscoveredUrisImpl,
+  getWorkspaceSymbolIndex as getWorkspaceSymbolIndexImpl,
+  loadDiskEntry as loadDiskEntryImpl,
+  scheduleWorkspaceSymbolIndexRebuild as scheduleWorkspaceSymbolIndexRebuildImpl,
+} from "./generated/featureBundle";
+import { BENCH_LARGE_MAX_LINES as BENCH_LARGE_MAX_LINES_IMPL, readFixture } from "./helpers";
+
+const buildWorkspaceSymbolIndexFromOpenDocuments = buildWorkspaceSymbolIndexFromOpenDocumentsImpl;
+const clearWorkspaceSymbolIndex = clearWorkspaceSymbolIndexImpl;
+const fingerprintText = fingerprintTextImpl;
+const getDiscoveredUris = getDiscoveredUrisImpl;
+const getWorkspaceSymbolIndex = getWorkspaceSymbolIndexImpl;
+const loadDiskEntry = loadDiskEntryImpl;
+const scheduleWorkspaceSymbolIndexRebuild = scheduleWorkspaceSymbolIndexRebuildImpl;
+const {
   resetVscodeMock,
   setMockWorkspaceFile,
   setMockWorkspaceFileStat,
   setMockWorkspaceFolders,
-  Uri as UriImpl,
+  Uri,
   workspace,
-} from "../__mocks__/vscode";
-import { createDocument as createDocumentImpl } from "../helpers/document";
-import { loadSchemaBundle } from "../helpers/schema";
-import { BENCH_LARGE_MAX_LINES as BENCH_LARGE_MAX_LINES_IMPL, readFixture } from "./helpers";
-
-const buildWorkspaceSymbolIndexFromOpenDocuments = buildWorkspaceSymbolIndexFromOpenDocumentsImpl;
-const fingerprintText = fingerprintTextImpl;
-const getDiscoveredUris = getDiscoveredUrisImpl;
-const loadDiskEntry = loadDiskEntryImpl;
-const Uri = UriImpl;
+} = benchVscode;
 const createDocument = createDocumentImpl;
 const BENCH_LARGE_MAX_LINES = BENCH_LARGE_MAX_LINES_IMPL;
 
@@ -175,25 +177,31 @@ describe("workspaceSymbolIndex", () => {
 
   test("load disk entry: read+index large cfg under byte cap", async ({ bench }) => {
     await bench("load disk entry: read+index large cfg under byte cap", async () => {
-      await loadDiskEntry(
+      const { entry } = await loadDiskEntry(
         Uri.file(diskLargeCfgPath) as never,
         bundle.schema,
         BENCH_LARGE_MAX_LINES,
         undefined,
         diskReadLimits,
       );
+      if (!entry?.index.definitions.size) {
+        throw new Error("Expected an indexed large config from the mock disk");
+      }
     }).run({ time: 500, warmupIterations: 1 });
   });
 
   test("load disk entry: skip oversized cfg by stat before read", async ({ bench }) => {
     await bench("load disk entry: skip oversized cfg by stat before read", async () => {
-      await loadDiskEntry(
+      const { skipReason } = await loadDiskEntry(
         Uri.file(diskOversizedCfgPath) as never,
         bundle.schema,
         BENCH_LARGE_MAX_LINES,
         undefined,
         diskSkipLimits,
       );
+      if (skipReason !== "file-too-large") {
+        throw new Error("Expected the oversized config to be skipped by its stat");
+      }
     }).run({ time: 500, warmupIterations: 2 });
   });
 
@@ -216,6 +224,8 @@ describe("workspace index scheduler (1000 files)", () => {
     // eslint-disable-next-line vitest/valid-title
     test(scenario, async ({ bench }) => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      resetVscodeMock();
+      setMockWorkspaceFolders([discoveryWorkspaceFolder]);
       clearWorkspaceSymbolIndex();
       const uriFor = (i: number) =>
         `${discoveryWorkspacePath}/cfg_${String(i).padStart(4, "0")}.cfg`;
@@ -225,7 +235,6 @@ describe("workspace index scheduler (1000 files)", () => {
       const flush = () => vi.runAllTimersAsync();
       const schedule = (options?: Parameters<typeof scheduleWorkspaceSymbolIndexRebuild>[3]) =>
         scheduleWorkspaceSymbolIndexRebuild(bundle.schema, discoverySettings, 4000, options);
-      const aggregations = vi.spyOn(workspaceDocuments, "aggregateDocuments");
       const stats = vi.spyOn(workspace.fs, "stat");
       const reads = vi.spyOn(workspace.fs, "readFile");
       try {
@@ -233,8 +242,10 @@ describe("workspace index scheduler (1000 files)", () => {
         await flush();
         expect(getWorkspaceSymbolIndex()?.documents.size).toBe(discoveryCfgFileCount);
         let revision = 0;
+        let aggregations = 0;
         await bench(scenario, async () => {
-          aggregations.mockClear();
+          // Each aggregation advances the revision counter once in this folder.
+          const previousRevision = getWorkspaceSymbolIndex()?.revision ?? 0;
           stats.mockClear();
           reads.mockClear();
           revision += 1;
@@ -255,15 +266,15 @@ describe("workspace index scheduler (1000 files)", () => {
             schedule({ scope: "incremental", uri });
           }
           await flush();
+          aggregations = (getWorkspaceSymbolIndex()?.revision ?? 0) - previousRevision;
         }).run({ time: 500, warmupIterations: 2 });
-        expect(aggregations).toHaveBeenCalledTimes(1);
+        expect(aggregations).toBe(1);
         expect(stats).toHaveBeenCalledTimes(editCount === 0 ? 1 : 0);
         expect(reads).toHaveBeenCalledTimes(editCount === 0 ? 1 : 0);
         console.info(
-          `${scenario}: ${aggregations.mock.calls.length} aggregation, ${stats.mock.calls.length} stat, ${reads.mock.calls.length} read`,
+          `${scenario}: ${aggregations} aggregation, ${stats.mock.calls.length} stat, ${reads.mock.calls.length} read`,
         );
       } finally {
-        aggregations.mockRestore();
         stats.mockRestore();
         reads.mockRestore();
         clearWorkspaceSymbolIndex();

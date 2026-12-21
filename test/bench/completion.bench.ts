@@ -1,8 +1,10 @@
 import { describe, test } from "vitest";
 
-import { provideCompletionItems as provideCompletionItemsImpl } from "../../src/completion";
+import {
+  createDocument as createDocumentImpl,
+  provideCompletionItems as provideCompletionItemsImpl,
+} from "./generated/featureBundle";
 import { loadSchemaBundle } from "../helpers/schema";
-import { createDocument as createDocumentImpl } from "../helpers/document";
 import { findLineContaining, readFixture } from "./helpers";
 
 const provideCompletionItems = provideCompletionItemsImpl;

@@ -1,6 +1,6 @@
 import { describe, test } from "vitest";
 
-import { formatConfig as formatConfigImpl } from "../../src/formatting";
+import { formatConfig as formatConfigImpl } from "./generated/featureBundle";
 import { formatOptionsWithSchema } from "../helpers/formatOptions";
 import { fixtureLineCount, fixturesForScenario, readFixture } from "./helpers";
 

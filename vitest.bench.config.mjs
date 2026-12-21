@@ -5,13 +5,12 @@ import { defineConfig } from "vitest/config";
 const root = import.meta.dirname;
 const extensionDir = path.resolve(root, "src/extension");
 
-// One module for the timed diagnostics path. Live source imports stay on
-// Vite's module runner, whose export getters dominate short iterations and
-// large-file passes. See test/bench/diagnosticsBundleEntry.ts.
+// Bundle the measured feature paths so calls between extension modules avoid
+// Vite's export getters.
 await esbuild.build({
-  entryPoints: [path.resolve(root, "test/bench/diagnosticsBundleEntry.ts")],
+  entryPoints: [path.resolve(root, "test/bench/featureBundleEntry.ts")],
   bundle: true,
-  outfile: path.resolve(root, "test/bench/generated/diagnosticsBundle.js"),
+  outfile: path.resolve(root, "test/bench/generated/featureBundle.js"),
   platform: "node",
   format: "esm",
   target: "es2024",
