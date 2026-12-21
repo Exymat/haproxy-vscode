@@ -5,13 +5,13 @@ import * as vscode from "vscode";
 import { DIAG_SOURCE } from "./diagnosticUtils";
 import { DiagnosticContext } from "./diagnosticContext";
 import { ParsedLine } from "../parser";
-import { getSectionOutline } from "../navigation/sectionOutline";
 import { HaproxySchema } from "../schema/types";
 import { symbolStringMap } from "../schema/symbols";
 import { validationStringValue } from "../schema/validation";
 import { parseSectionHeader } from "../language/sectionUtils";
 import {
   conditionalBranchInfoForDocument,
+  ConditionalLineInfo,
   isInactiveConditionalBranch,
 } from "../parser/conditionalDirectives";
 
@@ -24,9 +24,12 @@ interface SectionBlock {
   endLine: number;
 }
 
-function buildSectionBlocks(parsed: ParsedLine[], schema: HaproxySchema): SectionBlock[] {
+function buildSectionBlocks(
+  parsed: ParsedLine[],
+  schema: HaproxySchema,
+  branches = conditionalBranchInfoForDocument(parsed),
+): SectionBlock[] {
   const blocks: SectionBlock[] = [];
-  const branches = conditionalBranchInfoForDocument(parsed);
   for (const line of parsed) {
     if (!line.isSectionHeader) {
       continue;
@@ -65,8 +68,8 @@ function blockBodyHasBind(
   startLine: number,
   endLine: number,
   bindTokens: Set<string>,
+  branches: ConditionalLineInfo[],
 ): boolean {
-  const branches = conditionalBranchInfoForDocument(parsed);
   for (let i = startLine + 1; i <= endLine; i += 1) {
     if (isInactiveConditionalBranch(branches[i]?.branchState ?? "active")) {
       continue;
@@ -113,6 +116,7 @@ function sectionHasBind(
   resolving: Set<number>,
   bindTokens: Set<string>,
   defaultsSection: string,
+  branches = conditionalBranchInfoForDocument(parsed),
 ): boolean {
   const cached = memo.get(idx);
   if (cached !== undefined) {
@@ -124,7 +128,7 @@ function sectionHasBind(
   resolving.add(idx);
 
   const block = blocks[idx];
-  let hasBind = blockBodyHasBind(parsed, block.startLine, block.endLine, bindTokens);
+  let hasBind = blockBodyHasBind(parsed, block.startLine, block.endLine, bindTokens, branches);
   if (!hasBind) {
     let parent = -1;
     if (block.fromDefaults) {
@@ -141,6 +145,7 @@ function sectionHasBind(
         resolving,
         bindTokens,
         defaultsSection,
+        branches,
       );
     }
   }
@@ -190,8 +195,8 @@ function computeEntryPointDiagnostics(
   parsed: ParsedLine[],
   ctx: Pick<DiagnosticContext, "entryPointSections" | "bindDetectKeywords" | "schema">,
 ): vscode.Diagnostic[] {
-  getSectionOutline(document, parsed);
-  const blocks = buildSectionBlocks(parsed, ctx.schema);
+  const branches = conditionalBranchInfoForDocument(parsed);
+  const blocks = buildSectionBlocks(parsed, ctx.schema, branches);
   if (blocks.length === 0) {
     return [];
   }
@@ -210,7 +215,16 @@ function computeEntryPointDiagnostics(
       continue;
     }
     if (
-      sectionHasBind(parsed, blocks, i, memo, resolving, ctx.bindDetectKeywords, defaultsSection)
+      sectionHasBind(
+        parsed,
+        blocks,
+        i,
+        memo,
+        resolving,
+        ctx.bindDetectKeywords,
+        defaultsSection,
+        branches,
+      )
     ) {
       continue;
     }

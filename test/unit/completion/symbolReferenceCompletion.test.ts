@@ -1,6 +1,7 @@
 import { provideCompletionItems } from "../../../src/completion";
 import {
   clearWorkspaceSymbolIndex,
+  getSymbolIndexVersion,
   listDefinitionNames,
   resolveExpectedSymbolReferenceAtCompletion,
   scheduleWorkspaceSymbolIndexRebuild,
@@ -32,6 +33,13 @@ async function completionAt(content: string, line: number, character: number) {
 }
 
 describe("expected symbol reference resolution", () => {
+  it("completes directive keywords without building a cold document's symbol index", async () => {
+    const doc = createDocument("backend api\n    balance first");
+    const items = await provideCompletionItems(doc, pos(1, 4), bundle.languageData, bundle.schema);
+    expect(items.some((item) => item.label === "balance")).toBe(true);
+    expect(getSymbolIndexVersion(doc)).toBeUndefined();
+  });
+
   it("detects backend references on use_backend", () => {
     const doc = createDocument("backend api\nfrontend web\n    use_backend ");
     const col = "    use_backend ".length;

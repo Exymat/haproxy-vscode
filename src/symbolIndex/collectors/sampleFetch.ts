@@ -103,6 +103,9 @@ export function collectSampleFetchReferences(
   references: SymbolSite[],
   rules: Record<string, FetchReferenceRule>,
 ): void {
+  if (!line.tokens.some((token) => token?.text.includes("("))) {
+    return;
+  }
   const lineText = lineTextFromParsed(line);
   for (const call of findSampleFetchCalls(lineText)) {
     const rule = rules[call.fetch.toLowerCase()];

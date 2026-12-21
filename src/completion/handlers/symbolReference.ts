@@ -141,12 +141,7 @@ export function trySymbolReferenceCompletion(
   cc: CompletionContext,
   maxLines: number,
 ): vscode.CompletionItem[] | null {
-  const expected = resolveExpectedSymbolReferenceAtCompletion(
-    cc.document,
-    cc.position,
-    cc.schema,
-    getSymbolIndex(cc.document, cc.schema, maxLines)?.scopeKeyByLine,
-  );
+  const expected = resolveExpectedSymbolReferenceAtCompletion(cc.document, cc.position, cc.schema);
   if (!expected) {
     return null;
   }

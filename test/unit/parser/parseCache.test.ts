@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { invalidateAllExtensionCaches } from "../../../src/extension/cacheInvalidation";
+import { conditionalBranchInfoForDocument } from "../../../src/parser/conditionalDirectives";
 import {
   clearParseCache,
   finalizeParseCacheForClosedDocument,
@@ -59,6 +60,26 @@ describe("getParsedDocument", () => {
     expect(second.reuse.prefixLines).toBe(1);
     expect(second.reuse.suffixLines).toBe(1);
     expect(second.parsed[2]).toBe(first.parsed[2]);
+  });
+
+  it("reuses branch state for a directive edit and refreshes it for a conditional edit", () => {
+    const text = "frontend web\n.if FALSE\nbackend api\n.endif\n    balance roundrobin";
+    const doc = createDocument(text);
+    const original = getParsedDocument(doc, parseOptions);
+    const branches = conditionalBranchInfoForDocument(original);
+    expect(original[4].section).toBe("frontend");
+
+    updateDocument(doc, text.replace("roundrobin", "leastconn"));
+    const directiveEdit = getParsedDocument(doc, parseOptions);
+    expect(conditionalBranchInfoForDocument(directiveEdit)).toBe(branches);
+    expect(directiveEdit[4].section).toBe("frontend");
+
+    updateDocument(doc, doc.getText().replace("FALSE", "TRUE"));
+    const conditionalEdit = getParsedDocument(doc, parseOptions);
+    const updatedBranches = conditionalBranchInfoForDocument(conditionalEdit);
+    expect(updatedBranches[2].branchState).toBe("active");
+    expect(conditionalEdit[4].section).toBe("backend");
+    expect(branches[2].branchState).toBe("inactive");
   });
 
   it("reuses full parse when content is identical after version bump", () => {
