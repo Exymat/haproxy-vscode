@@ -2,6 +2,12 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.24.4
+
+- **Faster edits** — a directive edit reuses the conditional branch state when no section header or `.if`, `.elif`, `.else`, or `.endif` line changed. Changing `.if FALSE` to `.if TRUE` still refreshes which lines are active.
+- **Faster first completion** — completing a directive keyword on a document that has not been indexed yet no longer builds the symbol index first. `balance` on a backend line is offered without that extra pass.
+- **Faster bind checks and indexing** — missing-`bind` diagnostics reuse one conditional scan, and symbol indexing skips lines that have no sample-fetch call.
+
 ## 0.24.3
 
 - **Inactive `.if` branches** — an inactive section header leaves the following lines in the previous section, so completion, spelling fixes, and `expose-deprecated-directives` stay on that section. An inactive `bind` does not satisfy a frontend, an inactive `lua-load` does not soften unknown fetches or mailers, and an inactive `expose-experimental-directives` does not allow experimental keywords. Duplicate `server` names in exclusive `.if`, `.elif`, and `.else` arms are not reported. The `mode http` fix and the ACL stub use the active section.
