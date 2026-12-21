@@ -30,16 +30,15 @@ it("updates section ranges when only the length of a section's last line changes
 });
 
 it("accounts for changed line endings in open-document byte limits", () => {
-  const text = "backend api\n    # comment";
-  const document = createDocument(text);
-  const cached = createOpenDocumentEntry(document, schema, 4000).entry;
+  const lines = ["backend api", "    # first comment", "    # second comment"];
+  const crlfText = lines.join("\r\n");
+  const limits = { maxFileBytes: crlfText.length - 1, maxLineBytes: Infinity };
+  const document = createDocument(lines.join("\n"));
+  const cached = createOpenDocumentEntry(document, schema, 4000, undefined, limits).entry;
   expect(cached).not.toBeNull();
-  updateDocument(document, text.replace("\n", "\r\n"));
+  updateDocument(document, crlfText);
   expect(
-    createOpenDocumentEntry(document, schema, 4000, cached ?? undefined, {
-      maxFileBytes: text.length,
-      maxLineBytes: Infinity,
-    }).skipReason,
+    createOpenDocumentEntry(document, schema, 4000, cached ?? undefined, limits).skipReason,
   ).toBe("file-too-large");
 });
 
