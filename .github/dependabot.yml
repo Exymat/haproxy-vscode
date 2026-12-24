@@ -7,6 +7,9 @@ updates:
     ignore:
       # Must stay aligned with engines.vscode; newer types allow APIs we cannot use.
       - dependency-name: "@types/vscode"
+      # typescript-eslint currently supports typescript >=4.8.4 <6.1.0.
+      - dependency-name: "typescript"
+        versions: [">=7"]
     groups:
       dev-dependencies:
         patterns:
