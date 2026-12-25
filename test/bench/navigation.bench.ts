@@ -2,6 +2,10 @@ import { ok } from "node:assert/strict";
 import { describe, test } from "vitest";
 
 import {
+  benchVscode,
+  provideFoldingRanges,
+  provideSemanticTokens,
+  provideRenameEdits,
   createDocument as createDocumentImpl,
   getSymbolIndex as getSymbolIndexImpl,
   missingReferenceDiagnostics as missingReferenceDiagnosticsImpl,
@@ -74,6 +78,32 @@ const peersNavigationContent = [
 ].join("\n");
 
 describe("navigation", () => {
+  const position = new benchVscode.Position(
+    largeDefaultBackendLine,
+    largeLines[largeDefaultBackendLine].indexOf("bench_api_0000"),
+  ) as never;
+  const { schema } = bundle;
+  const providers = [
+    ["folding ranges", () => provideFoldingRanges(largeDoc, schema).length],
+    [
+      "semantic tokens",
+      () => provideSemanticTokens(largeDoc, schema, BENCH_LARGE_MAX_LINES).data.length,
+    ],
+    [
+      "rename backend",
+      () => provideRenameEdits(largeDoc, position, "renamed_api", schema, BENCH_LARGE_MAX_LINES),
+    ],
+  ] as const;
+  for (const [provider, run] of providers) {
+    test(`${provider} warm: large-valid.cfg`, async ({ bench, task }) => {
+      const name = task.name;
+      ok(run(), name);
+      await bench(name, () => {
+        run();
+      }).run();
+    });
+  }
+
   test("definition: use_backend reference", async ({ bench }) => {
     await bench("definition: use_backend reference", () => {
       const doc = createDocument(navigationContent);
@@ -86,8 +116,8 @@ describe("navigation", () => {
   test("references: use_backend declaration", async ({ bench }) => {
     await bench("references: use_backend declaration", () => {
       const doc = createDocument(navigationContent);
-      const line = 3;
-      const character = "    use_backend api".indexOf("api");
+      const line = 0;
+      const character = "backend api".indexOf("api");
       provideReferences(
         doc,
         { line, character } as never,
@@ -156,17 +186,12 @@ describe("navigation", () => {
   });
 
   test("definition warm: large-valid.cfg default_backend", async ({ bench }) => {
-    const character = largeLines[largeDefaultBackendLine].indexOf("bench_api_0000");
+    const resolve = () =>
+      provideDefinition(largeDoc, position, bundle.schema, BENCH_LARGE_MAX_LINES);
+    ok(resolve());
     await bench("definition warm: large-valid.cfg default_backend", () => {
-      for (let i = 0; i < 50; i += 1) {
-        provideDefinition(
-          largeDoc,
-          { line: largeDefaultBackendLine, character } as never,
-          bundle.schema,
-          BENCH_LARGE_MAX_LINES,
-        );
-      }
-    }).run({ time: 500, warmupIterations: 3 });
+      resolve();
+    }).run();
   });
 
   test("definition: large-valid.cfg cache-use", async ({ bench }) => {
@@ -225,19 +250,5 @@ describe("navigation", () => {
     await bench("missing references warm: large-valid.cfg", () => {
       missingReferenceDiagnostics(index, bundle.schema);
     }).run();
-  });
-
-  test("definition warm: large-valid.cfg inline ACL", async ({ bench }) => {
-    const character = largeLines[largeInlineAclLine].indexOf("is_api");
-    await bench("definition warm: large-valid.cfg inline ACL", () => {
-      for (let i = 0; i < 50; i += 1) {
-        provideDefinition(
-          largeDoc,
-          { line: largeInlineAclLine, character } as never,
-          bundle.schema,
-          BENCH_LARGE_MAX_LINES,
-        );
-      }
-    }).run({ time: 500, warmupIterations: 3 });
   });
 });

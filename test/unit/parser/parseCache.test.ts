@@ -38,7 +38,7 @@ describe("getParsedDocument", () => {
     updateDocument(doc, "defaults\n    mode tcp");
     const second = getParsedDocument(doc, parseOptions);
     expect(second).not.toBe(first);
-    expect(parseDocument(doc as never)).toEqual(second);
+    expect(parseDocument(doc)).toEqual(second);
   });
 
   it("recognizes healthcheck as a section header", () => {

@@ -6,12 +6,19 @@
  * Thresholds are derived from baselines via:
  *   threshold = baseline + max(absoluteFloorMs, relativeMargin × baseline, statisticalMarginMs)
  *   (relativeMargin is 0.25 to absorb GitHub-hosted runner noise on p99.5)
- * Regenerate with: npm run bench:update-thresholds [--conservative]
+ * Regenerate with: npm run bench:update-thresholds -- [report.json ...]
  * Default aggregation dismisses IQR outliers then uses max of retained; --conservative keeps global max.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import {
+  collectBenchmarks,
+  matchesRule,
+  parseLineCount,
+  shouldGuardBenchmark,
+} from "./lib/bench-report.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(__dirname, "..");
@@ -25,71 +32,6 @@ const thresholdsPath = join(repoRoot, "test/bench/thresholds.json");
 
 function loadJson(path) {
   return JSON.parse(readFileSync(path, "utf-8"));
-}
-
-function sampleCount(stats) {
-  return stats.sampleCount ?? stats.samplesCount ?? stats.samples?.length ?? 0;
-}
-
-function toBenchResult(name, stats) {
-  const count = sampleCount(stats);
-  const p995 = stats.p995 ?? stats.p99;
-  if (!Number.isInteger(count) || count <= 0 || !Number.isFinite(p995) || p995 < 0) {
-    return null;
-  }
-  return {
-    name,
-    mean: stats.mean ?? 0,
-    median: stats.median ?? stats.p50 ?? 0,
-    p75: stats.p75 ?? stats.median ?? stats.p50 ?? 0,
-    p995,
-    sampleCount: count,
-  };
-}
-
-function collectBenchmarks(report) {
-  const results = [];
-  for (const file of report.testResults ?? []) {
-    for (const assertion of file.assertionResults ?? []) {
-      for (const group of assertion.benchmarks ?? []) {
-        for (const task of group.tasks ?? []) {
-          const result = toBenchResult(task.name, task.latency ?? {});
-          if (result) {
-            results.push(result);
-          }
-        }
-      }
-    }
-  }
-  if (results.length > 0) {
-    return results;
-  }
-  for (const file of report.files ?? []) {
-    for (const group of file.groups ?? []) {
-      for (const bench of group.benchmarks ?? []) {
-        const result = toBenchResult(bench.name, bench);
-        if (result) {
-          results.push(result);
-        }
-      }
-    }
-  }
-  return results;
-}
-
-function parseLineCount(name) {
-  const match = name.match(/\((\d+) lines\)/);
-  return match ? Number.parseInt(match[1], 10) : null;
-}
-
-function matchesRule(name, rule) {
-  if (rule.name) {
-    return name === rule.name;
-  }
-  if (rule.namePattern) {
-    return new RegExp(rule.namePattern).test(name);
-  }
-  return false;
 }
 
 function main() {
@@ -147,6 +89,9 @@ function main() {
           unit: "ms",
         });
       }
+    } else if (requireAll && shouldGuardBenchmark(bench.name)) {
+      console.error(`Missing threshold for ${bench.name}`);
+      process.exitCode = 1;
     } else if (suffix) {
       console.log(`[info] ${bench.name}: p99.5=${bench.p995.toFixed(3)}ms${suffix}`);
     }
@@ -154,7 +99,7 @@ function main() {
 
   console.log("");
   const missingRules = requireAll ? rules.filter((rule) => !matchedRules.has(rule)) : [];
-  if (failures.length === 0 && missingRules.length === 0) {
+  if (!process.exitCode && failures.length === 0 && missingRules.length === 0) {
     console.log(
       requireAll ? "All configured thresholds passed." : "All measured thresholds passed.",
     );

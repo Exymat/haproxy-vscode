@@ -4,12 +4,25 @@
  */
 export { provideCompletionItems } from "../../src/completion";
 export { clearDiagnosticsCache } from "../../src/diagnostics";
+export { ruleFlowDiagnostics } from "../../src/diagnostics/ruleFlow";
 export { missingReferenceDiagnostics } from "../../src/diagnostics/missingReferenceDiagnostics";
 export { formatConfig } from "../../src/formatting";
 export { provideHover } from "../../src/hover";
 export { provideDefinition, provideReferences } from "../../src/navigation";
+export { provideFoldingRanges } from "../../src/navigation/folding";
+export { provideRenameEdits } from "../../src/navigation/rename";
+export { provideSemanticTokens } from "../../src/navigation/semanticTokens";
 export { provideDocumentSymbols } from "../../src/navigation/documentSymbols";
+export { clearSchemaCache, loadSchemaAsync } from "../../src/schema/load";
+export { clearLanguageDataCache, loadLanguageDataAsync } from "../../src/language/languageData";
+export {
+  SUPPORTED_HAPROXY_VERSIONS,
+  HAPEE_SCHEMA_VERSIONS,
+  schemaArtifactId,
+} from "../../src/extension/version";
 export { parseDocument } from "../../src/parser";
+export { provideSignatureHelp } from "../../src/signatureHelp";
+export { sectionHeaderSet } from "../../src/schema/layout";
 export { clearParseCache, getParsedDocument } from "../../src/parser/parseCache";
 export {
   buildSymbolIndex,

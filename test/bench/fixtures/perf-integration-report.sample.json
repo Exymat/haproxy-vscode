@@ -19,7 +19,7 @@
       "name": "hover_e2e_balance",
       "unit": "ms",
       "stats": {
-        "count": 10,
+        "count": 20,
         "mean": 4.3,
         "median": 2.2,
         "p95": 17.7,
@@ -28,14 +28,14 @@
       }
     },
     {
-      "name": "open_large_cfg_diagnostics",
+      "name": "open_large_mixed_cfg_diagnostics",
       "unit": "ms",
       "stats": {
-        "count": 2,
-        "mean": 1199,
-        "median": 1163,
+        "count": 1,
+        "mean": 1234,
+        "median": 1234,
         "p95": 1234,
-        "min": 1163,
+        "min": 1234,
         "max": 1234
       }
     }

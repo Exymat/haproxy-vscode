@@ -89,6 +89,8 @@ Catch common mistakes while you type:
 
 Diagnostics are **schema-based** — they help you write valid-looking config faster, but they do **not** replace `haproxy -c` for a full syntax check. Context checks use the effective runtime mode inferred from your section/config flow, but you should still validate with your real binary before deploying.
 
+When a file exceeds `haproxy.diagnostics.maxLines` (default 4,000), diagnostics are skipped and the status bar shows **HAProxy diagnostics capped**. Symbol and workspace index caps already use the same kind of warning. Defaults stay at 4,000; raise `diagnostics.maxLines` only after measuring the cost on your configs.
+
 Suppress a specific same-line diagnostic with `# haproxy: ignore=<code>`, for example `# haproxy: ignore=unknown-action` or `# haproxy: ignore=unknown-action,unknown-keyword`. This is useful for third-party or runtime module keywords that the selected community or HAPEE schema does not include, and diagnostics offer a Quick Fix to add or extend the ignore comment automatically.
 
 Diagnostics also offer Quick Fixes where the edit is mechanical: replace an unknown name with a close match, rewrite a removed keyword to the replacement named by the diagnostic, close an unclosed delimiter, insert `mode http` or an `expose-*` flag, remove a rejected leftover such as `enabled` or an empty argument, stub a missing backend or ACL, rename a duplicate server, and delete an unused ACL. Version-specific fixes follow the selected HAProxy schema and can be removed when that release is no longer supported.
@@ -197,7 +199,9 @@ Pick the community or Enterprise release that matches the binaries you operate:
 | **2.8** | Yes           | **2.8r1** |
 | **2.6** | Yes           | **2.6r1** |
 
-HAPEE (HAProxy Enterprise) is a separate edition of the matching LTS: pick **3.4 HAPEE** (or 2.6 / 2.8 / 3.0 / 3.2 HAPEE) in the version picker, or set `haproxy.edition` to `hapee`. That loads the `haproxy-X.Yr1` schema, language data, and TextMate grammar, including core Enterprise syntax and release-gated modules (WAF, response-body injection, UDP, SAML, Captcha, Bot Management, OIDC, and RHI).
+HAPEE (HAProxy Enterprise) is a separate edition of the matching LTS: pick **3.4 HAPEE** (or 2.6 / 2.8 / 3.0 / 3.2 HAPEE) in the version picker, or set `haproxy.edition` to `hapee`. That loads the `haproxy-X.Yr1` schema, language data, and TextMate grammar, including core Enterprise syntax and release-gated modules (WAF, response-body injection, UDP, SAML, Captcha, Bot Management, OIDC, RHI, OpenTelemetry, 51Degrees update, and certificate-store updates).
+
+HAPEE completeness is bounded: schemas are built from the Enterprise **core configuration manual** plus a hardcoded **module overlay**. There is no HAPEE `hapee-lb -dKall` dump, and optional module manuals are not fully ingested. Keywords that exist only on a module reference page can still be missing until the overlay is updated. Diagnostics remain schema-based and do not replace `hapee-lb -c`.
 
 Schemas for **2.6** and **2.8** are generated from the legacy `configuration.txt` layout (actions listed under each ruleset in §4.2 rather than §4.3/§4.4). Completion, diagnostics, and hover reflect keywords available in that release.
 
@@ -215,31 +219,31 @@ Completion, diagnostics, hover, and highlighting update as soon as the setting c
 
 ## Settings
 
-| Setting                                         | Default         | Description                                                                                                                                                                                                       |
-| ----------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `haproxy.version`                               | `3.2`           | HAProxy release used for completion, diagnostics, hover, and syntax highlighting. Pair with `haproxy.edition` for HAPEE.                                                                                          |
-| `haproxy.edition`                               | `community`     | `community` or `hapee`. HAPEE loads Enterprise schema, language, and grammar files (`haproxy-X.Yr1`) for 2.6–3.4.                                                                                                 |
-| `haproxy.diagnostics.enabled`                   | `true`          | Turn off if opening very large `.cfg` files feels slow                                                                                                                                                            |
-| `haproxy.diagnostics.debounceMs`                | `500`           | Delay after edits before recomputing diagnostics (100-5000 ms)                                                                                                                                                    |
-| `haproxy.diagnostics.maxLines`                  | `4000`          | Skip diagnostics above this line count to limit memory use                                                                                                                                                        |
-| `haproxy.symbols.maxLines`                      | `4000`          | Skip per-document symbol indexing above this line count; navigation, rename, symbol completion, and semantic highlighting are disabled for larger files.                                                          |
-| `haproxy.diagnostics.deprecatedWarnings`        | `true`          | Warn on directives and rule actions marked `(deprecated)` in the official docs. Warnings are suppressed when `global` contains `expose-deprecated-directives`.                                                    |
-| `haproxy.diagnostics.unusedSymbols`             | `true`          | Hint and fade unused ACL lines, unused `set-var` / `set-var-fmt` lines, and unreferenced section blocks in the current file (Ty-style unnecessary-code styling). Turn off if you prefer a cleaner Problems panel. |
-| `haproxy.diagnostics.missingReferences`         | `true`          | Warn when a named reference (ACL, backend, cache, userlist, resolvers, peers, defaults profile, runtime variable) has no definition in the current file or workspace graph.                                       |
-| `haproxy.workspaceSymbols.enabled`              | `true`          | Build a workspace-level symbol graph for cross-file navigation and symbol diagnostics across split `.cfg` layouts.                                                                                                |
-| `haproxy.workspaceSymbols.include`              | `["**/*.cfg"]`  | Glob patterns for HAProxy files included in the workspace symbol graph.                                                                                                                                           |
-| `haproxy.workspaceSymbols.exclude`              | see description | Glob patterns excluded from workspace indexing (default: `.git`, `node_modules`, `dist`, `out`, `vendor`).                                                                                                        |
-| `haproxy.workspaceSymbols.roots`                | `[]`            | Optional subdirectory prefixes inside each VS Code workspace folder (for example `haproxy.d`). Empty means the whole folder. Multi-root folders already get separate graphs; this does not follow HAProxy `-f`.   |
-| `haproxy.workspaceSymbols.maxFiles`             | `500`           | Optional maximum indexed files per VS Code workspace folder; `0` means unlimited.                                                                                                                                 |
-| `haproxy.workspaceSymbols.maxTotalLines`        | `200000`        | Optional maximum total indexed lines per VS Code workspace folder; `0` means unlimited.                                                                                                                           |
-| `haproxy.workspaceSymbols.maxFileBytes`         | `2097152`       | Optional maximum bytes per indexed HAProxy file (2 MiB); `0` means unlimited.                                                                                                                                     |
-| `haproxy.workspaceSymbols.maxTotalBytes`        | `52428800`      | Optional maximum total indexed bytes per workspace folder (50 MiB); `0` means unlimited.                                                                                                                          |
-| `haproxy.workspaceSymbols.maxLineBytes`         | `65536`         | Optional maximum encoded bytes per line in an indexed file; `0` means unlimited.                                                                                                                                  |
-| `haproxy.workspaceSymbols.debounceMs`           | `750`           | Delay after workspace file changes before rebuilding the symbol graph (100-10000 ms).                                                                                                                             |
-| `haproxy.format.enabled`                        | `true`          | Enable **Format Document** for HAProxy configs                                                                                                                                                                    |
-| `haproxy.format.indent`                         | `spaces-4`      | Indentation inside sections: `spaces-4`, `spaces-2`, or `tab`                                                                                                                                                     |
-| `haproxy.format.insertBlankLineBetweenSections` | `true`          | Insert a blank line before each new section header when formatting                                                                                                                                                |
-| `haproxy.format.lineEnding`                     | `lf`            | Line endings on format: `lf` (Unix, default), `crlf` (Windows), or `preserve` (leave unchanged)                                                                                                                   |
+| Setting                                         | Default         | Description                                                                                                                                                                                                                          |
+| ----------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `haproxy.version`                               | `3.2`           | HAProxy release used for completion, diagnostics, hover, and syntax highlighting. Pair with `haproxy.edition` for HAPEE.                                                                                                             |
+| `haproxy.edition`                               | `community`     | `community` or `hapee`. HAPEE loads Enterprise schema, language, and grammar files (`haproxy-X.Yr1`) for 2.6–3.4.                                                                                                                    |
+| `haproxy.diagnostics.enabled`                   | `true`          | Turn off if opening very large `.cfg` files feels slow                                                                                                                                                                               |
+| `haproxy.diagnostics.debounceMs`                | `500`           | Delay after edits before recomputing diagnostics (100-5000 ms)                                                                                                                                                                       |
+| `haproxy.diagnostics.maxLines`                  | `4000`          | Skip diagnostics above this line count to limit memory use. The status bar shows **HAProxy diagnostics capped** when the active file is skipped. Raise the limit for a large-config profile if you need diagnostics on bigger files. |
+| `haproxy.symbols.maxLines`                      | `4000`          | Skip per-document symbol indexing above this line count; navigation, rename, symbol completion, and semantic highlighting are disabled for larger files.                                                                             |
+| `haproxy.diagnostics.deprecatedWarnings`        | `true`          | Warn on directives and rule actions marked `(deprecated)` in the official docs. Warnings are suppressed when `global` contains `expose-deprecated-directives`.                                                                       |
+| `haproxy.diagnostics.unusedSymbols`             | `true`          | Hint and fade unused ACL lines, unused `set-var` / `set-var-fmt` lines, and unreferenced section blocks in the current file (Ty-style unnecessary-code styling). Turn off if you prefer a cleaner Problems panel.                    |
+| `haproxy.diagnostics.missingReferences`         | `true`          | Warn when a named reference (ACL, backend, cache, userlist, resolvers, peers, defaults profile, runtime variable) has no definition in the current file or workspace graph.                                                          |
+| `haproxy.workspaceSymbols.enabled`              | `true`          | Build a workspace-level symbol graph for cross-file navigation and symbol diagnostics across split `.cfg` layouts.                                                                                                                   |
+| `haproxy.workspaceSymbols.include`              | `["**/*.cfg"]`  | Glob patterns for HAProxy files included in the workspace symbol graph.                                                                                                                                                              |
+| `haproxy.workspaceSymbols.exclude`              | see description | Glob patterns excluded from workspace indexing (default: `.git`, `node_modules`, `dist`, `out`, `vendor`).                                                                                                                           |
+| `haproxy.workspaceSymbols.roots`                | `[]`            | Optional subdirectory prefixes inside each VS Code workspace folder (for example `haproxy.d`). Empty means the whole folder. Multi-root folders already get separate graphs; this does not follow HAProxy `-f`.                      |
+| `haproxy.workspaceSymbols.maxFiles`             | `500`           | Optional maximum indexed files per VS Code workspace folder; `0` means unlimited.                                                                                                                                                    |
+| `haproxy.workspaceSymbols.maxTotalLines`        | `200000`        | Optional maximum total indexed lines per VS Code workspace folder; `0` means unlimited.                                                                                                                                              |
+| `haproxy.workspaceSymbols.maxFileBytes`         | `2097152`       | Optional maximum bytes per indexed HAProxy file (2 MiB); `0` means unlimited.                                                                                                                                                        |
+| `haproxy.workspaceSymbols.maxTotalBytes`        | `52428800`      | Optional maximum total indexed bytes per workspace folder (50 MiB); `0` means unlimited.                                                                                                                                             |
+| `haproxy.workspaceSymbols.maxLineBytes`         | `65536`         | Optional maximum encoded bytes per line in an indexed file; `0` means unlimited.                                                                                                                                                     |
+| `haproxy.workspaceSymbols.debounceMs`           | `750`           | Delay after workspace file changes before rebuilding the symbol graph (100-10000 ms).                                                                                                                                                |
+| `haproxy.format.enabled`                        | `true`          | Enable **Format Document** for HAProxy configs                                                                                                                                                                                       |
+| `haproxy.format.indent`                         | `spaces-4`      | Indentation inside sections: `spaces-4`, `spaces-2`, or `tab`                                                                                                                                                                        |
+| `haproxy.format.insertBlankLineBetweenSections` | `true`          | Insert a blank line before each new section header when formatting                                                                                                                                                                   |
+| `haproxy.format.lineEnding`                     | `lf`            | Line endings on format: `lf` (Unix, default), `crlf` (Windows), or `preserve` (leave unchanged)                                                                                                                                      |
 
 The extension also raises `editor.maxTokenizationLineLength` for HAProxy files so long `server` / `bind` lines tokenize correctly.
 
@@ -265,6 +269,7 @@ Language data is built offline from upstream sources:
 1. **`configuration.txt`** — descriptions and documentation structure per community HAProxy release.
 2. **`haproxy -dKall`** — the complete keyword list emitted by the matching OSS binary.
 3. **HAPEE configuration manuals** — Enterprise HTML for 2.6r1–3.4r1, merged on top of the OSS base.
+4. **HAPEE module overlay** — hardcoded optional-module syntax that the core manuals omit. HAPEE generation uses the matching OSS `-dKall` dump; it does not run a HAPEE binary, and it does not ingest every module reference page.
 
 Those inputs are merged into JSON schemas, completion/hover payloads, and TextMate grammars (see the companion [**haproxy-schema**](https://github.com/Exymat/haproxy-schema) repository). The VS Code extension loads the bundled artifacts for the version and edition you select — no Python or local HAProxy install needed to **use** the extension.
 
@@ -272,39 +277,14 @@ Those inputs are merged into JSON schemas, completion/hover payloads, and TextMa
 
 ## Performance
 
-The extension is built for interactive editing. The table below shows **median** timings from our automated micro-benchmarks (`npm run bench`) on Node.js 24 - they exercise the same TypeScript code paths as the extension host, using bundled schemas and synthetic `.cfg` fixtures.
+The extension skips diagnostics and symbol indexing above **4,000 lines** by default. When diagnostics are skipped, the status bar shows **HAProxy diagnostics capped**. The 24,000-line stress tests raise the relevant limits to measure work on oversized files. For example, on Windows with Node.js 26, a single-line edit in `large-valid.cfg` took a median **13 ms** to revalidate with symbol indexing capped, compared with **407 ms** for a full recomputation. With unused-symbol hints and indexing enabled on the whole file, the same edit took **40 ms**. These timings exclude the editor's debounce delay.
 
-| Operation                                                     | Small config (~18 lines) | Medium config (~100 lines) | Stress config (24,000 lines) |
-| ------------------------------------------------------------- | ------------------------ | -------------------------- | ---------------------------- |
-| **Startup** - load schema + language data (first `.cfg` open) | -                        | -                          | ~19 ms                       |
-| **Syntax highlighting** - full grammar tokenize[^1]           | ~7 ms                    | ~11 ms                     | ~1.8-2.2 s                   |
-| **Diagnostics** - one full pass[^2]                           | ~0.1 ms                  | ~0.8 ms                    | ~210-360 ms                  |
-| **Diagnostics** - incremental edit revalidation[^2]           | ~0.02 ms                 | ~0.08 ms                   | ~20 ms                       |
-| **Diagnostics + unused-symbol hints**                         | -                        | -                          | ~210-360 ms                  |
-| **Diagnostics + unused-symbol hints** - incremental edit[^2]  | -                        | -                          | ~25 ms                       |
-| **Format document**                                           | <0.01 ms                 | ~0.08 ms                   | ~30 ms                       |
-| **Completion** at cursor                                      | <0.01 ms                 | -                          | ~19 ms                       |
-| **Hover**                                                     | <0.1 ms                  | -                          | <0.1 ms                      |
-| **Go to definition / references**                             | <0.01 ms                 | -                          | ~1 ms                        |
+- **Startup** measures parallel schema and language-data loading for every shipped HAProxy Community and Enterprise version. Cold runs clear the extension caches between samples. A warm run uses the cached default bundle.
+- **Editing** compares the same alternating edits with and without parse and diagnostics caches. The suite also measures rule-flow checks, formatting, symbol indexing, and workspace updates.
+- **Editor providers** measure single requests, including completion and hover on fresh and cached documents, signature help, navigation, folding, semantic tokens, and rename.
+- **Highlighting** measures a full pass with the shipped TextMate grammar. The grammar loads before timing, and each line receives the previous line's state. VS Code typically retokenizes only the affected lines during editing.
 
-**What this means in practice**
-
-- **Everyday configs** (hundreds to a few thousand lines) stay responsive: diagnostics, completion, and hover are sub-millisecond to low tens of milliseconds per operation.
-- **Incremental diagnostics are the fast path during editing.** The 24k-line stress fixtures exercise single-line edits with and without unused-symbol hints. Each incremental benchmark and its full-recompute baseline alternate between the same two document versions.
-- **Diagnostics still dominate** full-pass cost on very large files. By default, `haproxy.diagnostics.maxLines` skips validation above **4000** lines. CI applies p99.5 limits to incremental stress edits and cached reopens. The full-recompute edit benchmarks clear both diagnostics and parsed-document caches before each sample and report timings for comparison.
-- **Highlighting** scales with file size; the editor tokenizes incrementally, so the stress numbers above are a full-file worst case, not what you pay on every keystroke. Grammars are **line-isolated** (no `begin`/`end` region may carry state past end-of-line), so tokenization cost reflects correct per-line highlighting even when earlier lines contain deliberate syntax errors.
-- **Stress fixtures:** `large-valid.cfg` (mostly valid) tokenizes at ~**2.2 s** median; `large-mixed.cfg` (valid baseline plus injected invalid lines every ~5 blocks) at ~**1.8 s** median. The p99.5 tokenization thresholds are **2.7 s** and **2.2 s** respectively.
-- **Startup** pays a one-time ~19 ms JSON parse when the extension first loads language data for your selected HAProxy version and edition; the p99.5 threshold is **30 ms**.
-
-CI runs these benchmarks on every push (`npm run bench:ci`) and tracks regressions against [`test/bench/thresholds.json`](test/bench/thresholds.json). To reproduce locally:
-
-```powershell
-npm run bench
-```
-
-[^1]: Measured with `vscode-textmate` against the shipped grammar - a proxy for editor highlighting cost.
-
-[^2]: After `haproxy.diagnostics.debounceMs` (default 500 ms) following each edit in the real editor.
+Run `npm run bench:ci` to verify fixtures, measure the suite, and check p99.5 latency against [the per-workload limits](test/bench/thresholds.json). The report includes full recomputes and short fixture comparisons. Run `npm run bench:integration` for [VS Code host budgets](test/bench/perf-integration-thresholds.json) covering activation through first completion, hover, and opening a large file through publication of diagnostics.
 
 ---
 

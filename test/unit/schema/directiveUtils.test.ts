@@ -222,9 +222,7 @@ describe("directiveUtils", () => {
       },
     };
     const line = lineAt("defaults\n    testpacked 0.0.0.0 ", 1);
-    expect(
-      completionValuesForPosition(schemaKw as never, undefined, 0, line, 0, "testpacked"),
-    ).toEqual([]);
+    expect(completionValuesForPosition(schemaKw, undefined, 0, line, 0, "testpacked")).toEqual([]);
   });
 
   it("completionValuesForPosition skips packed fallback when previous token is not an address", () => {
@@ -245,9 +243,7 @@ describe("directiveUtils", () => {
       },
     };
     const line = lineAt("defaults\n    testpacked notaddr ", 1);
-    expect(
-      completionValuesForPosition(schemaKw as never, undefined, 1, line, 0, "testpacked"),
-    ).toEqual([]);
+    expect(completionValuesForPosition(schemaKw, undefined, 1, line, 0, "testpacked")).toEqual([]);
   });
 
   it("completionValuesForPosition packed fallback stops before required slots", () => {
@@ -269,9 +265,7 @@ describe("directiveUtils", () => {
       },
     };
     const line = lineAt("defaults\n    testpacked 0.0.0.0 ", 1);
-    expect(
-      completionValuesForPosition(schemaKw as never, undefined, 1, line, 0, "testpacked"),
-    ).toEqual([]);
+    expect(completionValuesForPosition(schemaKw, undefined, 1, line, 0, "testpacked")).toEqual([]);
   });
 
   it("completionValuesForPosition packed fallback returns empty when no later enums exist", () => {
@@ -293,9 +287,7 @@ describe("directiveUtils", () => {
       },
     };
     const line = lineAt("defaults\n    testpacked 0.0.0.0 ", 1);
-    expect(
-      completionValuesForPosition(schemaKw as never, undefined, 1, line, 0, "testpacked"),
-    ).toEqual([]);
+    expect(completionValuesForPosition(schemaKw, undefined, 1, line, 0, "testpacked")).toEqual([]);
   });
 
   it("handles packed fallback branches when schema slots or previous args are missing", () => {
@@ -314,9 +306,7 @@ describe("directiveUtils", () => {
         slots: [{ optional: false, value_kind: "name", enum: [] }],
       },
     };
-    expect(
-      completionValuesForPosition(schemaKw as never, undefined, 0, line, 0, "testpacked"),
-    ).toEqual([]);
+    expect(completionValuesForPosition(schemaKw, undefined, 0, line, 0, "testpacked")).toEqual([]);
   });
 
   it("returns empty when fallback slot values are unavailable", () => {

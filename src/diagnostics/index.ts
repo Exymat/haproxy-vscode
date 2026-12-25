@@ -19,6 +19,7 @@ import { missingReferenceDiagnostics } from "./missingReferenceDiagnostics";
 import { unusedSymbolDiagnostics } from "./unusedSymbolDiagnostics";
 import { duplicateSectionDiagnostics } from "./duplicateSymbolDiagnostics";
 import { runDocumentVersionedRules, runWorkspaceVersionedRules } from "./versionedRules";
+import { ruleFlowDiagnostics } from "./ruleFlow";
 import type { SymbolIndex, WorkspaceSymbolIndex } from "../symbolIndex";
 import { applyDiagnosticSuppressions } from "./diagnosticSuppressions";
 import type { ParsedLine } from "../parser";
@@ -296,6 +297,8 @@ export function computeDiagnostics(
   diagnostics.push(
     ...runDocumentVersionedRules(document, analysis.parsed, schema, options.languageData),
   );
+  const ruleFlow = ruleFlowDiagnostics(document, analysis.parsed, schema);
+  diagnostics.push(...ruleFlow.unreachable, ...ruleFlow.misplaced);
   appendSymbolDiagnostics(
     document,
     schema,

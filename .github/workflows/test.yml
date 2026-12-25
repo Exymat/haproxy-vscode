@@ -128,6 +128,7 @@ jobs:
               - 'vitest.bench.config.mjs'
               - 'scripts/generate-bench-fixture.mjs'
               - 'scripts/check-bench-thresholds.mjs'
+              - 'scripts/lib/bench-report.mjs'
               - 'scripts/update-bench-thresholds.mjs'
               - 'scripts/bench-tags.mjs'
               - 'scripts/tag-bench/**'
@@ -145,6 +146,7 @@ jobs:
               - 'schemas/**'
               - 'language-configuration.json'
               - 'test/integration/suite/perf.test.ts'
+              - 'test/bench/helpers.ts'
               - 'scripts/run-perf-integration.mjs'
               - 'scripts/check-perf-integration-thresholds.mjs'
 

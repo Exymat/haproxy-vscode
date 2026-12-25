@@ -163,9 +163,7 @@ describe("symbolIndex acl references", () => {
         { text: "acl1", start: 26, end: 30 },
       ],
     };
-    expect(
-      aclReferenceAt(schema, gapAfterIf as never, 4, aclOperators, fetchNames, aclCriteria),
-    ).toBeNull();
+    expect(aclReferenceAt(schema, gapAfterIf, 4, aclOperators, fetchNames, aclCriteria)).toBeNull();
 
     const inlineFetch = parseDocument(
       doc("frontend web\n    http-request deny if { dst_port -m int 80 }"),
@@ -212,7 +210,7 @@ describe("symbolIndex acl references", () => {
       aclReferenceExpectedAt(schema, afterBrace, a1Idx, aclOperators, fetchNames, aclCriteria),
     ).toBe(true);
     expect(
-      aclReferenceExpectedAt(schema, gapAfterIf as never, 3, aclOperators, fetchNames, aclCriteria),
+      aclReferenceExpectedAt(schema, gapAfterIf, 3, aclOperators, fetchNames, aclCriteria),
     ).toBe(true);
     expect(
       aclReferenceExpectedAt(
@@ -327,7 +325,7 @@ describe("symbolIndex acl references", () => {
       ...line,
       tokens: [{ text: "http_auth()", start: 0, end: 11 }, undefined as never],
     };
-    expect(collectLineSymbolSites(sparse as never, schema, "frontend:web")).toEqual([]);
+    expect(collectLineSymbolSites(sparse, schema, "frontend:web")).toEqual([]);
 
     const malformedFetchSchema = structuredClone(schema);
     malformedFetchSchema.symbols = {

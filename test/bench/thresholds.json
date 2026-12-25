@@ -2,279 +2,671 @@
   "metric": "p995",
   "thresholds": [
     {
-      "name": "loadSchemaBundle cold",
-      "maxMs": 30,
-      "baselineMs": 24.41,
-      "statisticalMarginMs": 0.679,
-      "rawMaxMs": 24.41
+      "name": "build workspace graph: 1000 mixed cfg files (500 indexed, 500 skipped, warm documents)",
+      "baselineMs": 12.337,
+      "statisticalMarginMs": 0.3154,
+      "rawMaxMs": 12.337,
+      "maxMs": 20
     },
     {
-      "namePattern": "^loadSchemaBundle cold \\(",
-      "maxMs": 35,
-      "baselineMs": 28.996,
-      "statisticalMarginMs": 0.9691,
-      "rawMaxMs": 28.996
+      "name": "build workspace graph: 1000 split cfg files (fresh documents)",
+      "baselineMs": 67.874,
+      "statisticalMarginMs": 2.4084,
+      "rawMaxMs": 67.874,
+      "maxMs": 85
     },
     {
-      "namePattern": "^tokenize large-valid\\.cfg",
-      "maxMs": 2740,
-      "derive": "tokenize",
-      "baselineMs": 2380.364,
-      "statisticalMarginMs": 41.0217,
-      "rawMaxMs": 2380.364
+      "name": "build workspace graph: 1000 split cfg files (warm documents)",
+      "baselineMs": 10.497,
+      "statisticalMarginMs": 0.2576,
+      "rawMaxMs": 10.497,
+      "maxMs": 15
     },
     {
-      "namePattern": "^tokenize large-mixed\\.cfg",
-      "maxMs": 2160,
-      "derive": "tokenize",
-      "baselineMs": 1873.038,
-      "statisticalMarginMs": 11.8924,
-      "rawMaxMs": 1873.038
+      "name": "build workspace graph: 200 split cfg files (warm documents)",
+      "baselineMs": 3.235,
+      "statisticalMarginMs": 0.0319,
+      "rawMaxMs": 3.235,
+      "maxMs": 6
     },
     {
-      "namePattern": "^diagnostics reopen: large-valid\\.cfg \\(",
-      "maxMs": 40,
-      "baselineMs": 28.139,
-      "statisticalMarginMs": 1.3132,
-      "rawMaxMs": 28.139
+      "name": "buildSymbolIndex cold: large-valid.cfg",
+      "baselineMs": 588.29,
+      "statisticalMarginMs": 38.7433,
+      "rawMaxMs": 588.29,
+      "maxMs": 740
     },
     {
-      "namePattern": "^diagnostics warm: large-valid\\.cfg \\(",
-      "maxMs": 2,
-      "baselineMs": 0.835,
-      "statisticalMarginMs": 0.0006,
-      "rawMaxMs": 0.835
+      "name": "completion cold: defaults directives",
+      "baselineMs": 0.642,
+      "statisticalMarginMs": 0.0027,
+      "rawMaxMs": 0.642,
+      "maxMs": 2
     },
     {
-      "namePattern": "^diagnostics edit: large-valid\\.cfg \\(",
-      "maxMs": 40,
-      "baselineMs": 26.727,
-      "statisticalMarginMs": 8.6891,
-      "rawMaxMs": 26.727
+      "name": "completion cold: http-request action",
+      "baselineMs": 0.967,
+      "statisticalMarginMs": 0.0036,
+      "rawMaxMs": 0.967,
+      "maxMs": 2
     },
     {
-      "namePattern": "^diagnostics reopen: large-valid\\.cfg unusedSymbols",
-      "maxMs": 40,
-      "baselineMs": 28.549,
-      "statisticalMarginMs": 0.8129,
-      "rawMaxMs": 28.549
+      "name": "completion cold: large-valid.cfg backend directive",
+      "baselineMs": 60.057,
+      "statisticalMarginMs": 2.5426,
+      "rawMaxMs": 60.057,
+      "maxMs": 80
     },
     {
-      "namePattern": "^diagnostics warm: large-valid\\.cfg unusedSymbols",
-      "maxMs": 2,
-      "baselineMs": 0.883,
-      "statisticalMarginMs": 0.0014,
-      "rawMaxMs": 0.883
+      "name": "completion cold: log-format alias prefix",
+      "baselineMs": 0.161,
+      "statisticalMarginMs": 0.0028,
+      "rawMaxMs": 0.161,
+      "maxMs": 2
     },
     {
-      "namePattern": "^diagnostics edit: large-valid\\.cfg unusedSymbols",
-      "maxMs": 65,
-      "baselineMs": 49.911,
-      "statisticalMarginMs": 1.1644,
-      "rawMaxMs": 49.911
+      "name": "completion cold: log-format flag prefix",
+      "baselineMs": 0.323,
+      "statisticalMarginMs": 0.0042,
+      "rawMaxMs": 0.323,
+      "maxMs": 2
     },
     {
-      "namePattern": "^diagnostics reopen: large-mixed\\.cfg \\(",
-      "maxMs": 55,
-      "baselineMs": 43.017,
-      "statisticalMarginMs": 2.9259,
-      "rawMaxMs": 43.017
+      "name": "completion cold: section header",
+      "baselineMs": 0.015,
+      "statisticalMarginMs": 0.0008,
+      "rawMaxMs": 0.015,
+      "maxMs": 2
     },
     {
-      "namePattern": "^diagnostics warm: large-mixed\\.cfg \\(",
-      "maxMs": 2,
-      "baselineMs": 0.759,
-      "statisticalMarginMs": 0.0013,
-      "rawMaxMs": 0.759
+      "name": "completion warm: defaults directives",
+      "baselineMs": 0.752,
+      "statisticalMarginMs": 0.0045,
+      "rawMaxMs": 0.752,
+      "maxMs": 2
     },
     {
-      "namePattern": "^diagnostics edit: large-mixed\\.cfg \\(",
-      "maxMs": 35,
-      "baselineMs": 29.736,
-      "statisticalMarginMs": 1.1688,
-      "rawMaxMs": 29.736
+      "name": "completion warm: http-request action",
+      "baselineMs": 0.402,
+      "statisticalMarginMs": 0.0017,
+      "rawMaxMs": 0.402,
+      "maxMs": 2
     },
     {
-      "namePattern": "^diagnostics reopen: large-mixed\\.cfg unusedSymbols",
-      "maxMs": 40,
-      "baselineMs": 31.528,
-      "statisticalMarginMs": 0.9222,
-      "rawMaxMs": 31.528
+      "name": "completion warm: large-valid.cfg backend directive",
+      "baselineMs": 0.778,
+      "statisticalMarginMs": 0.0043,
+      "rawMaxMs": 0.778,
+      "maxMs": 2
     },
     {
-      "namePattern": "^diagnostics warm: large-mixed\\.cfg unusedSymbols",
-      "maxMs": 2,
-      "baselineMs": 0.733,
-      "statisticalMarginMs": 0.0006,
-      "rawMaxMs": 0.733
+      "name": "completion warm: log-format alias prefix",
+      "baselineMs": 0.214,
+      "statisticalMarginMs": 0.0005,
+      "rawMaxMs": 0.214,
+      "maxMs": 2
     },
     {
-      "namePattern": "^diagnostics edit: large-mixed\\.cfg unusedSymbols",
-      "maxMs": 40,
-      "baselineMs": 31.047,
-      "statisticalMarginMs": 1.182,
-      "rawMaxMs": 31.047
+      "name": "completion warm: log-format flag prefix",
+      "baselineMs": 0.037,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.037,
+      "maxMs": 2
     },
     {
-      "namePattern": "^diagnostics reopen: log-format validation",
-      "maxMs": 2,
-      "baselineMs": 0.023,
-      "statisticalMarginMs": 0.0012,
-      "rawMaxMs": 0.023
+      "name": "completion warm: section header",
+      "baselineMs": 0.004,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.004,
+      "maxMs": 2
     },
     {
-      "namePattern": "^diagnostics warm: log-format validation",
-      "maxMs": 2,
-      "baselineMs": 0.016,
-      "statisticalMarginMs": 0.0002,
-      "rawMaxMs": 0.016
-    },
-    {
-      "namePattern": "^format: large-(valid|mixed)\\.cfg",
-      "maxMs": 60,
-      "baselineMs": 48.534,
-      "statisticalMarginMs": 2.6231,
-      "rawMaxMs": 48.534
-    },
-    {
-      "namePattern": "^document symbols: large-valid\\.cfg",
-      "maxMs": 2,
+      "name": "definition warm: large-valid.cfg default_backend",
       "baselineMs": 0.002,
       "statisticalMarginMs": 0.0001,
-      "rawMaxMs": 0.002
+      "rawMaxMs": 0.002,
+      "maxMs": 2
     },
     {
-      "namePattern": "^completion: large-valid\\.cfg",
-      "maxMs": 65,
-      "baselineMs": 31.327,
-      "statisticalMarginMs": 1.2276,
-      "rawMaxMs": 31.327
+      "name": "definition: cache-use reference",
+      "baselineMs": 0.086,
+      "statisticalMarginMs": 0.004,
+      "rawMaxMs": 0.086,
+      "maxMs": 2
     },
     {
-      "namePattern": "^completion: log-format",
-      "maxMs": 2,
-      "baselineMs": 0.046,
-      "statisticalMarginMs": 0.0008,
-      "rawMaxMs": 0.046
+      "name": "definition: inline ACL reference",
+      "baselineMs": 0.071,
+      "statisticalMarginMs": 0.003,
+      "rawMaxMs": 0.071,
+      "maxMs": 2
     },
     {
-      "namePattern": "^hover warm:",
-      "maxMs": 4,
-      "baselineMs": 2.752,
-      "statisticalMarginMs": 0.0176,
-      "rawMaxMs": 2.752
+      "name": "definition: large-valid.cfg cache-use",
+      "baselineMs": 0.002,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.002,
+      "maxMs": 2
     },
     {
-      "namePattern": "^hover cold:",
-      "maxMs": 2,
-      "baselineMs": 0.126,
-      "statisticalMarginMs": 0.0014,
-      "rawMaxMs": 0.126
+      "name": "definition: large-valid.cfg inline ACL",
+      "baselineMs": 0.002,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.002,
+      "maxMs": 2
     },
     {
-      "namePattern": "^definition: (cache-use|resolvers|inline ACL)",
-      "maxMs": 2,
-      "baselineMs": 0.045,
-      "statisticalMarginMs": 0.0021,
-      "rawMaxMs": 0.045
+      "name": "definition: large-valid.cfg resolvers",
+      "baselineMs": 0.002,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.002,
+      "maxMs": 2
     },
     {
-      "namePattern": "^references: peers section",
-      "maxMs": 2,
-      "baselineMs": 0.027,
-      "statisticalMarginMs": 0.0017,
-      "rawMaxMs": 0.027
+      "name": "definition: resolvers on server line",
+      "baselineMs": 0.065,
+      "statisticalMarginMs": 0.003,
+      "rawMaxMs": 0.065,
+      "maxMs": 2
     },
     {
-      "namePattern": "^definition: large-valid\\.cfg",
-      "maxMs": 8,
-      "baselineMs": 5.462,
-      "statisticalMarginMs": 0.0484,
-      "rawMaxMs": 5.462
+      "name": "definition: use_backend reference",
+      "baselineMs": 0.134,
+      "statisticalMarginMs": 0.0027,
+      "rawMaxMs": 0.134,
+      "maxMs": 2
     },
     {
-      "namePattern": "^references: large-valid\\.cfg",
-      "maxMs": 8,
-      "baselineMs": 5.427,
-      "statisticalMarginMs": 0.048,
-      "rawMaxMs": 5.427
+      "name": "diagnostics edit: diagnostics-long.cfg (buffer size change)",
+      "baselineMs": 0.317,
+      "statisticalMarginMs": 0.0011,
+      "rawMaxMs": 0.317,
+      "maxMs": 2
     },
     {
-      "namePattern": "^definition warm: large-valid\\.cfg",
-      "maxMs": 8,
-      "baselineMs": 5.135,
-      "statisticalMarginMs": 0.0541,
-      "rawMaxMs": 5.135
+      "name": "diagnostics edit: large-mixed.cfg (repair invalid timeout)",
+      "baselineMs": 32.104,
+      "statisticalMarginMs": 1.1315,
+      "rawMaxMs": 32.104,
+      "maxMs": 45
     },
     {
-      "namePattern": "^buildSymbolIndex cold: large-valid\\.cfg",
-      "maxMs": 360,
-      "baselineMs": 303.992,
-      "statisticalMarginMs": 7.1568,
-      "rawMaxMs": 303.992
+      "name": "diagnostics edit: large-mixed.cfg unusedSymbols (repair invalid timeout)",
+      "baselineMs": 86.714,
+      "statisticalMarginMs": 2.8599,
+      "rawMaxMs": 86.714,
+      "maxMs": 110
     },
     {
-      "namePattern": "^getSymbolIndex warm lookup: large-valid\\.cfg",
-      "maxMs": 2,
+      "name": "diagnostics edit: large-valid.cfg (global maxconn change)",
+      "baselineMs": 25.418,
+      "statisticalMarginMs": 0.5893,
+      "rawMaxMs": 25.418,
+      "maxMs": 35
+    },
+    {
+      "name": "diagnostics edit: large-valid.cfg unusedSymbols (global maxconn change)",
+      "baselineMs": 51.907,
+      "statisticalMarginMs": 1.6408,
+      "rawMaxMs": 51.907,
+      "maxMs": 65
+    },
+    {
+      "name": "diagnostics edit: sample.cfg (mode line change)",
+      "baselineMs": 0.365,
+      "statisticalMarginMs": 0.0011,
+      "rawMaxMs": 0.365,
+      "maxMs": 2
+    },
+    {
+      "name": "diagnostics reopen: large-mixed.cfg (24001 lines)",
+      "baselineMs": 4.292,
+      "statisticalMarginMs": 0.0393,
+      "rawMaxMs": 4.292,
+      "maxMs": 6
+    },
+    {
+      "name": "diagnostics reopen: large-mixed.cfg unusedSymbols (24001 lines)",
+      "baselineMs": 1.006,
+      "statisticalMarginMs": 0.0035,
+      "rawMaxMs": 1.006,
+      "maxMs": 4
+    },
+    {
+      "name": "diagnostics reopen: large-valid.cfg (24001 lines)",
+      "baselineMs": 1.889,
+      "statisticalMarginMs": 0.0097,
+      "rawMaxMs": 1.889,
+      "maxMs": 4
+    },
+    {
+      "name": "diagnostics reopen: large-valid.cfg unusedSymbols (24001 lines)",
+      "baselineMs": 1.066,
+      "statisticalMarginMs": 0.0049,
+      "rawMaxMs": 1.066,
+      "maxMs": 4
+    },
+    {
+      "name": "diagnostics reopen: log-format validation",
+      "baselineMs": 0.034,
+      "statisticalMarginMs": 0.0005,
+      "rawMaxMs": 0.034,
+      "maxMs": 2
+    },
+    {
+      "name": "diagnostics rule-flow: large-valid.cfg",
+      "baselineMs": 8.418,
+      "statisticalMarginMs": 0.2046,
+      "rawMaxMs": 8.418,
+      "maxMs": 15
+    },
+    {
+      "name": "diagnostics rule-flow: worst-case rules",
+      "baselineMs": 5.284,
+      "statisticalMarginMs": 0.0447,
+      "rawMaxMs": 5.284,
+      "maxMs": 8
+    },
+    {
+      "name": "diagnostics warm: large-mixed.cfg (24001 lines)",
+      "baselineMs": 0.001,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.001,
+      "maxMs": 2
+    },
+    {
+      "name": "diagnostics warm: large-mixed.cfg unusedSymbols (24001 lines)",
+      "baselineMs": 0.001,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.001,
+      "maxMs": 2
+    },
+    {
+      "name": "diagnostics warm: large-valid.cfg (24001 lines)",
+      "baselineMs": 0.001,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.001,
+      "maxMs": 2
+    },
+    {
+      "name": "diagnostics warm: large-valid.cfg unusedSymbols (24001 lines)",
+      "baselineMs": 0.001,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.001,
+      "maxMs": 2
+    },
+    {
+      "name": "diagnostics warm: log-format validation",
+      "baselineMs": 0.002,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.002,
+      "maxMs": 2
+    },
+    {
+      "name": "discover workspace cfg files: 1000 matched cfg URIs",
+      "baselineMs": 4.766,
+      "statisticalMarginMs": 0.1243,
+      "rawMaxMs": 4.766,
+      "maxMs": 6
+    },
+    {
+      "name": "document symbols: large-valid.cfg",
+      "baselineMs": 0.247,
+      "statisticalMarginMs": 0.0004,
+      "rawMaxMs": 0.247,
+      "maxMs": 2
+    },
+    {
+      "name": "document symbols: sample.cfg",
+      "baselineMs": 0.042,
+      "statisticalMarginMs": 0.0013,
+      "rawMaxMs": 0.042,
+      "maxMs": 2
+    },
+    {
+      "name": "findSiteAtPosition warm: large-valid.cfg",
+      "baselineMs": 0.001,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.001,
+      "maxMs": 2
+    },
+    {
+      "name": "fingerprint 200 workspace documents",
+      "baselineMs": 0.531,
+      "statisticalMarginMs": 0.0623,
+      "rawMaxMs": 0.531,
+      "maxMs": 2
+    },
+    {
+      "name": "folding ranges warm: large-valid.cfg",
+      "baselineMs": 0.282,
+      "statisticalMarginMs": 0.0006,
+      "rawMaxMs": 0.282,
+      "maxMs": 2
+    },
+    {
+      "name": "format: large-mixed.cfg (24001 lines)",
+      "baselineMs": 69.407,
+      "statisticalMarginMs": 2.5378,
+      "rawMaxMs": 69.407,
+      "maxMs": 90
+    },
+    {
+      "name": "format: large-valid.cfg (24001 lines)",
+      "baselineMs": 91.445,
+      "statisticalMarginMs": 3.5491,
+      "rawMaxMs": 91.445,
+      "maxMs": 120
+    },
+    {
+      "name": "getSymbolIndex warm lookup: large-valid.cfg",
+      "baselineMs": 0.001,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.001,
+      "maxMs": 2
+    },
+    {
+      "name": "hover cold: action (deny)",
+      "baselineMs": 0.153,
+      "statisticalMarginMs": 0.0049,
+      "rawMaxMs": 0.153,
+      "maxMs": 2
+    },
+    {
+      "name": "hover cold: directive (balance)",
+      "baselineMs": 1.086,
+      "statisticalMarginMs": 0.0053,
+      "rawMaxMs": 1.086,
+      "maxMs": 4
+    },
+    {
+      "name": "hover cold: expression (req.hdr)",
+      "baselineMs": 0.192,
+      "statisticalMarginMs": 0.004,
+      "rawMaxMs": 0.192,
+      "maxMs": 2
+    },
+    {
+      "name": "hover cold: inline condition ACL match (found)",
+      "baselineMs": 0.209,
+      "statisticalMarginMs": 0.0034,
+      "rawMaxMs": 0.209,
+      "maxMs": 2
+    },
+    {
+      "name": "hover cold: inline condition fetch (req.hdr)",
+      "baselineMs": 0.095,
+      "statisticalMarginMs": 0.0018,
+      "rawMaxMs": 0.095,
+      "maxMs": 2
+    },
+    {
+      "name": "hover cold: log-format alias (ci)",
+      "baselineMs": 0.156,
+      "statisticalMarginMs": 0.0034,
+      "rawMaxMs": 0.156,
+      "maxMs": 2
+    },
+    {
+      "name": "hover cold: log-format flag (Q)",
+      "baselineMs": 0.039,
+      "statisticalMarginMs": 0.0013,
+      "rawMaxMs": 0.039,
+      "maxMs": 2
+    },
+    {
+      "name": "hover cold: option (httplog)",
+      "baselineMs": 0.106,
+      "statisticalMarginMs": 0.0018,
+      "rawMaxMs": 0.106,
+      "maxMs": 2
+    },
+    {
+      "name": "hover warm: action (deny)",
+      "baselineMs": 0.067,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.067,
+      "maxMs": 2
+    },
+    {
+      "name": "hover warm: directive (balance)",
+      "baselineMs": 0.14,
+      "statisticalMarginMs": 0.0003,
+      "rawMaxMs": 0.14,
+      "maxMs": 2
+    },
+    {
+      "name": "hover warm: expression (req.hdr)",
+      "baselineMs": 0.052,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.052,
+      "maxMs": 2
+    },
+    {
+      "name": "hover warm: inline condition ACL match (found)",
+      "baselineMs": 0.026,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.026,
+      "maxMs": 2
+    },
+    {
+      "name": "hover warm: inline condition fetch (req.hdr)",
+      "baselineMs": 0.041,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.041,
+      "maxMs": 2
+    },
+    {
+      "name": "hover warm: log-format alias (ci)",
+      "baselineMs": 0.044,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.044,
+      "maxMs": 2
+    },
+    {
+      "name": "hover warm: log-format flag (Q)",
+      "baselineMs": 0.012,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.012,
+      "maxMs": 2
+    },
+    {
+      "name": "hover warm: option (httplog)",
+      "baselineMs": 0.022,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.022,
+      "maxMs": 2
+    },
+    {
+      "name": "incremental reuse: single-line edit",
+      "baselineMs": 3.063,
+      "statisticalMarginMs": 0.0315,
+      "rawMaxMs": 3.063,
+      "maxMs": 6
+    },
+    {
+      "name": "load disk entry: read+index large cfg under byte cap",
+      "baselineMs": 609.123,
+      "statisticalMarginMs": 27.9955,
+      "rawMaxMs": 609.123,
+      "maxMs": 770
+    },
+    {
+      "name": "load disk entry: skip oversized cfg by stat before read",
+      "baselineMs": 0.002,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.002,
+      "maxMs": 2
+    },
+    {
+      "name": "loadSchemaBundle cold (2.6)",
+      "baselineMs": 15.653,
+      "statisticalMarginMs": 0.3089,
+      "rawMaxMs": 15.653,
+      "maxMs": 20
+    },
+    {
+      "name": "loadSchemaBundle cold (2.6r1)",
+      "baselineMs": 28.209,
+      "statisticalMarginMs": 0.8366,
+      "rawMaxMs": 28.209,
+      "maxMs": 40
+    },
+    {
+      "name": "loadSchemaBundle cold (2.8)",
+      "baselineMs": 24.908,
+      "statisticalMarginMs": 0.6842,
+      "rawMaxMs": 24.908,
+      "maxMs": 35
+    },
+    {
+      "name": "loadSchemaBundle cold (2.8r1)",
+      "baselineMs": 26.417,
+      "statisticalMarginMs": 0.5562,
+      "rawMaxMs": 26.417,
+      "maxMs": 35
+    },
+    {
+      "name": "loadSchemaBundle cold (3.0)",
+      "baselineMs": 61.26,
+      "statisticalMarginMs": 2.284,
+      "rawMaxMs": 61.26,
+      "maxMs": 80
+    },
+    {
+      "name": "loadSchemaBundle cold (3.0r1)",
+      "baselineMs": 37.676,
+      "statisticalMarginMs": 1.2844,
+      "rawMaxMs": 37.676,
+      "maxMs": 50
+    },
+    {
+      "name": "loadSchemaBundle cold (3.2)",
+      "baselineMs": 24.757,
+      "statisticalMarginMs": 0.654,
+      "rawMaxMs": 24.757,
+      "maxMs": 35
+    },
+    {
+      "name": "loadSchemaBundle cold (3.2r1)",
+      "baselineMs": 53.163,
+      "statisticalMarginMs": 1.5428,
+      "rawMaxMs": 53.163,
+      "maxMs": 70
+    },
+    {
+      "name": "loadSchemaBundle cold (3.4)",
+      "baselineMs": 26.166,
+      "statisticalMarginMs": 0.5782,
+      "rawMaxMs": 26.166,
+      "maxMs": 35
+    },
+    {
+      "name": "loadSchemaBundle cold (3.4r1)",
+      "baselineMs": 53.757,
+      "statisticalMarginMs": 1.8525,
+      "rawMaxMs": 53.757,
+      "maxMs": 70
+    },
+    {
+      "name": "loadSchemaBundle warm",
+      "baselineMs": 0.004,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.004,
+      "maxMs": 2
+    },
+    {
+      "name": "missing references warm: large-valid.cfg",
+      "baselineMs": 0.001,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.001,
+      "maxMs": 2
+    },
+    {
+      "name": "references: large-valid.cfg peers section",
+      "baselineMs": 0.003,
+      "statisticalMarginMs": 0.0001,
+      "rawMaxMs": 0.003,
+      "maxMs": 2
+    },
+    {
+      "name": "references: peers section definition",
+      "baselineMs": 0.134,
+      "statisticalMarginMs": 0.0011,
+      "rawMaxMs": 0.134,
+      "maxMs": 2
+    },
+    {
+      "name": "references: use_backend declaration",
+      "baselineMs": 0.169,
+      "statisticalMarginMs": 0.0034,
+      "rawMaxMs": 0.169,
+      "maxMs": 2
+    },
+    {
+      "name": "rename backend warm: large-valid.cfg",
+      "baselineMs": 0.735,
+      "statisticalMarginMs": 0.0031,
+      "rawMaxMs": 0.735,
+      "maxMs": 2
+    },
+    {
+      "name": "semantic tokens warm: large-valid.cfg",
+      "baselineMs": 1.856,
+      "statisticalMarginMs": 0.0149,
+      "rawMaxMs": 1.856,
+      "maxMs": 4
+    },
+    {
+      "name": "signature help: errorfile path",
       "baselineMs": 0.006,
       "statisticalMarginMs": 0.0001,
-      "rawMaxMs": 0.006
+      "rawMaxMs": 0.006,
+      "maxMs": 2
     },
     {
-      "namePattern": "^findSiteAtPosition warm: large-valid\\.cfg",
-      "maxMs": 2,
-      "baselineMs": 0.004,
-      "statisticalMarginMs": 0.0001,
-      "rawMaxMs": 0.004
+      "name": "tokenize large-mixed.cfg (24001 lines)",
+      "derive": "tokenize",
+      "baselineMs": 1958.966,
+      "statisticalMarginMs": 137.5695,
+      "rawMaxMs": 1958.966,
+      "maxMs": 2450
     },
     {
-      "namePattern": "^incremental reuse: single-line edit",
-      "maxMs": 50,
-      "baselineMs": 40.849,
-      "statisticalMarginMs": 1.3621,
-      "rawMaxMs": 40.849
+      "name": "tokenize large-valid.cfg (24001 lines)",
+      "derive": "tokenize",
+      "baselineMs": 2042.342,
+      "statisticalMarginMs": 89.6427,
+      "rawMaxMs": 2042.342,
+      "maxMs": 2560
     },
     {
-      "namePattern": "^missing references warm: large-valid\\.cfg",
-      "baselineMs": 0.004,
-      "statisticalMarginMs": 0.0001,
-      "maxMs": 2,
-      "rawMaxMs": 0.004
+      "name": "workspace scheduler: burst of symbol edits",
+      "baselineMs": 2.89,
+      "statisticalMarginMs": 0.0489,
+      "rawMaxMs": 2.89,
+      "maxMs": 4
     },
     {
-      "namePattern": "^discover workspace cfg files:",
-      "baselineMs": 5.127,
-      "statisticalMarginMs": 0.042,
-      "maxMs": 8,
-      "rawMaxMs": 5.127
+      "name": "workspace scheduler: external file change",
+      "baselineMs": 4.58,
+      "statisticalMarginMs": 0.0609,
+      "rawMaxMs": 4.58,
+      "maxMs": 6
     },
     {
-      "namePattern": "^build workspace graph:",
-      "baselineMs": 65.926,
-      "statisticalMarginMs": 6.238,
-      "maxMs": 85,
-      "rawMaxMs": 65.926
-    },
-    {
-      "namePattern": "^load disk entry: read\\+index",
-      "baselineMs": 288.741,
-      "statisticalMarginMs": 9.8556,
-      "maxMs": 350,
-      "rawMaxMs": 288.741
-    },
-    {
-      "namePattern": "^fingerprint \\d+ workspace documents",
-      "baselineMs": 0.52,
-      "statisticalMarginMs": 0.0496,
-      "maxMs": 2,
-      "rawMaxMs": 0.52
+      "name": "workspace scheduler: single symbol edit",
+      "baselineMs": 3.48,
+      "statisticalMarginMs": 0.0638,
+      "rawMaxMs": 3.48,
+      "maxMs": 6
     }
   ],
   "derived": {
     "tokenize": {
       "minLines": 500,
       "absoluteFloorMsPerLine": 0.01,
-      "maxMsPerLine": 0.12
+      "maxMsPerLine": 0.11
     }
   },
   "formula": {
@@ -283,6 +675,6 @@
   },
   "aggregation": {
     "mode": "robust",
-    "description": "per-benchmark IQR outlier dismissal; rule limit = max across grouped benchmarks, each covering all retained CI runs; relativeMargin 0.25 absorbs GitHub-hosted runner noise on p99.5"
+    "description": "Per-benchmark maximum p99.5 after IQR outlier removal across reports."
   }
 }

@@ -1,6 +1,9 @@
 import { describe, test } from "vitest";
 
 import {
+  clearParseCache,
+  benchVscode,
+  provideSignatureHelp,
   createDocument as createDocumentImpl,
   provideCompletionItems as provideCompletionItemsImpl,
 } from "./generated/featureBundle";
@@ -61,47 +64,43 @@ const completionCases: CompletionCase[] = [
 ];
 
 describe("completion", () => {
+  test("signature help: errorfile path", async ({ bench }) => {
+    const line = "    errorfile 400 ";
+    const doc = createDocument(`defaults\n${line}`);
+    const position = new benchVscode.Position(1, line.length) as never;
+    const help = () =>
+      provideSignatureHelp(doc, position, bundle.schema, bundle.languageData, 4000);
+    if (!help()?.signatures.length) throw new Error("Missing errorfile signature");
+    await bench("signature help: errorfile path", () => {
+      help();
+    }).run();
+  });
+
   for (const testCase of completionCases) {
-    const isLarge = testCase.content === largeContent;
-
-    test(`completion: ${testCase.name}`, async ({ bench }) => {
-      await bench(`completion: ${testCase.name}`, async () => {
-        const doc = createDocument(testCase.content);
-        await provideCompletionItems(
-          doc,
-          { line: testCase.line, character: testCase.character } as never,
-          bundle.languageData,
-          bundle.schema,
-        );
-      }).run(isLarge ? { warmupIterations: 1 } : undefined);
-    });
+    for (const state of ["cold", "warm"]) {
+      test(`completion ${state}: ${testCase.name}`, async ({ bench, task }) => {
+        const name = task.name;
+        let doc = createDocument(testCase.content);
+        const position = new benchVscode.Position(testCase.line, testCase.character) as never;
+        const complete = () =>
+          provideCompletionItems(doc, position, bundle.languageData, bundle.schema);
+        const items = await complete();
+        if (!items?.length) throw new Error(`No suggestions for ${name}`);
+        await bench(
+          name,
+          {
+            beforeEach() {
+              if (state === "cold") {
+                clearParseCache();
+                doc = createDocument(testCase.content);
+              }
+            },
+          },
+          async () => {
+            await complete();
+          },
+        ).run();
+      });
+    }
   }
-
-  test("completion warm: defaults directives", async ({ bench }) => {
-    await bench("completion warm: defaults directives", async () => {
-      const doc = createDocument("defaults\n    ");
-      for (let i = 0; i < 20; i += 1) {
-        await provideCompletionItems(
-          doc,
-          { line: 1, character: 4 } as never,
-          bundle.languageData,
-          bundle.schema,
-        );
-      }
-    }).run({ time: 500, warmupIterations: 3 });
-  });
-
-  test("completion warm: log-format alias prefix", async ({ bench }) => {
-    await bench("completion warm: log-format alias prefix", async () => {
-      const doc = createDocument('defaults\n    log-format "%c');
-      for (let i = 0; i < 20; i += 1) {
-        await provideCompletionItems(
-          doc,
-          { line: 1, character: '    log-format "%c'.length } as never,
-          bundle.languageData,
-          bundle.schema,
-        );
-      }
-    }).run({ time: 500, warmupIterations: 3 });
-  });
 });

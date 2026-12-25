@@ -1365,7 +1365,7 @@
         "signature": "id <id>"
       },
       {
-        "description": "Define an interval for periodic liveliness on idle frontend connections. If the peer is unable to respond before the next scheduled test, the connection is closed. Else, the client timeout is refreshed and the connection is kept. Note that http-request/http-keep-alive timers run in parallel and are not refreshed by idle-ping.\n\nThis feature relies on specific underlying protocol support. For now, only H2 mux implements it. Idle-ping is simply ignored by other protocols.\n\nThis option is particularly useful when using reverse HTTP. Setting it on the bind line is useful for the peer which is responsible to actively initiate connections and will then receive incoming traffic through them.",
+        "description": "Define an interval for periodic liveliness on idle frontend connections. If the peer is unable to respond before the next scheduled test, or if the ping cannot be emitted during a whole interval, the connection is closed. Otherwise, the client timeout is refreshed and the connection is kept. Note that http-request/http-keep-alive timers run in parallel and are not refreshed by idle-ping.\n\nThis feature relies on specific underlying protocol support. For now, only H2 mux implements it. Idle-ping is simply ignored by other protocols.\n\nThis option is particularly useful when using reverse HTTP. Setting it on the bind line is useful for the peer which is responsible to actively initiate connections and will then receive incoming traffic through them.",
         "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#5.1-idle-ping",
         "examples": [],
         "name": "idle-ping",
@@ -1563,6 +1563,35 @@
         "name": "proto",
         "rulesets": [],
         "signature": "proto <name>"
+      },
+      {
+        "description": "This is a QUIC specific setting to select the congestion control algorithm for any connection attempts to the configured QUIC listeners. They are similar to those used by TCP.\n\nPacing is activated on top of the congestion algorithm to reduce loss and improve throughput. It can be turned off via \"tune.quic.fe.tx.pacing\" global keyword. In most cases, pacing should remain activated, especially when using BBR as it relies on it to work as expected. Using BBR without pacing may cause slowdowns or high loss rates during transfers.\n\nDefault value: cubic\n\nFor further customization, a list of parameters can be specified after the algorithm token. It must be written between parenthesis, separated by a comma. Each argument is optional and can be empty if needed. Here is the mandatory order of each parameters : - maximum window size in bytes. It must be greater than 10k and smaller than 4g. By default \"tune.quic.fe.cc.max-win-size\" value is used.",
+        "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#5.1-quic-cc-algo",
+        "examples": [
+          {
+            "code": "# newreno congestion control algorithm\nquic-cc-algo newreno\n# cubic congestion control algorithm with one megabytes as window\nquic-cc-algo cubic(1m)",
+            "title": ""
+          }
+        ],
+        "name": "quic-cc-algo",
+        "rulesets": [],
+        "signature": "quic-cc-algo { cubic | newreno | bbr | nocc }[(<args,...>)]"
+      },
+      {
+        "description": "This is a QUIC specific setting which forces the use of the QUIC Retry feature for all the connection attempts to the configured QUIC listeners. It consists in verifying the peers are able to receive packets at the transport address they used to initiate a new connection, sending them a Retry packet which contains a token. This token must be sent back to the Retry packet sender, this latter being the only one to be able to validate the token. Note that QUIC Retry will always be used even if a Retry threshold was set (see \"tune.quic.fe.sec.retry-threshold\" setting).\n\nThis setting requires the cluster secret to be set or else an error will be reported on startup (see \"cluster-secret\").\n\nSee https://www.rfc-editor.org/rfc/rfc9000.html#section-8.1.2 for more information about QUIC retry.",
+        "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#5.1-quic-force-retry",
+        "examples": [],
+        "name": "quic-force-retry",
+        "rulesets": [],
+        "signature": "quic-force-retry"
+      },
+      {
+        "description": "This QUIC specific setting allows to define the socket allocation mode for the specific listeners. See \"tune.quic.fe.sock-per-conn\" for a full description of the pros and cons of each mode.\n\nThis setting is applied in conjunction with the global \"tune.quic.fe.sock-per-conn\" option. If \"default-on\" mode is active on the global tuning (this is the default value), each QUIC connection will use its owned socket, except for listeners with \"quic-socket listener\". However, if the global mode is set to \"force-off\", individual listener configuration will be ignored.",
+        "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#5.1-quic-socket",
+        "examples": [],
+        "name": "quic-socket",
+        "rulesets": [],
+        "signature": "quic-socket [ connection | listener ]"
       },
       {
         "description": "This setting is used with the stats sockets only to configure severity level output prepended to informational feedback messages. Severity level of messages can range between 0 and 7, conforming to syslog rfc5424. Valid and successful socket commands requesting data (i.e. \"show map\", \"get acl foo\" etc.) will never have a severity level prepended. It is ignored by other sockets. <format> can be one of : - \"none\" (default) no severity level is prepended to feedback messages. - \"number\" severity level is prepended as a number. - \"string\" severity level is prepended as a string following the rfc5424 convention.",
@@ -1786,6 +1815,14 @@
         "description": "",
         "docsUrl": "",
         "examples": [],
+        "name": "opentracing",
+        "rulesets": [],
+        "signature": ""
+      },
+      {
+        "description": "",
+        "docsUrl": "",
+        "examples": [],
         "name": "spoe",
         "rulesets": [],
         "signature": ""
@@ -1918,6 +1955,14 @@
           "http-after-response"
         ],
         "signature": "do-log [profile <log_profile>]"
+      },
+      {
+        "description": "",
+        "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#4.4-ot-group",
+        "examples": [],
+        "name": "ot-group",
+        "rulesets": [],
+        "signature": ""
       },
       {
         "description": "This matches the value of all occurrences of header field <name> against <match-regex>. Matching is performed case-sensitively. Matching values are completely replaced by <replace-fmt>. Format characters are allowed in <replace-fmt> and work like <fmt> arguments in \"http-request add-header\". Standard back-references using the backslash ('\\') followed by a number are supported.\n\nThis action acts on whole header lines, regardless of the number of values they may contain. Thus it is well-suited to process headers naturally containing commas in their value, such as If-Modified-Since or Set-Cookie. Headers that contain a comma-separated list of values, such as Accept, or Cache-Control should be processed using the \"replace-value\" action instead.",
@@ -2878,6 +2923,14 @@
         "signature": "normalize-uri query-sort-by-name"
       },
       {
+        "description": "",
+        "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#4.4-ot-group",
+        "examples": [],
+        "name": "ot-group",
+        "rulesets": [],
+        "signature": ""
+      },
+      {
         "description": "This suspends the message analysis for the specified number of milliseconds. The timeout can be specified in milliseconds or with any other unit if the number is suffixed by the unit as explained at the top of this document. It is also possible to write an expression which must return a number interpreted as a timeout in milliseconds. If the expression evaluation fails or if it returns an invalid value, the action is ignored and the evaluation continues.\n\nThis action may be used for debugging purpose. But it could also be used to slow down some clients based on specific criteria. For instance, it is possible to slow down clients if their requests rate is too high, by tracking them via a \"track-sc\" rule.",
         "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#4.4-pause",
         "examples": [],
@@ -3772,6 +3825,14 @@
           "http-after-response"
         ],
         "signature": "do-log [profile <log_profile>]"
+      },
+      {
+        "description": "",
+        "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#4.4-ot-group",
+        "examples": [],
+        "name": "ot-group",
+        "rulesets": [],
+        "signature": ""
       },
       {
         "description": "This suspends the message analysis for the specified number of milliseconds. The timeout can be specified in milliseconds or with any other unit if the number is suffixed by the unit as explained at the top of this document. It is also possible to write an expression which must return a number interpreted as a timeout in milliseconds. If the expression evaluation fails or if it returns an invalid value, the action is ignored and the evaluation continues.\n\nThis action may be used for debugging purpose. But it could also be used to slow down some clients based on specific criteria. For instance, it is possible to slow down clients if their requests rate is too high, by tracking them via a \"track-sc\" rule.",
@@ -4810,7 +4871,7 @@
         "signature": "X"
       },
       {
-        "description": "try to preserve binary data, this can be useful with sample expressions that output binary data in order to preserve the original data. Be careful however, because it can obviously generate non- printable chars, including NULL-byte, which most syslog endpoints don't expect. Thus it is mainly intended for use with set-var-fmt, rings and binary-capable log endpoints. This option can only be set globally (with %o), it will be ignored if set on an individual item's options.",
+        "description": "try to preserve binary data, this can be useful with sample expressions that output binary data in order to preserve the original data. Except with \"cbor\", strings are then emitted with their full length, including the NULL bytes they may contain (e.g. \"fc_pp_tlv\"). Be careful however, because it can obviously generate non-printable chars, including NULL-byte, which most syslog endpoints don't expect. Thus it is mainly intended for use with set-var-fmt, rings and binary-capable log endpoints. This option can only be set globally (with %o), it will be ignored if set on an individual item's options.",
         "docsUrl": "",
         "examples": [],
         "name": "bin",
@@ -11182,7 +11243,7 @@
         "signature": "ssl_bc_use_keysize"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification of the client certificate at depth > 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification of the client certificate at depth > 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification only runs during a full handshake, so the fetch returns 0 (X509_V_OK) there, even if the original verification reported an error, ignored or not. Use \"ssl_c_verify\" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#ssl_c_ca_err",
         "examples": [],
         "name": "ssl_c_ca_err",
@@ -11190,7 +11251,7 @@
         "signature": "ssl_c_ca_err"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the depth in the CA chain of the first error detected during the verification of the client certificate. If no error is encountered, 0 is returned.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the depth in the CA chain of the first error detected during the verification of the client certificate. If no error is encountered, 0 is returned.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification only runs during a full handshake, so the fetch returns 0 there. Use \"ssl_c_verify\" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#ssl_c_ca_err_depth",
         "examples": [],
         "name": "ssl_c_ca_err_depth",
@@ -11214,7 +11275,7 @@
         "signature": "ssl_c_der"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification at depth 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification at depth 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification only runs during a full handshake, so the fetch returns 0 (X509_V_OK) there, even if the original verification reported an error, ignored or not. Use \"ssl_c_verify\" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#ssl_c_err",
         "examples": [],
         "name": "ssl_c_err",
@@ -12459,7 +12520,7 @@
         "signature": "id <value>"
       },
       {
-        "description": "Define an interval for periodic liveliness on idle backend connections. If the peer is unable to respond before the next scheduled test, the connection is closed. This keyword refers to the backend side, so it is useful to check that idle connections are still usable. Note that this won't prevent the connection from being destroyed on idle pool purge.\n\nThis feature relies on specific underlying protocol support. For now, only H2 mux implements it. Idle-ping is simply ignored by other protocols.\n\nThis option is particularly useful when using reverse HTTP. Setting it on the server line is useful for the peer which listen for incoming connections and attach them to a corresponding server to be able to reuse later on traffic forwarding.",
+        "description": "Define an interval for periodic liveliness on idle backend connections. If the peer is unable to respond before the next scheduled test, or if the ping cannot be emitted during a whole interval, the connection is closed. This keyword refers to the backend side, so it is useful to check that idle connections are still usable. Note that this won't prevent the connection from being destroyed on idle pool purge.\n\nThis feature relies on specific underlying protocol support. For now, only H2 mux implements it. Idle-ping is simply ignored by other protocols.\n\nThis option is particularly useful when using reverse HTTP. Setting it on the server line is useful for the peer which listen for incoming connections and attach them to a corresponding server to be able to reuse later on traffic forwarding.",
         "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#5.2-idle-ping",
         "examples": [],
         "name": "idle-ping",
@@ -12840,6 +12901,14 @@
         "signature": "proxy-v2-options <option>[,<option>]*"
       },
       {
+        "description": "This is a QUIC specific setting to select the congestion control algorithm for any connection targeting this server. They are similar to those used by TCP. See the bind option with a similar name for a complete description of all customization options.\n\nDefault value: cubic",
+        "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#5.2-quic-cc-algo",
+        "examples": [],
+        "name": "quic-cc-algo",
+        "rulesets": [],
+        "signature": "quic-cc-algo { cubic | newreno | bbr | nocc }[(<args,...>)]"
+      },
+      {
         "description": "The \"redir\" parameter enables the redirection mode for all GET and HEAD requests addressing this server. This means that instead of having HAProxy forward the request to the server, it will send an \"HTTP 302\" response with the \"Location\" header composed of this prefix immediately followed by the requested URI beginning at the leading '/' of the path component. That means that no trailing slash should be used after <prefix>. All invalid requests will be rejected, and all non-GET or HEAD requests will be normally served by the server. Note that since the response is completely forged, no header mangling nor cookie insertion is possible in the response. However, cookies in requests are still analyzed, making this solution completely usable to direct users to a remote location in case of local disaster. Main use consists in increasing bandwidth for static servers by having the clients directly connect to them. Note: never use a relative location here, it would cause a loop between the client and HAProxy!",
         "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#5.2-redir",
         "examples": [],
@@ -13155,7 +13224,16 @@
         "signature": "ws { auto | h1 | h2 }"
       }
     ],
-    "services": [],
+    "services": [
+      {
+        "description": "",
+        "docsUrl": "",
+        "examples": [],
+        "name": "prometheus-exporter",
+        "rulesets": [],
+        "signature": ""
+      }
+    ],
     "tcp_request_actions": [
       {
         "description": "This stops the evaluation of the rules and lets the request or response pass the check. This action is final, i.e. no further rules from the same rule set are evaluated for the current section. There is no difference between this and the \"allow\" action except that for historical compatibility, \"accept\" is used for TCP and QUIC rules and \"allow\" for HTTP rules. See also the \"allow\" action below.",
@@ -13267,6 +13345,14 @@
         "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#4.4-inspect-delay",
         "examples": [],
         "name": "inspect-delay",
+        "rulesets": [],
+        "signature": ""
+      },
+      {
+        "description": "",
+        "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#4.4-ot-group",
+        "examples": [],
+        "name": "ot-group",
         "rulesets": [],
         "signature": ""
       },
@@ -13733,6 +13819,14 @@
           "http-after-response"
         ],
         "signature": "do-log [profile <log_profile>]"
+      },
+      {
+        "description": "",
+        "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#4.4-ot-group",
+        "examples": [],
+        "name": "ot-group",
+        "rulesets": [],
+        "signature": ""
       },
       {
         "description": "This stops the evaluation of the rules and immediately closes the connection without sending any response. For HTTP rules, it acts similarly to the \"tcp-request content reject\" rules. It can be useful to force an immediate connection closure on HTTP/2 connections.\n\nIn \"tcp-request connection\" rules, rejected connections do not even become a session, which is why they are accounted separately for in the stats, as \"denied connections\". They are not considered for the session rate-limit and are not logged either. The reason is that these rules should only be used to filter extremely high connection rates such as the ones encountered during a massive DDoS attack. Under these extreme conditions, the simple action of logging each event would make the system collapse and would considerably lower the filtering capacity. If logging is absolutely desired, then \"tcp-request content\" rules should be used instead, as \"tcp-request session\" rules will not log either.\n\nWhen used in \"tcp-response content\" rules, the server connection will be closed and the response aborted. This is generally used to prevent sensitive information from leaking, typically after inspecting contents in conjunction with the \"wait-for-body\" action.\n\nThis action can also be used in \"quic-initial\" rules. The newly opened QUIC connection is immediately closed without any SSL handshake processing and the client is notified via a CONNECTION_REFUSED error code.",
@@ -17158,7 +17252,7 @@
     },
     "docroot": {
       "arguments": [],
-      "description": "",
+      "description": "Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting.",
       "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#10.1.1-docroot",
       "examples": [],
       "name": "docroot",
@@ -17173,7 +17267,7 @@
           "arguments": [],
           "chapter": "10.1.1",
           "contexts": [],
-          "description": "",
+          "description": "Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting.",
           "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#10.1.1-docroot",
           "examples": [],
           "sections": [
@@ -21309,6 +21403,67 @@
           ],
           "signatures": [
             "http-check set-var-fmt(<var-name>[,<cond>...]) <fmt>"
+          ]
+        }
+      ]
+    },
+    "http-check set-vars-from-map": {
+      "arguments": [],
+      "description": "This operation loads the two-column map file <map-file> and sets one variable per entry. The first column of each entry holds the unqualified variable name and the second column holds the value. For every entry, a variable named \"<scope>.<name>\" is set, so all entries share the same <scope>. Only the \"sess\" and \"check\" scopes are usable in check rules.\n\nThe optional <type> argument states how the values must be parsed. It defaults to \"str\" and accepts: - \"str\":  values are kept as strings, including any embedded space; - \"int\":  values are parsed as strict integers, so that entries with trailing garbage are rejected instead of being silently truncated; - \"bool\": values are parsed as booleans. The \"true\" and \"false\" spellings are accepted in any case, as are the integers 0 and 1.\n\nAn entry whose name is not a valid variable name, or whose value cannot be parsed with the requested <type>, is silently ignored. At most \"tune.vars.from-map.max\" entries (100 by default) are processed per rule evaluation.\n\nThe map file is loaded at configuration parsing time using the same mechanism as the \"map()\" converter, so it may be shared with map lookups as long as it is a two-column file. The current generation of entries is evaluated on every check execution, so updates made through the stats socket are taken into account.",
+      "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#4.2-http-check%20set-vars-from-map",
+      "examples": [
+        {
+          "code": "http-check set-vars-from-map(check,/etc/haproxy/check-vars.map)\nhttp-check set-vars-from-map(check,/etc/haproxy/check-limits.map,int)",
+          "title": ""
+        }
+      ],
+      "name": "http-check set-vars-from-map",
+      "sections": [
+        "defaults",
+        "listen",
+        "backend",
+        "healthcheck"
+      ],
+      "signatures": [
+        "http-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "4.2",
+          "contexts": [
+            "tcp",
+            "http"
+          ],
+          "description": "This operation loads the two-column map file <map-file> and sets one variable per entry. The first column of each entry holds the unqualified variable name and the second column holds the value. For every entry, a variable named \"<scope>.<name>\" is set, so all entries share the same <scope>. Only the \"sess\" and \"check\" scopes are usable in check rules.\n\nThe optional <type> argument states how the values must be parsed. It defaults to \"str\" and accepts: - \"str\":  values are kept as strings, including any embedded space; - \"int\":  values are parsed as strict integers, so that entries with trailing garbage are rejected instead of being silently truncated; - \"bool\": values are parsed as booleans. The \"true\" and \"false\" spellings are accepted in any case, as are the integers 0 and 1.\n\nAn entry whose name is not a valid variable name, or whose value cannot be parsed with the requested <type>, is silently ignored. At most \"tune.vars.from-map.max\" entries (100 by default) are processed per rule evaluation.\n\nThe map file is loaded at configuration parsing time using the same mechanism as the \"map()\" converter, so it may be shared with map lookups as long as it is a two-column file. The current generation of entries is evaluated on every check execution, so updates made through the stats socket are taken into account.",
+          "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#4.2-http-check%20set-vars-from-map",
+          "examples": [
+            {
+              "code": "http-check set-vars-from-map(check,/etc/haproxy/check-vars.map)\nhttp-check set-vars-from-map(check,/etc/haproxy/check-limits.map,int)",
+              "title": ""
+            }
+          ],
+          "sections": [
+            "defaults",
+            "listen",
+            "backend"
+          ],
+          "signatures": [
+            "http-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "12.9",
+          "contexts": [],
+          "description": "Add a specific http-check rule for a \"httpchk\" healthcheck. The same syntax than the corresponding proxy's directives is used. See the corresponding proxy documentation for details.",
+          "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#12.9-http-check%20set-vars-from-map",
+          "examples": [],
+          "sections": [
+            "healthcheck"
+          ],
+          "signatures": [
+            "http-check set-vars-from-map(<scope>,<map-file>[,<type>])"
           ]
         }
       ]
@@ -36786,6 +36941,68 @@
         }
       ]
     },
+    "tcp-check set-vars-from-map": {
+      "arguments": [],
+      "description": "This operation loads the two-column map file <map-file> and sets one variable per entry. The first column of each entry holds the unqualified variable name and the second column holds the value. For every entry, a variable named \"<scope>.<name>\" is set, so all entries share the same <scope>. Only the \"sess\" and \"check\" scopes are usable in check rules.\n\nThe optional <type> argument states how the values must be parsed. It defaults to \"str\" and accepts: - \"str\":  values are kept as strings, including any embedded space; - \"int\":  values are parsed as strict integers, so that entries with trailing garbage are rejected instead of being silently truncated; - \"bool\": values are parsed as booleans. The \"true\" and \"false\" spellings are accepted in any case, as are the integers 0 and 1.\n\nAn entry whose name is not a valid variable name, or whose value cannot be parsed with the requested <type>, is silently ignored. At most \"tune.vars.from-map.max\" entries (100 by default) are processed per rule evaluation.\n\nThe map file is loaded at configuration parsing time using the same mechanism as the \"map()\" converter, so it may be shared with map lookups as long as it is a two-column file. The current generation of entries is evaluated on every check execution, so updates made through the stats socket are taken into account.",
+      "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#4.2-tcp-check%20set-vars-from-map",
+      "examples": [
+        {
+          "code": "tcp-check set-vars-from-map(check,/etc/haproxy/check-vars.map)\ntcp-check set-vars-from-map(check,/etc/haproxy/check-limits.map,int)",
+          "title": ""
+        }
+      ],
+      "name": "tcp-check set-vars-from-map",
+      "sections": [
+        "defaults",
+        "listen",
+        "backend",
+        "healthcheck"
+      ],
+      "signatures": [
+        "tcp-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "4.2",
+          "contexts": [
+            "tcp",
+            "http",
+            "log"
+          ],
+          "description": "This operation loads the two-column map file <map-file> and sets one variable per entry. The first column of each entry holds the unqualified variable name and the second column holds the value. For every entry, a variable named \"<scope>.<name>\" is set, so all entries share the same <scope>. Only the \"sess\" and \"check\" scopes are usable in check rules.\n\nThe optional <type> argument states how the values must be parsed. It defaults to \"str\" and accepts: - \"str\":  values are kept as strings, including any embedded space; - \"int\":  values are parsed as strict integers, so that entries with trailing garbage are rejected instead of being silently truncated; - \"bool\": values are parsed as booleans. The \"true\" and \"false\" spellings are accepted in any case, as are the integers 0 and 1.\n\nAn entry whose name is not a valid variable name, or whose value cannot be parsed with the requested <type>, is silently ignored. At most \"tune.vars.from-map.max\" entries (100 by default) are processed per rule evaluation.\n\nThe map file is loaded at configuration parsing time using the same mechanism as the \"map()\" converter, so it may be shared with map lookups as long as it is a two-column file. The current generation of entries is evaluated on every check execution, so updates made through the stats socket are taken into account.",
+          "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#4.2-tcp-check%20set-vars-from-map",
+          "examples": [
+            {
+              "code": "tcp-check set-vars-from-map(check,/etc/haproxy/check-vars.map)\ntcp-check set-vars-from-map(check,/etc/haproxy/check-limits.map,int)",
+              "title": ""
+            }
+          ],
+          "sections": [
+            "defaults",
+            "listen",
+            "backend"
+          ],
+          "signatures": [
+            "tcp-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "12.9",
+          "contexts": [],
+          "description": "Add a specific tcp-check rule for a \"tcp-check\" healthcheck. The same syntax than the corresponding proxy's directives is used. See the corresponding proxy documentation for details.\n\n/*",
+          "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#12.9-tcp-check%20set-vars-from-map",
+          "examples": [],
+          "sections": [
+            "healthcheck"
+          ],
+          "signatures": [
+            "tcp-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+          ]
+        }
+      ]
+    },
     "tcp-check unset-var": {
       "arguments": [],
       "description": "Free a reference to a variable within its scope.",
@@ -38726,7 +38943,7 @@
     },
     "tune.h1.be.glitches-threshold": {
       "arguments": [],
-      "description": "Sets the threshold for the number of glitches on a HTTP/1 backend connection, after which that connection will automatically be killed. This allows to automatically kill misbehaving connections without having to write explicit rules for them. The default value is zero, indicating that no threshold is set so that no event will cause a connection to be closed. Typical events include improperly formatted headers that had been nevertheless accepted by \"accept-unsafe-violations-in-http-response\". Any non-zero value here should probably be in the hundreds or thousands to be effective without affecting slightly bogus servers. It is also possible to only kill connections when the CPU usage crosses a certain level, by using \"tune.glitches.kill.cpu-usage\". Note that a graceful close is attempted at 75% of the configured threshold by advertising a GOAWAY for a future stream. This ensures that a slightly faulty connection will stop being used after some time without risking to interrupt ongoing transfers.",
+      "description": "Sets the threshold for the number of glitches on a HTTP/1 backend connection, after which that connection will automatically be killed. This allows to automatically kill misbehaving connections without having to write explicit rules for them. The default value is zero, indicating that no threshold is set so that no event will cause a connection to be closed. Typical events include improperly formatted headers that had been nevertheless accepted by \"accept-unsafe-violations-in-http-response\". Any non-zero value here should probably be in the hundreds or thousands to be effective without affecting slightly bogus servers. It is also possible to only kill connections when the CPU usage crosses a certain level, by using \"tune.glitches.kill.cpu-usage\". Note that a graceful close is attempted at 75% of the configured threshold by switching the connection to close mode, so that it is closed at the end of the current transfer. This ensures that a slightly faulty connection will stop being used after some time without risking to interrupt ongoing transfers.",
       "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#3.2-tune.h1.be.glitches-threshold",
       "examples": [],
       "name": "tune.h1.be.glitches-threshold",
@@ -38741,7 +38958,7 @@
           "arguments": [],
           "chapter": "3.2",
           "contexts": [],
-          "description": "Sets the threshold for the number of glitches on a HTTP/1 backend connection, after which that connection will automatically be killed. This allows to automatically kill misbehaving connections without having to write explicit rules for them. The default value is zero, indicating that no threshold is set so that no event will cause a connection to be closed. Typical events include improperly formatted headers that had been nevertheless accepted by \"accept-unsafe-violations-in-http-response\". Any non-zero value here should probably be in the hundreds or thousands to be effective without affecting slightly bogus servers. It is also possible to only kill connections when the CPU usage crosses a certain level, by using \"tune.glitches.kill.cpu-usage\". Note that a graceful close is attempted at 75% of the configured threshold by advertising a GOAWAY for a future stream. This ensures that a slightly faulty connection will stop being used after some time without risking to interrupt ongoing transfers.",
+          "description": "Sets the threshold for the number of glitches on a HTTP/1 backend connection, after which that connection will automatically be killed. This allows to automatically kill misbehaving connections without having to write explicit rules for them. The default value is zero, indicating that no threshold is set so that no event will cause a connection to be closed. Typical events include improperly formatted headers that had been nevertheless accepted by \"accept-unsafe-violations-in-http-response\". Any non-zero value here should probably be in the hundreds or thousands to be effective without affecting slightly bogus servers. It is also possible to only kill connections when the CPU usage crosses a certain level, by using \"tune.glitches.kill.cpu-usage\". Note that a graceful close is attempted at 75% of the configured threshold by switching the connection to close mode, so that it is closed at the end of the current transfer. This ensures that a slightly faulty connection will stop being used after some time without risking to interrupt ongoing transfers.",
           "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#3.2-tune.h1.be.glitches-threshold",
           "examples": [],
           "sections": [
@@ -38755,7 +38972,7 @@
     },
     "tune.h1.fe.glitches-threshold": {
       "arguments": [],
-      "description": "Sets the threshold for the number of glitches on a HTTP/1 frontend connection after which that connection will automatically be killed. This allows to automatically kill misbehaving connections without having to write explicit rules for them. The default value is zero, indicating that no threshold is set so that no event will cause a connection to be closed. Typical events include improperly formatted headers that had been nevertheless accepted by \"accept-unsafe-violations-in-http-request\". Any non-zero value here should probably be in the hundreds or thousands to be effective without affecting slightly bogus clients. It is also possible to only kill connections when the CPU usage crosses a certain level, by using \"tune.glitches.kill.cpu-usage\". Note that a graceful close is attempted at 75% of the configured threshold by advertising a GOAWAY for a future stream. This ensures that a slightly non- compliant client will have the opportunity to create a new connection and continue to work unaffected without ever triggering the hard close thus risking to interrupt ongoing transfers.",
+      "description": "Sets the threshold for the number of glitches on a HTTP/1 frontend connection after which that connection will automatically be killed. This allows to automatically kill misbehaving connections without having to write explicit rules for them. The default value is zero, indicating that no threshold is set so that no event will cause a connection to be closed. Typical events include improperly formatted headers that had been nevertheless accepted by \"accept-unsafe-violations-in-http-request\". Any non-zero value here should probably be in the hundreds or thousands to be effective without affecting slightly bogus clients. It is also possible to only kill connections when the CPU usage crosses a certain level, by using \"tune.glitches.kill.cpu-usage\". Note that a graceful close is attempted at 75% of the configured threshold by switching the connection to close mode, so that the current response carries a \"Connection: close\" header and the connection is closed after it. This ensures that a slightly non-compliant client will have the opportunity to create a new connection and continue to work unaffected without ever triggering the hard close thus risking to interrupt ongoing transfers.",
       "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#3.2-tune.h1.fe.glitches-threshold",
       "examples": [],
       "name": "tune.h1.fe.glitches-threshold",
@@ -38770,7 +38987,7 @@
           "arguments": [],
           "chapter": "3.2",
           "contexts": [],
-          "description": "Sets the threshold for the number of glitches on a HTTP/1 frontend connection after which that connection will automatically be killed. This allows to automatically kill misbehaving connections without having to write explicit rules for them. The default value is zero, indicating that no threshold is set so that no event will cause a connection to be closed. Typical events include improperly formatted headers that had been nevertheless accepted by \"accept-unsafe-violations-in-http-request\". Any non-zero value here should probably be in the hundreds or thousands to be effective without affecting slightly bogus clients. It is also possible to only kill connections when the CPU usage crosses a certain level, by using \"tune.glitches.kill.cpu-usage\". Note that a graceful close is attempted at 75% of the configured threshold by advertising a GOAWAY for a future stream. This ensures that a slightly non- compliant client will have the opportunity to create a new connection and continue to work unaffected without ever triggering the hard close thus risking to interrupt ongoing transfers.",
+          "description": "Sets the threshold for the number of glitches on a HTTP/1 frontend connection after which that connection will automatically be killed. This allows to automatically kill misbehaving connections without having to write explicit rules for them. The default value is zero, indicating that no threshold is set so that no event will cause a connection to be closed. Typical events include improperly formatted headers that had been nevertheless accepted by \"accept-unsafe-violations-in-http-request\". Any non-zero value here should probably be in the hundreds or thousands to be effective without affecting slightly bogus clients. It is also possible to only kill connections when the CPU usage crosses a certain level, by using \"tune.glitches.kill.cpu-usage\". Note that a graceful close is attempted at 75% of the configured threshold by switching the connection to close mode, so that the current response carries a \"Connection: close\" header and the connection is closed after it. This ensures that a slightly non-compliant client will have the opportunity to create a new connection and continue to work unaffected without ever triggering the hard close thus risking to interrupt ongoing transfers.",
           "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#3.2-tune.h1.fe.glitches-threshold",
           "examples": [],
           "sections": [
@@ -42226,7 +42443,7 @@
     },
     "tune.ssl.keylog": {
       "arguments": [],
-      "description": "This option activates the logging of the TLS keys. It should be used with care as it will consume more memory per SSL session and could decrease performances. This is disabled by default.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is required to decipher traffic with wireshark.\n\nhttps://tlswg.org/sslkeylogfile/draft-ietf-tls-keylogfile.html\n\nThe SSLKEYLOG is a series of lines which are formatted this way:",
+      "description": "This option activates the logging of the TLS keys. It should be used with care as it will consume more memory per SSL session and could decrease performances. This is disabled by default.\n\nThe SSLKEYLOGFILE environment variable is not supported by HAProxy. It causes filesystem access and degrades performance. In master-worker mode, it also leaks file descriptors on each reload. Use \"tune.ssl.keylog on\" and the sample fetches below instead.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is required to decipher traffic with wireshark.\n\nhttps://tlswg.org/sslkeylogfile/draft-ietf-tls-keylogfile.html\n\nThe SSLKEYLOG is a series of lines which are formatted this way:",
       "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#3.2-tune.ssl.keylog",
       "examples": [],
       "name": "tune.ssl.keylog",
@@ -42241,7 +42458,7 @@
           "arguments": [],
           "chapter": "3.2",
           "contexts": [],
-          "description": "This option activates the logging of the TLS keys. It should be used with care as it will consume more memory per SSL session and could decrease performances. This is disabled by default.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is required to decipher traffic with wireshark.\n\nhttps://tlswg.org/sslkeylogfile/draft-ietf-tls-keylogfile.html\n\nThe SSLKEYLOG is a series of lines which are formatted this way:",
+          "description": "This option activates the logging of the TLS keys. It should be used with care as it will consume more memory per SSL session and could decrease performances. This is disabled by default.\n\nThe SSLKEYLOGFILE environment variable is not supported by HAProxy. It causes filesystem access and degrades performance. In master-worker mode, it also leaks file descriptors on each reload. Use \"tune.ssl.keylog on\" and the sample fetches below instead.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is required to decipher traffic with wireshark.\n\nhttps://tlswg.org/sslkeylogfile/draft-ietf-tls-keylogfile.html\n\nThe SSLKEYLOG is a series of lines which are formatted this way:",
           "docsUrl": "https://docs.haproxy.org/3.4/configuration.html#3.2-tune.ssl.keylog",
           "examples": [],
           "sections": [

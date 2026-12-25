@@ -12,14 +12,22 @@
  *   maxMs = roundUpClean(threshold)
  *
  * Usage:
- *   node scripts/update-bench-thresholds.mjs [--downloads [dir]] [--conservative] [report.json ...]
+ *   node scripts/update-bench-thresholds.mjs [--downloads [dir]] [--conservative] [--prune] [report.json ...]
  *
- * --conservative  use global max p995 (legacy behaviour, no outlier filtering)
+ * --conservative  retain all measurements
+ * --prune         allow removal of obsolete rules after a suite change
  */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import {
+  collectBenchmarks,
+  matchesRule,
+  parseLineCount,
+  shouldGuardBenchmark,
+} from "./lib/bench-report.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(__dirname, "..");
@@ -40,48 +48,6 @@ const DEFAULT_DERIVED = {
 
 const MIN_SAMPLES_FOR_ROBUST = 5;
 
-/** Prefix patterns for auto-added rules (longest match wins when grouping). */
-const AUTO_GUARD_PATTERNS = [
-  { namePattern: "^tokenize large-valid\\.cfg", derive: "tokenize" },
-  { namePattern: "^tokenize large-mixed\\.cfg", derive: "tokenize" },
-  { namePattern: "^diagnostics reopen: large-valid\\.cfg \\(" },
-  { namePattern: "^diagnostics warm: large-valid\\.cfg \\(" },
-  { namePattern: "^diagnostics edit: large-valid\\.cfg \\(" },
-  { namePattern: "^diagnostics reopen: large-valid\\.cfg unusedSymbols" },
-  { namePattern: "^diagnostics warm: large-valid\\.cfg unusedSymbols" },
-  { namePattern: "^diagnostics edit: large-valid\\.cfg unusedSymbols" },
-  { namePattern: "^diagnostics reopen: large-mixed\\.cfg \\(" },
-  { namePattern: "^diagnostics warm: large-mixed\\.cfg \\(" },
-  { namePattern: "^diagnostics edit: large-mixed\\.cfg \\(" },
-  { namePattern: "^diagnostics reopen: large-mixed\\.cfg unusedSymbols" },
-  { namePattern: "^diagnostics warm: large-mixed\\.cfg unusedSymbols" },
-  { namePattern: "^diagnostics edit: large-mixed\\.cfg unusedSymbols" },
-  { namePattern: "^diagnostics reopen: log-format validation" },
-  { namePattern: "^diagnostics warm: log-format validation" },
-  { namePattern: "^format: large-(valid|mixed)\\.cfg" },
-  { namePattern: "^document symbols: large-valid\\.cfg" },
-  { namePattern: "^completion: large-valid\\.cfg" },
-  { namePattern: "^completion: log-format" },
-  { namePattern: "^hover warm:" },
-  { namePattern: "^hover cold:" },
-  { namePattern: "^definition: (cache-use|resolvers|inline ACL)" },
-  { namePattern: "^references: peers section" },
-  { namePattern: "^definition: large-valid\\.cfg" },
-  { namePattern: "^references: large-valid\\.cfg" },
-  { namePattern: "^definition warm: large-valid\\.cfg" },
-  { namePattern: "^missing references warm: large-valid\\.cfg" },
-  { namePattern: "^buildSymbolIndex cold: large-valid\\.cfg" },
-  { namePattern: "^getSymbolIndex warm lookup: large-valid\\.cfg" },
-  { namePattern: "^findSiteAtPosition warm: large-valid\\.cfg" },
-  { namePattern: "^incremental reuse: single-line edit" },
-  { namePattern: "^build workspace graph:" },
-  { namePattern: "^discover workspace cfg files:" },
-  { namePattern: "^load disk entry: read\\+index" },
-  { namePattern: "^fingerprint \\d+ workspace documents" },
-  { name: "loadSchemaBundle cold" },
-  { namePattern: "^loadSchemaBundle cold \\(" },
-];
-
 function loadJson(path) {
   return JSON.parse(readFileSync(path, "utf-8"));
 }
@@ -89,10 +55,16 @@ function loadJson(path) {
 function parseArgs(argv) {
   const paths = [];
   let downloadsDir = null;
+  let explicitDirectory = false;
   let conservative = false;
+  let prune = false;
 
   for (let i = 2; i < argv.length; i += 1) {
     const arg = argv[i];
+    if (arg === "--prune") {
+      prune = true;
+      continue;
+    }
     if (arg === "--conservative") {
       conservative = true;
       continue;
@@ -108,6 +80,7 @@ function parseArgs(argv) {
       continue;
     }
     if (statSync(arg, { throwIfNoEntry: false })?.isDirectory()) {
+      explicitDirectory = true;
       paths.push(...discoverReportPaths(arg));
       continue;
     }
@@ -118,13 +91,17 @@ function parseArgs(argv) {
     paths.push(...discoverReportPaths(downloadsDir));
   }
 
+  if (paths.length === 0 && (downloadsDir || explicitDirectory)) {
+    throw new Error("No benchmark reports found in the selected directory");
+  }
   if (paths.length === 0) {
     paths.push(defaultReportPath);
   }
 
   return {
-    reportPaths: [...new Set(paths)].filter((path) => existsSync(path)),
+    reportPaths: [...new Set(paths)],
     conservative,
+    prune,
   };
 }
 
@@ -134,100 +111,26 @@ function discoverReportPaths(rootDir) {
     return paths;
   }
 
-  const queue = [rootDir];
-  while (queue.length > 0) {
-    const dir = queue.pop();
-    let entries;
-    try {
-      entries = readdirSync(dir, { withFileTypes: true });
-    } catch {
+  for (const entry of readdirSync(rootDir, { withFileTypes: true })) {
+    const fullPath = join(rootDir, entry.name);
+    if (entry.isDirectory()) {
+      if (/^bench-report(\s*\(\d+\))?$/.test(entry.name)) {
+        const reportPath = join(fullPath, "bench-latest.json");
+        if (existsSync(reportPath)) {
+          paths.push(reportPath);
+        }
+      }
       continue;
     }
-
-    for (const entry of entries) {
-      const fullPath = join(dir, entry.name);
-      if (entry.isDirectory()) {
-        if (/^bench-report(\(\d+\))?$/.test(entry.name)) {
-          const reportPath = join(fullPath, "bench-latest.json");
-          if (existsSync(reportPath)) {
-            paths.push(reportPath);
-          }
-        }
-        continue;
-      }
-      if (entry.isFile() && entry.name === "bench-latest.json" && /bench-report/i.test(dir)) {
-        paths.push(fullPath);
-      }
+    if (entry.isFile() && entry.name === "bench-latest.json") {
+      paths.push(fullPath);
     }
   }
 
   return paths.sort((a, b) => {
-    const num = (path) => Number.parseInt(path.match(/bench-report\((\d+)\)/)?.[1] ?? "0", 10);
+    const num = (path) => Number.parseInt(path.match(/bench-report\s*\((\d+)\)/)?.[1] ?? "0", 10);
     return num(a) - num(b);
   });
-}
-
-function sampleCount(stats) {
-  return stats.sampleCount ?? stats.samplesCount ?? stats.samples?.length ?? 0;
-}
-
-function toBenchResult(name, stats) {
-  const count = sampleCount(stats);
-  if (count === 0) {
-    return null;
-  }
-  return {
-    name,
-    p995: stats.p995 ?? stats.p99 ?? stats.mean ?? 0,
-    moe: stats.moe ?? 0,
-  };
-}
-
-function collectBenchmarks(report) {
-  const results = [];
-  for (const file of report.testResults ?? []) {
-    for (const assertion of file.assertionResults ?? []) {
-      for (const group of assertion.benchmarks ?? []) {
-        for (const task of group.tasks ?? []) {
-          const result = toBenchResult(task.name, task.latency ?? {});
-          if (result) {
-            results.push(result);
-          }
-        }
-      }
-    }
-  }
-  if (results.length > 0) {
-    return results;
-  }
-  for (const file of report.files ?? []) {
-    for (const group of file.groups ?? []) {
-      for (const bench of group.benchmarks ?? []) {
-        const result = toBenchResult(bench.name, bench);
-        if (result) {
-          results.push(result);
-        }
-      }
-    }
-  }
-  return results;
-}
-
-function mergeBenchmarkReports(reports) {
-  const merged = new Map();
-  for (const report of reports) {
-    for (const bench of collectBenchmarks(report)) {
-      const existing = merged.get(bench.name);
-      if (!existing) {
-        merged.set(bench.name, { ...bench, reportCount: 1 });
-        continue;
-      }
-      existing.p995 = Math.max(existing.p995, bench.p995);
-      existing.moe = Math.max(existing.moe, bench.moe);
-      existing.reportCount += 1;
-    }
-  }
-  return merged;
 }
 
 function percentile(sorted, p) {
@@ -288,144 +191,39 @@ function aggregateSamples(samples, { conservative }) {
   };
 }
 
-function collectRuleSamples(reports, rule) {
-  const samples = [];
-  for (const report of reports) {
-    for (const bench of collectBenchmarks(report)) {
-      if (matchesRule(bench.name, rule)) {
-        samples.push({
-          name: bench.name,
-          p995: bench.p995,
-          moe: bench.moe,
-          report: report.__sourcePath,
-        });
-      }
-    }
-  }
-  return samples;
-}
-
-function parseLineCount(name) {
-  const match = name.match(/\((\d+) lines\)/);
-  return match ? Number.parseInt(match[1], 10) : null;
-}
-
-function matchesRule(name, rule) {
-  if (rule.name) {
-    return name === rule.name;
-  }
-  if (rule.namePattern) {
-    return new RegExp(rule.namePattern).test(name);
-  }
-  return false;
-}
-
 function ruleKey(rule) {
   return rule.name ?? rule.namePattern ?? "";
 }
 
-function isSmallFixture(name) {
-  const lineCount = parseLineCount(name);
-  return lineCount !== null && lineCount < 500;
-}
-
-function shouldGuardBenchmark(name, { p995 }) {
-  if (name.includes(" edit baseline:")) {
-    return false;
-  }
-  if (/ warm \(cached parse\)$/.test(name)) {
-    return false;
-  }
-  if (name.startsWith("load disk entry: skip oversized")) {
-    return false;
-  }
-  if (/^load(?:Schema|LanguageData) cold$/.test(name)) {
-    return false;
-  }
-  if (isSmallFixture(name)) {
-    return false;
-  }
-
-  if (AUTO_GUARD_PATTERNS.some((pattern) => matchesRule(name, pattern))) {
-    return true;
-  }
-
-  return p995 >= 10;
-}
-
-function autoPatternFor(name) {
-  const match = AUTO_GUARD_PATTERNS.find((pattern) => matchesRule(name, pattern));
-  if (match) {
-    const { name: exactName, namePattern, derive } = match;
-    if (derive) {
-      return { namePattern, derive };
+function syncThresholdRules(config, reports, prune) {
+  const names = reports.map(({ results, source, numPendingTests }) => {
+    const set = new Set(results.map((bench) => bench.name));
+    if (!set.size || set.size !== results.length || numPendingTests > 0) {
+      throw new Error(`Expected a complete report with unique measurements: ${source}`);
     }
-    if (exactName) {
-      return { name: exactName };
-    }
-    return { namePattern };
-  }
-  return { namePattern: `^${escapeRegex(name)}$` };
-}
-
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function syncThresholdRules(config, benchmarkMap, totalReports) {
-  const benchmarks = [...benchmarkMap.entries()].map(([name, stats]) => ({ name, ...stats }));
-  const allNames = new Set(benchmarks.map((bench) => bench.name));
-
-  const kept = [];
-  const removed = [];
-  for (const rule of config.thresholds ?? []) {
-    const matches = benchmarks.filter((bench) => matchesRule(bench.name, rule));
-    if (matches.length === 0) {
-      removed.push(ruleKey(rule));
-      continue;
-    }
-    if (matches.every((bench) => !shouldGuardBenchmark(bench.name, bench))) {
-      removed.push(ruleKey(rule));
-      continue;
-    }
-    kept.push(rule);
+    return set;
+  });
+  const [first] = names;
+  if (
+    !first ||
+    names.some((set) => set.size !== first.size || [...first].some((name) => !set.has(name)))
+  ) {
+    throw new Error("Supply complete reports from the same benchmark suite");
   }
 
-  const added = [];
-  const guardedNames = new Set();
-  for (const rule of kept) {
-    for (const name of allNames) {
-      if (matchesRule(name, rule)) {
-        guardedNames.add(name);
-      }
-    }
-  }
-
-  const candidates = benchmarks.filter(
-    (bench) => shouldGuardBenchmark(bench.name, bench) && !guardedNames.has(bench.name),
+  const removed = config.thresholds.filter(
+    (rule) => ![...first].some((name) => matchesRule(name, rule)),
   );
-
-  const grouped = new Map();
-  for (const bench of candidates) {
-    const pattern = autoPatternFor(bench.name);
-    const key = ruleKey(pattern);
-    if (!grouped.has(key)) {
-      grouped.set(key, { rule: pattern, names: [] });
-    }
-    grouped.get(key).names.push(bench.name);
-    guardedNames.add(bench.name);
+  if (removed.length && !prune) {
+    throw new Error(
+      `Missing measurements: ${removed.map(ruleKey).join(", ")}. Use --prune only after intentionally removing benchmarks.`,
+    );
   }
-
-  for (const { rule, names } of grouped.values()) {
-    if (kept.some((existing) => ruleKey(existing) === ruleKey(rule))) {
-      continue;
-    }
-    kept.push({ ...rule });
-    added.push({ rule: ruleKey(rule), names });
-  }
-
-  config.thresholds = kept;
-  return { removed, added, totalReports };
+  // Give each workload its own budget so one slow case cannot mask a regression in another.
+  config.thresholds = [...first]
+    .filter(shouldGuardBenchmark)
+    .sort()
+    .map((name) => (name.startsWith("tokenize ") ? { name, derive: "tokenize" } : { name }));
 }
 
 function computeThresholdMs(baselineMs, statisticalMarginMs, formula) {
@@ -469,51 +267,12 @@ function roundUpCleanPerLine(msPerLine) {
   return Math.ceil(msPerLine * 1000) / 1000;
 }
 
-function computeRuleThreshold(samples, formula, { conservative }) {
-  const byName = new Map();
-  for (const sample of samples) {
-    if (!byName.has(sample.name)) {
-      byName.set(sample.name, []);
-    }
-    byName.get(sample.name).push(sample);
-  }
-
-  let maxMs = 0;
-  let baselineMs = 0;
-  let statisticalMarginMs = 0;
-  let rawMax = 0;
-  const outliers = [];
-  const methods = [];
-
-  for (const [name, group] of byName) {
-    const aggregate = aggregateSamples(group, { conservative });
-    outliers.push(...aggregate.outliers);
-    rawMax = Math.max(rawMax, aggregate.rawMax);
-    baselineMs = Math.max(baselineMs, aggregate.baselineMs);
-    statisticalMarginMs = Math.max(statisticalMarginMs, aggregate.statisticalMarginMs);
-
-    const robustMs = roundUpClean(
-      computeThresholdMs(aggregate.baselineMs, aggregate.statisticalMarginMs, formula),
-    );
-    // Every retained sample must pass CI (single-report check-bench-thresholds).
-    const coverRetainedMs = Math.max(
-      ...aggregate.retained.map((sample) =>
-        roundUpClean(computeThresholdMs(sample.p995, sample.moe, formula)),
-      ),
-    );
-    const groupMaxMs = Math.max(robustMs, coverRetainedMs);
-    maxMs = Math.max(maxMs, groupMaxMs);
-    methods.push(`${name}: ${groupMaxMs} ms (${aggregate.method})`);
-  }
-
-  return {
-    maxMs,
-    baselineMs,
-    statisticalMarginMs,
-    rawMax,
-    outliers,
-    method: methods.join("; "),
-  };
+function computeRuleThreshold(samples, formula, options) {
+  const aggregate = aggregateSamples(samples, options);
+  const maxMs = roundUpClean(
+    computeThresholdMs(aggregate.baselineMs, aggregate.statisticalMarginMs, formula),
+  );
+  return { ...aggregate, maxMs };
 }
 
 function computeTokenizePerLineThreshold(samples, formula, derivedDefaults, { conservative }) {
@@ -557,16 +316,16 @@ function verifyReports(reports, config, outlierKeys = new Set()) {
   const outlierWarnings = [];
 
   for (const report of reports) {
-    for (const bench of collectBenchmarks(report)) {
+    for (const bench of report.results) {
       const rule = (config.thresholds ?? []).find((entry) => matchesRule(bench.name, entry));
       if (rule && bench.p995 > rule.maxMs) {
         const failure = {
-          report: report.__sourcePath,
+          report: report.source,
           name: bench.name,
           p995: bench.p995,
           limit: rule.maxMs,
         };
-        if (outlierKeys.has(`${report.__sourcePath}::${bench.name}`)) {
+        if (outlierKeys.has(`${report.source}::${bench.name}`)) {
           outlierWarnings.push(failure);
         } else {
           failures.push(failure);
@@ -584,7 +343,7 @@ function verifyReports(reports, config, outlierKeys = new Set()) {
         const msPerLine = bench.p995 / lineCount;
         if (msPerLine > tokenizeDerived.maxMsPerLine) {
           failures.push({
-            report: report.__sourcePath,
+            report: report.source,
             name: bench.name,
             p995: msPerLine,
             limit: tokenizeDerived.maxMsPerLine,
@@ -598,14 +357,24 @@ function verifyReports(reports, config, outlierKeys = new Set()) {
 }
 
 function main() {
-  const { reportPaths, conservative } = parseArgs(process.argv);
+  const { reportPaths, conservative, prune } = parseArgs(process.argv);
   const reports = reportPaths.map((path) => {
     const report = loadJson(path);
-    report.__sourcePath = path;
-    return report;
+    const files = new Set(
+      (report.testResults ?? report.files ?? []).map((file) => file.name?.split(/[\\/]/).pop()),
+    );
+    const missing = readdirSync(join(repoRoot, "test/bench")).filter(
+      (file) => file.endsWith(".bench.ts") && !files.has(file),
+    );
+    if (missing.length) throw new Error(`Incomplete report ${path}: missing ${missing.join(", ")}`);
+    return {
+      source: path,
+      results: collectBenchmarks(report),
+      numPendingTests: report.numPendingTests,
+    };
   });
   const config = loadJson(thresholdsPath);
-  const benchmarkMap = mergeBenchmarkReports(reports);
+
   const formula = { ...DEFAULT_FORMULA, ...(config.formula ?? {}) };
   const derivedDefaults = {
     ...DEFAULT_DERIVED.tokenize,
@@ -625,32 +394,15 @@ function main() {
   console.log("Rounding: ×10 (≥100 ms), ×5 (≥10 ms), even (≥2 ms), min 2 ms");
   console.log("");
 
-  const sync = syncThresholdRules(config, benchmarkMap, reports.length);
-  if (sync.removed.length > 0) {
-    console.log(`Removed ${sync.removed.length} stale rule(s):`);
-    for (const key of sync.removed) {
-      console.log(`  - ${key}`);
-    }
-    console.log("");
-  }
-  if (sync.added.length > 0) {
-    console.log(`Added ${sync.added.length} new rule(s):`);
-    for (const entry of sync.added) {
-      console.log(`  - ${entry.rule} (${entry.names.length} benchmark(s))`);
-    }
-    console.log("");
-  }
+  syncThresholdRules(config, reports, prune);
 
-  let updatedRules = 0;
   const outlierKeys = new Set();
 
   for (const rule of config.thresholds ?? []) {
-    const samples = collectRuleSamples(reports, rule);
-    if (samples.length === 0) {
-      console.warn(`[skip] No report entry for rule: ${ruleKey(rule)}`);
-      continue;
-    }
-
+    const samples = reports.map(({ results, source }) => ({
+      ...results.find((bench) => bench.name === rule.name),
+      report: source,
+    }));
     const result = computeRuleThreshold(samples, formula, { conservative });
     for (const outlier of result.outliers) {
       outlierKeys.add(outlierKey(outlier));
@@ -663,7 +415,6 @@ function main() {
     rule.statisticalMarginMs = Math.ceil(result.statisticalMarginMs * 10000) / 10000;
     rule.rawMaxMs = Math.ceil(result.rawMax * 1000) / 1000;
     rule.maxMs = maxMs;
-    updatedRules += 1;
 
     const rounded =
       maxMs !== Math.ceil(rawMaxMs) ? ` (formula ${rawMaxMs.toFixed(2)} → ${maxMs})` : "";
@@ -679,7 +430,7 @@ function main() {
 
   const tokenizeSamples = [];
   for (const report of reports) {
-    for (const bench of collectBenchmarks(report)) {
+    for (const bench of report.results) {
       const lineCount = parseLineCount(bench.name);
       if (
         !bench.name.startsWith("tokenize ") ||
@@ -692,7 +443,7 @@ function main() {
         name: bench.name,
         p995: bench.p995 / lineCount,
         moe: bench.moe / lineCount,
-        report: report.__sourcePath,
+        report: report.source,
       });
     }
   }
@@ -714,18 +465,14 @@ function main() {
     console.log(`[update] derived.tokenize.maxMsPerLine=${maxMsPerLine}`);
   }
 
-  config.metric = config.metric ?? "p995";
+  config.metric = "p995";
   config.formula = formula;
   config.aggregation = {
     mode: conservative ? "max" : "robust",
     description: conservative
       ? "baseline = global max p995 across reports"
-      : "per-benchmark IQR outlier dismissal; rule limit = max across grouped benchmarks, each covering all retained CI runs; relativeMargin 0.25 absorbs GitHub-hosted runner noise on p99.5",
+      : "Per-benchmark maximum p99.5 after IQR outlier removal across reports.",
   };
-
-  writeFileSync(thresholdsPath, `${JSON.stringify(config, null, 2)}\n`);
-  console.log("");
-  console.log(`Wrote ${updatedRules} threshold rule(s) to ${thresholdsPath}`);
 
   const { failures, outlierWarnings } = verifyReports(reports, config, outlierKeys);
 
@@ -743,6 +490,8 @@ function main() {
   }
 
   if (failures.length === 0) {
+    writeFileSync(thresholdsPath, `${JSON.stringify(config, null, 2)}\n`);
+    console.log(`Wrote ${config.thresholds.length} threshold rule(s) to ${thresholdsPath}`);
     console.log(`All non-outlier measurements from ${reports.length} reports pass.`);
     return;
   }

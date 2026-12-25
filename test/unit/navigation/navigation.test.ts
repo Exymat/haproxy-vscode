@@ -50,7 +50,7 @@ function assertResolve(
     proxyCapabilities?: readonly string[];
   } | null,
 ) {
-  expect(resolveSymbolAtPosition(doc as never, position, schema)).toEqual(expected);
+  expect(resolveSymbolAtPosition(doc, position, schema)).toEqual(expected);
 }
 
 function runCase(
@@ -236,13 +236,13 @@ describe("navigation", () => {
   it("provideDefinition returns null without definitions", () => {
     const doc = createDocument("frontend web\n    bind :80");
     const col = "    bind :80".indexOf("bind");
-    expect(provideDefinition(doc as never, pos(1, col), schema, 4000)).toBeNull();
+    expect(provideDefinition(doc, pos(1, col), schema, 4000)).toBeNull();
   });
 
   it("provideDefinition returns null for indexed references without definitions", () => {
     const doc = createDocument("frontend web\n    use_backend missing");
     const col = "    use_backend missing".indexOf("missing");
-    expect(provideDefinition(doc as never, pos(1, col), schema, 4000)).toBeNull();
+    expect(provideDefinition(doc, pos(1, col), schema, 4000)).toBeNull();
   });
 
   it("provides definitions and references for environment variables", () => {
@@ -376,7 +376,7 @@ describe("navigation", () => {
     const doc = createDocument("frontend web\n    use_backend api");
     const col = "    use_backend api".indexOf("api");
     vi.spyOn(symbolIndex, "getSymbolIndex").mockReturnValueOnce(null);
-    expect(provideDefinition(doc as never, pos(1, col), schema, 4000)).toBeNull();
+    expect(provideDefinition(doc, pos(1, col), schema, 4000)).toBeNull();
 
     vi.spyOn(symbolIndex, "getSymbolIndex").mockReturnValueOnce({
       definitions: new Map(),
@@ -397,15 +397,15 @@ describe("navigation", () => {
       role: "reference",
     });
     vi.spyOn(symbolIndex, "findDefinitions").mockReturnValueOnce([]);
-    expect(provideDefinition(doc as never, pos(1, col), schema, 4000)).toBeNull();
+    expect(provideDefinition(doc, pos(1, col), schema, 4000)).toBeNull();
   });
 
   it("provideReferences returns empty without sites", () => {
     const doc = createDocument("frontend web\n    bind :80");
     const col = "    bind :80".indexOf("bind");
-    expect(
-      provideReferences(doc as never, pos(1, col), { includeDeclaration: true }, schema, 4000),
-    ).toEqual([]);
+    expect(provideReferences(doc, pos(1, col), { includeDeclaration: true }, schema, 4000)).toEqual(
+      [],
+    );
   });
 
   it("provideReferences returns empty when symbol has no sites", () => {
@@ -422,9 +422,9 @@ describe("navigation", () => {
     });
     vi.spyOn(symbolIndex, "findDefinitions").mockReturnValue([]);
     vi.spyOn(symbolIndex, "findReferences").mockReturnValue([]);
-    expect(
-      provideReferences(doc as never, pos(1, col), { includeDeclaration: true }, schema, 4000),
-    ).toEqual([]);
+    expect(provideReferences(doc, pos(1, col), { includeDeclaration: true }, schema, 4000)).toEqual(
+      [],
+    );
   });
 
   it("resolves section header references and fallback scopes directly", () => {
@@ -432,7 +432,7 @@ describe("navigation", () => {
       "defaults profile_default\nfrontend FRONTEND_PRD from profile_default",
     );
     const fromCol = "frontend FRONTEND_PRD from profile_default".indexOf("profile_default");
-    expect(resolveSymbolAtPosition(doc as never, pos(1, fromCol), schema)).toEqual({
+    expect(resolveSymbolAtPosition(doc, pos(1, fromCol), schema)).toEqual({
       kind: "defaults-profile",
       name: "profile_default",
       scopeKey: null,
@@ -441,8 +441,8 @@ describe("navigation", () => {
 
   it("handles empty lines, out-of-token positions, and direct helper fallbacks", () => {
     const doc = createDocument("frontend web\n    bind :80");
-    expect(resolveSymbolAtPosition(doc as never, pos(5, 0), schema)).toBeNull();
-    expect(resolveSymbolAtPosition(doc as never, pos(1, 0), schema)).toBeNull();
+    expect(resolveSymbolAtPosition(doc, pos(5, 0), schema)).toBeNull();
+    expect(resolveSymbolAtPosition(doc, pos(1, 0), schema)).toBeNull();
 
     const index = {
       definitions: new Map(),

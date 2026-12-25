@@ -66,12 +66,12 @@ describe("provideDefinition", () => {
   it("returns null when document exceeds max lines", () => {
     const lines = Array.from({ length: 5000 }, (_, i) => (i === 0 ? "global" : "    # pad"));
     const doc = createDocument(lines.join("\n"));
-    expect(provideDefinition(doc as never, pos(0, 0), schema, 4000)).toBeNull();
+    expect(provideDefinition(doc, pos(0, 0), schema, 4000)).toBeNull();
   });
 
   it("returns null when no symbol at position", () => {
     const doc = createDocument("global\n    daemon");
-    expect(provideDefinition(doc as never, pos(1, 2), schema, 4000)).toBeNull();
+    expect(provideDefinition(doc, pos(1, 2), schema, 4000)).toBeNull();
   });
 
   it("returns a LocationLink spanning the full section for proxy-section definitions", () => {
@@ -122,9 +122,9 @@ describe("provideReferences", () => {
   it("returns empty array when index is unavailable", () => {
     const lines = Array.from({ length: 5000 }, (_, i) => (i === 0 ? "global" : "    # pad"));
     const doc = createDocument(lines.join("\n"));
-    expect(
-      provideReferences(doc as never, pos(0, 0), { includeDeclaration: true }, schema, 4000),
-    ).toEqual([]);
+    expect(provideReferences(doc, pos(0, 0), { includeDeclaration: true }, schema, 4000)).toEqual(
+      [],
+    );
   });
 
   it("includes declaration sites when requested", () => {

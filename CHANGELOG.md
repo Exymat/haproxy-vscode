@@ -2,6 +2,13 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.24.5
+
+- **Unreachable rules** — a later `use_backend`, `use-server`, `redirect`, persist rule, or HTTP/TCP/QUIC rule is reported when an earlier always-matching rule already stops that list or ends the request. `default_backend` after an unconditional `use_backend`, an overwritten earlier `default_backend`, listen servers shadowed by `default_backend`, and named `defaults` final rules are included. A quick fix can move the always-matching rule after later rules of the same kind, or delete the unreachable line.
+- **Misplaced rules** — a rule that still runs before an earlier line, such as `http-request` after `use_backend`, is reported. A quick fix can move the later rule above the earlier-running one, or move later-running rules to the end of the section.
+- **Diagnostics cap warning** — when a file exceeds `haproxy.diagnostics.maxLines`, the status bar shows **HAProxy diagnostics capped** instead of silently skipping the file.
+- **HAPEE 3.4r1 modules** — schemas now include 51Degrees update and `51d-set-property-vars`, WAF `iwe`/`crs` directives, programmable UDP (`udp-request`, `udp-check`), OpenTelemetry, Captcha 3.3/3.4 options, and `crt-store` `update`.
+
 ## 0.24.4
 
 - **Faster edits** — a directive edit reuses the conditional branch state when no section header or `.if`, `.elif`, `.else`, or `.endif` line changed. Changing `.if FALSE` to `.if TRUE` still refreshes which lines are active.
