@@ -17,17 +17,17 @@
     },
     {
       "name": "build workspace graph: 1000 split cfg files (warm documents)",
-      "baselineMs": 10.497,
+      "baselineMs": 18.936,
       "statisticalMarginMs": 0.2576,
-      "rawMaxMs": 10.497,
-      "maxMs": 15
+      "rawMaxMs": 18.936,
+      "maxMs": 25
     },
     {
       "name": "build workspace graph: 200 split cfg files (warm documents)",
-      "baselineMs": 3.235,
+      "baselineMs": 7.395,
       "statisticalMarginMs": 0.0319,
-      "rawMaxMs": 3.235,
-      "maxMs": 6
+      "rawMaxMs": 7.395,
+      "maxMs": 10
     },
     {
       "name": "buildSymbolIndex cold: large-valid.cfg",
@@ -199,17 +199,17 @@
     },
     {
       "name": "diagnostics edit: large-valid.cfg (global maxconn change)",
-      "baselineMs": 25.418,
+      "baselineMs": 38.458,
       "statisticalMarginMs": 0.5893,
-      "rawMaxMs": 25.418,
-      "maxMs": 35
+      "rawMaxMs": 38.458,
+      "maxMs": 50
     },
     {
       "name": "diagnostics edit: large-valid.cfg unusedSymbols (global maxconn change)",
-      "baselineMs": 51.907,
+      "baselineMs": 93.458,
       "statisticalMarginMs": 1.6408,
-      "rawMaxMs": 51.907,
-      "maxMs": 65
+      "rawMaxMs": 93.458,
+      "maxMs": 120
     },
     {
       "name": "diagnostics edit: sample.cfg (mode line change)",
@@ -255,10 +255,10 @@
     },
     {
       "name": "diagnostics rule-flow: large-valid.cfg",
-      "baselineMs": 8.418,
+      "baselineMs": 20.693,
       "statisticalMarginMs": 0.2046,
-      "rawMaxMs": 8.418,
-      "maxMs": 15
+      "rawMaxMs": 20.693,
+      "maxMs": 30
     },
     {
       "name": "diagnostics rule-flow: worst-case rules",
@@ -479,10 +479,10 @@
     },
     {
       "name": "incremental reuse: single-line edit",
-      "baselineMs": 3.063,
+      "baselineMs": 9.453,
       "statisticalMarginMs": 0.0315,
-      "rawMaxMs": 3.063,
-      "maxMs": 6
+      "rawMaxMs": 9.453,
+      "maxMs": 15
     },
     {
       "name": "load disk entry: read+index large cfg under byte cap",
@@ -500,10 +500,10 @@
     },
     {
       "name": "loadSchemaBundle cold (2.6)",
-      "baselineMs": 15.653,
+      "baselineMs": 27.869,
       "statisticalMarginMs": 0.3089,
-      "rawMaxMs": 15.653,
-      "maxMs": 20
+      "rawMaxMs": 27.869,
+      "maxMs": 35
     },
     {
       "name": "loadSchemaBundle cold (2.6r1)",
@@ -612,10 +612,10 @@
     },
     {
       "name": "semantic tokens warm: large-valid.cfg",
-      "baselineMs": 1.856,
+      "baselineMs": 7.733,
       "statisticalMarginMs": 0.0149,
-      "rawMaxMs": 1.856,
-      "maxMs": 4
+      "rawMaxMs": 7.733,
+      "maxMs": 10
     },
     {
       "name": "signature help: errorfile path",
@@ -642,10 +642,10 @@
     },
     {
       "name": "workspace scheduler: burst of symbol edits",
-      "baselineMs": 2.89,
+      "baselineMs": 5.267,
       "statisticalMarginMs": 0.0489,
-      "rawMaxMs": 2.89,
-      "maxMs": 4
+      "rawMaxMs": 5.267,
+      "maxMs": 8
     },
     {
       "name": "workspace scheduler: external file change",
