@@ -203,16 +203,12 @@ describe("symbolIndex build", () => {
     const index = buildSymbolIndex(parsed, schema);
 
     expect(index.references.filter((site) => site.kind === "environment-variable")).toHaveLength(2);
-    expect(
-      resolveSymbolAtPosition(document as never, pos(1, "    resetenv 1BAD ".length), schema),
-    ).toEqual({
+    expect(resolveSymbolAtPosition(document, pos(1, "    resetenv 1BAD ".length), schema)).toEqual({
       kind: "environment-variable",
       name: "FOO",
       scopeKey: null,
     });
-    expect(
-      resolveSymbolAtPosition(document as never, pos(2, "    unsetenv ".length), schema),
-    ).toEqual({
+    expect(resolveSymbolAtPosition(document, pos(2, "    unsetenv ".length), schema)).toEqual({
       kind: "environment-variable",
       name: "FOO",
       scopeKey: null,

@@ -5,11 +5,14 @@ import {
   clearDiagnosticsCache as clearDiagnosticsCacheImpl,
   clearParseCache as clearParseCacheImpl,
   createDocument as createDocumentImpl,
+  parseDocument as parseDocumentImpl,
+  ruleFlowDiagnostics as ruleFlowDiagnosticsImpl,
+  sectionHeaderSet as sectionHeaderSetImpl,
   runDiagnostics as runDiagnosticsImpl,
   updateDocument as updateDocumentImpl,
   type DiagnosticsRunOptions,
 } from "./generated/featureBundle";
-import { BENCH_LARGE_MAX_LINES, fixturesForScenario, readFixture } from "./helpers";
+import { BENCH_LARGE_MAX_LINES, BENCH_FIXTURES, readFixture } from "./helpers";
 
 // Copied once so timed iterations do not read Vite export getters.
 const clearDiagnosticsCache = clearDiagnosticsCacheImpl;
@@ -17,6 +20,9 @@ const clearParseCache = clearParseCacheImpl;
 const createDocument = createDocumentImpl;
 const updateDocument = updateDocumentImpl;
 const runDiagnostics = runDiagnosticsImpl;
+const parseDocument = parseDocumentImpl;
+const ruleFlowDiagnostics = ruleFlowDiagnosticsImpl;
+const sectionHeaderSet = sectionHeaderSetImpl;
 
 const bundle = loadSchemaBundle("3.4");
 const logFormatContent = [
@@ -80,6 +86,7 @@ function diagnosticsBenchmarks(
   test(`diagnostics edit baseline: ${editName}`, async ({ bench }) => {
     let doc: ReturnType<typeof createDocument>;
     let nextContent = edited;
+    // Full recomputes are comparison samples and do not gate incremental edit latency.
     await bench(
       `diagnostics edit baseline: ${editName}`,
       {
@@ -94,7 +101,7 @@ function diagnosticsBenchmarks(
       () => {
         runDiagnostics(doc, bundle, options);
       },
-    ).run();
+    ).run({ iterations: 12, warmupIterations: 2 });
   });
 
   test(`diagnostics edit: ${editName}`, async ({ bench }) => {
@@ -117,15 +124,15 @@ function diagnosticsBenchmarks(
 }
 
 describe("diagnostics", () => {
-  for (const fixture of fixturesForScenario("diagnostics")) {
+  for (const fixture of BENCH_FIXTURES) {
     const content = readFixture(fixture.file, fixture.from);
-    const edit = editScenarios[fixture.name as keyof typeof editScenarios];
+    const edit = editScenarios[fixture.file];
 
-    diagnosticsBenchmarks(content, fixture.name, undefined, edit);
-    if (fixture.workload === "valid-large" || fixture.workload === "mixed-large") {
+    diagnosticsBenchmarks(content, fixture.file, { maxSymbolLines: 4000 }, edit);
+    if (fixture.from === "bench") {
       diagnosticsBenchmarks(
         content,
-        `${fixture.name} unusedSymbols`,
+        `${fixture.file} unusedSymbols`,
         { unusedSymbols: true, maxSymbolLines: BENCH_LARGE_MAX_LINES },
         edit,
       );
@@ -133,4 +140,30 @@ describe("diagnostics", () => {
   }
 
   diagnosticsBenchmarks(logFormatContent, "log-format validation");
+
+  const largeValid = readFixture("large-valid.cfg", "bench");
+  const worstCase = Array.from({ length: 400 }, (_, index) =>
+    [
+      `frontend fe_${index}`,
+      "    bind :80",
+      "    mode http",
+      "    use_backend api",
+      "    http-request deny",
+      "    use_backend other if is_other",
+      "    http-request set-header X-Foo bar",
+    ].join("\n"),
+  ).join("\n");
+
+  for (const [name, content] of [
+    ["large-valid.cfg", largeValid],
+    ["worst-case rules", worstCase],
+  ] as const) {
+    test(`diagnostics rule-flow: ${name}`, async ({ bench }) => {
+      const doc = createDocument(content);
+      const parsed = parseDocument(doc, { sectionHeaders: sectionHeaderSet(bundle.schema) });
+      await bench(`diagnostics rule-flow: ${name}`, () => {
+        ruleFlowDiagnostics(doc, parsed, bundle.schema);
+      }).run({ warmupIterations: 2 });
+    });
+  }
 });

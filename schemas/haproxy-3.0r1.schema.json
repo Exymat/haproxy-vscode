@@ -2664,6 +2664,119 @@
         }
       ]
     },
+    "51degrees-update": {
+      "argument_model": {
+        "max_args": 5,
+        "min_args": 2,
+        "slots": [
+          {
+            "enum": [
+              "url"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "delay"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "log"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-update",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-update url <url> [delay <time>] [log]"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 5,
+            "min_args": 2,
+            "slots": [
+              {
+                "enum": [
+                  "url"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "delay"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "log"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-update url <url> [delay <time>] [log]"
+          ]
+        }
+      ]
+    },
     "51degrees-use-performance-graph": {
       "argument_model": {
         "max_args": 1,
@@ -9985,8 +10098,7 @@
         "fcgi-app"
       ],
       "signatures": [
-        "docroot <path>",
-        "docroot <path> Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting."
+        "docroot <path>"
       ],
       "sources": [
         "doc"
@@ -10013,251 +10125,6 @@
           ],
           "signatures": [
             "docroot <path>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 29,
-            "min_args": 29,
-            "slots": [
-              {
-                "enum": [],
-                "optional": false,
-                "value_kind": "path",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "define"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "the"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "document"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "root"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "on"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "the"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "remote"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "host."
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [],
-                "optional": false,
-                "value_kind": "path",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "will"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "be"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "used"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "to"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "build"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "the"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "default"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "value"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "of"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "fastcgi"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "parameters"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "script_filename"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "and"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "path_translated."
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "it"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "is"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "a"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "mandatory"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "setting."
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              }
-            ]
-          },
-          "arguments": [],
-          "chapter": "10.1.1",
-          "contexts": [],
-          "sections": [
-            "fcgi-app"
-          ],
-          "signatures": [
-            "docroot <path> Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting."
           ]
         }
       ]
@@ -15995,6 +15862,93 @@
           ],
           "signatures": [
             "html-file <file>"
+          ]
+        }
+      ]
+    },
+    "htmldom": {
+      "argument_model": {
+        "max_args": 3,
+        "min_args": 2,
+        "slots": [
+          {
+            "enum": [
+              "mode relaxed",
+              "strict"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "htmldom",
+      "sections": [
+        "backend",
+        "frontend",
+        "listen"
+      ],
+      "signatures": [
+        "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 3,
+            "min_args": 2,
+            "slots": [
+              {
+                "enum": [
+                  "mode relaxed",
+                  "strict"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "backend",
+            "frontend",
+            "listen"
+          ],
+          "signatures": [
+            "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
           ]
         }
       ]
@@ -62795,7 +62749,7 @@
         false
       ],
       "deprecated": true,
-      "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match",
+      "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
       "in_type": "",
       "max_args": 1,
       "min_args": null,
@@ -67037,7 +66991,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match",
+      "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
       "in_type": "",
       "max_args": 1,
       "min_args": null,
@@ -68660,7 +68614,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+      "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
       "in_type": "",
       "max_args": 1,
       "min_args": null,
@@ -68890,7 +68844,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match",
+      "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
       "in_type": "",
       "max_args": 2,
       "min_args": null,
@@ -73972,7 +73926,7 @@
         false
       ],
       "deprecated": true,
-      "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+      "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
       "in_type": "",
       "max_args": 1,
       "min_args": null,
@@ -74138,7 +74092,7 @@
         false
       ],
       "deprecated": true,
-      "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match",
+      "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
       "in_type": "",
       "max_args": 2,
       "min_args": null,
@@ -76931,7 +76885,7 @@
         false
       ],
       "deprecated": false,
-      "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification of the client\ncertificate at depth > 0, or 0 if no error was encountered during this\nverification process. Please refer to your SSL library's documentation to\nfind the exhaustive list of error codes.",
+      "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification of the client\ncertificate at depth > 0, or 0 if no error was encountered during this\nverification process. Please refer to your SSL library's documentation to\nfind the exhaustive list of error codes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification\nonly runs during a full handshake, so the fetch returns 0 (X509_V_OK) there,\neven if the original verification reported an error, ignored or not. Use\n\" ssl_c_verify \" instead, which stays correct on resumed sessions.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -76967,7 +76921,7 @@
         false
       ],
       "deprecated": false,
-      "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the depth in the CA chain of the first error detected during the\nverification of the client certificate. If no error is encountered, 0 is\nreturned.",
+      "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the depth in the CA chain of the first error detected during the\nverification of the client certificate. If no error is encountered, 0 is\nreturned.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification\nonly runs during a full handshake, so the fetch returns 0 there. Use\n\" ssl_c_verify \" instead, which stays correct on resumed sessions.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -77075,7 +77029,7 @@
         false
       ],
       "deprecated": false,
-      "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification at depth 0, or\n0 if no error was encountered during this verification process. Please refer\nto your SSL library's documentation to find the exhaustive list of error\ncodes.",
+      "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification at depth 0, or\n0 if no error was encountered during this verification process. Please refer\nto your SSL library's documentation to find the exhaustive list of error\ncodes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification\nonly runs during a full handshake, so the fetch returns 0 (X509_V_OK) there,\neven if the original verification reported an error, ignored or not. Use\n\" ssl_c_verify \" instead, which stays correct on resumed sessions.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -80616,6 +80570,7 @@
         "guid",
         "hash-balance-factor",
         "hash-type",
+        "htmldom",
         "http-after-response",
         "http-check comment",
         "http-check connect",
@@ -81132,6 +81087,7 @@
         "filter spoe",
         "filter trace",
         "guid",
+        "htmldom",
         "http-after-response",
         "http-error",
         "http-error status",
@@ -81263,6 +81219,7 @@
         "51degrees-drift",
         "51degrees-property-name-list",
         "51degrees-property-separator",
+        "51degrees-update",
         "51degrees-use-performance-graph",
         "51degrees-use-predictive-graph",
         "anonkey",
@@ -81586,6 +81543,7 @@
         "guid",
         "hash-balance-factor",
         "hash-type",
+        "htmldom",
         "http-after-response",
         "http-check",
         "http-check comment",

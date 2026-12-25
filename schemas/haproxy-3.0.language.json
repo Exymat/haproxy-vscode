@@ -4563,7 +4563,7 @@
         "signature": "X"
       },
       {
-        "description": "try to preserve binary data, this can be useful with sample expressions that output binary data in order to preserve the original data. Be careful however, because it can obviously generate non- printable chars, including NULL-byte, which most syslog endpoints don't expect. Thus it is mainly intended for use with set-var-fmt, rings and binary-capable log endpoints. This option can only be set globally (with %o), it will be ignored if set on an individual item's options.",
+        "description": "try to preserve binary data, this can be useful with sample expressions that output binary data in order to preserve the original data. Except with \"cbor\", strings are then emitted with their full length, including the NULL bytes they may contain (e.g. \"fc_pp_tlv\"). Be careful however, because it can obviously generate non-printable chars, including NULL-byte, which most syslog endpoints don't expect. Thus it is mainly intended for use with set-var-fmt, rings and binary-capable log endpoints. This option can only be set globally (with %o), it will be ignored if set on an individual item's options.",
         "docsUrl": "",
         "examples": [],
         "name": "bin",
@@ -10406,7 +10406,7 @@
         "signature": "ssl_bc_use_keysize"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification of the client certificate at depth > 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification of the client certificate at depth > 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification only runs during a full handshake, so the fetch returns 0 (X509_V_OK) there, even if the original verification reported an error, ignored or not. Use \"ssl_c_verify\" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#ssl_c_ca_err",
         "examples": [],
         "name": "ssl_c_ca_err",
@@ -10414,7 +10414,7 @@
         "signature": "ssl_c_ca_err"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the depth in the CA chain of the first error detected during the verification of the client certificate. If no error is encountered, 0 is returned.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the depth in the CA chain of the first error detected during the verification of the client certificate. If no error is encountered, 0 is returned.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification only runs during a full handshake, so the fetch returns 0 there. Use \"ssl_c_verify\" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#ssl_c_ca_err_depth",
         "examples": [],
         "name": "ssl_c_ca_err_depth",
@@ -10438,7 +10438,7 @@
         "signature": "ssl_c_der"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification at depth 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification at depth 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification only runs during a full handshake, so the fetch returns 0 (X509_V_OK) there, even if the original verification reported an error, ignored or not. Use \"ssl_c_verify\" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#ssl_c_err",
         "examples": [],
         "name": "ssl_c_err",
@@ -16080,7 +16080,7 @@
     },
     "docroot": {
       "arguments": [],
-      "description": "",
+      "description": "Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting.",
       "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#10.1.1-docroot",
       "examples": [],
       "name": "docroot",
@@ -16095,7 +16095,7 @@
           "arguments": [],
           "chapter": "10.1.1",
           "contexts": [],
-          "description": "",
+          "description": "Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting.",
           "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#10.1.1-docroot",
           "examples": [],
           "sections": [
@@ -36795,7 +36795,7 @@
     },
     "tune.ssl.keylog": {
       "arguments": [],
-      "description": "This option activates the logging of the TLS keys. It should be used with care as it will consume more memory per SSL session and could decrease performances. This is disabled by default.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is required to decipher traffic with wireshark.\n\nhttps://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/Key_Log_Format\n\nThe SSLKEYLOG is a series of lines which are formatted this way:",
+      "description": "This option activates the logging of the TLS keys. It should be used with care as it will consume more memory per SSL session and could decrease performances. This is disabled by default.\n\nThe SSLKEYLOGFILE environment variable is not supported by HAProxy. It causes filesystem access and degrades performance. In master-worker mode, it also leaks file descriptors on each reload. Use \"tune.ssl.keylog on\" and the sample fetches below instead.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is required to decipher traffic with wireshark.\n\nhttps://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/Key_Log_Format\n\nThe SSLKEYLOG is a series of lines which are formatted this way:",
       "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.2-tune.ssl.keylog",
       "examples": [],
       "name": "tune.ssl.keylog",
@@ -36810,7 +36810,7 @@
           "arguments": [],
           "chapter": "3.2",
           "contexts": [],
-          "description": "This option activates the logging of the TLS keys. It should be used with care as it will consume more memory per SSL session and could decrease performances. This is disabled by default.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is required to decipher traffic with wireshark.\n\nhttps://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/Key_Log_Format\n\nThe SSLKEYLOG is a series of lines which are formatted this way:",
+          "description": "This option activates the logging of the TLS keys. It should be used with care as it will consume more memory per SSL session and could decrease performances. This is disabled by default.\n\nThe SSLKEYLOGFILE environment variable is not supported by HAProxy. It causes filesystem access and degrades performance. In master-worker mode, it also leaks file descriptors on each reload. Use \"tune.ssl.keylog on\" and the sample fetches below instead.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is required to decipher traffic with wireshark.\n\nhttps://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/Key_Log_Format\n\nThe SSLKEYLOG is a series of lines which are formatted this way:",
           "docsUrl": "https://docs.haproxy.org/3.0/configuration.html#3.2-tune.ssl.keylog",
           "examples": [],
           "sections": [

@@ -47,19 +47,6 @@ export async function measureAsync(
   return summarizeSamples(samples);
 }
 
-const schemaBundleCache = new Map<string, unknown>();
-
-export function clearBenchSchemaCache(): void {
-  schemaBundleCache.clear();
-}
-
-export function loadSchemaFileWarm<T>(key: string, filePath: string): T {
-  if (!schemaBundleCache.has(key)) {
-    schemaBundleCache.set(key, JSON.parse(readFileSync(filePath, "utf-8")) as T);
-  }
-  return schemaBundleCache.get(key) as T;
-}
-
 export interface PerfReportEntry {
   name: string;
   unit: "ms";
@@ -113,60 +100,12 @@ export function readFixture(relativePath: string, from: "bench" | "integration" 
 
 export const extensionRoot = join(__dirname, "..", "..");
 
-export interface BenchFixture {
-  name: string;
-  file: string;
-  from: "bench" | "integration";
-  workload: "baseline" | "valid-large" | "mixed-large";
-  scenarios: Array<"tokenize" | "format" | "diagnostics" | "completion" | "navigation">;
-}
-
-export const BENCH_FIXTURES: BenchFixture[] = [
-  {
-    name: "sample.cfg",
-    file: "sample.cfg",
-    from: "integration",
-    workload: "baseline",
-    scenarios: ["tokenize", "format", "diagnostics"],
-  },
-  {
-    name: "diagnostics-long.cfg",
-    file: "diagnostics-long.cfg",
-    from: "integration",
-    workload: "baseline",
-    scenarios: ["tokenize", "format", "diagnostics"],
-  },
-  {
-    name: "large-valid.cfg",
-    file: "large-valid.cfg",
-    from: "bench",
-    workload: "valid-large",
-    scenarios: ["tokenize", "format", "diagnostics", "completion", "navigation"],
-  },
-  {
-    name: "large-mixed.cfg",
-    file: "large-mixed.cfg",
-    from: "bench",
-    workload: "mixed-large",
-    scenarios: ["tokenize", "format", "diagnostics"],
-  },
-];
-
-export function fixtureLineCount(fixture: BenchFixture): number {
-  return readFixture(fixture.file, fixture.from).split(/\r?\n/).length;
-}
-
-export function fixturesForScenario(
-  scenario: "tokenize" | "format" | "diagnostics" | "completion" | "navigation",
-): BenchFixture[] {
-  return BENCH_FIXTURES.filter((fixture) => fixture.scenarios.includes(scenario));
-}
-
-export function tokenizeRateLabel(totalMs: number, lineCount: number): string {
-  const msPerLine = lineCount > 0 ? totalMs / lineCount : 0;
-  const linesPerSec = totalMs > 0 ? (lineCount / totalMs) * 1000 : 0;
-  return `${msPerLine.toFixed(3)} ms/line, ${linesPerSec.toFixed(0)} lines/s`;
-}
+export const BENCH_FIXTURES = [
+  { file: "sample.cfg", from: "integration" },
+  { file: "diagnostics-long.cfg", from: "integration" },
+  { file: "large-valid.cfg", from: "bench" },
+  { file: "large-mixed.cfg", from: "bench" },
+] as const;
 
 export function findLineContaining(content: string, needle: string): number {
   const index = content.split(/\r?\n/).findIndex((line) => line.includes(needle));
@@ -176,7 +115,5 @@ export function findLineContaining(content: string, needle: string): number {
   return index;
 }
 
-export const BENCH_VERSIONS = ["2.6", "3.2", "3.4"] as const;
-
-/** Line cap for symbol-index features on 24k-line bench fixtures (matches extension default intent). */
+/** Override the extension line cap to exercise symbol providers on stress fixtures. */
 export const BENCH_LARGE_MAX_LINES = 26_000;

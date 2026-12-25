@@ -19,6 +19,7 @@ import {
 import { logExtensionActivated, registerHaproxyOutputChannel } from "./extension/outputChannel";
 import { getExtensionSettings, HaproxyExtensionSettings } from "./extension/settings";
 import { registerVersionStatusBar } from "./extension/statusBar";
+import { registerDiagnosticsLinesStatusBar } from "./extension/diagnosticsLinesStatusBar";
 import { registerSymbolLinesStatusBar } from "./extension/symbolLinesStatusBar";
 import { clearWorkspaceSymbolIndex, setWorkspaceSymbolIndexChangeListener } from "./symbolIndex";
 import { registerWorkspaceIndexStatusBar } from "./extension/workspaceIndexStatusBar";
@@ -40,6 +41,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const refreshWorkspaceIndexStatusBar = registerWorkspaceIndexStatusBar(context);
   registerSymbolLinesStatusBar(context, getSettings);
+  registerDiagnosticsLinesStatusBar(context, getSettings);
   registerVersionStatusBar(context);
 
   const bundle = createExtensionBundleService(context);

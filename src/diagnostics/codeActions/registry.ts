@@ -11,6 +11,10 @@ import { provideMissingBackendStubCodeActions } from "./missingBackendStub";
 import { provideModeHttpCodeActions } from "./modeHttp";
 import { provideProxyNameCollisionCodeActions } from "./proxyNameCollision";
 import { provideSpellingCodeActions } from "./spelling";
+import {
+  provideMisplacedRuleCodeActions,
+  provideUnreachableRuleCodeActions,
+} from "./ruleFlowFixes";
 import { provideDiagnosticSuppressionCodeActions } from "./suppression";
 import type { CodeActionProvideContext, CodeActionRule } from "./types";
 import { VERSIONED_CODE_ACTION_RULES } from "./versioned/registry";
@@ -57,6 +61,8 @@ export const CODE_ACTION_RULES: readonly CodeActionRule[] = [
   ),
   wrap("close-delimiters", ["delimiter-unclosed"], false, provideCloseDelimiterCodeActions),
   wrap("mode-http", ["wrong-context"], true, provideModeHttpCodeActions),
+  wrap("unreachable-rule", ["unreachable-rule"], true, provideUnreachableRuleCodeActions),
+  wrap("misplaced-rule", ["misplaced-rule"], true, provideMisplacedRuleCodeActions),
   ...VERSIONED_CODE_ACTION_RULES,
   wrap("diagnostic-suppression", "*", false, (ctx) =>
     provideDiagnosticSuppressionCodeActions(ctx.document, ctx.context),

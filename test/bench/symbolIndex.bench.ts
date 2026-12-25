@@ -36,10 +36,11 @@ const largeDefaultBackendCharacter = largeContent
 
 describe("symbolIndex", () => {
   test("buildSymbolIndex cold: large-valid.cfg", async ({ bench }) => {
+    const options = parseOptionsWithSchema();
     await bench("buildSymbolIndex cold: large-valid.cfg", () => {
-      const parsed = parseDocument(createDocument(largeContent), parseOptionsWithSchema());
+      const parsed = parseDocument(createDocument(largeContent), options);
       buildSymbolIndex(parsed, bundle.schema);
-    }).run();
+    }).run({ iterations: 24, warmupIterations: 2 });
   });
 
   test("getSymbolIndex warm lookup: large-valid.cfg", async ({ bench }) => {

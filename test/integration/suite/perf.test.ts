@@ -3,6 +3,7 @@ import * as path from "node:path";
 import * as vscode from "vscode";
 
 import {
+  BENCH_LARGE_MAX_LINES,
   benchFixturePath,
   measureAsync,
   type PerfReportEntry,
@@ -13,6 +14,7 @@ import {
   fixturePath,
   waitForHaproxyGrammarLanguage,
   waitForSchemaDiagnostics,
+  updateHaproxySetting,
 } from "./helpers";
 
 const runPerf = process.env.HAPROXY_PERF_BENCH === "1";
@@ -170,27 +172,30 @@ suite("Perf", function () {
     assert.ok(ext);
     await ext.activate();
 
-    const largePath = benchFixturePath("large-valid.cfg");
+    // The default 4k cap skips this file. Wait for a diagnostic from a single cold open.
+    await updateHaproxySetting("diagnostics.maxLines", BENCH_LARGE_MAX_LINES);
+    const largePath = benchFixturePath("large-mixed.cfg");
     const uri = vscode.Uri.file(largePath);
 
+    await vscode.commands.executeCommand("workbench.action.closeAllEditors");
     const stats = await measureAsync(
       async () => {
-        await vscode.commands.executeCommand("workbench.action.closeAllEditors");
         let doc = await vscode.workspace.openTextDocument(uri);
         await vscode.window.showTextDocument(doc);
         doc = await waitForHaproxyGrammarLanguage(doc);
         assertHaproxyLanguage(doc);
-        await waitForSchemaDiagnostics(uri, 0, 20000);
+        const diagnostics = await waitForSchemaDiagnostics(uri, 1, 20000);
+        assert.ok(diagnostics.length > 0, "Expected diagnostics on the mixed stress fixture");
       },
-      { warmup: 0, iterations: 2 },
+      { warmup: 0, iterations: 1 },
     );
 
     results.push({
-      name: "open_large_cfg_diagnostics",
+      name: "open_large_mixed_cfg_diagnostics",
       unit: "ms",
       stats,
       metadata: {
-        fixture: "test/bench/fixtures/large-valid.cfg",
+        fixture: "test/bench/fixtures/large-mixed.cfg",
         lineCount: (await vscode.workspace.openTextDocument(uri)).lineCount,
       },
     });

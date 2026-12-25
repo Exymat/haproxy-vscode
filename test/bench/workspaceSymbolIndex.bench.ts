@@ -187,7 +187,7 @@ describe("workspaceSymbolIndex", () => {
       if (!entry?.index.definitions.size) {
         throw new Error("Expected an indexed large config from the mock disk");
       }
-    }).run({ time: 500, warmupIterations: 1 });
+    }).run({ iterations: 24, warmupIterations: 2 });
   });
 
   test("load disk entry: skip oversized cfg by stat before read", async ({ bench }) => {
@@ -243,7 +243,7 @@ describe("workspace index scheduler (1000 files)", () => {
         expect(getWorkspaceSymbolIndex()?.documents.size).toBe(discoveryCfgFileCount);
         let revision = 0;
         let aggregations = 0;
-        await bench(scenario, async () => {
+        await bench(`workspace scheduler: ${scenario}`, async () => {
           // Each aggregation advances the revision counter once in this folder.
           const previousRevision = getWorkspaceSymbolIndex()?.revision ?? 0;
           stats.mockClear();

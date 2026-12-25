@@ -84,6 +84,60 @@ describe("hapee schema artifacts", () => {
     expect(languageData.groups.filters.find((item) => item.name === "htmldom")?.docsUrl).toContain(
       "/enterprise-modules/response-body-injection/",
     );
+    expect(
+      languageData.groups.filters.find((item) => item.name === "htmldom")?.signature,
+    ).toContain("mode relaxed|strict");
+    expect(schema.keyword_groups.filters).toContain("opentelemetry");
+    expect(schema.sections.global.keywords).toContain("51degrees-update");
+    expect(schema.sections["waf-profile"]?.keywords).toContain("body-limit");
+    expect(schema.sections["udp-lb"]?.keywords).not.toContain("udp-request");
+  });
+
+  it("ships 3.4r1 module keywords that the core manual omits", () => {
+    const { schema, languageData } = loadHapeeBundle("3.4");
+    expect(schema.keyword_groups.http_request_actions).toContain("51d-set-property-vars");
+    expect(schema.sections.global.keywords).toContain("51degrees-update");
+    expect(schema.sections["waf-profile"]?.keywords).toEqual(
+      expect.arrayContaining([
+        "iwe body-limit",
+        "iwe xml-levels",
+        "iwe max-matches-processed",
+        "crs rules-file",
+        "body-limit",
+      ]),
+    );
+    expect(schema.sections["waf-global"]?.keywords).toEqual(
+      expect.arrayContaining(["iwe body-limit", "crs max-cpu-usage", "json-levels"]),
+    );
+    expect(schema.sections["udp-lb"]?.keywords).toEqual(
+      expect.arrayContaining(["udp-request", "udp-check", "timeout check", "track"]),
+    );
+    expect(schema.keyword_groups.filters).toEqual(
+      expect.arrayContaining(["htmldom", "opentelemetry", "botmgmt", "waf"]),
+    );
+    expect(schema.sections.captcha?.keywords).toEqual(
+      expect.arrayContaining([
+        "callback-token",
+        "callback-token-lf",
+        "callback-valid-time",
+        "cookie-name",
+        "cust-html-file-lf",
+        "log-level",
+        "altcha-challenge-url",
+        "altcha-verify-url",
+        "cap-challenge-url",
+        "cap-verify-url",
+      ]),
+    );
+    expect(schema.keyword_groups.http_response_actions).toContain("captcha");
+    expect(schema.sample_fetches?.["captcha.callback_token"]).toBeDefined();
+    expect(schema.sections["crt-store"]?.keywords).toContain("update");
+    expect(
+      languageData.groups.filters.find((item) => item.name === "htmldom")?.description,
+    ).toContain("relaxed");
+    expect(
+      languageData.groups.filters.find((item) => item.name === "opentelemetry")?.signature,
+    ).toContain("config <file>");
   });
 
   it("keeps community TextMate grammars on OSS names and keywords", () => {

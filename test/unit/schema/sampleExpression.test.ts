@@ -360,9 +360,9 @@ describe("validateSampleExpressions inline", () => {
     const schema = { ...schema32 };
     schema.sample_fetches = undefined as never;
     schema.sample_converters = undefined as never;
-    expect(
-      validateSampleExpressions("http-request add-header n %[not_a_fetch]", schema as never),
-    ).toEqual([expect.objectContaining({ code: "sample-unknown-fetch" })]);
+    expect(validateSampleExpressions("http-request add-header n %[not_a_fetch]", schema)).toEqual([
+      expect.objectContaining({ code: "sample-unknown-fetch" }),
+    ]);
   });
 });
 

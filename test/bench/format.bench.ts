@@ -2,19 +2,19 @@ import { describe, test } from "vitest";
 
 import { formatConfig as formatConfigImpl } from "./generated/featureBundle";
 import { formatOptionsWithSchema } from "../helpers/formatOptions";
-import { fixtureLineCount, fixturesForScenario, readFixture } from "./helpers";
+import { BENCH_FIXTURES, readFixture } from "./helpers";
 
 const formatConfig = formatConfigImpl;
 
 const formatOptions = formatOptionsWithSchema("3.2");
 
 describe("format", () => {
-  for (const fixture of fixturesForScenario("format")) {
+  for (const fixture of BENCH_FIXTURES) {
     const content = readFixture(fixture.file, fixture.from);
-    const lineCount = fixtureLineCount(fixture);
+    const lineCount = content.split(/\r?\n/).length;
 
-    test(`format: ${fixture.name} (${lineCount} lines)`, async ({ bench }) => {
-      await bench(`format: ${fixture.name} (${lineCount} lines)`, () => {
+    test(`format: ${fixture.file} (${lineCount} lines)`, async ({ bench }) => {
+      await bench(`format: ${fixture.file} (${lineCount} lines)`, () => {
         formatConfig(content, formatOptions);
       }).run();
     });

@@ -117,7 +117,7 @@
         "signature": "base_sub ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-cook",
         "examples": [],
         "name": "cook",
@@ -125,7 +125,7 @@
         "signature": "cook([<name>])"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-cook_beg",
         "examples": [],
         "name": "cook_beg",
@@ -133,7 +133,7 @@
         "signature": "cook_beg ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-cook_dir",
         "examples": [],
         "name": "cook_dir",
@@ -141,7 +141,7 @@
         "signature": "cook_dir ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-cook_dom",
         "examples": [],
         "name": "cook_dom",
@@ -149,7 +149,7 @@
         "signature": "cook_dom ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-cook_end",
         "examples": [],
         "name": "cook_end",
@@ -157,7 +157,7 @@
         "signature": "cook_end ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-cook_len",
         "examples": [],
         "name": "cook_len",
@@ -165,7 +165,7 @@
         "signature": "cook_len ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-cook_reg",
         "examples": [],
         "name": "cook_reg",
@@ -173,7 +173,7 @@
         "signature": "cook_reg ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-cook_sub",
         "examples": [],
         "name": "cook_sub",
@@ -397,7 +397,7 @@
         "signature": "resp_ver"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-scook",
         "examples": [],
         "name": "scook",
@@ -405,7 +405,7 @@
         "signature": "scook([<name>])"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-scook_beg",
         "examples": [],
         "name": "scook_beg",
@@ -413,7 +413,7 @@
         "signature": "scook_beg ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-scook_dir",
         "examples": [],
         "name": "scook_dir",
@@ -421,7 +421,7 @@
         "signature": "scook_dir ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-scook_dom",
         "examples": [],
         "name": "scook_dom",
@@ -429,7 +429,7 @@
         "signature": "scook_dom ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-scook_end",
         "examples": [],
         "name": "scook_end",
@@ -437,7 +437,7 @@
         "signature": "scook_end ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-scook_len",
         "examples": [],
         "name": "scook_len",
@@ -445,7 +445,7 @@
         "signature": "scook_len ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-scook_reg",
         "examples": [],
         "name": "scook_reg",
@@ -453,7 +453,7 @@
         "signature": "scook_reg ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-scook_sub",
         "examples": [],
         "name": "scook_sub",
@@ -461,7 +461,7 @@
         "signature": "scook_sub ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-shdr",
         "examples": [],
         "name": "shdr",
@@ -469,7 +469,7 @@
         "signature": "shdr([<name>[, <occ>]])"
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-shdr_beg",
         "examples": [],
         "name": "shdr_beg",
@@ -477,7 +477,7 @@
         "signature": "shdr_beg ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-shdr_dir",
         "examples": [],
         "name": "shdr_dir",
@@ -485,7 +485,7 @@
         "signature": "shdr_dir ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-shdr_dom",
         "examples": [],
         "name": "shdr_dom",
@@ -493,7 +493,7 @@
         "signature": "shdr_dom ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-shdr_end",
         "examples": [],
         "name": "shdr_end",
@@ -501,7 +501,7 @@
         "signature": "shdr_end ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-shdr_len",
         "examples": [],
         "name": "shdr_len",
@@ -509,7 +509,7 @@
         "signature": "shdr_len ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-shdr_reg",
         "examples": [],
         "name": "shdr_reg",
@@ -517,7 +517,7 @@
         "signature": "shdr_reg ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#7.3.2-shdr_sub",
         "examples": [],
         "name": "shdr_sub",
@@ -1365,7 +1365,7 @@
         "signature": "id <id>"
       },
       {
-        "description": "Define an interval for periodic liveliness on idle frontend connections. If the peer is unable to respond before the next scheduled test, the connection is closed. Else, the client timeout is refreshed and the connection is kept. Note that http-request/http-keep-alive timers run in parallel and are not refreshed by idle-ping.\n\nThis feature relies on specific underlying protocol support. For now, only H2 mux implements it. Idle-ping is simply ignored by other protocols.\n\nThis option is particularly useful when using reverse HTTP. Setting it on the bind line is useful for the peer which is responsible to actively initiate connections and will then receive incoming traffic through them.",
+        "description": "Define an interval for periodic liveliness on idle frontend connections. If the peer is unable to respond before the next scheduled test, or if the ping cannot be emitted during a whole interval, the connection is closed. Otherwise, the client timeout is refreshed and the connection is kept. Note that http-request/http-keep-alive timers run in parallel and are not refreshed by idle-ping.\n\nThis feature relies on specific underlying protocol support. For now, only H2 mux implements it. Idle-ping is simply ignored by other protocols.\n\nThis option is particularly useful when using reverse HTTP. Setting it on the bind line is useful for the peer which is responsible to actively initiate connections and will then receive incoming traffic through them.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#5.1-idle-ping",
         "examples": [],
         "name": "idle-ping",
@@ -1565,6 +1565,35 @@
         "signature": "proto <name>"
       },
       {
+        "description": "This is a QUIC specific setting to select the congestion control algorithm for any connection attempts to the configured QUIC listeners. They are similar to those used by TCP.\n\nPacing is activated on top of the congestion algorithm to reduce loss and improve throughput. It can be turned off via \"tune.quic.fe.tx.pacing\" global keyword. In most cases, pacing should remain activated, especially when using BBR as it relies on it to work as expected. Using BBR without pacing may cause slowdowns or high loss rates during transfers.\n\nDefault value: cubic\n\nFor further customization, a list of parameters can be specified after the algorithm token. It must be written between parenthesis, separated by a comma. Each argument is optional and can be empty if needed. Here is the mandatory order of each parameters : - maximum window size in bytes. It must be greater than 10k and smaller than 4g. By default \"tune.quic.fe.cc.max-win-size\" value is used.",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#5.1-quic-cc-algo",
+        "examples": [
+          {
+            "code": "# newreno congestion control algorithm\nquic-cc-algo newreno\n# cubic congestion control algorithm with one megabytes as window\nquic-cc-algo cubic(1m)",
+            "title": ""
+          }
+        ],
+        "name": "quic-cc-algo",
+        "rulesets": [],
+        "signature": "quic-cc-algo { cubic | newreno | bbr | nocc }[(<args,...>)]"
+      },
+      {
+        "description": "This is a QUIC specific setting which forces the use of the QUIC Retry feature for all the connection attempts to the configured QUIC listeners. It consists in verifying the peers are able to receive packets at the transport address they used to initiate a new connection, sending them a Retry packet which contains a token. This token must be sent back to the Retry packet sender, this latter being the only one to be able to validate the token. Note that QUIC Retry will always be used even if a Retry threshold was set (see \"tune.quic.fe.sec.retry-threshold\" setting).\n\nThis setting requires the cluster secret to be set or else an error will be reported on startup (see \"cluster-secret\").\n\nSee https://www.rfc-editor.org/rfc/rfc9000.html#section-8.1.2 for more information about QUIC retry.",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#5.1-quic-force-retry",
+        "examples": [],
+        "name": "quic-force-retry",
+        "rulesets": [],
+        "signature": "quic-force-retry"
+      },
+      {
+        "description": "This QUIC specific setting allows to define the socket allocation mode for the specific listeners. See \"tune.quic.fe.sock-per-conn\" for a full description of the pros and cons of each mode.\n\nThis setting is applied in conjunction with the global \"tune.quic.fe.sock-per-conn\" option. If \"default-on\" mode is active on the global tuning (this is the default value), each QUIC connection will use its owned socket, except for listeners with \"quic-socket listener\". However, if the global mode is set to \"force-off\", individual listener configuration will be ignored.",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#5.1-quic-socket",
+        "examples": [],
+        "name": "quic-socket",
+        "rulesets": [],
+        "signature": "quic-socket [ connection | listener ]"
+      },
+      {
         "description": "This setting is used with the stats sockets only to configure severity level output prepended to informational feedback messages. Severity level of messages can range between 0 and 7, conforming to syslog rfc5424. Valid and successful socket commands requesting data (i.e. \"show map\", \"get acl foo\" etc.) will never have a severity level prepended. It is ignored by other sockets. <format> can be one of : - \"none\" (default) no severity level is prepended to feedback messages. - \"number\" severity level is prepended as a number. - \"string\" severity level is prepended as a string following the rfc5424 convention.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#5.1-severity-output",
         "examples": [],
@@ -1751,12 +1780,12 @@
         "signature": ""
       },
       {
-        "description": "",
+        "description": "Declare a cache section, allocate a shared cache memory named <name>, the\nsize of cache is mandatory (see keyword \" total-max-size \" below).",
         "docsUrl": "",
         "examples": [],
         "name": "cache",
         "rulesets": [],
-        "signature": ""
+        "signature": "cache <name>"
       },
       {
         "description": "",
@@ -1783,18 +1812,34 @@
         "signature": ""
       },
       {
-        "description": "",
+        "description": "Declare a FastCGI application named <name>. To be valid, at least the\ndocument root must be defined.",
         "docsUrl": "",
         "examples": [],
         "name": "fcgi-app",
         "rulesets": [],
-        "signature": ""
+        "signature": "fcgi-app <name>"
       },
       {
-        "description": "",
+        "description": "Inject content into an HTML response. Optional mode is relaxed (default) or strict. The action selects html, head, title, or body prepend/append, and the content is a log-format string.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/response-body-injection/",
         "examples": [],
         "name": "htmldom",
+        "rulesets": [],
+        "signature": "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
+      },
+      {
+        "description": "Enable the HAProxy Enterprise OpenTelemetry filter. id names this filter instance and config is the instrumentation file.",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/opentelemetry/",
+        "examples": [],
+        "name": "opentelemetry",
+        "rulesets": [],
+        "signature": "filter opentelemetry id <id> config <file>"
+      },
+      {
+        "description": "",
+        "docsUrl": "",
+        "examples": [],
+        "name": "opentracing",
         "rulesets": [],
         "signature": ""
       },
@@ -1807,12 +1852,12 @@
         "signature": ""
       },
       {
-        "description": "",
+        "description": "Configures on \" trace \" subsystem. Each of them can be found in the management\nmanual, and follow the exact same syntax. Any output that the \" trace \"\ncommand would produce will be emitted during the parsing step of the\nsection. Most of the time these will be errors and warnings, but certain\nincomplete commands might list permissible choices. This command is not meant\nfor regular use, it will generally only be suggested by developers along\ncomplex debugging sessions. It is important to keep in mind that depending on\nthe trace level and details, enabling traces can severely degrade the global\nperformance. Please refer to the management manual for the statements syntax.",
         "docsUrl": "",
         "examples": [],
         "name": "trace",
         "rulesets": [],
-        "signature": ""
+        "signature": "trace <source> <args...>"
       },
       {
         "description": "",
@@ -1942,6 +1987,14 @@
           "http-after-response"
         ],
         "signature": "do-log [profile <log_profile>]"
+      },
+      {
+        "description": "",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.4-ot-group",
+        "examples": [],
+        "name": "ot-group",
+        "rulesets": [],
+        "signature": ""
       },
       {
         "description": "This matches the value of all occurrences of header field <name> against\n<match-regex>. Matching is performed case-sensitively. Matching values are\ncompletely replaced by <replace-fmt>. Format characters are allowed in\n<replace-fmt> and work like <fmt> arguments in \"http-request add-header\".\nStandard back-references using the backslash ('\\') followed by a number are\nsupported.\n\nThis action acts on whole header lines, regardless of the number of values\nthey may contain. Thus it is well-suited to process headers naturally\ncontaining commas in their value, such as If-Modified-Since or Set-Cookie.\nHeaders that contain a comma-separated list of values, such as Accept, or\nCache-Control should be processed using the \" replace-value \" action instead.\nSee also the \" replace-value \" action.",
@@ -2217,6 +2270,16 @@
       }
     ],
     "http_request_actions": [
+      {
+        "description": "Set variables from 51Degrees properties listed in 51degrees-property-name-list.",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/device-detection/51degrees/#51d-set-property-vars",
+        "examples": [],
+        "name": "51d-set-property-vars",
+        "rulesets": [
+          "http-request"
+        ],
+        "signature": "51d-set-property-vars(<scope>,<prefix>) [if|unless <condition>]"
+      },
       {
         "description": "This is used to add a new entry into an ACL. The ACL must be loaded from a\nfile (even a dummy empty file). The file name of the ACL to be updated is\npassed between parentheses. It takes one argument: <key fmt>, which follows\nCustom log format rules described in section 8.2.6 , to collect content of the\nnew entry. It performs a lookup in the ACL before insertion, to avoid\nduplicated (or more) values. It is the equivalent of the \"add acl\" command\nfrom the stats socket, but can be triggered by an HTTP request.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.4-add-acl",
@@ -2933,6 +2996,14 @@
           "http-response"
         ],
         "signature": "oidc-sso <section> [if|unless <condition>]"
+      },
+      {
+        "description": "",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.4-ot-group",
+        "examples": [],
+        "name": "ot-group",
+        "rulesets": [],
+        "signature": ""
       },
       {
         "description": "This suspends the message analysis for the specified number of milliseconds.\nThe timeout can be specified in milliseconds or with any other unit if the\nnumber is suffixed by the unit as explained at the top of this document. It\nis also possible to write an expression which must return a number\ninterpreted as a timeout in milliseconds. If the expression evaluation fails\nor if it returns an invalid value, the action is ignored and the evaluation\ncontinues.\n\nThis action may be used for debugging purpose. But it could also be used to\nslow down some clients based on specific criteria. For instance, it is\npossible to slow down clients if their requests rate is too high, by tracking\nthem via a \"track-sc\" rule.",
@@ -3764,6 +3835,16 @@
         "signature": "cache-store <name>"
       },
       {
+        "description": "Serve or complete a named Captcha challenge on the HTTP response.",
+        "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+        "examples": [],
+        "name": "captcha",
+        "rulesets": [
+          "http-response"
+        ],
+        "signature": "captcha(<captcha_section>) [if|unless <condition>]"
+      },
+      {
         "description": "This captures sample expression <sample> from the request or response buffer,\nand converts it to a string of at most <len> characters. The resulting string\nis stored into the next \" capture \" slot (either request or response), so it\nwill possibly appear next to some captured HTTP headers. It will then\nautomatically appear in the logs, and it will be possible to extract it using\nsample fetch methods to feed it into headers or anything. The length should\nbe limited given that this size will be allocated for each capture during the\nwhole stream life. Note that the length is only usable with \" http-request \"\nrules. Such a slot only exists in the section which declares it, so when this\nrule is placed in a \"listen\" section which is also used as the backend of\nanother frontend, it is ignored for the streams coming from that frontend.\nPlease check section 7.3 (Fetching samples), \" capture request header \" and\n\" capture response header \" for more information.\n\nIf the keyword \" id \" is used instead of \"len\", the action tries to store the\ncaptured string in a previously declared capture slot. This is useful to run\ncaptures in backends. The slot id can be declared by a previous directive\n\"http-request capture\" or with the \" declare capture \" keyword.\n\nWhen using this action in a backend, please double check that the relevant\nfrontend(s) have the required capture slots otherwise, this rule will be\nignored at run time. This can't be detected at configuration parsing time due\nto HAProxy's ability to dynamically resolve backend name at runtime.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.4-capture",
         "examples": [],
@@ -3862,6 +3943,14 @@
           "http-response"
         ],
         "signature": "oidc-sso <section> [if|unless <condition>]"
+      },
+      {
+        "description": "",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.4-ot-group",
+        "examples": [],
+        "name": "ot-group",
+        "rulesets": [],
+        "signature": ""
       },
       {
         "description": "This suspends the message analysis for the specified number of milliseconds.\nThe timeout can be specified in milliseconds or with any other unit if the\nnumber is suffixed by the unit as explained at the top of this document. It\nis also possible to write an expression which must return a number\ninterpreted as a timeout in milliseconds. If the expression evaluation fails\nor if it returns an invalid value, the action is ignored and the evaluation\ncontinues.\n\nThis action may be used for debugging purpose. But it could also be used to\nslow down some clients based on specific criteria. For instance, it is\npossible to slow down clients if their requests rate is too high, by tracking\nthem via a \"track-sc\" rule.",
@@ -4912,7 +5001,7 @@
         "signature": "X"
       },
       {
-        "description": "try to preserve binary data, this can be useful with sample expressions that output binary data in order to preserve the original data. Be careful however, because it can obviously generate non- printable chars, including NULL-byte, which most syslog endpoints don't expect. Thus it is mainly intended for use with set-var-fmt, rings and binary-capable log endpoints. This option can only be set globally (with %o), it will be ignored if set on an individual item's options.",
+        "description": "try to preserve binary data, this can be useful with sample expressions that output binary data in order to preserve the original data. Except with \"cbor\", strings are then emitted with their full length, including the NULL bytes they may contain (e.g. \"fc_pp_tlv\"). Be careful however, because it can obviously generate non-printable chars, including NULL-byte, which most syslog endpoints don't expect. Thus it is mainly intended for use with set-var-fmt, rings and binary-capable log endpoints. This option can only be set globally (with %o), it will be ignored if set on an individual item's options.",
         "docsUrl": "",
         "examples": [],
         "name": "bin",
@@ -5483,7 +5572,7 @@
       },
       {
         "description": "",
-        "docsUrl": "",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/reference/#udp-check",
         "examples": [],
         "name": "udp-check",
         "rulesets": [],
@@ -7923,6 +8012,14 @@
         "signature": "bytes_out"
       },
       {
+        "description": "Returns the Captcha callback token generated for the named captcha section.",
+        "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+        "examples": [],
+        "name": "captcha.callback_token",
+        "rulesets": [],
+        "signature": "captcha.callback_token(<captcha_section>)"
+      },
+      {
         "description": "This extracts the content of the header captured by the \"capture request\nheader\", idx is the position of the capture keyword in the configuration.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#capture.req.hdr",
         "examples": [],
@@ -7979,7 +8076,7 @@
         "signature": "connslots([<backend>])"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#cook",
         "examples": [],
         "name": "cook",
@@ -9043,7 +9140,7 @@
         "signature": "req.bytes_out"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#req.cook",
         "examples": [],
         "name": "req.cook",
@@ -9147,7 +9244,7 @@
         "signature": "req.hdrs_bin"
       },
       {
-        "description": "Returns an integer value corresponding to the number of bytes present in the\nrequest buffer. This is mostly used in ACL. It is important to understand\nthat this test does not return false as long as the buffer is changing. This\nmeans that a check with equality to zero will almost always immediately match\nat the beginning of the session, while a test for more data will wait for\nthat data to come in and return false only when HAProxy is certain that no\nmore data will come in. This test was designed to be used with TCP request\ncontent inspection.",
+        "description": "Returns the UDP datagram payload length for the current udp-lb request.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#req.len",
         "examples": [],
         "name": "req.len",
@@ -9155,12 +9252,12 @@
         "signature": "req.len"
       },
       {
-        "description": "This extracts a binary block of <length> bytes and starting at byte <offset>\nin the request buffer. As a special case, if the <length> argument is zero,\nthe the whole buffer from <offset> to the end is extracted. This can be used\nwith ACLs in order to check for the presence of some content in a buffer at\nany location.\n\nACL derivatives :\n  req.payload(<offset>,<length>) : hex binary match",
+        "description": "Returns the UDP datagram payload for the current udp-lb request.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#req.payload",
         "examples": [],
         "name": "req.payload",
         "rulesets": [],
-        "signature": "req.payload(<offset>, <length>)"
+        "signature": "req.payload(<offset>,<length>)"
       },
       {
         "description": "This extracts a binary block whose size is specified at <offset1> for <length>\nbytes, and which starts at <offset2> if specified or just after the length in\nthe request buffer. The <offset2> parameter also supports relative offsets if\nprepended with a '+' or '-' sign.\n\nACL derivatives :\n  req.payload_lv(<offset1>,<length>[,<offset2>]) : hex binary match",
@@ -9500,7 +9597,7 @@
         "signature": "res.comp_algo"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#res.cook",
         "examples": [],
         "name": "res.cook",
@@ -9548,7 +9645,7 @@
         "signature": "res.fhdr_cnt([<name>])"
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#res.hdr",
         "examples": [],
         "name": "res.hdr",
@@ -10684,7 +10781,7 @@
         "signature": "sc_trackers(<ctr>[, <table>])"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#scook",
         "examples": [],
         "name": "scook",
@@ -10724,7 +10821,7 @@
         "signature": "set-cookie([<name>]) (deprecated)"
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#shdr",
         "examples": [],
         "name": "shdr",
@@ -11347,7 +11444,7 @@
         "signature": "ssl_bc_use_keysize"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification of the client\ncertificate at depth > 0, or 0 if no error was encountered during this\nverification process. Please refer to your SSL library's documentation to\nfind the exhaustive list of error codes.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification of the client\ncertificate at depth > 0, or 0 if no error was encountered during this\nverification process. Please refer to your SSL library's documentation to\nfind the exhaustive list of error codes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification\nonly runs during a full handshake, so the fetch returns 0 (X509_V_OK) there,\neven if the original verification reported an error, ignored or not. Use\n\" ssl_c_verify \" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#ssl_c_ca_err",
         "examples": [],
         "name": "ssl_c_ca_err",
@@ -11355,7 +11452,7 @@
         "signature": "ssl_c_ca_err"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the depth in the CA chain of the first error detected during the\nverification of the client certificate. If no error is encountered, 0 is\nreturned.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the depth in the CA chain of the first error detected during the\nverification of the client certificate. If no error is encountered, 0 is\nreturned.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification\nonly runs during a full handshake, so the fetch returns 0 there. Use\n\" ssl_c_verify \" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#ssl_c_ca_err_depth",
         "examples": [],
         "name": "ssl_c_ca_err_depth",
@@ -11379,7 +11476,7 @@
         "signature": "ssl_c_der"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification at depth 0, or\n0 if no error was encountered during this verification process. Please refer\nto your SSL library's documentation to find the exhaustive list of error\ncodes.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification at depth 0, or\n0 if no error was encountered during this verification process. Please refer\nto your SSL library's documentation to find the exhaustive list of error\ncodes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification\nonly runs during a full handshake, so the fetch returns 0 (X509_V_OK) there,\neven if the original verification reported an error, ignored or not. Use\n\" ssl_c_verify \" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#ssl_c_err",
         "examples": [],
         "name": "ssl_c_err",
@@ -12624,7 +12721,7 @@
         "signature": "id <value>"
       },
       {
-        "description": "Define an interval for periodic liveliness on idle backend connections. If the peer is unable to respond before the next scheduled test, the connection is closed. This keyword refers to the backend side, so it is useful to check that idle connections are still usable. Note that this won't prevent the connection from being destroyed on idle pool purge.\n\nThis feature relies on specific underlying protocol support. For now, only H2 mux implements it. Idle-ping is simply ignored by other protocols.\n\nThis option is particularly useful when using reverse HTTP. Setting it on the server line is useful for the peer which listen for incoming connections and attach them to a corresponding server to be able to reuse later on traffic forwarding.",
+        "description": "Define an interval for periodic liveliness on idle backend connections. If the peer is unable to respond before the next scheduled test, or if the ping cannot be emitted during a whole interval, the connection is closed. This keyword refers to the backend side, so it is useful to check that idle connections are still usable. Note that this won't prevent the connection from being destroyed on idle pool purge.\n\nThis feature relies on specific underlying protocol support. For now, only H2 mux implements it. Idle-ping is simply ignored by other protocols.\n\nThis option is particularly useful when using reverse HTTP. Setting it on the server line is useful for the peer which listen for incoming connections and attach them to a corresponding server to be able to reuse later on traffic forwarding.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#5.2-idle-ping",
         "examples": [],
         "name": "idle-ping",
@@ -13005,6 +13102,14 @@
         "signature": "proxy-v2-options <option>[,<option>]*"
       },
       {
+        "description": "This is a QUIC specific setting to select the congestion control algorithm for any connection targeting this server. They are similar to those used by TCP. See the bind option with a similar name for a complete description of all customization options.\n\nDefault value: cubic",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#5.2-quic-cc-algo",
+        "examples": [],
+        "name": "quic-cc-algo",
+        "rulesets": [],
+        "signature": "quic-cc-algo { cubic | newreno | bbr | nocc }[(<args,...>)]"
+      },
+      {
         "description": "The \"redir\" parameter enables the redirection mode for all GET and HEAD requests addressing this server. This means that instead of having HAProxy forward the request to the server, it will send an \"HTTP 302\" response with the \"Location\" header composed of this prefix immediately followed by the requested URI beginning at the leading '/' of the path component. That means that no trailing slash should be used after <prefix>. All invalid requests will be rejected, and all non-GET or HEAD requests will be normally served by the server. Note that since the response is completely forged, no header mangling nor cookie insertion is possible in the response. However, cookies in requests are still analyzed, making this solution completely usable to direct users to a remote location in case of local disaster. Main use consists in increasing bandwidth for static servers by having the clients directly connect to them. Note: never use a relative location here, it would cause a loop between the client and HAProxy!",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#5.2-redir",
         "examples": [],
@@ -13320,7 +13425,16 @@
         "signature": "ws { auto | h1 | h2 }"
       }
     ],
-    "services": [],
+    "services": [
+      {
+        "description": "",
+        "docsUrl": "",
+        "examples": [],
+        "name": "prometheus-exporter",
+        "rulesets": [],
+        "signature": ""
+      }
+    ],
     "tcp_request_actions": [
       {
         "description": "This stops the evaluation of the rules and lets the request or response pass\nthe check. This action is final, i.e. no further rules from the same rule set\nare evaluated for the current section. There is no difference between this\nand the \" allow \" action except that for historical compatibility, \" accept \" is\nused for TCP and QUIC rules and \" allow \" for HTTP rules. See also the \" allow \"\naction below.",
@@ -13432,6 +13546,14 @@
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.4-inspect-delay",
         "examples": [],
         "name": "inspect-delay",
+        "rulesets": [],
+        "signature": ""
+      },
+      {
+        "description": "",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.4-ot-group",
+        "examples": [],
+        "name": "ot-group",
         "rulesets": [],
         "signature": ""
       },
@@ -13900,6 +14022,14 @@
         "signature": "do-log [profile <log_profile>]"
       },
       {
+        "description": "",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.4-ot-group",
+        "examples": [],
+        "name": "ot-group",
+        "rulesets": [],
+        "signature": ""
+      },
+      {
         "description": "This stops the evaluation of the rules and immediately closes the connection\nwithout sending any response. For HTTP rules, it acts similarly to the\n\"tcp-request content reject\" rules. It can be useful to force an immediate\nconnection closure on HTTP/2 connections.\n\nIn \" tcp-request connection \" rules, rejected connections do not even become a\nsession, which is why they are accounted separately for in the stats, as\n\"denied connections\". They are not considered for the session rate-limit and\nare not logged either. The reason is that these rules should only be used to\nfilter extremely high connection rates such as the ones encountered during a\nmassive DDoS attack. Under these extreme conditions, the simple action of\nlogging each event would make the system collapse and would considerably\nlower the filtering capacity. If logging is absolutely desired, then\n\" tcp-request content \" rules should be used instead, as \" tcp-request session \"\nrules will not log either.\n\nWhen used in \" tcp-response content \" rules, the server connection will be\nclosed and the response aborted. This is generally used to prevent sensitive\ninformation from leaking, typically after inspecting contents in conjunction\nwith the \" wait-for-body \" action.\n\nThis action can also be used in \" quic-initial \" rules. The newly opened QUIC\nconnection is immediately closed without any SSL handshake processing and the\nclient is notified via a CONNECTION_REFUSED error code.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.4-reject",
         "examples": [],
@@ -14351,6 +14481,35 @@
         }
       ]
     },
+    "51degrees-update": {
+      "arguments": [],
+      "description": "Download and refresh the 51Degrees device-detection database from a URL.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/device-detection/51degrees/#51degrees-update",
+      "examples": [],
+      "name": "51degrees-update",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-update url <url> [delay <time>] [log]"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Download and refresh the 51Degrees device-detection database from a URL.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/device-detection/51degrees/#51degrees-update",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-update url <url> [delay <time>] [log]"
+          ]
+        }
+      ]
+    },
     "51degrees-use-performance-graph": {
       "arguments": [],
       "description": "Enables ('on') or disables ('off') the use of the performance graph in\nthe detection process. The default value depends on 51Degrees library.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
@@ -14777,6 +14936,93 @@
           ],
           "signatures": [
             "alpn"
+          ]
+        }
+      ]
+    },
+    "altcha-challenge-url": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+      "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+      "examples": [],
+      "name": "altcha-challenge-url",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "altcha-challenge-url <url>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+          "examples": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "altcha-challenge-url <url>"
+          ]
+        }
+      ]
+    },
+    "altcha-js-url": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+      "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+      "examples": [],
+      "name": "altcha-js-url",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "altcha-js-url <url>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+          "examples": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "altcha-js-url <url>"
+          ]
+        }
+      ]
+    },
+    "altcha-verify-url": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+      "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+      "examples": [],
+      "name": "altcha-verify-url",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "altcha-verify-url <url>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+          "examples": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "altcha-verify-url <url>"
           ]
         }
       ]
@@ -15847,6 +16093,180 @@
           ],
           "signatures": [
             "cache <name>"
+          ]
+        }
+      ]
+    },
+    "callback-token": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+      "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+      "examples": [],
+      "name": "callback-token",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "callback-token <expr>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+          "examples": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "callback-token <expr>"
+          ]
+        }
+      ]
+    },
+    "callback-token-lf": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+      "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+      "examples": [],
+      "name": "callback-token-lf",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "callback-token-lf <fmt>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+          "examples": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "callback-token-lf <fmt>"
+          ]
+        }
+      ]
+    },
+    "callback-valid-time": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+      "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+      "examples": [],
+      "name": "callback-valid-time",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "callback-valid-time <sec>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+          "examples": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "callback-valid-time <sec>"
+          ]
+        }
+      ]
+    },
+    "cap-challenge-url": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+      "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+      "examples": [],
+      "name": "cap-challenge-url",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "cap-challenge-url <url>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+          "examples": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "cap-challenge-url <url>"
+          ]
+        }
+      ]
+    },
+    "cap-js-url": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+      "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+      "examples": [],
+      "name": "cap-js-url",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "cap-js-url <url>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+          "examples": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "cap-js-url <url>"
+          ]
+        }
+      ]
+    },
+    "cap-verify-url": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+      "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+      "examples": [],
+      "name": "cap-verify-url",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "cap-verify-url <url>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+          "examples": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "cap-verify-url <url>"
           ]
         }
       ]
@@ -17417,6 +17837,35 @@
         }
       ]
     },
+    "cookie-name": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+      "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+      "examples": [],
+      "name": "cookie-name",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "cookie-name <name>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+          "examples": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "cookie-name <name>"
+          ]
+        }
+      ]
+    },
     "cookie-path": {
       "arguments": [],
       "description": "Directive provided by the HAProxy Enterprise Captcha module.",
@@ -17733,6 +18182,499 @@
         }
       ]
     },
+    "crs args-limit": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs args-limit",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs args-limit <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs args-limit <number>"
+          ]
+        }
+      ]
+    },
+    "crs audit-to-syslog": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs audit-to-syslog",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs audit-to-syslog"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs audit-to-syslog"
+          ]
+        }
+      ]
+    },
+    "crs audit-update-status": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs audit-update-status",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs audit-update-status"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs audit-update-status"
+          ]
+        }
+      ]
+    },
+    "crs json-args-limit": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs json-args-limit",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs json-args-limit <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs json-args-limit <number>"
+          ]
+        }
+      ]
+    },
+    "crs max-cpu-action": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs max-cpu-action",
+      "sections": [
+        "waf-global"
+      ],
+      "signatures": [
+        "crs max-cpu-action <deny|pass>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "crs max-cpu-action <deny|pass>"
+          ]
+        }
+      ]
+    },
+    "crs max-cpu-backoff-delay": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs max-cpu-backoff-delay",
+      "sections": [
+        "waf-global"
+      ],
+      "signatures": [
+        "crs max-cpu-backoff-delay <delay>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "crs max-cpu-backoff-delay <delay>"
+          ]
+        }
+      ]
+    },
+    "crs max-cpu-backoff-retries": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs max-cpu-backoff-retries",
+      "sections": [
+        "waf-global"
+      ],
+      "signatures": [
+        "crs max-cpu-backoff-retries <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "crs max-cpu-backoff-retries <number>"
+          ]
+        }
+      ]
+    },
+    "crs max-cpu-period": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs max-cpu-period",
+      "sections": [
+        "waf-global"
+      ],
+      "signatures": [
+        "crs max-cpu-period <time>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "crs max-cpu-period <time>"
+          ]
+        }
+      ]
+    },
+    "crs max-cpu-usage": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs max-cpu-usage",
+      "sections": [
+        "waf-global"
+      ],
+      "signatures": [
+        "crs max-cpu-usage <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "crs max-cpu-usage <number>"
+          ]
+        }
+      ]
+    },
+    "crs rule-profile": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs rule-profile",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs rule-profile <threshold>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs rule-profile <threshold>"
+          ]
+        }
+      ]
+    },
+    "crs rules-file": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs rules-file",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs rules-file <file>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs rules-file <file>"
+          ]
+        }
+      ]
+    },
+    "crs timeout": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs timeout",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs timeout <timeout>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs timeout <timeout>"
+          ]
+        }
+      ]
+    },
+    "crs timeout-disruptive": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs timeout-disruptive",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs timeout-disruptive [deny_status <status>]"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs timeout-disruptive [deny_status <status>]"
+          ]
+        }
+      ]
+    },
+    "crs timeout-rule": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs timeout-rule",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs timeout-rule <timeout>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs timeout-rule <timeout>"
+          ]
+        }
+      ]
+    },
+    "crs use-unique-id-format": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs use-unique-id-format",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs use-unique-id-format"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs use-unique-id-format"
+          ]
+        }
+      ]
+    },
+    "crs use-vars": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs use-vars",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs use-vars"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs use-vars"
+          ]
+        }
+      ]
+    },
+    "crs wait-for-headers": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "crs wait-for-headers",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs wait-for-headers"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs wait-for-headers"
+          ]
+        }
+      ]
+    },
     "crt": {
       "arguments": [],
       "description": "\".",
@@ -18036,6 +18978,35 @@
           ],
           "signatures": [
             "cust-html-file <file>"
+          ]
+        }
+      ]
+    },
+    "cust-html-file-lf": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+      "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+      "examples": [],
+      "name": "cust-html-file-lf",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "cust-html-file-lf <file>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+          "examples": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "cust-html-file-lf <file>"
           ]
         }
       ]
@@ -19110,7 +20081,7 @@
     },
     "docroot": {
       "arguments": [],
-      "description": "Define the script name that will be appended after an URI that ends with a\nslash (\"/\") to set the default value of the FastCGI parameter SCRIPT_NAME. It\nis an optional setting.",
+      "description": "Define the document root on the remote host. <path> will be used to build\nthe default value of FastCGI parameters SCRIPT_FILENAME and\nPATH_TRANSLATED. It is a mandatory setting.",
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#10.1.1-docroot",
       "examples": [],
       "name": "docroot",
@@ -19118,15 +20089,14 @@
         "fcgi-app"
       ],
       "signatures": [
-        "docroot <path>",
-        "docroot <path> Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting."
+        "docroot <path>"
       ],
       "variants": [
         {
           "arguments": [],
           "chapter": "10.1.1",
           "contexts": [],
-          "description": "",
+          "description": "Define the document root on the remote host. <path> will be used to build\nthe default value of FastCGI parameters SCRIPT_FILENAME and\nPATH_TRANSLATED. It is a mandatory setting.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#10.1.1-docroot",
           "examples": [],
           "sections": [
@@ -19134,20 +20104,6 @@
           ],
           "signatures": [
             "docroot <path>"
-          ]
-        },
-        {
-          "arguments": [],
-          "chapter": "10.1.1",
-          "contexts": [],
-          "description": "Define the script name that will be appended after an URI that ends with a\nslash (\"/\") to set the default value of the FastCGI parameter SCRIPT_NAME. It\nis an optional setting.",
-          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#10.1.1-docroot",
-          "examples": [],
-          "sections": [
-            "fcgi-app"
-          ],
-          "signatures": [
-            "docroot <path> Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting."
           ]
         }
       ]
@@ -22895,6 +23851,39 @@
         }
       ]
     },
+    "htmldom": {
+      "arguments": [],
+      "description": "Inject content into an HTML response. Optional mode is relaxed (default) or strict. The action selects html, head, title, or body prepend/append, and the content is a log-format string.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/response-body-injection/",
+      "examples": [],
+      "name": "htmldom",
+      "sections": [
+        "frontend",
+        "listen",
+        "backend"
+      ],
+      "signatures": [
+        "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Inject content into an HTML response. Optional mode is relaxed (default) or strict. The action selects html, head, title, or body prepend/append, and the content is a log-format string.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/response-body-injection/",
+          "examples": [],
+          "sections": [
+            "frontend",
+            "listen",
+            "backend"
+          ],
+          "signatures": [
+            "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
+          ]
+        }
+      ]
+    },
     "http-after-response": {
       "arguments": [],
       "description": "Access control for all Layer 7 responses (server, applet/service and internal\nones).\n\nMay be used in the following contexts: http\n\nThe http-after-response statement defines a set of rules which apply to layer\n7 processing. The rules are evaluated in their declaration order when they\nare met in a frontend, listen or backend section. Since these rules apply on\nresponses, the backend rules are applied first, followed by the frontend's\nrules. Any rule may optionally be followed by an ACL-based condition, in\nwhich case it will only be evaluated if the condition evaluates true.\n\nUnlike http-response rules, these ones are applied on all responses, the\nserver ones but also to all responses generated by HAProxy. These rules are\nevaluated at the end of the responses analysis, before the data forwarding\nphase.\n\nThe condition is evaluated just before the action is executed, and the action\nis performed exactly once. As such, there is no problem if an action changes\nan element which is checked as part of the condition. This also means that\nmultiple actions may rely on the same condition so that the first action that\nchanges the condition's evaluation is sufficient to implicitly disable the\nremaining actions. This is used for example when trying to assign a value to\na variable from various sources when it's empty. There is no limit to the\nnumber of \" http-after-response \" statements per instance.\n\nThe first keyword after \" http-after-response \" in the syntax is the rule's\naction, optionally followed by a varying number of arguments for the action.\nThe supported actions and their respective syntaxes are enumerated in section\n4.3 \"Actions\" (look for actions which tick \"HTTP Aft\").\n\nThis directive is only available from named defaults sections, not anonymous\nones. Rules defined in the defaults section are evaluated before ones in the\nassociated proxy section. To avoid ambiguities, in this case the same\ndefaults section cannot be used by proxies with the frontend capability and\nby proxies with the backend capability. It means a listen section cannot use\na defaults section defining such rules.\n\nNote: Errors emitted in early stage of the request parsing are handled by the\n      multiplexer at a lower level, before any http analysis. Thus no\n      http-after-response ruleset is evaluated on these errors.",
@@ -24084,6 +25073,67 @@
           ],
           "signatures": [
             "http-check set-var-fmt(<var-name>[,<cond>...]) <fmt>"
+          ]
+        }
+      ]
+    },
+    "http-check set-vars-from-map": {
+      "arguments": [],
+      "description": "This operation loads the two-column map file <map-file> and sets one variable\nper entry. The first column of each entry holds the unqualified variable name\nand the second column holds the value. For every entry, a variable named\n\"<scope>.<name>\" is set, so all entries share the same <scope>. Only the\n\"sess\" and \" check \" scopes are usable in check rules.\n\nThe optional <type> argument states how the values must be parsed. It\ndefaults to \" str \" and accepts:\n  - \" str \":  values are kept as strings, including any embedded space;\n  - \" int \":  values are parsed as strict integers, so that entries with\n            trailing garbage are rejected instead of being silently\n            truncated;\n  - \" bool \": values are parsed as booleans. The \"true\" and \"false\" spellings\n            are accepted in any case, as are the integers 0 and 1.\n\nAn entry whose name is not a valid variable name, or whose value cannot be\nparsed with the requested <type>, is silently ignored. At most\n\"tune.vars.from-map.max\" entries (100 by default) are processed per rule\nevaluation.\n\nThe map file is loaded at configuration parsing time using the same mechanism\nas the \"map()\" converter, so it may be shared with map lookups as long as it\nis a two-column file. The current generation of entries is evaluated on every\ncheck execution, so updates made through the stats socket are taken into\naccount.\n\nMay be used in the following contexts: tcp, http",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.2-http-check%20set-vars-from-map",
+      "examples": [
+        {
+          "code": "http-check set-vars-from-map(check,/etc/haproxy/check-vars.map)\nhttp-check set-vars-from-map(check,/etc/haproxy/check-limits.map,int)",
+          "title": ""
+        }
+      ],
+      "name": "http-check set-vars-from-map",
+      "sections": [
+        "defaults",
+        "listen",
+        "backend",
+        "healthcheck"
+      ],
+      "signatures": [
+        "http-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "4.2",
+          "contexts": [
+            "tcp",
+            "http"
+          ],
+          "description": "This operation loads the two-column map file <map-file> and sets one variable\nper entry. The first column of each entry holds the unqualified variable name\nand the second column holds the value. For every entry, a variable named\n\"<scope>.<name>\" is set, so all entries share the same <scope>. Only the\n\"sess\" and \" check \" scopes are usable in check rules.\n\nThe optional <type> argument states how the values must be parsed. It\ndefaults to \" str \" and accepts:\n  - \" str \":  values are kept as strings, including any embedded space;\n  - \" int \":  values are parsed as strict integers, so that entries with\n            trailing garbage are rejected instead of being silently\n            truncated;\n  - \" bool \": values are parsed as booleans. The \"true\" and \"false\" spellings\n            are accepted in any case, as are the integers 0 and 1.\n\nAn entry whose name is not a valid variable name, or whose value cannot be\nparsed with the requested <type>, is silently ignored. At most\n\"tune.vars.from-map.max\" entries (100 by default) are processed per rule\nevaluation.\n\nThe map file is loaded at configuration parsing time using the same mechanism\nas the \"map()\" converter, so it may be shared with map lookups as long as it\nis a two-column file. The current generation of entries is evaluated on every\ncheck execution, so updates made through the stats socket are taken into\naccount.\n\nMay be used in the following contexts: tcp, http",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.2-http-check%20set-vars-from-map",
+          "examples": [
+            {
+              "code": "http-check set-vars-from-map(check,/etc/haproxy/check-vars.map)\nhttp-check set-vars-from-map(check,/etc/haproxy/check-limits.map,int)",
+              "title": ""
+            }
+          ],
+          "sections": [
+            "defaults",
+            "listen",
+            "backend"
+          ],
+          "signatures": [
+            "http-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "12.9",
+          "contexts": [],
+          "description": "Add a specific http-check rule for a \" httpchk \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#12.9-http-check%20set-vars-from-map",
+          "examples": [],
+          "sections": [
+            "healthcheck"
+          ],
+          "signatures": [
+            "http-check set-vars-from-map(<scope>,<map-file>[,<type>])"
           ]
         }
       ]
@@ -25362,6 +26412,622 @@
         }
       ]
     },
+    "iwe args-limit": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe args-limit",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe args-limit <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe args-limit <number>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe args-limit <number>"
+          ]
+        }
+      ]
+    },
+    "iwe body-limit": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe body-limit",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe body-limit <bytes>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe body-limit <bytes>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe body-limit <bytes>"
+          ]
+        }
+      ]
+    },
+    "iwe content-limit": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe content-limit",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe content-limit <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe content-limit <number>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe content-limit <number>"
+          ]
+        }
+      ]
+    },
+    "iwe json-args-limit": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe json-args-limit",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe json-args-limit <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe json-args-limit <number>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe json-args-limit <number>"
+          ]
+        }
+      ]
+    },
+    "iwe json-levels": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe json-levels",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe json-levels <levels>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe json-levels <levels>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe json-levels <levels>"
+          ]
+        }
+      ]
+    },
+    "iwe log": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe log",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe log [arguments]"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe log [arguments]"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe log [arguments]"
+          ]
+        }
+      ]
+    },
+    "iwe max-matches-captured": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe max-matches-captured",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe max-matches-captured <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe max-matches-captured <number>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe max-matches-captured <number>"
+          ]
+        }
+      ]
+    },
+    "iwe max-matches-logged": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe max-matches-logged",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe max-matches-logged <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe max-matches-logged <number>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe max-matches-logged <number>"
+          ]
+        }
+      ]
+    },
+    "iwe max-matches-processed": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe max-matches-processed",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe max-matches-processed <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe max-matches-processed <number>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe max-matches-processed <number>"
+          ]
+        }
+      ]
+    },
+    "iwe mime-check": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe mime-check",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe mime-check"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe mime-check"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe mime-check"
+          ]
+        }
+      ]
+    },
+    "iwe name-limit": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe name-limit",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe name-limit <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe name-limit <number>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe name-limit <number>"
+          ]
+        }
+      ]
+    },
+    "iwe rules-file": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe rules-file",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe rules-file <file>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe rules-file <file>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe rules-file <file>"
+          ]
+        }
+      ]
+    },
+    "iwe xml": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe xml",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe xml <mode>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe xml <mode>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe xml <mode>"
+          ]
+        }
+      ]
+    },
+    "iwe xml-levels": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "iwe xml-levels",
+      "sections": [
+        "waf-profile",
+        "waf-global"
+      ],
+      "signatures": [
+        "iwe xml-levels <number>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe xml-levels <number>"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe xml-levels <number>"
+          ]
+        }
+      ]
+    },
     "json-levels": {
       "arguments": [],
       "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
@@ -26203,6 +27869,8 @@
         "backend",
         "peers",
         "log-forward",
+        "waf-profile",
+        "waf-global",
         "udp-lb",
         "rhi-bgp"
       ],
@@ -26211,6 +27879,7 @@
         "log <target> [len <length>] [format <format>] [sample <ranges>:<sample_size>] [profile <prof>] <facility> [<level> [<minlevel>]]",
         "log <target> [len <length>] [format <format>] [sample <ranges>:<sample_size>] <facility> [<level> [<minlevel>]]",
         "log",
+        "log <address> [arguments]",
         "log <address> [len <length>] [format <format>] [facility <facility>]",
         "log global|<target> [arguments]"
       ],
@@ -26382,6 +28051,34 @@
           "sections": [],
           "signatures": [
             "log"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#enterprise-module-log",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "log <address> [arguments]"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#enterprise-module-log",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "log <address> [arguments]"
           ]
         },
         {
@@ -26804,6 +28501,35 @@
           ],
           "signatures": [
             "log-host-header-len <bytes>"
+          ]
+        }
+      ]
+    },
+    "log-level": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+      "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+      "examples": [],
+      "name": "log-level",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "log-level <emerg|alert|crit|err|warning|notice|info|debug|silent>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Captcha module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/captcha-modules/",
+          "examples": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "log-level <emerg|alert|crit|err|warning|notice|info|debug|silent>"
           ]
         }
       ]
@@ -28090,7 +29816,7 @@
       ],
       "signatures": [
         "mode { tcp|http|log|spop }",
-        "mode <provider>"
+        "mode <recaptcha|hcaptcha|friendly|turnstile|altcha|cap|custom>"
       ],
       "variants": [
         {
@@ -28177,7 +29903,7 @@
             "captcha"
           ],
           "signatures": [
-            "mode <provider>"
+            "mode <recaptcha|hcaptcha|friendly|turnstile|altcha|cap|custom>"
           ]
         }
       ]
@@ -28683,7 +30409,9 @@
         "defaults",
         "frontend",
         "listen",
-        "backend"
+        "backend",
+        "waf-profile",
+        "waf-global"
       ],
       "signatures": [
         "no log"
@@ -28794,6 +30522,34 @@
             "frontend",
             "listen",
             "backend"
+          ],
+          "signatures": [
+            "no log"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#enterprise-module-no%20log",
+          "examples": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "no log"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#enterprise-module-no%20log",
+          "examples": [],
+          "sections": [
+            "waf-global"
           ],
           "signatures": [
             "no log"
@@ -31303,6 +33059,39 @@
           ],
           "signatures": [
             "on-error <allow|deny>"
+          ]
+        }
+      ]
+    },
+    "opentelemetry": {
+      "arguments": [],
+      "description": "Enable the HAProxy Enterprise OpenTelemetry filter. id names this filter instance and config is the instrumentation file.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/opentelemetry/",
+      "examples": [],
+      "name": "opentelemetry",
+      "sections": [
+        "frontend",
+        "listen",
+        "backend"
+      ],
+      "signatures": [
+        "filter opentelemetry id <id> config <file>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Enable the HAProxy Enterprise OpenTelemetry filter. id names this filter instance and config is the instrumentation file.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/opentelemetry/",
+          "examples": [],
+          "sections": [
+            "frontend",
+            "listen",
+            "backend"
+          ],
+          "signatures": [
+            "filter opentelemetry id <id> config <file>"
           ]
         }
       ]
@@ -41798,7 +43587,7 @@
           "arguments": [],
           "chapter": "12.9",
           "contexts": [],
-          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-382.884) \u2013 Configuration Manual",
+          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-383.1042) \u2013 Configuration Manual",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#12.9-tcp-check%20comment",
           "examples": [],
           "sections": [
@@ -42063,7 +43852,7 @@
           "arguments": [],
           "chapter": "12.9",
           "contexts": [],
-          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-382.884) \u2013 Configuration Manual",
+          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-383.1042) \u2013 Configuration Manual",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#12.9-tcp-check%20connect",
           "examples": [],
           "sections": [
@@ -42304,7 +44093,7 @@
           "arguments": [],
           "chapter": "12.9",
           "contexts": [],
-          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-382.884) \u2013 Configuration Manual",
+          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-383.1042) \u2013 Configuration Manual",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#12.9-tcp-check%20expect",
           "examples": [],
           "sections": [
@@ -42425,7 +44214,7 @@
           "arguments": [],
           "chapter": "12.9",
           "contexts": [],
-          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-382.884) \u2013 Configuration Manual",
+          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-383.1042) \u2013 Configuration Manual",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#12.9-tcp-check%20send",
           "examples": [],
           "sections": [
@@ -42546,7 +44335,7 @@
           "arguments": [],
           "chapter": "12.9",
           "contexts": [],
-          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-382.884) \u2013 Configuration Manual",
+          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-383.1042) \u2013 Configuration Manual",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#12.9-tcp-check%20send-binary",
           "examples": [],
           "sections": [
@@ -42666,7 +44455,7 @@
           "arguments": [],
           "chapter": "12.9",
           "contexts": [],
-          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-382.884) \u2013 Configuration Manual",
+          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-383.1042) \u2013 Configuration Manual",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#12.9-tcp-check%20send-binary-lf",
           "examples": [],
           "sections": [
@@ -42770,7 +44559,7 @@
           "arguments": [],
           "chapter": "12.9",
           "contexts": [],
-          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-382.884) \u2013 Configuration Manual",
+          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-383.1042) \u2013 Configuration Manual",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#12.9-tcp-check%20send-lf",
           "examples": [],
           "sections": [
@@ -42864,7 +44653,7 @@
           "arguments": [],
           "chapter": "12.9",
           "contexts": [],
-          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-382.884) \u2013 Configuration Manual",
+          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-383.1042) \u2013 Configuration Manual",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#12.9-tcp-check%20set-var",
           "examples": [],
           "sections": [
@@ -42958,7 +44747,7 @@
           "arguments": [],
           "chapter": "12.9",
           "contexts": [],
-          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-382.884) \u2013 Configuration Manual",
+          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-383.1042) \u2013 Configuration Manual",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#12.9-tcp-check%20set-var-fmt",
           "examples": [],
           "sections": [
@@ -42966,6 +44755,68 @@
           ],
           "signatures": [
             "tcp-check set-var-fmt(<var-name>[,<cond>...]) <fmt>"
+          ]
+        }
+      ]
+    },
+    "tcp-check set-vars-from-map": {
+      "arguments": [],
+      "description": "This operation loads the two-column map file <map-file> and sets one variable\nper entry. The first column of each entry holds the unqualified variable name\nand the second column holds the value. For every entry, a variable named\n\"<scope>.<name>\" is set, so all entries share the same <scope>. Only the\n\"sess\" and \" check \" scopes are usable in check rules.\n\nThe optional <type> argument states how the values must be parsed. It\ndefaults to \" str \" and accepts:\n  - \" str \":  values are kept as strings, including any embedded space;\n  - \" int \":  values are parsed as strict integers, so that entries with\n            trailing garbage are rejected instead of being silently\n            truncated;\n  - \" bool \": values are parsed as booleans. The \"true\" and \"false\" spellings\n            are accepted in any case, as are the integers 0 and 1.\n\nAn entry whose name is not a valid variable name, or whose value cannot be\nparsed with the requested <type>, is silently ignored. At most\n\"tune.vars.from-map.max\" entries (100 by default) are processed per rule\nevaluation.\n\nThe map file is loaded at configuration parsing time using the same mechanism\nas the \"map()\" converter, so it may be shared with map lookups as long as it\nis a two-column file. The current generation of entries is evaluated on every\ncheck execution, so updates made through the stats socket are taken into\naccount.\n\nMay be used in the following contexts: tcp, http, log",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.2-tcp-check%20set-vars-from-map",
+      "examples": [
+        {
+          "code": "tcp-check set-vars-from-map(check,/etc/haproxy/check-vars.map)\ntcp-check set-vars-from-map(check,/etc/haproxy/check-limits.map,int)",
+          "title": ""
+        }
+      ],
+      "name": "tcp-check set-vars-from-map",
+      "sections": [
+        "defaults",
+        "listen",
+        "backend",
+        "healthcheck"
+      ],
+      "signatures": [
+        "tcp-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "4.2",
+          "contexts": [
+            "tcp",
+            "http",
+            "log"
+          ],
+          "description": "This operation loads the two-column map file <map-file> and sets one variable\nper entry. The first column of each entry holds the unqualified variable name\nand the second column holds the value. For every entry, a variable named\n\"<scope>.<name>\" is set, so all entries share the same <scope>. Only the\n\"sess\" and \" check \" scopes are usable in check rules.\n\nThe optional <type> argument states how the values must be parsed. It\ndefaults to \" str \" and accepts:\n  - \" str \":  values are kept as strings, including any embedded space;\n  - \" int \":  values are parsed as strict integers, so that entries with\n            trailing garbage are rejected instead of being silently\n            truncated;\n  - \" bool \": values are parsed as booleans. The \"true\" and \"false\" spellings\n            are accepted in any case, as are the integers 0 and 1.\n\nAn entry whose name is not a valid variable name, or whose value cannot be\nparsed with the requested <type>, is silently ignored. At most\n\"tune.vars.from-map.max\" entries (100 by default) are processed per rule\nevaluation.\n\nThe map file is loaded at configuration parsing time using the same mechanism\nas the \"map()\" converter, so it may be shared with map lookups as long as it\nis a two-column file. The current generation of entries is evaluated on every\ncheck execution, so updates made through the stats socket are taken into\naccount.\n\nMay be used in the following contexts: tcp, http, log",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#4.2-tcp-check%20set-vars-from-map",
+          "examples": [
+            {
+              "code": "tcp-check set-vars-from-map(check,/etc/haproxy/check-vars.map)\ntcp-check set-vars-from-map(check,/etc/haproxy/check-limits.map,int)",
+              "title": ""
+            }
+          ],
+          "sections": [
+            "defaults",
+            "listen",
+            "backend"
+          ],
+          "signatures": [
+            "tcp-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "12.9",
+          "contexts": [],
+          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-383.1042) \u2013 Configuration Manual",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#12.9-tcp-check%20set-vars-from-map",
+          "examples": [],
+          "sections": [
+            "healthcheck"
+          ],
+          "signatures": [
+            "tcp-check set-vars-from-map(<scope>,<map-file>[,<type>])"
           ]
         }
       ]
@@ -43020,7 +44871,7 @@
           "arguments": [],
           "chapter": "12.9",
           "contexts": [],
-          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-382.884) \u2013 Configuration Manual",
+          "description": "Add a specific tcp-check rule for a \" tcp-check \" healthcheck. The same syntax\nthan the corresponding proxy's directives is used. See the corresponding proxy\ndocumentation for details. HAPEE-LB 3.4r1 (1.0.0-383.1042) \u2013 Configuration Manual",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#12.9-tcp-check%20unset-var",
           "examples": [],
           "sections": [
@@ -43782,7 +45633,8 @@
       "sections": [
         "defaults",
         "listen",
-        "backend"
+        "backend",
+        "udp-lb"
       ],
       "signatures": [
         "timeout check <timeout>",
@@ -43829,6 +45681,20 @@
           ],
           "signatures": [
             "timeout check"
+          ]
+        },
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise UDP load-balancing module.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/reference/#timeout-check",
+          "examples": [],
+          "sections": [
+            "udp-lb"
+          ],
+          "signatures": [
+            "timeout check <timeout>"
           ]
         }
       ]
@@ -44945,17 +46811,33 @@
     },
     "track": {
       "arguments": [],
-      "description": "Directive provided by the HAProxy Enterprise Bot Management module.",
+      "description": "Directive provided by the HAProxy Enterprise UDP load-balancing module.",
       "docsUrl": "https://customer-docs.haproxy.com/bot-management/bot-management-module/",
       "examples": [],
       "name": "track",
       "sections": [
+        "udp-lb",
         "botmgmt-profile"
       ],
       "signatures": [
+        "track <backend>/<server>",
         "track <mode>"
       ],
       "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise UDP load-balancing module.",
+          "docsUrl": "https://customer-docs.haproxy.com/bot-management/bot-management-module/",
+          "examples": [],
+          "sections": [
+            "udp-lb"
+          ],
+          "signatures": [
+            "track <backend>/<server>"
+          ]
+        },
         {
           "arguments": [],
           "chapter": "enterprise-module",
@@ -45598,7 +47480,7 @@
     },
     "tune.h1.be.glitches-threshold": {
       "arguments": [],
-      "description": "Sets the threshold for the number of glitches on a HTTP/1 backend connection,\nafter which that connection will automatically be killed. This allows to\nautomatically kill misbehaving connections without having to write explicit\nrules for them. The default value is zero, indicating that no threshold is\nset so that no event will cause a connection to be closed. Typical events\ninclude improperly formatted headers that had been nevertheless accepted by\n\" accept-unsafe-violations-in-http-response \". Any non-zero value here should\nprobably be in the hundreds or thousands to be effective without affecting\nslightly bogus servers. It is also possible to only kill connections when the\nCPU usage crosses a certain level, by using \" tune.glitches.kill.cpu-usage \".\nNote that a graceful close is attempted at 75% of the configured threshold by\nadvertising a GOAWAY for a future stream. This ensures that a slightly faulty\nconnection will stop being used after some time without risking to interrupt\nongoing transfers.",
+      "description": "Sets the threshold for the number of glitches on a HTTP/1 backend connection,\nafter which that connection will automatically be killed. This allows to\nautomatically kill misbehaving connections without having to write explicit\nrules for them. The default value is zero, indicating that no threshold is\nset so that no event will cause a connection to be closed. Typical events\ninclude improperly formatted headers that had been nevertheless accepted by\n\" accept-unsafe-violations-in-http-response \". Any non-zero value here should\nprobably be in the hundreds or thousands to be effective without affecting\nslightly bogus servers. It is also possible to only kill connections when the\nCPU usage crosses a certain level, by using \" tune.glitches.kill.cpu-usage \".\nNote that a graceful close is attempted at 75% of the configured threshold by\nswitching the connection to close mode, so that it is closed at the end of\nthe current transfer. This ensures that a slightly faulty connection will stop\nbeing used after some time without risking to interrupt ongoing transfers.",
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#3.2-tune.h1.be.glitches-threshold",
       "examples": [],
       "name": "tune.h1.be.glitches-threshold",
@@ -45613,7 +47495,7 @@
           "arguments": [],
           "chapter": "3.2",
           "contexts": [],
-          "description": "Sets the threshold for the number of glitches on a HTTP/1 backend connection,\nafter which that connection will automatically be killed. This allows to\nautomatically kill misbehaving connections without having to write explicit\nrules for them. The default value is zero, indicating that no threshold is\nset so that no event will cause a connection to be closed. Typical events\ninclude improperly formatted headers that had been nevertheless accepted by\n\" accept-unsafe-violations-in-http-response \". Any non-zero value here should\nprobably be in the hundreds or thousands to be effective without affecting\nslightly bogus servers. It is also possible to only kill connections when the\nCPU usage crosses a certain level, by using \" tune.glitches.kill.cpu-usage \".\nNote that a graceful close is attempted at 75% of the configured threshold by\nadvertising a GOAWAY for a future stream. This ensures that a slightly faulty\nconnection will stop being used after some time without risking to interrupt\nongoing transfers.",
+          "description": "Sets the threshold for the number of glitches on a HTTP/1 backend connection,\nafter which that connection will automatically be killed. This allows to\nautomatically kill misbehaving connections without having to write explicit\nrules for them. The default value is zero, indicating that no threshold is\nset so that no event will cause a connection to be closed. Typical events\ninclude improperly formatted headers that had been nevertheless accepted by\n\" accept-unsafe-violations-in-http-response \". Any non-zero value here should\nprobably be in the hundreds or thousands to be effective without affecting\nslightly bogus servers. It is also possible to only kill connections when the\nCPU usage crosses a certain level, by using \" tune.glitches.kill.cpu-usage \".\nNote that a graceful close is attempted at 75% of the configured threshold by\nswitching the connection to close mode, so that it is closed at the end of\nthe current transfer. This ensures that a slightly faulty connection will stop\nbeing used after some time without risking to interrupt ongoing transfers.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#3.2-tune.h1.be.glitches-threshold",
           "examples": [],
           "sections": [
@@ -45627,7 +47509,7 @@
     },
     "tune.h1.fe.glitches-threshold": {
       "arguments": [],
-      "description": "Sets the threshold for the number of glitches on a HTTP/1 frontend connection\nafter which that connection will automatically be killed. This allows to\nautomatically kill misbehaving connections without having to write explicit\nrules for them. The default value is zero, indicating that no threshold is\nset so that no event will cause a connection to be closed. Typical events\ninclude improperly formatted headers that had been nevertheless accepted by\n\" accept-unsafe-violations-in-http-request \". Any non-zero value here should\nprobably be in the hundreds or thousands to be effective without affecting\nslightly bogus clients. It is also possible to only kill connections when the\nCPU usage crosses a certain level, by using \" tune.glitches.kill.cpu-usage \".\nNote that a graceful close is attempted at 75% of the configured threshold by\nadvertising a GOAWAY for a future stream. This ensures that a slightly non-\ncompliant client will have the opportunity to create a new connection and\ncontinue to work unaffected without ever triggering the hard close thus\nrisking to interrupt ongoing transfers.",
+      "description": "Sets the threshold for the number of glitches on a HTTP/1 frontend connection\nafter which that connection will automatically be killed. This allows to\nautomatically kill misbehaving connections without having to write explicit\nrules for them. The default value is zero, indicating that no threshold is\nset so that no event will cause a connection to be closed. Typical events\ninclude improperly formatted headers that had been nevertheless accepted by\n\" accept-unsafe-violations-in-http-request \". Any non-zero value here should\nprobably be in the hundreds or thousands to be effective without affecting\nslightly bogus clients. It is also possible to only kill connections when the\nCPU usage crosses a certain level, by using \" tune.glitches.kill.cpu-usage \".\nNote that a graceful close is attempted at 75% of the configured threshold by\nswitching the connection to close mode, so that the current response carries\na \"Connection: close\" header and the connection is closed after it. This\nensures that a slightly non-compliant client will have the opportunity to\ncreate a new connection and continue to work unaffected without ever\ntriggering the hard close thus risking to interrupt ongoing transfers.",
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#3.2-tune.h1.fe.glitches-threshold",
       "examples": [],
       "name": "tune.h1.fe.glitches-threshold",
@@ -45642,7 +47524,7 @@
           "arguments": [],
           "chapter": "3.2",
           "contexts": [],
-          "description": "Sets the threshold for the number of glitches on a HTTP/1 frontend connection\nafter which that connection will automatically be killed. This allows to\nautomatically kill misbehaving connections without having to write explicit\nrules for them. The default value is zero, indicating that no threshold is\nset so that no event will cause a connection to be closed. Typical events\ninclude improperly formatted headers that had been nevertheless accepted by\n\" accept-unsafe-violations-in-http-request \". Any non-zero value here should\nprobably be in the hundreds or thousands to be effective without affecting\nslightly bogus clients. It is also possible to only kill connections when the\nCPU usage crosses a certain level, by using \" tune.glitches.kill.cpu-usage \".\nNote that a graceful close is attempted at 75% of the configured threshold by\nadvertising a GOAWAY for a future stream. This ensures that a slightly non-\ncompliant client will have the opportunity to create a new connection and\ncontinue to work unaffected without ever triggering the hard close thus\nrisking to interrupt ongoing transfers.",
+          "description": "Sets the threshold for the number of glitches on a HTTP/1 frontend connection\nafter which that connection will automatically be killed. This allows to\nautomatically kill misbehaving connections without having to write explicit\nrules for them. The default value is zero, indicating that no threshold is\nset so that no event will cause a connection to be closed. Typical events\ninclude improperly formatted headers that had been nevertheless accepted by\n\" accept-unsafe-violations-in-http-request \". Any non-zero value here should\nprobably be in the hundreds or thousands to be effective without affecting\nslightly bogus clients. It is also possible to only kill connections when the\nCPU usage crosses a certain level, by using \" tune.glitches.kill.cpu-usage \".\nNote that a graceful close is attempted at 75% of the configured threshold by\nswitching the connection to close mode, so that the current response carries\na \"Connection: close\" header and the connection is closed after it. This\nensures that a slightly non-compliant client will have the opportunity to\ncreate a new connection and continue to work unaffected without ever\ntriggering the hard close thus risking to interrupt ongoing transfers.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#3.2-tune.h1.fe.glitches-threshold",
           "examples": [],
           "sections": [
@@ -49290,7 +51172,7 @@
     },
     "tune.ssl.keylog": {
       "arguments": [],
-      "description": "This option activates the logging of the TLS keys. It should be used with\ncare as it will consume more memory per SSL session and could decrease\nperformances. This is disabled by default.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is\nrequired to decipher traffic with wireshark.\n\nhttps://tlswg.org/sslkeylogfile/draft-ietf-tls-keylogfile.html\n\nThe SSLKEYLOG is a series of lines which are formatted this way:\n\n  <Label> <space> <ClientRandom> <space> <Secret>\n\nThe ClientRandom is provided by the %[ssl_fc_client_random,hex] sample\nfetch, the secret and the Label could be find in the array below. You need\nto generate a SSLKEYLOGFILE with all the labels in this array.\n\nThe following sample fetches are hexadecimal strings and does not need to be\nconverted.\n\nSSLKEYLOGFILE Label             |  Sample fetches for the Secrets\n--------------------------------|-----------------------------------------\nCLIENT_EARLY_TRAFFIC_SECRET     |  %[ssl_xx_client_early_traffic_secret]\nCLIENT_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_client_handshake_traffic_secret]\nSERVER_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_server_handshake_traffic_secret]\nCLIENT_TRAFFIC_SECRET_0         |  %[ssl_xx_client_traffic_secret_0]\nSERVER_TRAFFIC_SECRET_0         |  %[ssl_xx_server_traffic_secret_0]\nEXPORTER_SECRET                 |  %[ssl_xx_exporter_secret]\nEARLY_EXPORTER_SECRET           |  %[ssl_xx_early_exporter_secret]\n\nThese fetches exists for frontend (fc) or backend (bc) sides, replace \"xx\" by\n\"fc\" or \"bc\" to use the right side.\n\nThis is only available with OpenSSL 1.1.1, and useful with TLS1.3 session.\n\nCompatibility: OpenSSL >= 1.1.1, AWS-LC >= 1.22.0 (API >= 22).\n\nIf you want to generate the content of a SSLKEYLOGFILE with TLS < 1.3, you\nonly need this line:\n\n\"CLIENT_RANDOM %[ssl_fc_client_random,hex] %[ssl_fc_session_key,hex]\"\n\nA complete keylog could be generate with a log-format these way, even though\nthis is not ideal for syslog:\n\n  log-format \"CLIENT_EARLY_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_early_traffic_secret]\\n\n              CLIENT_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_handshake_traffic_secret]\\n\n              SERVER_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_server_handshake_traffic_secret]\\n\n              CLIENT_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_client_traffic_secret_0]\\n\n              SERVER_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_server_traffic_secret_0]\\n\n              EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_exporter_secret]\\n\n              EARLY_EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_early_exporter_secret]\"\n\nHAProxy also provides the above formats as predefined environment variables\nthat can be used directly in a \" log-format \" directive:\n\n  $HAPROXY_KEYLOG_FC_LOG_FMT   frontend (client-facing) connection keys\n  $HAPROXY_KEYLOG_BC_LOG_FMT   backend (server-facing) connection keys",
+      "description": "This option activates the logging of the TLS keys. It should be used with\ncare as it will consume more memory per SSL session and could decrease\nperformances. This is disabled by default.\n\nThe SSLKEYLOGFILE environment variable is not supported by HAProxy. It\ncauses filesystem access and degrades performance. In master-worker mode,\nit also leaks file descriptors on each reload. Use \"tune.ssl.keylog on\"\nand the sample fetches below instead.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is\nrequired to decipher traffic with wireshark.\n\nhttps://tlswg.org/sslkeylogfile/draft-ietf-tls-keylogfile.html\n\nThe SSLKEYLOG is a series of lines which are formatted this way:\n\n  <Label> <space> <ClientRandom> <space> <Secret>\n\nThe ClientRandom is provided by the %[ssl_fc_client_random,hex] sample\nfetch, the secret and the Label could be find in the array below. You need\nto generate a SSLKEYLOGFILE with all the labels in this array.\n\nThe following sample fetches are hexadecimal strings and does not need to be\nconverted.\n\nSSLKEYLOGFILE Label             |  Sample fetches for the Secrets\n--------------------------------|-----------------------------------------\nCLIENT_EARLY_TRAFFIC_SECRET     |  %[ssl_xx_client_early_traffic_secret]\nCLIENT_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_client_handshake_traffic_secret]\nSERVER_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_server_handshake_traffic_secret]\nCLIENT_TRAFFIC_SECRET_0         |  %[ssl_xx_client_traffic_secret_0]\nSERVER_TRAFFIC_SECRET_0         |  %[ssl_xx_server_traffic_secret_0]\nEXPORTER_SECRET                 |  %[ssl_xx_exporter_secret]\nEARLY_EXPORTER_SECRET           |  %[ssl_xx_early_exporter_secret]\n\nThese fetches exists for frontend (fc) or backend (bc) sides, replace \"xx\" by\n\"fc\" or \"bc\" to use the right side.\n\nThis is only available with OpenSSL 1.1.1, and useful with TLS1.3 session.\n\nCompatibility: OpenSSL >= 1.1.1, AWS-LC >= 1.22.0 (API >= 22).\n\nIf you want to generate the content of a SSLKEYLOGFILE with TLS < 1.3, you\nonly need this line:\n\n\"CLIENT_RANDOM %[ssl_fc_client_random,hex] %[ssl_fc_session_key,hex]\"\n\nA complete keylog could be generate with a log-format these way, even though\nthis is not ideal for syslog:\n\n  log-format \"CLIENT_EARLY_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_early_traffic_secret]\\n\n              CLIENT_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_handshake_traffic_secret]\\n\n              SERVER_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_server_handshake_traffic_secret]\\n\n              CLIENT_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_client_traffic_secret_0]\\n\n              SERVER_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_server_traffic_secret_0]\\n\n              EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_exporter_secret]\\n\n              EARLY_EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_early_exporter_secret]\"\n\nHAProxy also provides the above formats as predefined environment variables\nthat can be used directly in a \" log-format \" directive:\n\n  $HAPROXY_KEYLOG_FC_LOG_FMT   frontend (client-facing) connection keys\n  $HAPROXY_KEYLOG_BC_LOG_FMT   backend (server-facing) connection keys",
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#3.2-tune.ssl.keylog",
       "examples": [],
       "name": "tune.ssl.keylog",
@@ -49305,7 +51187,7 @@
           "arguments": [],
           "chapter": "3.2",
           "contexts": [],
-          "description": "This option activates the logging of the TLS keys. It should be used with\ncare as it will consume more memory per SSL session and could decrease\nperformances. This is disabled by default.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is\nrequired to decipher traffic with wireshark.\n\nhttps://tlswg.org/sslkeylogfile/draft-ietf-tls-keylogfile.html\n\nThe SSLKEYLOG is a series of lines which are formatted this way:\n\n  <Label> <space> <ClientRandom> <space> <Secret>\n\nThe ClientRandom is provided by the %[ssl_fc_client_random,hex] sample\nfetch, the secret and the Label could be find in the array below. You need\nto generate a SSLKEYLOGFILE with all the labels in this array.\n\nThe following sample fetches are hexadecimal strings and does not need to be\nconverted.\n\nSSLKEYLOGFILE Label             |  Sample fetches for the Secrets\n--------------------------------|-----------------------------------------\nCLIENT_EARLY_TRAFFIC_SECRET     |  %[ssl_xx_client_early_traffic_secret]\nCLIENT_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_client_handshake_traffic_secret]\nSERVER_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_server_handshake_traffic_secret]\nCLIENT_TRAFFIC_SECRET_0         |  %[ssl_xx_client_traffic_secret_0]\nSERVER_TRAFFIC_SECRET_0         |  %[ssl_xx_server_traffic_secret_0]\nEXPORTER_SECRET                 |  %[ssl_xx_exporter_secret]\nEARLY_EXPORTER_SECRET           |  %[ssl_xx_early_exporter_secret]\n\nThese fetches exists for frontend (fc) or backend (bc) sides, replace \"xx\" by\n\"fc\" or \"bc\" to use the right side.\n\nThis is only available with OpenSSL 1.1.1, and useful with TLS1.3 session.\n\nCompatibility: OpenSSL >= 1.1.1, AWS-LC >= 1.22.0 (API >= 22).\n\nIf you want to generate the content of a SSLKEYLOGFILE with TLS < 1.3, you\nonly need this line:\n\n\"CLIENT_RANDOM %[ssl_fc_client_random,hex] %[ssl_fc_session_key,hex]\"\n\nA complete keylog could be generate with a log-format these way, even though\nthis is not ideal for syslog:\n\n  log-format \"CLIENT_EARLY_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_early_traffic_secret]\\n\n              CLIENT_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_handshake_traffic_secret]\\n\n              SERVER_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_server_handshake_traffic_secret]\\n\n              CLIENT_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_client_traffic_secret_0]\\n\n              SERVER_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_server_traffic_secret_0]\\n\n              EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_exporter_secret]\\n\n              EARLY_EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_early_exporter_secret]\"\n\nHAProxy also provides the above formats as predefined environment variables\nthat can be used directly in a \" log-format \" directive:\n\n  $HAPROXY_KEYLOG_FC_LOG_FMT   frontend (client-facing) connection keys\n  $HAPROXY_KEYLOG_BC_LOG_FMT   backend (server-facing) connection keys",
+          "description": "This option activates the logging of the TLS keys. It should be used with\ncare as it will consume more memory per SSL session and could decrease\nperformances. This is disabled by default.\n\nThe SSLKEYLOGFILE environment variable is not supported by HAProxy. It\ncauses filesystem access and degrades performance. In master-worker mode,\nit also leaks file descriptors on each reload. Use \"tune.ssl.keylog on\"\nand the sample fetches below instead.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is\nrequired to decipher traffic with wireshark.\n\nhttps://tlswg.org/sslkeylogfile/draft-ietf-tls-keylogfile.html\n\nThe SSLKEYLOG is a series of lines which are formatted this way:\n\n  <Label> <space> <ClientRandom> <space> <Secret>\n\nThe ClientRandom is provided by the %[ssl_fc_client_random,hex] sample\nfetch, the secret and the Label could be find in the array below. You need\nto generate a SSLKEYLOGFILE with all the labels in this array.\n\nThe following sample fetches are hexadecimal strings and does not need to be\nconverted.\n\nSSLKEYLOGFILE Label             |  Sample fetches for the Secrets\n--------------------------------|-----------------------------------------\nCLIENT_EARLY_TRAFFIC_SECRET     |  %[ssl_xx_client_early_traffic_secret]\nCLIENT_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_client_handshake_traffic_secret]\nSERVER_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_server_handshake_traffic_secret]\nCLIENT_TRAFFIC_SECRET_0         |  %[ssl_xx_client_traffic_secret_0]\nSERVER_TRAFFIC_SECRET_0         |  %[ssl_xx_server_traffic_secret_0]\nEXPORTER_SECRET                 |  %[ssl_xx_exporter_secret]\nEARLY_EXPORTER_SECRET           |  %[ssl_xx_early_exporter_secret]\n\nThese fetches exists for frontend (fc) or backend (bc) sides, replace \"xx\" by\n\"fc\" or \"bc\" to use the right side.\n\nThis is only available with OpenSSL 1.1.1, and useful with TLS1.3 session.\n\nCompatibility: OpenSSL >= 1.1.1, AWS-LC >= 1.22.0 (API >= 22).\n\nIf you want to generate the content of a SSLKEYLOGFILE with TLS < 1.3, you\nonly need this line:\n\n\"CLIENT_RANDOM %[ssl_fc_client_random,hex] %[ssl_fc_session_key,hex]\"\n\nA complete keylog could be generate with a log-format these way, even though\nthis is not ideal for syslog:\n\n  log-format \"CLIENT_EARLY_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_early_traffic_secret]\\n\n              CLIENT_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_handshake_traffic_secret]\\n\n              SERVER_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_server_handshake_traffic_secret]\\n\n              CLIENT_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_client_traffic_secret_0]\\n\n              SERVER_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_server_traffic_secret_0]\\n\n              EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_exporter_secret]\\n\n              EARLY_EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_early_exporter_secret]\"\n\nHAProxy also provides the above formats as predefined environment variables\nthat can be used directly in a \" log-format \" directive:\n\n  $HAPROXY_KEYLOG_FC_LOG_FMT   frontend (client-facing) connection keys\n  $HAPROXY_KEYLOG_BC_LOG_FMT   backend (server-facing) connection keys",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-4r1#3.2-tune.ssl.keylog",
           "examples": [],
           "sections": [
@@ -49849,6 +51731,64 @@
         }
       ]
     },
+    "udp-check": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise UDP load-balancing module.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/reference/#udp-check",
+      "examples": [],
+      "name": "udp-check",
+      "sections": [
+        "udp-lb"
+      ],
+      "signatures": [
+        "udp-check send <string>|send-binary <hexstring>|expect [!] <match> <pattern>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise UDP load-balancing module.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/reference/#udp-check",
+          "examples": [],
+          "sections": [
+            "udp-lb"
+          ],
+          "signatures": [
+            "udp-check send <string>|send-binary <hexstring>|expect [!] <match> <pattern>"
+          ]
+        }
+      ]
+    },
+    "udp-request": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise UDP load-balancing module.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/reference/#udp-request",
+      "examples": [],
+      "name": "udp-request",
+      "sections": [
+        "udp-lb"
+      ],
+      "signatures": [
+        "udp-request <action> [if|unless <condition>]"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise UDP load-balancing module.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/reference/#udp-request",
+          "examples": [],
+          "sections": [
+            "udp-lb"
+          ],
+          "signatures": [
+            "udp-request <action> [if|unless <condition>]"
+          ]
+        }
+      ]
+    },
     "uid": {
       "arguments": [],
       "description": "Changes the process's user ID to <number>. It is recommended that the user ID\nis dedicated to HAProxy or to a small set of similar daemons. HAProxy must\nbe started with superuser privileges in order to be able to switch to another\none. See also \" gid \" and \" user \".",
@@ -50141,6 +52081,35 @@
         }
       ]
     },
+    "update": {
+      "arguments": [],
+      "description": "Fill and refresh a named certificate store from a remote JWKS or PEM URL.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/crt-store-updates/#update",
+      "examples": [],
+      "name": "update",
+      "sections": [
+        "crt-store"
+      ],
+      "signatures": [
+        "update url <url> [delay <seconds>] [retry-delay <seconds>] [format <jwk|pem>] [name <name>]"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Fill and refresh a named certificate store from a remote JWKS or PEM URL.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/crt-store-updates/#update",
+          "examples": [],
+          "sections": [
+            "crt-store"
+          ],
+          "signatures": [
+            "update url <url> [delay <seconds>] [retry-delay <seconds>] [format <jwk|pem>] [name <name>]"
+          ]
+        }
+      ]
+    },
     "use-fcgi-app": {
       "arguments": [
         {
@@ -50183,6 +52152,35 @@
           ],
           "signatures": [
             "use-fcgi-app <name>"
+          ]
+        }
+      ]
+    },
+    "use-large-buffer": {
+      "arguments": [],
+      "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+      "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+      "examples": [],
+      "name": "use-large-buffer",
+      "sections": [
+        "waf-global"
+      ],
+      "signatures": [
+        "use-large-buffer"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Directive provided by the HAProxy Enterprise Web Application Firewall module.",
+          "docsUrl": "https://customer-docs.haproxy.com/web-application-firewall/",
+          "examples": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "use-large-buffer"
           ]
         }
       ]

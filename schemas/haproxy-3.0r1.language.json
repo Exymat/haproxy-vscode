@@ -117,7 +117,7 @@
         "signature": "base_sub ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-cook",
         "examples": [],
         "name": "cook",
@@ -125,7 +125,7 @@
         "signature": "cook([<name>])"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-cook_beg",
         "examples": [],
         "name": "cook_beg",
@@ -133,7 +133,7 @@
         "signature": "cook_beg ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-cook_dir",
         "examples": [],
         "name": "cook_dir",
@@ -141,7 +141,7 @@
         "signature": "cook_dir ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-cook_dom",
         "examples": [],
         "name": "cook_dom",
@@ -149,7 +149,7 @@
         "signature": "cook_dom ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-cook_end",
         "examples": [],
         "name": "cook_end",
@@ -157,7 +157,7 @@
         "signature": "cook_end ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-cook_len",
         "examples": [],
         "name": "cook_len",
@@ -165,7 +165,7 @@
         "signature": "cook_len ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-cook_reg",
         "examples": [],
         "name": "cook_reg",
@@ -173,7 +173,7 @@
         "signature": "cook_reg ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-cook_sub",
         "examples": [],
         "name": "cook_sub",
@@ -397,7 +397,7 @@
         "signature": "resp_ver"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-scook",
         "examples": [],
         "name": "scook",
@@ -405,7 +405,7 @@
         "signature": "scook([<name>])"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-scook_beg",
         "examples": [],
         "name": "scook_beg",
@@ -413,7 +413,7 @@
         "signature": "scook_beg ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-scook_dir",
         "examples": [],
         "name": "scook_dir",
@@ -421,7 +421,7 @@
         "signature": "scook_dir ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-scook_dom",
         "examples": [],
         "name": "scook_dom",
@@ -429,7 +429,7 @@
         "signature": "scook_dom ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-scook_end",
         "examples": [],
         "name": "scook_end",
@@ -437,7 +437,7 @@
         "signature": "scook_end ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-scook_len",
         "examples": [],
         "name": "scook_len",
@@ -445,7 +445,7 @@
         "signature": "scook_len ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-scook_reg",
         "examples": [],
         "name": "scook_reg",
@@ -453,7 +453,7 @@
         "signature": "scook_reg ..."
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-scook_sub",
         "examples": [],
         "name": "scook_sub",
@@ -461,7 +461,7 @@
         "signature": "scook_sub ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-shdr",
         "examples": [],
         "name": "shdr",
@@ -469,7 +469,7 @@
         "signature": "shdr([<name>[, <occ>]])"
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-shdr_beg",
         "examples": [],
         "name": "shdr_beg",
@@ -477,7 +477,7 @@
         "signature": "shdr_beg ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-shdr_dir",
         "examples": [],
         "name": "shdr_dir",
@@ -485,7 +485,7 @@
         "signature": "shdr_dir ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-shdr_dom",
         "examples": [],
         "name": "shdr_dom",
@@ -493,7 +493,7 @@
         "signature": "shdr_dom ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-shdr_end",
         "examples": [],
         "name": "shdr_end",
@@ -501,7 +501,7 @@
         "signature": "shdr_end ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-shdr_len",
         "examples": [],
         "name": "shdr_len",
@@ -509,7 +509,7 @@
         "signature": "shdr_len ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-shdr_reg",
         "examples": [],
         "name": "shdr_reg",
@@ -517,7 +517,7 @@
         "signature": "shdr_reg ..."
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#7.3.2-shdr_sub",
         "examples": [],
         "name": "shdr_sub",
@@ -1711,12 +1711,12 @@
         "signature": ""
       },
       {
-        "description": "",
+        "description": "Declare a cache section, allocate a shared cache memory named <name>, the\nsize of cache is mandatory (see keyword \" total-max-size \" below).",
         "docsUrl": "",
         "examples": [],
         "name": "cache",
         "rulesets": [],
-        "signature": ""
+        "signature": "cache <name>"
       },
       {
         "description": "",
@@ -1727,20 +1727,20 @@
         "signature": ""
       },
       {
-        "description": "",
+        "description": "Declare a FastCGI application named <name>. To be valid, at least the\ndocument root must be defined.",
         "docsUrl": "",
         "examples": [],
         "name": "fcgi-app",
         "rulesets": [],
-        "signature": ""
+        "signature": "fcgi-app <name>"
       },
       {
-        "description": "",
+        "description": "Inject content into an HTML response. Optional mode is relaxed (default) or strict. The action selects html, head, title, or body prepend/append, and the content is a log-format string.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/response-body-injection/",
         "examples": [],
         "name": "htmldom",
         "rulesets": [],
-        "signature": ""
+        "signature": "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
       },
       {
         "description": "",
@@ -1759,12 +1759,12 @@
         "signature": ""
       },
       {
-        "description": "",
+        "description": "This command configures one \" trace \" subsystem statement. Each of them can be\nfound in the management manual, and follow the exact same syntax. Only one\nstatement per line is permitted (i.e. if some long trace configurations using\nsemi-colons are to be imported, they must be placed one per line). Any output\nthat the \" trace \" command would produce will be emitted during the parsing\nstep of the section. Most of the time these will be errors and warnings, but\ncertain incomplete commands might list permissible choices. This command is\nnot meant for regular use, it will generally only be suggested by developers\nalong complex debugging sessions. For this reason it is internally marked as\nexperimental, meaning that \" expose-experimental-directives \" must appear on a\nline before any \" trace \" statement. Note that these directives are parsed on\nthe fly, so referencing a ring buffer that is only declared further will not\nwork. For such use cases it is suggested to place another \"global\" section\nwith only the \" trace \" statements after the declaration of that ring. It is\nimportant to keep in mind that depending on the trace level and details,\nenabling traces can severely degrade the global performance. Please refer to\nthe management manual for the statements syntax.",
         "docsUrl": "",
         "examples": [],
         "name": "trace",
         "rulesets": [],
-        "signature": ""
+        "signature": "trace <args...>"
       },
       {
         "description": "",
@@ -4639,7 +4639,7 @@
         "signature": "X"
       },
       {
-        "description": "try to preserve binary data, this can be useful with sample expressions that output binary data in order to preserve the original data. Be careful however, because it can obviously generate non- printable chars, including NULL-byte, which most syslog endpoints don't expect. Thus it is mainly intended for use with set-var-fmt, rings and binary-capable log endpoints. This option can only be set globally (with %o), it will be ignored if set on an individual item's options.",
+        "description": "try to preserve binary data, this can be useful with sample expressions that output binary data in order to preserve the original data. Except with \"cbor\", strings are then emitted with their full length, including the NULL bytes they may contain (e.g. \"fc_pp_tlv\"). Be careful however, because it can obviously generate non-printable chars, including NULL-byte, which most syslog endpoints don't expect. Thus it is mainly intended for use with set-var-fmt, rings and binary-capable log endpoints. This option can only be set globally (with %o), it will be ignored if set on an individual item's options.",
         "docsUrl": "",
         "examples": [],
         "name": "bin",
@@ -5170,7 +5170,7 @@
       },
       {
         "description": "",
-        "docsUrl": "",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/reference/#udp-check",
         "examples": [],
         "name": "udp-check",
         "rulesets": [],
@@ -7404,7 +7404,7 @@
         "signature": "connslots([<backend>])"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#cook",
         "examples": [],
         "name": "cook",
@@ -8354,7 +8354,7 @@
         "signature": "req.body_size"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#req.cook",
         "examples": [],
         "name": "req.cook",
@@ -8736,7 +8736,7 @@
         "signature": "res.comp_algo"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#res.cook",
         "examples": [],
         "name": "res.cook",
@@ -8784,7 +8784,7 @@
         "signature": "res.fhdr_cnt([<name>])"
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#res.hdr",
         "examples": [],
         "name": "res.hdr",
@@ -9888,7 +9888,7 @@
         "signature": "sc_trackers(<ctr>[, <table>])"
       },
       {
-        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+        "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#scook",
         "examples": [],
         "name": "scook",
@@ -9928,7 +9928,7 @@
         "signature": "set-cookie([<name>]) (deprecated)"
       },
       {
-        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match",
+        "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#shdr",
         "examples": [],
         "name": "shdr",
@@ -10553,7 +10553,7 @@
         "signature": "ssl_bc_use_keysize"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification of the client\ncertificate at depth > 0, or 0 if no error was encountered during this\nverification process. Please refer to your SSL library's documentation to\nfind the exhaustive list of error codes.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification of the client\ncertificate at depth > 0, or 0 if no error was encountered during this\nverification process. Please refer to your SSL library's documentation to\nfind the exhaustive list of error codes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification\nonly runs during a full handshake, so the fetch returns 0 (X509_V_OK) there,\neven if the original verification reported an error, ignored or not. Use\n\" ssl_c_verify \" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#ssl_c_ca_err",
         "examples": [],
         "name": "ssl_c_ca_err",
@@ -10561,7 +10561,7 @@
         "signature": "ssl_c_ca_err"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the depth in the CA chain of the first error detected during the\nverification of the client certificate. If no error is encountered, 0 is\nreturned.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the depth in the CA chain of the first error detected during the\nverification of the client certificate. If no error is encountered, 0 is\nreturned.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification\nonly runs during a full handshake, so the fetch returns 0 there. Use\n\" ssl_c_verify \" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#ssl_c_ca_err_depth",
         "examples": [],
         "name": "ssl_c_ca_err_depth",
@@ -10585,7 +10585,7 @@
         "signature": "ssl_c_der"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification at depth 0, or\n0 if no error was encountered during this verification process. Please refer\nto your SSL library's documentation to find the exhaustive list of error\ncodes.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification at depth 0, or\n0 if no error was encountered during this verification process. Please refer\nto your SSL library's documentation to find the exhaustive list of error\ncodes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification\nonly runs during a full handshake, so the fetch returns 0 (X509_V_OK) there,\neven if the original verification reported an error, ignored or not. Use\n\" ssl_c_verify \" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#ssl_c_err",
         "examples": [],
         "name": "ssl_c_err",
@@ -13983,6 +13983,35 @@
         }
       ]
     },
+    "51degrees-update": {
+      "arguments": [],
+      "description": "Download and refresh the 51Degrees device-detection database from a URL.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/device-detection/51degrees/#51degrees-update",
+      "examples": [],
+      "name": "51degrees-update",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-update url <url> [delay <time>] [log]"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Download and refresh the 51Degrees device-detection database from a URL.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/device-detection/51degrees/#51degrees-update",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-update url <url> [delay <time>] [log]"
+          ]
+        }
+      ]
+    },
     "51degrees-use-performance-graph": {
       "arguments": [],
       "description": "Enables ('on') or disables ('off') the use of the performance graph in\nthe detection process. The default value depends on 51Degrees library.\n\nPlease note that this option is only available when HAProxy has been\ncompiled with USE_51DEGREES and 51DEGREES_VER=4.",
@@ -17139,7 +17168,7 @@
     },
     "docroot": {
       "arguments": [],
-      "description": "Define the script name that will be appended after an URI that ends with a\nslash (\"/\") to set the default value of the FastCGI parameter SCRIPT_NAME. It\nis an optional setting.",
+      "description": "Define the document root on the remote host. <path> will be used to build\nthe default value of FastCGI parameters SCRIPT_FILENAME and\nPATH_TRANSLATED. It is a mandatory setting.",
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#10.1.1-docroot",
       "examples": [],
       "name": "docroot",
@@ -17147,15 +17176,14 @@
         "fcgi-app"
       ],
       "signatures": [
-        "docroot <path>",
-        "docroot <path> Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting."
+        "docroot <path>"
       ],
       "variants": [
         {
           "arguments": [],
           "chapter": "10.1.1",
           "contexts": [],
-          "description": "",
+          "description": "Define the document root on the remote host. <path> will be used to build\nthe default value of FastCGI parameters SCRIPT_FILENAME and\nPATH_TRANSLATED. It is a mandatory setting.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#10.1.1-docroot",
           "examples": [],
           "sections": [
@@ -17163,20 +17191,6 @@
           ],
           "signatures": [
             "docroot <path>"
-          ]
-        },
-        {
-          "arguments": [],
-          "chapter": "10.1.1",
-          "contexts": [],
-          "description": "Define the script name that will be appended after an URI that ends with a\nslash (\"/\") to set the default value of the FastCGI parameter SCRIPT_NAME. It\nis an optional setting.",
-          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#10.1.1-docroot",
-          "examples": [],
-          "sections": [
-            "fcgi-app"
-          ],
-          "signatures": [
-            "docroot <path> Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting."
           ]
         }
       ]
@@ -20271,6 +20285,39 @@
           ],
           "signatures": [
             "html-file <file>"
+          ]
+        }
+      ]
+    },
+    "htmldom": {
+      "arguments": [],
+      "description": "Inject content into an HTML response. Optional mode is relaxed (default) or strict. The action selects html, head, title, or body prepend/append, and the content is a log-format string.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/response-body-injection/",
+      "examples": [],
+      "name": "htmldom",
+      "sections": [
+        "frontend",
+        "listen",
+        "backend"
+      ],
+      "signatures": [
+        "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Inject content into an HTML response. Optional mode is relaxed (default) or strict. The action selects html, head, title, or body prepend/append, and the content is a log-format string.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/response-body-injection/",
+          "examples": [],
+          "sections": [
+            "frontend",
+            "listen",
+            "backend"
+          ],
+          "signatures": [
+            "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
           ]
         }
       ]
@@ -41330,7 +41377,7 @@
     },
     "tune.ssl.keylog": {
       "arguments": [],
-      "description": "This option activates the logging of the TLS keys. It should be used with\ncare as it will consume more memory per SSL session and could decrease\nperformances. This is disabled by default.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is\nrequired to decipher traffic with wireshark.\n\nhttps://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/Key_Log_Format\n\nThe SSLKEYLOG is a series of lines which are formatted this way:\n\n  <Label> <space> <ClientRandom> <space> <Secret>\n\nThe ClientRandom is provided by the %[ssl_fc_client_random,hex] sample\nfetch, the secret and the Label could be find in the array below. You need\nto generate a SSLKEYLOGFILE with all the labels in this array.\n\nThe following sample fetches are hexadecimal strings and does not need to be\nconverted.\n\nSSLKEYLOGFILE Label             |  Sample fetches for the Secrets\n--------------------------------|-----------------------------------------\nCLIENT_EARLY_TRAFFIC_SECRET     |  %[ssl_xx_client_early_traffic_secret]\nCLIENT_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_client_handshake_traffic_secret]\nSERVER_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_server_handshake_traffic_secret]\nCLIENT_TRAFFIC_SECRET_0         |  %[ssl_xx_client_traffic_secret_0]\nSERVER_TRAFFIC_SECRET_0         |  %[ssl_xx_server_traffic_secret_0]\nEXPORTER_SECRET                 |  %[ssl_xx_exporter_secret]\nEARLY_EXPORTER_SECRET           |  %[ssl_xx_early_exporter_secret]\n\nThese fetches exists for frontend (fc) or backend (bc) sides, replace \"xx\" by\n\"fc\" or \"bc\" to use the right side.\n\nThis is only available with OpenSSL 1.1.1, and useful with TLS1.3 session.\n\nCompatibility: OpenSSL >= 1.1.1, AWS-LC >= 1.22.0 (API >= 22).\n\nIf you want to generate the content of a SSLKEYLOGFILE with TLS < 1.3, you\nonly need this line:\n\n\"CLIENT_RANDOM %[ssl_fc_client_random,hex] %[ssl_fc_session_key,hex]\"\n\nA complete keylog could be generate with a log-format these way, even though\nthis is not ideal for syslog:\n\n  log-format \"CLIENT_EARLY_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_early_traffic_secret]\\n\n              CLIENT_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_handshake_traffic_secret]\\n\n              SERVER_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_server_handshake_traffic_secret]\\n\n              CLIENT_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_client_traffic_secret_0]\\n\n              SERVER_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_server_traffic_secret_0]\\n\n              EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_exporter_secret]\\n\n              EARLY_EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_early_exporter_secret]\"",
+      "description": "This option activates the logging of the TLS keys. It should be used with\ncare as it will consume more memory per SSL session and could decrease\nperformances. This is disabled by default.\n\nThe SSLKEYLOGFILE environment variable is not supported by HAProxy. It\ncauses filesystem access and degrades performance. In master-worker mode,\nit also leaks file descriptors on each reload. Use \"tune.ssl.keylog on\"\nand the sample fetches below instead.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is\nrequired to decipher traffic with wireshark.\n\nhttps://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/Key_Log_Format\n\nThe SSLKEYLOG is a series of lines which are formatted this way:\n\n  <Label> <space> <ClientRandom> <space> <Secret>\n\nThe ClientRandom is provided by the %[ssl_fc_client_random,hex] sample\nfetch, the secret and the Label could be find in the array below. You need\nto generate a SSLKEYLOGFILE with all the labels in this array.\n\nThe following sample fetches are hexadecimal strings and does not need to be\nconverted.\n\nSSLKEYLOGFILE Label             |  Sample fetches for the Secrets\n--------------------------------|-----------------------------------------\nCLIENT_EARLY_TRAFFIC_SECRET     |  %[ssl_xx_client_early_traffic_secret]\nCLIENT_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_client_handshake_traffic_secret]\nSERVER_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_server_handshake_traffic_secret]\nCLIENT_TRAFFIC_SECRET_0         |  %[ssl_xx_client_traffic_secret_0]\nSERVER_TRAFFIC_SECRET_0         |  %[ssl_xx_server_traffic_secret_0]\nEXPORTER_SECRET                 |  %[ssl_xx_exporter_secret]\nEARLY_EXPORTER_SECRET           |  %[ssl_xx_early_exporter_secret]\n\nThese fetches exists for frontend (fc) or backend (bc) sides, replace \"xx\" by\n\"fc\" or \"bc\" to use the right side.\n\nThis is only available with OpenSSL 1.1.1, and useful with TLS1.3 session.\n\nCompatibility: OpenSSL >= 1.1.1, AWS-LC >= 1.22.0 (API >= 22).\n\nIf you want to generate the content of a SSLKEYLOGFILE with TLS < 1.3, you\nonly need this line:\n\n\"CLIENT_RANDOM %[ssl_fc_client_random,hex] %[ssl_fc_session_key,hex]\"\n\nA complete keylog could be generate with a log-format these way, even though\nthis is not ideal for syslog:\n\n  log-format \"CLIENT_EARLY_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_early_traffic_secret]\\n\n              CLIENT_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_handshake_traffic_secret]\\n\n              SERVER_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_server_handshake_traffic_secret]\\n\n              CLIENT_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_client_traffic_secret_0]\\n\n              SERVER_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_server_traffic_secret_0]\\n\n              EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_exporter_secret]\\n\n              EARLY_EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_early_exporter_secret]\"",
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.2-tune.ssl.keylog",
       "examples": [],
       "name": "tune.ssl.keylog",
@@ -41345,7 +41392,7 @@
           "arguments": [],
           "chapter": "3.2",
           "contexts": [],
-          "description": "This option activates the logging of the TLS keys. It should be used with\ncare as it will consume more memory per SSL session and could decrease\nperformances. This is disabled by default.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is\nrequired to decipher traffic with wireshark.\n\nhttps://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/Key_Log_Format\n\nThe SSLKEYLOG is a series of lines which are formatted this way:\n\n  <Label> <space> <ClientRandom> <space> <Secret>\n\nThe ClientRandom is provided by the %[ssl_fc_client_random,hex] sample\nfetch, the secret and the Label could be find in the array below. You need\nto generate a SSLKEYLOGFILE with all the labels in this array.\n\nThe following sample fetches are hexadecimal strings and does not need to be\nconverted.\n\nSSLKEYLOGFILE Label             |  Sample fetches for the Secrets\n--------------------------------|-----------------------------------------\nCLIENT_EARLY_TRAFFIC_SECRET     |  %[ssl_xx_client_early_traffic_secret]\nCLIENT_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_client_handshake_traffic_secret]\nSERVER_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_server_handshake_traffic_secret]\nCLIENT_TRAFFIC_SECRET_0         |  %[ssl_xx_client_traffic_secret_0]\nSERVER_TRAFFIC_SECRET_0         |  %[ssl_xx_server_traffic_secret_0]\nEXPORTER_SECRET                 |  %[ssl_xx_exporter_secret]\nEARLY_EXPORTER_SECRET           |  %[ssl_xx_early_exporter_secret]\n\nThese fetches exists for frontend (fc) or backend (bc) sides, replace \"xx\" by\n\"fc\" or \"bc\" to use the right side.\n\nThis is only available with OpenSSL 1.1.1, and useful with TLS1.3 session.\n\nCompatibility: OpenSSL >= 1.1.1, AWS-LC >= 1.22.0 (API >= 22).\n\nIf you want to generate the content of a SSLKEYLOGFILE with TLS < 1.3, you\nonly need this line:\n\n\"CLIENT_RANDOM %[ssl_fc_client_random,hex] %[ssl_fc_session_key,hex]\"\n\nA complete keylog could be generate with a log-format these way, even though\nthis is not ideal for syslog:\n\n  log-format \"CLIENT_EARLY_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_early_traffic_secret]\\n\n              CLIENT_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_handshake_traffic_secret]\\n\n              SERVER_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_server_handshake_traffic_secret]\\n\n              CLIENT_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_client_traffic_secret_0]\\n\n              SERVER_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_server_traffic_secret_0]\\n\n              EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_exporter_secret]\\n\n              EARLY_EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_early_exporter_secret]\"",
+          "description": "This option activates the logging of the TLS keys. It should be used with\ncare as it will consume more memory per SSL session and could decrease\nperformances. This is disabled by default.\n\nThe SSLKEYLOGFILE environment variable is not supported by HAProxy. It\ncauses filesystem access and degrades performance. In master-worker mode,\nit also leaks file descriptors on each reload. Use \"tune.ssl.keylog on\"\nand the sample fetches below instead.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is\nrequired to decipher traffic with wireshark.\n\nhttps://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/Key_Log_Format\n\nThe SSLKEYLOG is a series of lines which are formatted this way:\n\n  <Label> <space> <ClientRandom> <space> <Secret>\n\nThe ClientRandom is provided by the %[ssl_fc_client_random,hex] sample\nfetch, the secret and the Label could be find in the array below. You need\nto generate a SSLKEYLOGFILE with all the labels in this array.\n\nThe following sample fetches are hexadecimal strings and does not need to be\nconverted.\n\nSSLKEYLOGFILE Label             |  Sample fetches for the Secrets\n--------------------------------|-----------------------------------------\nCLIENT_EARLY_TRAFFIC_SECRET     |  %[ssl_xx_client_early_traffic_secret]\nCLIENT_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_client_handshake_traffic_secret]\nSERVER_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_xx_server_handshake_traffic_secret]\nCLIENT_TRAFFIC_SECRET_0         |  %[ssl_xx_client_traffic_secret_0]\nSERVER_TRAFFIC_SECRET_0         |  %[ssl_xx_server_traffic_secret_0]\nEXPORTER_SECRET                 |  %[ssl_xx_exporter_secret]\nEARLY_EXPORTER_SECRET           |  %[ssl_xx_early_exporter_secret]\n\nThese fetches exists for frontend (fc) or backend (bc) sides, replace \"xx\" by\n\"fc\" or \"bc\" to use the right side.\n\nThis is only available with OpenSSL 1.1.1, and useful with TLS1.3 session.\n\nCompatibility: OpenSSL >= 1.1.1, AWS-LC >= 1.22.0 (API >= 22).\n\nIf you want to generate the content of a SSLKEYLOGFILE with TLS < 1.3, you\nonly need this line:\n\n\"CLIENT_RANDOM %[ssl_fc_client_random,hex] %[ssl_fc_session_key,hex]\"\n\nA complete keylog could be generate with a log-format these way, even though\nthis is not ideal for syslog:\n\n  log-format \"CLIENT_EARLY_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_early_traffic_secret]\\n\n              CLIENT_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_client_handshake_traffic_secret]\\n\n              SERVER_HANDSHAKE_TRAFFIC_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_server_handshake_traffic_secret]\\n\n              CLIENT_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_client_traffic_secret_0]\\n\n              SERVER_TRAFFIC_SECRET_0 %[ssl_bc_client_random,hex] %[ssl_bc_server_traffic_secret_0]\\n\n              EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_exporter_secret]\\n\n              EARLY_EXPORTER_SECRET %[ssl_bc_client_random,hex] %[ssl_bc_early_exporter_secret]\"",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/3-0r1#3.2-tune.ssl.keylog",
           "examples": [],
           "sections": [

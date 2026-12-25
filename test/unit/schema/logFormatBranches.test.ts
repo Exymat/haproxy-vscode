@@ -174,7 +174,7 @@ describe("logFormat branches", () => {
       extractLogFormatRegions(
         'unique-id-format "%ci"',
         tokenizeLine('unique-id-format "%ci"'),
-        schema as HaproxySchema,
+        schema,
       ),
     ).toThrow(/logformat_slots/);
   });

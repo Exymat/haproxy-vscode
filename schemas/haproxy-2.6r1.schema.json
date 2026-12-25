@@ -1481,6 +1481,119 @@
         }
       ]
     },
+    "51degrees-update": {
+      "argument_model": {
+        "max_args": 5,
+        "min_args": 2,
+        "slots": [
+          {
+            "enum": [
+              "url"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "delay"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "log"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-update",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-update url <url> [delay <time>] [log]"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 5,
+            "min_args": 2,
+            "slots": [
+              {
+                "enum": [
+                  "url"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "delay"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "log"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-update url <url> [delay <time>] [log]"
+          ]
+        }
+      ]
+    },
     "accept-netscaler-cip": {
       "argument_model": {
         "max_args": 1,
@@ -7925,8 +8038,7 @@
         "fcgi-app"
       ],
       "signatures": [
-        "docroot <path>",
-        "docroot <path> Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting."
+        "docroot <path>"
       ],
       "sources": [
         "doc"
@@ -7953,251 +8065,6 @@
           ],
           "signatures": [
             "docroot <path>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 29,
-            "min_args": 29,
-            "slots": [
-              {
-                "enum": [],
-                "optional": false,
-                "value_kind": "path",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "define"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "the"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "document"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "root"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "on"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "the"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "remote"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "host."
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [],
-                "optional": false,
-                "value_kind": "path",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "will"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "be"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "used"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "to"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "build"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "the"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "default"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "value"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "of"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "fastcgi"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "parameters"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "script_filename"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "and"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "path_translated."
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "it"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "is"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "a"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "mandatory"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "setting."
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              }
-            ]
-          },
-          "arguments": [],
-          "chapter": "10.1.1",
-          "contexts": [],
-          "sections": [
-            "fcgi-app"
-          ],
-          "signatures": [
-            "docroot <path> Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting."
           ]
         }
       ]
@@ -13244,6 +13111,93 @@
           ],
           "signatures": [
             "hold <status> <period>"
+          ]
+        }
+      ]
+    },
+    "htmldom": {
+      "argument_model": {
+        "max_args": 3,
+        "min_args": 2,
+        "slots": [
+          {
+            "enum": [
+              "mode relaxed",
+              "strict"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "htmldom",
+      "sections": [
+        "backend",
+        "frontend",
+        "listen"
+      ],
+      "signatures": [
+        "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 3,
+            "min_args": 2,
+            "slots": [
+              {
+                "enum": [
+                  "mode relaxed",
+                  "strict"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "backend",
+            "frontend",
+            "listen"
+          ],
+          "signatures": [
+            "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
           ]
         }
       ]
@@ -63266,7 +63220,7 @@
         false
       ],
       "deprecated": false,
-      "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification of the client certificate at depth > 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.",
+      "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification of the client certificate at depth > 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification only runs during a full handshake, so the fetch returns 0 (X509_V_OK) there, even if the original verification reported an error, ignored or not. Use \"ssl_c_verify\" instead, which stays correct on resumed sessions.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -63302,7 +63256,7 @@
         false
       ],
       "deprecated": false,
-      "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the depth in the CA chain of the first error detected during the verification of the client certificate. If no error is encountered, 0 is returned.",
+      "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the depth in the CA chain of the first error detected during the verification of the client certificate. If no error is encountered, 0 is returned.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification only runs during a full handshake, so the fetch returns 0 there. Use \"ssl_c_verify\" instead, which stays correct on resumed sessions.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -63410,7 +63364,7 @@
         false
       ],
       "deprecated": false,
-      "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification at depth 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.",
+      "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification at depth 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification only runs during a full handshake, so the fetch returns 0 (X509_V_OK) there, even if the original verification reported an error, ignored or not. Use \"ssl_c_verify\" instead, which stays correct on resumed sessions.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -66550,6 +66504,7 @@
         "fullconn",
         "hash-balance-factor",
         "hash-type",
+        "htmldom",
         "http-after-response",
         "http-check comment",
         "http-check connect",
@@ -67008,6 +66963,7 @@
         "filter opentracing",
         "filter spoe",
         "filter trace",
+        "htmldom",
         "http-after-response",
         "http-error",
         "http-error status",
@@ -67134,6 +67090,7 @@
         "51degrees-data-file",
         "51degrees-property-name-list",
         "51degrees-property-separator",
+        "51degrees-update",
         "busy-polling",
         "ca-base",
         "chroot",
@@ -67388,6 +67345,7 @@
         "force-persist",
         "fullconn",
         "hash-type",
+        "htmldom",
         "http-after-response",
         "http-check",
         "http-check comment",

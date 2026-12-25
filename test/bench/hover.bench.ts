@@ -1,14 +1,13 @@
 import { describe, test } from "vitest";
 
 import {
+  clearParseCache,
   benchVscode,
   createDocument as createDocumentImpl,
-  getParsedDocument as getParsedDocumentImpl,
   provideHover as provideHoverImpl,
 } from "./generated/featureBundle";
 import { loadSchemaBundle } from "../helpers/schema";
 
-const getParsedDocument = getParsedDocumentImpl;
 const provideHover = provideHoverImpl;
 const createDocument = createDocumentImpl;
 const { Position } = benchVscode;
@@ -75,52 +74,30 @@ const hoverCases: HoverCase[] = [
   },
 ];
 
-function runHover(testCase: HoverCase, doc: ReturnType<typeof createDocument>): void {
-  provideHover(
-    doc,
-    new Position(testCase.line, testCase.character) as never,
-    bundle.languageData,
-    bundle.schema,
-  );
-}
-
-function runHoverMany(
-  testCase: HoverCase,
-  doc: ReturnType<typeof createDocument>,
-  count: number,
-): void {
-  for (let i = 0; i < count; i += 1) {
-    runHover(testCase, doc);
-  }
-}
-
-const warmHoverBatchSize = 100;
-
 describe("hover", () => {
-  const warmDocs = new Map<string, ReturnType<typeof createDocument>>();
-
-  function warmDoc(testCase: HoverCase): ReturnType<typeof createDocument> {
-    let doc = warmDocs.get(testCase.name);
-    if (!doc) {
-      doc = createDocument(testCase.content);
-      getParsedDocument(doc);
-      warmDocs.set(testCase.name, doc);
-    }
-    return doc;
-  }
-
   for (const testCase of hoverCases) {
-    test(`hover cold: ${testCase.name}`, async ({ bench }) => {
-      await bench(`hover cold: ${testCase.name}`, () => {
-        const doc = createDocument(testCase.content);
-        runHover(testCase, doc);
-      }).run();
-    });
-
-    test(`hover warm: ${testCase.name}`, async ({ bench }) => {
-      await bench(`hover warm: ${testCase.name}`, () => {
-        runHoverMany(testCase, warmDoc(testCase), warmHoverBatchSize);
-      }).run({ time: 1000, warmupIterations: 3 });
-    });
+    for (const state of ["cold", "warm"]) {
+      test(`hover ${state}: ${testCase.name}`, async ({ bench, task }) => {
+        const name = task.name;
+        let doc = createDocument(testCase.content);
+        const position = new Position(testCase.line, testCase.character) as never;
+        const hover = () => provideHover(doc, position, bundle.languageData, bundle.schema);
+        if (!hover()) throw new Error(`Missing result for ${name}`);
+        await bench(
+          name,
+          {
+            beforeEach() {
+              if (state === "cold") {
+                clearParseCache();
+                doc = createDocument(testCase.content);
+              }
+            },
+          },
+          () => {
+            hover();
+          },
+        ).run();
+      });
+    }
   }
 });

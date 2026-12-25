@@ -1065,6 +1065,9 @@
       "prefer-client-ciphers",
       "process",
       "proto",
+      "quic-cc-algo",
+      "quic-force-retry",
+      "quic-socket",
       "severity-output",
       "shards",
       "sigalgs",
@@ -1125,6 +1128,8 @@
       "nice",
       "npn",
       "proto",
+      "quic-cc-algo",
+      "quic-socket",
       "severity-output",
       "shards",
       "sigalgs",
@@ -1149,6 +1154,8 @@
       "compression",
       "fcgi-app",
       "htmldom",
+      "opentelemetry",
+      "opentracing",
       "spoe",
       "trace",
       "waf"
@@ -1163,6 +1170,7 @@
       "del-headers-bin",
       "del-map",
       "do-log",
+      "ot-group",
       "replace-header",
       "replace-value",
       "saml-sso",
@@ -1183,6 +1191,7 @@
       "unset-var"
     ],
     "http_request_actions": [
+      "51d-set-property-vars",
       "add-acl",
       "add-header",
       "add-headers-bin",
@@ -1210,6 +1219,7 @@
       "normalize-uri percent-to-uppercase",
       "normalize-uri query-sort-by-name",
       "oidc-sso",
+      "ot-group",
       "pause",
       "redirect",
       "reject",
@@ -1274,6 +1284,7 @@
       "add-headers-bin",
       "allow",
       "cache-store",
+      "captcha",
       "capture",
       "del-acl",
       "del-header",
@@ -1282,6 +1293,7 @@
       "deny",
       "do-log",
       "oidc-sso",
+      "ot-group",
       "pause",
       "redirect",
       "replace-header",
@@ -1672,6 +1684,7 @@
       "bs.rst_code",
       "bytes_in",
       "bytes_out",
+      "captcha.callback_token",
       "capture.req.hdr",
       "capture.req.method",
       "capture.req.uri",
@@ -2280,6 +2293,7 @@
       "port",
       "proto",
       "proxy-v2-options",
+      "quic-cc-algo",
       "redir",
       "renegotiate",
       "resolve-net",
@@ -2368,6 +2382,7 @@
       "port",
       "proto",
       "proxy-v2-options",
+      "quic-cc-algo",
       "redir",
       "resolve-net",
       "resolve-opts",
@@ -2391,7 +2406,9 @@
       "weight",
       "ws"
     ],
-    "services": [],
+    "services": [
+      "prometheus-exporter"
+    ],
     "tcp_request_actions": [
       "accept",
       "attach-srv",
@@ -2403,6 +2420,7 @@
       "expect-proxy",
       "expect-proxy layer4",
       "inspect-delay",
+      "ot-group",
       "reject",
       "sc-add-gpc",
       "sc-inc-gpc",
@@ -2441,6 +2459,7 @@
       "accept",
       "close",
       "do-log",
+      "ot-group",
       "reject",
       "sc-add-gpc",
       "sc-inc-gpc",
@@ -2829,6 +2848,119 @@
           ],
           "signatures": [
             "51degrees-property-separator <char>"
+          ]
+        }
+      ]
+    },
+    "51degrees-update": {
+      "argument_model": {
+        "max_args": 5,
+        "min_args": 2,
+        "slots": [
+          {
+            "enum": [
+              "url"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "delay"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "log"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "51degrees-update",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-update url <url> [delay <time>] [log]"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 5,
+            "min_args": 2,
+            "slots": [
+              {
+                "enum": [
+                  "url"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "delay"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "log"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-update url <url> [delay <time>] [log]"
           ]
         }
       ]
@@ -4243,6 +4375,165 @@
           "sections": [],
           "signatures": [
             "alpn <protocols>"
+          ]
+        }
+      ]
+    },
+    "altcha-challenge-url": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "altcha-challenge-url",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "altcha-challenge-url <url>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "altcha-challenge-url <url>"
+          ]
+        }
+      ]
+    },
+    "altcha-js-url": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "altcha-js-url",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "altcha-js-url <url>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "altcha-js-url <url>"
+          ]
+        }
+      ]
+    },
+    "altcha-verify-url": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "altcha-verify-url",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "altcha-verify-url <url>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "altcha-verify-url <url>"
           ]
         }
       ]
@@ -6300,6 +6591,324 @@
           ],
           "signatures": [
             "cache <name>"
+          ]
+        }
+      ]
+    },
+    "callback-token": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "callback-token",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "callback-token <expr>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "callback-token <expr>"
+          ]
+        }
+      ]
+    },
+    "callback-token-lf": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "callback-token-lf",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "callback-token-lf <fmt>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "callback-token-lf <fmt>"
+          ]
+        }
+      ]
+    },
+    "callback-valid-time": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "callback-valid-time",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "callback-valid-time <sec>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "callback-valid-time <sec>"
+          ]
+        }
+      ]
+    },
+    "cap-challenge-url": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "cap-challenge-url",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "cap-challenge-url <url>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "cap-challenge-url <url>"
+          ]
+        }
+      ]
+    },
+    "cap-js-url": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "cap-js-url",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "cap-js-url <url>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "cap-js-url <url>"
+          ]
+        }
+      ]
+    },
+    "cap-verify-url": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "cap-verify-url",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "cap-verify-url <url>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "cap-verify-url <url>"
           ]
         }
       ]
@@ -9808,6 +10417,59 @@
         }
       ]
     },
+    "cookie-name": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "name",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "cookie-name",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "cookie-name <name>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "name",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "cookie-name <name>"
+          ]
+        }
+      ]
+    },
     "cookie-path": {
       "argument_model": {
         "max_args": 1,
@@ -10502,6 +11164,853 @@
           "sections": [],
           "signatures": [
             "crl-file <crlfile>"
+          ]
+        }
+      ]
+    },
+    "crs args-limit": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs args-limit",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs args-limit <number>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs args-limit <number>"
+          ]
+        }
+      ]
+    },
+    "crs audit-to-syslog": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs audit-to-syslog",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs audit-to-syslog"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs audit-to-syslog"
+          ]
+        }
+      ]
+    },
+    "crs audit-update-status": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs audit-update-status",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs audit-update-status"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs audit-update-status"
+          ]
+        }
+      ]
+    },
+    "crs json-args-limit": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs json-args-limit",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs json-args-limit <number>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs json-args-limit <number>"
+          ]
+        }
+      ]
+    },
+    "crs max-cpu-action": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs max-cpu-action",
+      "sections": [
+        "waf-global"
+      ],
+      "signatures": [
+        "crs max-cpu-action <deny|pass>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "crs max-cpu-action <deny|pass>"
+          ]
+        }
+      ]
+    },
+    "crs max-cpu-backoff-delay": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs max-cpu-backoff-delay",
+      "sections": [
+        "waf-global"
+      ],
+      "signatures": [
+        "crs max-cpu-backoff-delay <delay>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "crs max-cpu-backoff-delay <delay>"
+          ]
+        }
+      ]
+    },
+    "crs max-cpu-backoff-retries": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs max-cpu-backoff-retries",
+      "sections": [
+        "waf-global"
+      ],
+      "signatures": [
+        "crs max-cpu-backoff-retries <number>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "crs max-cpu-backoff-retries <number>"
+          ]
+        }
+      ]
+    },
+    "crs max-cpu-period": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs max-cpu-period",
+      "sections": [
+        "waf-global"
+      ],
+      "signatures": [
+        "crs max-cpu-period <time>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "crs max-cpu-period <time>"
+          ]
+        }
+      ]
+    },
+    "crs max-cpu-usage": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs max-cpu-usage",
+      "sections": [
+        "waf-global"
+      ],
+      "signatures": [
+        "crs max-cpu-usage <number>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "crs max-cpu-usage <number>"
+          ]
+        }
+      ]
+    },
+    "crs rule-profile": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs rule-profile",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs rule-profile <threshold>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs rule-profile <threshold>"
+          ]
+        }
+      ]
+    },
+    "crs rules-file": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "path",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs rules-file",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs rules-file <file>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "path",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs rules-file <file>"
+          ]
+        }
+      ]
+    },
+    "crs timeout": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs timeout",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs timeout <timeout>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs timeout <timeout>"
+          ]
+        }
+      ]
+    },
+    "crs timeout-disruptive": {
+      "argument_model": {
+        "max_args": 2,
+        "min_args": 0,
+        "slots": [
+          {
+            "enum": [
+              "deny_status"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs timeout-disruptive",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs timeout-disruptive [deny_status <status>]"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 2,
+            "min_args": 0,
+            "slots": [
+              {
+                "enum": [
+                  "deny_status"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs timeout-disruptive [deny_status <status>]"
+          ]
+        }
+      ]
+    },
+    "crs timeout-rule": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs timeout-rule",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs timeout-rule <timeout>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs timeout-rule <timeout>"
+          ]
+        }
+      ]
+    },
+    "crs use-unique-id-format": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs use-unique-id-format",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs use-unique-id-format"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs use-unique-id-format"
+          ]
+        }
+      ]
+    },
+    "crs use-vars": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs use-vars",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs use-vars"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs use-vars"
+          ]
+        }
+      ]
+    },
+    "crs wait-for-headers": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "crs wait-for-headers",
+      "sections": [
+        "waf-profile"
+      ],
+      "signatures": [
+        "crs wait-for-headers"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "crs wait-for-headers"
           ]
         }
       ]
@@ -11209,6 +12718,59 @@
           ],
           "signatures": [
             "cust-html-file <file>"
+          ]
+        }
+      ]
+    },
+    "cust-html-file-lf": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "path",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "cust-html-file-lf",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "cust-html-file-lf <file>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "path",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "cust-html-file-lf <file>"
           ]
         }
       ]
@@ -13141,8 +14703,7 @@
         "fcgi-app"
       ],
       "signatures": [
-        "docroot <path>",
-        "docroot <path> Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting."
+        "docroot <path>"
       ],
       "sources": [
         "doc"
@@ -13169,251 +14730,6 @@
           ],
           "signatures": [
             "docroot <path>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 29,
-            "min_args": 29,
-            "slots": [
-              {
-                "enum": [],
-                "optional": false,
-                "value_kind": "path",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "define"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "the"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "document"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "root"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "on"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "the"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "remote"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "host."
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [],
-                "optional": false,
-                "value_kind": "path",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "will"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "be"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "used"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "to"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "build"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "the"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "default"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "value"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "of"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "fastcgi"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "parameters"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "script_filename"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "and"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "path_translated."
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "it"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "is"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "a"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "mandatory"
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              },
-              {
-                "enum": [
-                  "setting."
-                ],
-                "optional": false,
-                "value_kind": "enum",
-                "variadic": false
-              }
-            ]
-          },
-          "arguments": [],
-          "chapter": "10.1.1",
-          "contexts": [],
-          "sections": [
-            "fcgi-app"
-          ],
-          "signatures": [
-            "docroot <path> Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting."
           ]
         }
       ]
@@ -20311,6 +21627,93 @@
         }
       ]
     },
+    "htmldom": {
+      "argument_model": {
+        "max_args": 3,
+        "min_args": 2,
+        "slots": [
+          {
+            "enum": [
+              "mode relaxed",
+              "strict"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "htmldom",
+      "sections": [
+        "backend",
+        "frontend",
+        "listen"
+      ],
+      "signatures": [
+        "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 3,
+            "min_args": 2,
+            "slots": [
+              {
+                "enum": [
+                  "mode relaxed",
+                  "strict"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "backend",
+            "frontend",
+            "listen"
+          ],
+          "signatures": [
+            "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
+          ]
+        }
+      ]
+    },
     "http-after-response": {
       "argument_model": {
         "max_args": null,
@@ -22827,6 +24230,128 @@
         }
       ]
     },
+    "http-check set-vars-from-map": {
+      "argument_model": {
+        "max_args": 3,
+        "min_args": 2,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "path",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [
+        "http",
+        "tcp"
+      ],
+      "line_option_semantics": [],
+      "name": "http-check set-vars-from-map",
+      "sections": [
+        "backend",
+        "defaults",
+        "healthcheck",
+        "listen"
+      ],
+      "signatures": [
+        "http-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 3,
+            "min_args": 2,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "path",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "12.9",
+          "contexts": [],
+          "sections": [
+            "healthcheck"
+          ],
+          "signatures": [
+            "http-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 3,
+            "min_args": 2,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "path",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "4.2",
+          "contexts": [
+            "http",
+            "tcp"
+          ],
+          "sections": [
+            "backend",
+            "defaults",
+            "listen"
+          ],
+          "signatures": [
+            "http-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+          ]
+        }
+      ]
+    },
     "http-check unset-var": {
       "argument_model": {
         "max_args": 1,
@@ -25246,6 +26771,1069 @@
         }
       ]
     },
+    "iwe args-limit": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe args-limit",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe args-limit <number>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe args-limit <number>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe args-limit <number>"
+          ]
+        }
+      ]
+    },
+    "iwe body-limit": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe body-limit",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe body-limit <bytes>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe body-limit <bytes>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe body-limit <bytes>"
+          ]
+        }
+      ]
+    },
+    "iwe content-limit": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe content-limit",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe content-limit <number>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe content-limit <number>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe content-limit <number>"
+          ]
+        }
+      ]
+    },
+    "iwe json-args-limit": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe json-args-limit",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe json-args-limit <number>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe json-args-limit <number>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe json-args-limit <number>"
+          ]
+        }
+      ]
+    },
+    "iwe json-levels": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe json-levels",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe json-levels <levels>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe json-levels <levels>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe json-levels <levels>"
+          ]
+        }
+      ]
+    },
+    "iwe log": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 0,
+        "slots": [
+          {
+            "enum": [
+              "arguments"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe log",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe log [arguments]"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 0,
+            "slots": [
+              {
+                "enum": [
+                  "arguments"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe log [arguments]"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 0,
+            "slots": [
+              {
+                "enum": [
+                  "arguments"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe log [arguments]"
+          ]
+        }
+      ]
+    },
+    "iwe max-matches-captured": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe max-matches-captured",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe max-matches-captured <number>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe max-matches-captured <number>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe max-matches-captured <number>"
+          ]
+        }
+      ]
+    },
+    "iwe max-matches-logged": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe max-matches-logged",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe max-matches-logged <number>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe max-matches-logged <number>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe max-matches-logged <number>"
+          ]
+        }
+      ]
+    },
+    "iwe max-matches-processed": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe max-matches-processed",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe max-matches-processed <number>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe max-matches-processed <number>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe max-matches-processed <number>"
+          ]
+        }
+      ]
+    },
+    "iwe mime-check": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe mime-check",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe mime-check"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe mime-check"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe mime-check"
+          ]
+        }
+      ]
+    },
+    "iwe name-limit": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe name-limit",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe name-limit <number>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe name-limit <number>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe name-limit <number>"
+          ]
+        }
+      ]
+    },
+    "iwe rules-file": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "path",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe rules-file",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe rules-file <file>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "path",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe rules-file <file>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "path",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe rules-file <file>"
+          ]
+        }
+      ]
+    },
+    "iwe xml": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe xml",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe xml <mode>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe xml <mode>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe xml <mode>"
+          ]
+        }
+      ]
+    },
+    "iwe xml-levels": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "iwe xml-levels",
+      "sections": [
+        "waf-global",
+        "waf-profile"
+      ],
+      "signatures": [
+        "iwe xml-levels <number>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "iwe xml-levels <number>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "iwe xml-levels <number>"
+          ]
+        }
+      ]
+    },
     "json-levels": {
       "argument_model": {
         "max_args": 1,
@@ -26919,10 +29507,13 @@
         "log-forward",
         "peers",
         "rhi-bgp",
-        "udp-lb"
+        "udp-lb",
+        "waf-global",
+        "waf-profile"
       ],
       "signatures": [
         "log",
+        "log <address> [arguments]",
         "log <address> [len <length>] [format <format>] [facility <facility>]",
         "log <target> [len <length>] [format <format>] [sample <ranges>:<sample_size>] <facility> [<level> [<minlevel>]]",
         "log <target> [len <length>] [format <format>] [sample <ranges>:<sample_size>] [profile <prof>] <facility> [<level> [<minlevel>]]",
@@ -27583,6 +30174,68 @@
           "sections": [],
           "signatures": [
             "log"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 2,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "address",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "arguments"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "log <address> [arguments]"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 2,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "address",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "arguments"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "log <address> [arguments]"
           ]
         },
         {
@@ -28312,6 +30965,59 @@
         }
       ]
     },
+    "log-level": {
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "log-level",
+      "sections": [
+        "captcha"
+      ],
+      "signatures": [
+        "log-level <emerg|alert|crit|err|warning|notice|info|debug|silent>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "captcha"
+          ],
+          "signatures": [
+            "log-level <emerg|alert|crit|err|warning|notice|info|debug|silent>"
+          ]
+        }
+      ]
+    },
     "log-profile": {
       "argument_model": {
         "max_args": 0,
@@ -29035,6 +31741,7 @@
         "lua-load <file> [ <arg1> [ <arg2> [ ... ] ] ]"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -29123,6 +31830,7 @@
         "lua-load-per-thread <file> [ <arg1> [ <arg2> [ ... ] ] ]"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -29199,6 +31907,7 @@
         "lua-prepend-path <string> [<type>]"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -30888,7 +33597,7 @@
         "listen"
       ],
       "signatures": [
-        "mode <provider>",
+        "mode <recaptcha|hcaptcha|friendly|turnstile|altcha|cap|custom>",
         "mode { tcp|http|log|spop }"
       ],
       "sources": [
@@ -31020,7 +33729,7 @@
             "captcha"
           ],
           "signatures": [
-            "mode <provider>"
+            "mode <recaptcha|hcaptcha|friendly|turnstile|altcha|cap|custom>"
           ]
         }
       ]
@@ -32312,13 +35021,16 @@
         "backend",
         "defaults",
         "frontend",
-        "listen"
+        "listen",
+        "waf-global",
+        "waf-profile"
       ],
       "signatures": [
         "no log"
       ],
       "sources": [
-        "doc"
+        "doc",
+        "hapee"
       ],
       "variants": [
         {
@@ -32423,6 +35135,38 @@
             "defaults",
             "frontend",
             "listen"
+          ],
+          "signatures": [
+            "no log"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-profile"
+          ],
+          "signatures": [
+            "no log"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
           ],
           "signatures": [
             "no log"
@@ -37449,6 +40193,91 @@
           "sections": [],
           "signatures": [
             "on-marked-up <action>"
+          ]
+        }
+      ]
+    },
+    "opentelemetry": {
+      "argument_model": {
+        "max_args": 3,
+        "min_args": 3,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "name",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "config"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "path",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "opentelemetry",
+      "sections": [
+        "backend",
+        "frontend",
+        "listen"
+      ],
+      "signatures": [
+        "filter opentelemetry id <id> config <file>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 3,
+            "min_args": 3,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "name",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "config"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "path",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "backend",
+            "frontend",
+            "listen"
+          ],
+          "signatures": [
+            "filter opentelemetry id <id> config <file>"
           ]
         }
       ]
@@ -44783,11 +47612,25 @@
       },
       "arguments": [],
       "contexts": [],
-      "line_option_semantics": [],
+      "line_option_semantics": [
+        {
+          "chapter": "5.1",
+          "option_group": "bind_options",
+          "parent_kind": "bind",
+          "takes_value": true
+        },
+        {
+          "chapter": "5.2",
+          "option_group": "server_options",
+          "parent_kind": "server",
+          "takes_value": true
+        }
+      ],
       "name": "quic-cc-algo",
       "sections": [],
       "signatures": [],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -44865,11 +47708,19 @@
       },
       "arguments": [],
       "contexts": [],
-      "line_option_semantics": [],
+      "line_option_semantics": [
+        {
+          "chapter": "5.1",
+          "option_group": "bind_options",
+          "parent_kind": "bind",
+          "takes_value": false
+        }
+      ],
       "name": "quic-force-retry",
       "sections": [],
       "signatures": [],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -44928,6 +47779,7 @@
         "quic-initial <action> [ { if | unless } <condition> ]"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -44989,11 +47841,19 @@
       },
       "arguments": [],
       "contexts": [],
-      "line_option_semantics": [],
+      "line_option_semantics": [
+        {
+          "chapter": "5.1",
+          "option_group": "bind_options",
+          "parent_kind": "bind",
+          "takes_value": true
+        }
+      ],
       "name": "quic-socket",
       "sections": [],
       "signatures": [],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -57889,6 +60749,130 @@
         }
       ]
     },
+    "tcp-check set-vars-from-map": {
+      "argument_model": {
+        "max_args": 3,
+        "min_args": 2,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "path",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [
+        "http",
+        "log",
+        "tcp"
+      ],
+      "line_option_semantics": [],
+      "name": "tcp-check set-vars-from-map",
+      "sections": [
+        "backend",
+        "defaults",
+        "healthcheck",
+        "listen"
+      ],
+      "signatures": [
+        "tcp-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+      ],
+      "sources": [
+        "doc"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 3,
+            "min_args": 2,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "path",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "12.9",
+          "contexts": [],
+          "sections": [
+            "healthcheck"
+          ],
+          "signatures": [
+            "tcp-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 3,
+            "min_args": 2,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "path",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "4.2",
+          "contexts": [
+            "http",
+            "log",
+            "tcp"
+          ],
+          "sections": [
+            "backend",
+            "defaults",
+            "listen"
+          ],
+          "signatures": [
+            "tcp-check set-vars-from-map(<scope>,<map-file>[,<type>])"
+          ]
+        }
+      ]
+    },
     "tcp-check unset-var": {
       "argument_model": {
         "max_args": 1,
@@ -59294,14 +62278,16 @@
       "sections": [
         "backend",
         "defaults",
-        "listen"
+        "listen",
+        "udp-lb"
       ],
       "signatures": [
         "timeout check",
         "timeout check <timeout>"
       ],
       "sources": [
-        "doc"
+        "doc",
+        "hapee"
       ],
       "variants": [
         {
@@ -59355,6 +62341,29 @@
           ],
           "signatures": [
             "timeout check"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 1,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "udp-lb"
+          ],
+          "signatures": [
+            "timeout check <timeout>"
           ]
         }
       ]
@@ -61154,9 +64163,11 @@
       ],
       "name": "track",
       "sections": [
-        "botmgmt-profile"
+        "botmgmt-profile",
+        "udp-lb"
       ],
       "signatures": [
+        "track <backend>/<server>",
         "track <mode>"
       ],
       "sources": [
@@ -61194,6 +64205,35 @@
           "sections": [],
           "signatures": [
             "track [<backend>/]<server>"
+          ]
+        },
+        {
+          "argument_model": {
+            "max_args": 2,
+            "min_args": 2,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "udp-lb"
+          ],
+          "signatures": [
+            "track <backend>/<server>"
           ]
         },
         {
@@ -64057,6 +67097,7 @@
         "tune.lua.bool-sample-conversion { normal | pre-3.1-bug }"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -64112,6 +67153,7 @@
         "tune.lua.burst-timeout <timeout>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -64164,6 +67206,7 @@
         "tune.lua.forced-yield <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -64219,6 +67262,7 @@
         "tune.lua.log.loggers { on | off }"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -64278,6 +67322,7 @@
         "tune.lua.log.stderr { on | auto | off }"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -64334,6 +67379,7 @@
         "tune.lua.maxmem <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -64424,6 +67470,7 @@
         "tune.lua.openlibs [all | none | <lib>[,<lib>...]]"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -64514,6 +67561,7 @@
         "tune.lua.service-timeout <timeout>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -64566,6 +67614,7 @@
         "tune.lua.session-timeout <timeout>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -64618,6 +67667,7 @@
         "tune.lua.task-timeout <timeout>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -65434,6 +68484,7 @@
         "tune.quic.be.cc.cubic-min-losses <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -65489,6 +68540,7 @@
         "tune.quic.be.cc.hystart { on | off }"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -65544,6 +68596,7 @@
         "tune.quic.be.cc.max-frame-loss <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -65596,6 +68649,7 @@
         "tune.quic.be.cc.max-win-size <size>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -65662,6 +68716,7 @@
         "tune.quic.be.cc.reorder-ratio <0..100, in percent>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -65714,6 +68769,7 @@
         "tune.quic.be.max-idle-timeout <timeout>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -65766,6 +68822,7 @@
         "tune.quic.be.sec.glitches-threshold <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -65819,6 +68876,7 @@
         "tune.quic.be.stream.data-ratio <0..100, in percent>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -65888,6 +68946,7 @@
         "tune.quic.be.stream.max-concurrent <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -65957,6 +69016,7 @@
         "tune.quic.be.stream.rxbuf <size>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66028,6 +69088,7 @@
         "tune.quic.be.tx.pacing { on | off }"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66100,6 +69161,7 @@
         "tune.quic.be.tx.udp-gso { on | off }"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66158,6 +69220,7 @@
         "tune.quic.cc-hystart { on | off } (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66213,6 +69276,7 @@
         "tune.quic.cc.cubic.min-losses <number> (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66258,6 +69322,7 @@
         "tune.quic.disable-tx-pacing (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66296,6 +69361,7 @@
         "tune.quic.disable-udp-gso (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66341,6 +69407,7 @@
         "tune.quic.fe.cc.cubic-min-losses <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66396,6 +69463,7 @@
         "tune.quic.fe.cc.hystart { on | off }"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66451,6 +69519,7 @@
         "tune.quic.fe.cc.max-frame-loss <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66503,6 +69572,7 @@
         "tune.quic.fe.cc.max-win-size <size>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66555,6 +69625,7 @@
         "tune.quic.fe.cc.reorder-ratio <0..100, in percent>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66607,6 +69678,7 @@
         "tune.quic.fe.max-idle-timeout <timeout>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66659,6 +69731,7 @@
         "tune.quic.fe.sec.glitches-threshold <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66711,6 +69784,7 @@
         "tune.quic.fe.sec.retry-threshold <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66766,6 +69840,7 @@
         "tune.quic.fe.sock-per-conn { default-on | force-off }"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66822,6 +69897,7 @@
         "tune.quic.fe.stream.data-ratio <0..100, in percent>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66891,6 +69967,7 @@
         "tune.quic.fe.stream.max-concurrent <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -66959,6 +70036,7 @@
         "tune.quic.fe.stream.max-total <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67012,6 +70090,7 @@
         "tune.quic.fe.stream.rxbuf <size>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67083,6 +70162,7 @@
         "tune.quic.fe.tx.pacing { on | off }"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67141,6 +70221,7 @@
         "tune.quic.fe.tx.udp-gso { on | off }"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67196,6 +70277,7 @@
         "tune.quic.frontend.default-max-window-size <size> (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67248,6 +70330,7 @@
         "tune.quic.frontend.glitches-threshold <number> (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67300,6 +70383,7 @@
         "tune.quic.frontend.max-data-size <size> (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67352,6 +70436,7 @@
         "tune.quic.frontend.max-idle-timeout <timeout> (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67404,6 +70489,7 @@
         "tune.quic.frontend.max-streams-bidi <number> (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67456,6 +70542,7 @@
         "tune.quic.frontend.max-tx-mem <size> (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67509,6 +70596,7 @@
         "tune.quic.frontend.stream-data-ratio <0..100, in percent> (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67587,6 +70675,7 @@
         "tune.quic.listen { on | off }"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67642,6 +70731,7 @@
         "tune.quic.max-frame-loss <number> (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67694,6 +70784,7 @@
         "tune.quic.mem.tx-max <size>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67746,6 +70837,7 @@
         "tune.quic.reorder-ratio <0..100, in percent> (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67798,6 +70890,7 @@
         "tune.quic.retry-threshold <number> (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67853,6 +70946,7 @@
         "tune.quic.socket-owner { connection | listener } (deprecated)"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -67911,6 +71005,7 @@
         "tune.quic.zero-copy-fwd-send { on | off }"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -70022,6 +73117,7 @@
         "tune.zlib.memlevel <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -70074,6 +73170,7 @@
         "tune.zlib.windowsize <number>"
       ],
       "sources": [
+        "dkall",
         "doc"
       ],
       "variants": [
@@ -70150,6 +73247,242 @@
           ],
           "signatures": [
             "type <type>"
+          ]
+        }
+      ]
+    },
+    "udp-check": {
+      "argument_model": {
+        "max_args": 8,
+        "min_args": 7,
+        "slots": [
+          {
+            "enum": [
+              "send"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "|send-binary"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "|expect"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "!"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "udp-check",
+      "sections": [
+        "udp-lb"
+      ],
+      "signatures": [
+        "udp-check send <string>|send-binary <hexstring>|expect [!] <match> <pattern>"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 8,
+            "min_args": 7,
+            "slots": [
+              {
+                "enum": [
+                  "send"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "|send-binary"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "|expect"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "!"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "udp-lb"
+          ],
+          "signatures": [
+            "udp-check send <string>|send-binary <hexstring>|expect [!] <match> <pattern>"
+          ]
+        }
+      ]
+    },
+    "udp-request": {
+      "argument_model": {
+        "max_args": 3,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "if",
+              "unless"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "udp-request",
+      "sections": [
+        "udp-lb"
+      ],
+      "signatures": [
+        "udp-request <action> [if|unless <condition>]"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 3,
+            "min_args": 1,
+            "slots": [
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "if",
+                  "unless"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "udp-lb"
+          ],
+          "signatures": [
+            "udp-request <action> [if|unless <condition>]"
           ]
         }
       ]
@@ -70704,6 +74037,187 @@
         }
       ]
     },
+    "update": {
+      "argument_model": {
+        "max_args": 10,
+        "min_args": 2,
+        "slots": [
+          {
+            "enum": [
+              "url"
+            ],
+            "optional": false,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "delay"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "retry-delay"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "format"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "name"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "name",
+            "variadic": false
+          }
+        ]
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "update",
+      "sections": [
+        "crt-store"
+      ],
+      "signatures": [
+        "update url <url> [delay <seconds>] [retry-delay <seconds>] [format <jwk|pem>] [name <name>]"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 10,
+            "min_args": 2,
+            "slots": [
+              {
+                "enum": [
+                  "url"
+                ],
+                "optional": false,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": false,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "delay"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "retry-delay"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "format"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "generic",
+                "variadic": false
+              },
+              {
+                "enum": [
+                  "name"
+                ],
+                "optional": true,
+                "value_kind": "enum",
+                "variadic": false
+              },
+              {
+                "enum": [],
+                "optional": true,
+                "value_kind": "name",
+                "variadic": false
+              }
+            ]
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "crt-store"
+          ],
+          "signatures": [
+            "update url <url> [delay <seconds>] [retry-delay <seconds>] [format <jwk|pem>] [name <name>]"
+          ]
+        }
+      ]
+    },
     "use-fcgi-app": {
       "argument_model": {
         "max_args": 1,
@@ -70773,6 +74287,45 @@
           ],
           "signatures": [
             "use-fcgi-app <name>"
+          ]
+        }
+      ]
+    },
+    "use-large-buffer": {
+      "argument_model": {
+        "max_args": 0,
+        "min_args": 0,
+        "slots": []
+      },
+      "arguments": [],
+      "contexts": [],
+      "line_option_semantics": [],
+      "name": "use-large-buffer",
+      "sections": [
+        "waf-global"
+      ],
+      "signatures": [
+        "use-large-buffer"
+      ],
+      "sources": [
+        "doc",
+        "hapee"
+      ],
+      "variants": [
+        {
+          "argument_model": {
+            "max_args": 0,
+            "min_args": 0,
+            "slots": []
+          },
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "sections": [
+            "waf-global"
+          ],
+          "signatures": [
+            "use-large-buffer"
           ]
         }
       ]
@@ -72123,6 +75676,7 @@
         "send-state",
         "set-var",
         "set-var-fmt",
+        "set-vars-from-map",
         "unset-var"
       ],
       "stats": [
@@ -72155,6 +75709,7 @@
         "send-lf",
         "set-var",
         "set-var-fmt",
+        "set-vars-from-map",
         "unset-var"
       ],
       "tcp-request": [
@@ -72756,6 +76311,11 @@
     }
   },
   "logformat_slots": [
+    {
+      "directive": "callback-token-lf",
+      "kind": "line_tail",
+      "skip": 0
+    },
     {
       "directive": "error-log-format",
       "kind": "line_tail",
@@ -77909,6 +81469,21 @@
       "out_type": "sint",
       "signature": "bytes_out"
     },
+    "captcha.callback_token": {
+      "args": [
+        "<captcha_section>"
+      ],
+      "chapter": "enterprise-module",
+      "contexts": [],
+      "deprecated": false,
+      "description": "Returns the Captcha callback token generated for the named captcha section.",
+      "in_type": "",
+      "max_args": 1,
+      "min_args": null,
+      "name": "captcha.callback_token",
+      "out_type": "",
+      "signature": "captcha.callback_token(<captcha_section>)"
+    },
     "capture.req.hdr": {
       "args": [
         "integer"
@@ -78197,7 +81772,7 @@
         false
       ],
       "deprecated": true,
-      "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+      "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
       "in_type": "",
       "max_args": 1,
       "min_args": null,
@@ -82913,7 +86488,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives :\n  req.cook([<name>])     : exact string match\n  req.cook_beg([<name>]) : prefix match\n  req.cook_dir([<name>]) : subdir match\n  req.cook_dom([<name>]) : domain match\n  req.cook_end([<name>]) : suffix match\n  req.cook_len([<name>]) : length match\n  req.cook_reg([<name>]) : regex match\n  req.cook_sub([<name>]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+      "description": "This extracts the last occurrence of the cookie name <name> on a \"Cookie\"\nheader line from the request, and returns its value as string. If no name is\nspecified, the first cookie value is returned. When used with ACLs, all\nmatching cookies are evaluated. Spaces around the name and the value are\nignored as requested by the Cookie header specification (RFC6265). The cookie\nname is case-sensitive. Empty cookies are valid, so an empty cookie may very\nwell return an empty value if it is present. Use the \"found\" match to detect\npresence. Use the res.cook() variant for response cookies sent by the server.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
       "in_type": "",
       "max_args": 1,
       "min_args": null,
@@ -83379,7 +86954,7 @@
     },
     "req.len": {
       "args": [],
-      "chapter": "7.3.5",
+      "chapter": "enterprise-module",
       "contexts": [
         false,
         false,
@@ -83405,7 +86980,7 @@
         false
       ],
       "deprecated": false,
-      "description": "Returns an integer value corresponding to the number of bytes present in the\nrequest buffer. This is mostly used in ACL. It is important to understand\nthat this test does not return false as long as the buffer is changing. This\nmeans that a check with equality to zero will almost always immediately match\nat the beginning of the session, while a test for more data will wait for\nthat data to come in and return false only when HAProxy is certain that no\nmore data will come in. This test was designed to be used with TCP request\ncontent inspection.",
+      "description": "Returns the UDP datagram payload length for the current udp-lb request.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -83418,7 +86993,7 @@
         "integer",
         "integer"
       ],
-      "chapter": "7.3.5",
+      "chapter": "enterprise-module",
       "contexts": [
         false,
         false,
@@ -83444,13 +87019,13 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts a binary block of <length> bytes and starting at byte <offset>\nin the request buffer. As a special case, if the <length> argument is zero,\nthe the whole buffer from <offset> to the end is extracted. This can be used\nwith ACLs in order to check for the presence of some content in a buffer at\nany location.\n\nACL derivatives :\n  req.payload(<offset>,<length>) : hex binary match",
+      "description": "Returns the UDP datagram payload for the current udp-lb request.",
       "in_type": "",
       "max_args": 2,
       "min_args": null,
       "name": "req.payload",
       "out_type": "bin",
-      "signature": "req.payload(<offset>, <length>)"
+      "signature": "req.payload(<offset>,<length>)"
     },
     "req.payload_lv": {
       "args": [
@@ -84752,7 +88327,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+      "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
       "in_type": "",
       "max_args": 1,
       "min_args": null,
@@ -84982,7 +88557,7 @@
         false
       ],
       "deprecated": false,
-      "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+      "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
       "in_type": "",
       "max_args": 2,
       "min_args": null,
@@ -90210,7 +93785,7 @@
         false
       ],
       "deprecated": true,
-      "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.scook([<name>] : exact string match",
+      "description": "This extracts the last occurrence of the cookie name <name> on a \"Set-Cookie\"\nheader line from the response, and returns its value as string. If no name is\nspecified, the first cookie value is returned.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.cook([<name>] : exact string match",
       "in_type": "",
       "max_args": 1,
       "min_args": null,
@@ -90376,7 +93951,7 @@
         false
       ],
       "deprecated": true,
-      "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives :\n  res.hdr([<name>[,<occ>]])     : exact string match\n  res.hdr_beg([<name>[,<occ>]]) : prefix match\n  res.hdr_dir([<name>[,<occ>]]) : subdir match\n  res.hdr_dom([<name>[,<occ>]]) : domain match\n  res.hdr_end([<name>[,<occ>]]) : suffix match\n  res.hdr_len([<name>[,<occ>]]) : length match\n  res.hdr_reg([<name>[,<occ>]]) : regex match\n  res.hdr_sub([<name>[,<occ>]]) : substring match\n\nNote: ACL derivatives must not be used followed by a converter or in ACLs\n      with a \"-m\" pattern matching method.",
+      "description": "This fetch works like the req.hdr() fetch with the difference that it acts\non the headers within an HTTP response.\n\nLike req.hdr() the res.hdr() fetch considers the comma to be a delimiter. If\nthis is not desired res.fhdr() should be used.\n\nIt may be used in tcp-check based expect rules.\n\nACL derivatives are not supported, instead use \"-m\" pattern matching method.",
       "in_type": "",
       "max_args": 2,
       "min_args": null,
@@ -93205,7 +96780,7 @@
         false
       ],
       "deprecated": false,
-      "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification of the client\ncertificate at depth > 0, or 0 if no error was encountered during this\nverification process. Please refer to your SSL library's documentation to\nfind the exhaustive list of error codes.",
+      "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification of the client\ncertificate at depth > 0, or 0 if no error was encountered during this\nverification process. Please refer to your SSL library's documentation to\nfind the exhaustive list of error codes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification\nonly runs during a full handshake, so the fetch returns 0 (X509_V_OK) there,\neven if the original verification reported an error, ignored or not. Use\n\" ssl_c_verify \" instead, which stays correct on resumed sessions.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -93241,7 +96816,7 @@
         false
       ],
       "deprecated": false,
-      "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the depth in the CA chain of the first error detected during the\nverification of the client certificate. If no error is encountered, 0 is\nreturned.",
+      "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the depth in the CA chain of the first error detected during the\nverification of the client certificate. If no error is encountered, 0 is\nreturned.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification\nonly runs during a full handshake, so the fetch returns 0 there. Use\n\" ssl_c_verify \" instead, which stays correct on resumed sessions.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -93349,7 +96924,7 @@
         false
       ],
       "deprecated": false,
-      "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification at depth 0, or\n0 if no error was encountered during this verification process. Please refer\nto your SSL library's documentation to find the exhaustive list of error\ncodes.",
+      "description": "When the incoming connection was made over an SSL/TLS transport layer,\nreturns the ID of the first error detected during verification at depth 0, or\n0 if no error was encountered during this verification process. Please refer\nto your SSL library's documentation to find the exhaustive list of error\ncodes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification\nonly runs during a full handshake, so the fetch returns 0 (X509_V_OK) there,\neven if the original verification reported an error, ignored or not. Use\n\" ssl_c_verify \" instead, which stays correct on resumed sessions.",
       "in_type": "",
       "max_args": 0,
       "min_args": null,
@@ -97184,6 +100759,7 @@
         "hash-balance-factor",
         "hash-preserve-affinity",
         "hash-type",
+        "htmldom",
         "http-after-response",
         "http-check comment",
         "http-check connect",
@@ -97193,6 +100769,7 @@
         "http-check send-state",
         "http-check set-var",
         "http-check set-var-fmt",
+        "http-check set-vars-from-map",
         "http-check unset-var",
         "http-error",
         "http-error status",
@@ -97236,6 +100813,7 @@
         "no option srvtcpka",
         "no option tcp-smart-connect",
         "no option transparent",
+        "opentelemetry",
         "option abortonclose",
         "option accept-invalid-http-request",
         "option accept-invalid-http-response",
@@ -97335,6 +100913,7 @@
         "tcp-check send-lf",
         "tcp-check set-var",
         "tcp-check set-var-fmt",
+        "tcp-check set-vars-from-map",
         "tcp-check unset-var",
         "tcp-request content",
         "tcp-request inspect-delay",
@@ -97379,15 +100958,27 @@
     },
     "captcha": {
       "keywords": [
+        "altcha-challenge-url",
+        "altcha-js-url",
+        "altcha-verify-url",
         "api-key",
+        "callback-token",
+        "callback-token-lf",
+        "callback-valid-time",
+        "cap-challenge-url",
+        "cap-js-url",
+        "cap-verify-url",
         "cookie-domain",
         "cookie-expires",
         "cookie-max-age",
+        "cookie-name",
         "cookie-path",
         "cookie-samesite",
         "cookie-secure",
         "cust-html-file",
+        "cust-html-file-lf",
         "html-file",
+        "log-level",
         "mode",
         "on-error",
         "provider",
@@ -97452,7 +101043,8 @@
         "load",
         "ocsp",
         "ocsp-update",
-        "sctl"
+        "sctl",
+        "update"
       ],
       "name": "crt-store"
     },
@@ -97504,6 +101096,7 @@
         "http-check send-state",
         "http-check set-var",
         "http-check set-var-fmt",
+        "http-check set-vars-from-map",
         "http-check unset-var",
         "http-error",
         "http-error status",
@@ -97657,6 +101250,7 @@
         "tcp-check send-lf",
         "tcp-check set-var",
         "tcp-check set-var-fmt",
+        "tcp-check set-vars-from-map",
         "tcp-check unset-var",
         "tcp-request connection",
         "tcp-request content",
@@ -97754,6 +101348,7 @@
         "filter trace",
         "force-be-switch",
         "guid",
+        "htmldom",
         "http-after-response",
         "http-error",
         "http-error status",
@@ -97799,6 +101394,7 @@
         "no option splice-request",
         "no option splice-response",
         "no option tcp-smart-accept",
+        "opentelemetry",
         "option abortonclose",
         "option accept-invalid-http-request",
         "option accept-invalid-http-response",
@@ -97897,6 +101493,7 @@
         "51degrees-drift",
         "51degrees-property-name-list",
         "51degrees-property-separator",
+        "51degrees-update",
         "51degrees-use-performance-graph",
         "51degrees-use-predictive-graph",
         "acme",
@@ -98247,6 +101844,7 @@
         "http-check send-state",
         "http-check set-var",
         "http-check set-var-fmt",
+        "http-check set-vars-from-map",
         "http-check unset-var",
         "option httpchk",
         "option mysql-check",
@@ -98265,6 +101863,7 @@
         "tcp-check send-lf",
         "tcp-check set-var",
         "tcp-check set-var-fmt",
+        "tcp-check set-vars-from-map",
         "tcp-check unset-var",
         "type"
       ],
@@ -98347,6 +101946,7 @@
         "hash-balance-factor",
         "hash-preserve-affinity",
         "hash-type",
+        "htmldom",
         "http-after-response",
         "http-check",
         "http-check comment",
@@ -98357,6 +101957,7 @@
         "http-check send-state",
         "http-check set-var",
         "http-check set-var-fmt",
+        "http-check set-vars-from-map",
         "http-check unset-var",
         "http-error",
         "http-error status",
@@ -98420,6 +102021,7 @@
         "no option tcp-smart-accept",
         "no option tcp-smart-connect",
         "no option transparent",
+        "opentelemetry",
         "option",
         "option abortonclose",
         "option accept-invalid-http-request",
@@ -98530,6 +102132,7 @@
         "tcp-check send-lf",
         "tcp-check set-var",
         "tcp-check set-var-fmt",
+        "tcp-check set-vars-from-map",
         "tcp-check unset-var",
         "tcp-request",
         "tcp-request connection",
@@ -98710,8 +102313,12 @@
         "server",
         "source",
         "tcp-check",
+        "timeout check",
         "timeout client",
         "timeout server",
+        "track",
+        "udp-check",
+        "udp-request",
         "use-server"
       ],
       "name": "udp-lb"
@@ -98728,10 +102335,32 @@
       "keywords": [
         "analyzer-cache",
         "body-limit",
+        "crs max-cpu-action",
+        "crs max-cpu-backoff-delay",
+        "crs max-cpu-backoff-retries",
+        "crs max-cpu-period",
+        "crs max-cpu-usage",
+        "iwe args-limit",
+        "iwe body-limit",
+        "iwe content-limit",
+        "iwe json-args-limit",
+        "iwe json-levels",
+        "iwe log",
+        "iwe max-matches-captured",
+        "iwe max-matches-logged",
+        "iwe max-matches-processed",
+        "iwe mime-check",
+        "iwe name-limit",
+        "iwe rules-file",
+        "iwe xml",
+        "iwe xml-levels",
         "json-levels",
+        "log",
         "log-host-header-len",
+        "no log",
         "rules-file",
-        "rules-path"
+        "rules-path",
+        "use-large-buffer"
       ],
       "name": "waf-global"
     },
@@ -98740,8 +102369,36 @@
         "analyze",
         "analyze-acl",
         "body-limit",
+        "crs args-limit",
+        "crs audit-to-syslog",
+        "crs audit-update-status",
+        "crs json-args-limit",
+        "crs rule-profile",
+        "crs rules-file",
+        "crs timeout",
+        "crs timeout-disruptive",
+        "crs timeout-rule",
+        "crs use-unique-id-format",
+        "crs use-vars",
+        "crs wait-for-headers",
+        "iwe args-limit",
+        "iwe body-limit",
+        "iwe content-limit",
+        "iwe json-args-limit",
+        "iwe json-levels",
+        "iwe log",
+        "iwe max-matches-captured",
+        "iwe max-matches-logged",
+        "iwe max-matches-processed",
+        "iwe mime-check",
+        "iwe name-limit",
+        "iwe rules-file",
+        "iwe xml",
+        "iwe xml-levels",
         "learning",
         "learning-mode",
+        "log",
+        "no log",
         "rules-file"
       ],
       "name": "waf-profile"

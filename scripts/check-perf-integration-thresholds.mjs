@@ -25,6 +25,13 @@ function main() {
   console.log(`Integration perf threshold check: ${reportPath}`);
   console.log("");
 
+  const unexpected = [];
+  for (const entry of report.benchmarks ?? []) {
+    if (!config.thresholds.some((rule) => rule.name === entry.name)) {
+      unexpected.push(entry.name);
+    }
+  }
+
   const missing = [];
   for (const rule of config.thresholds) {
     const entry = report.benchmarks?.find((candidate) => candidate.name === rule.name);
@@ -49,11 +56,14 @@ function main() {
   }
 
   console.log("");
-  if (failures.length === 0 && missing.length === 0) {
+  if (!unexpected.length && failures.length === 0 && missing.length === 0) {
     console.log("All configured integration perf thresholds passed.");
     return;
   }
 
+  for (const name of unexpected) {
+    console.error(`Missing integration threshold for ${name}`);
+  }
   for (const name of missing) {
     console.error(`No integration benchmark measurement for threshold ${name}`);
   }

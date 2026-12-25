@@ -1645,12 +1645,12 @@
         "signature": ""
       },
       {
-        "description": "",
+        "description": "Declare a cache section, allocate a shared cache memory named <name>, the\nsize of cache is mandatory (see keyword \" total-max-size \" below).",
         "docsUrl": "",
         "examples": [],
         "name": "cache",
         "rulesets": [],
-        "signature": ""
+        "signature": "cache <name>"
       },
       {
         "description": "",
@@ -1661,20 +1661,20 @@
         "signature": ""
       },
       {
-        "description": "",
+        "description": "Declare a FastCGI application named <name>. To be valid, at least the\ndocument root must be defined.",
         "docsUrl": "",
         "examples": [],
         "name": "fcgi-app",
         "rulesets": [],
-        "signature": ""
+        "signature": "fcgi-app <name>"
       },
       {
-        "description": "",
+        "description": "Inject content into an HTML response. Optional mode is relaxed (default) or strict. The action selects html, head, title, or body prepend/append, and the content is a log-format string.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/response-body-injection/",
         "examples": [],
         "name": "htmldom",
         "rulesets": [],
-        "signature": ""
+        "signature": "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
       },
       {
         "description": "",
@@ -1685,12 +1685,12 @@
         "signature": ""
       },
       {
-        "description": "",
+        "description": "This command configures one \" trace \" subsystem statement. Each of them can be\nfound in the management manual, and follow the exact same syntax. Only one\nstatement per line is permitted (i.e. if some long trace configurations using\nsemi-colons are to be imported, they must be placed one per line). Any output\nthat the \" trace \" command would produce will be emitted during the parsing\nstep of the section. Most of the time these will be errors and warnings, but\ncertain incomplete commands might list permissible choices. This command is\nnot meant for regular use, it will generally only be suggested by developers\nalong complex debugging sessions. For this reason it is internally marked as\nexperimental, meaning that \" expose-experimental-directives \" must appear on a\nline before any \" trace \" statement. Note that these directives are parsed on\nthe fly, so referencing a ring buffer that is only declared further will not\nwork. For such use cases it is suggested to place another \"global\" section\nwith only the \" trace \" statements after the declaration of that ring. It is\nimportant to keep in mind that depending on the trace level and details,\nenabling traces can severely degrade the global performance. Please refer to\nthe management manual for the statements syntax.",
         "docsUrl": "",
         "examples": [],
         "name": "trace",
         "rulesets": [],
-        "signature": ""
+        "signature": "trace <args...>"
       },
       {
         "description": "",
@@ -3840,7 +3840,7 @@
       },
       {
         "description": "",
-        "docsUrl": "",
+        "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/udp-load-balancing/reference/#udp-check",
         "examples": [],
         "name": "udp-check",
         "rulesets": [],
@@ -8280,7 +8280,7 @@
         "signature": "ssl_bc_use_keysize"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification of the client certificate at depth > 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification of the client certificate at depth > 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification only runs during a full handshake, so the fetch returns 0 (X509_V_OK) there, even if the original verification reported an error, ignored or not. Use \"ssl_c_verify\" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-8r1#ssl_c_ca_err",
         "examples": [],
         "name": "ssl_c_ca_err",
@@ -8288,7 +8288,7 @@
         "signature": "ssl_c_ca_err"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the depth in the CA chain of the first error detected during the verification of the client certificate. If no error is encountered, 0 is returned.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the depth in the CA chain of the first error detected during the verification of the client certificate. If no error is encountered, 0 is returned.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification only runs during a full handshake, so the fetch returns 0 there. Use \"ssl_c_verify\" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-8r1#ssl_c_ca_err_depth",
         "examples": [],
         "name": "ssl_c_ca_err_depth",
@@ -8312,7 +8312,7 @@
         "signature": "ssl_c_der"
       },
       {
-        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification at depth 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.",
+        "description": "When the incoming connection was made over an SSL/TLS transport layer, returns the ID of the first error detected during verification at depth 0, or 0 if no error was encountered during this verification process. Please refer to your SSL library's documentation to find the exhaustive list of error codes.\n\nNot usable on resumed sessions (TLS ticket or session ID): the verification only runs during a full handshake, so the fetch returns 0 (X509_V_OK) there, even if the original verification reported an error, ignored or not. Use \"ssl_c_verify\" instead, which stays correct on resumed sessions.",
         "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-8r1#ssl_c_err",
         "examples": [],
         "name": "ssl_c_err",
@@ -10916,6 +10916,35 @@
           ],
           "signatures": [
             "51degrees-property-separator <char>"
+          ]
+        }
+      ]
+    },
+    "51degrees-update": {
+      "arguments": [],
+      "description": "Download and refresh the 51Degrees device-detection database from a URL.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/device-detection/51degrees/#51degrees-update",
+      "examples": [],
+      "name": "51degrees-update",
+      "sections": [
+        "global"
+      ],
+      "signatures": [
+        "51degrees-update url <url> [delay <time>] [log]"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Download and refresh the 51Degrees device-detection database from a URL.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/device-detection/51degrees/#51degrees-update",
+          "examples": [],
+          "sections": [
+            "global"
+          ],
+          "signatures": [
+            "51degrees-update url <url> [delay <time>] [log]"
           ]
         }
       ]
@@ -13762,7 +13791,7 @@
     },
     "docroot": {
       "arguments": [],
-      "description": "Define the script name that will be appended after an URI that ends with a\nslash (\"/\") to set the default value of the FastCGI parameter SCRIPT_NAME. It\nis an optional setting.",
+      "description": "Define the document root on the remote host. <path> will be used to build\nthe default value of FastCGI parameters SCRIPT_FILENAME and\nPATH_TRANSLATED. It is a mandatory setting.",
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-8r1#10.1.1-docroot",
       "examples": [],
       "name": "docroot",
@@ -13770,15 +13799,14 @@
         "fcgi-app"
       ],
       "signatures": [
-        "docroot <path>",
-        "docroot <path> Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting."
+        "docroot <path>"
       ],
       "variants": [
         {
           "arguments": [],
           "chapter": "10.1.1",
           "contexts": [],
-          "description": "",
+          "description": "Define the document root on the remote host. <path> will be used to build\nthe default value of FastCGI parameters SCRIPT_FILENAME and\nPATH_TRANSLATED. It is a mandatory setting.",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-8r1#10.1.1-docroot",
           "examples": [],
           "sections": [
@@ -13786,20 +13814,6 @@
           ],
           "signatures": [
             "docroot <path>"
-          ]
-        },
-        {
-          "arguments": [],
-          "chapter": "10.1.1",
-          "contexts": [],
-          "description": "Define the script name that will be appended after an URI that ends with a\nslash (\"/\") to set the default value of the FastCGI parameter SCRIPT_NAME. It\nis an optional setting.",
-          "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-8r1#10.1.1-docroot",
-          "examples": [],
-          "sections": [
-            "fcgi-app"
-          ],
-          "signatures": [
-            "docroot <path> Define the document root on the remote host. <path> will be used to build the default value of FastCGI parameters SCRIPT_FILENAME and PATH_TRANSLATED. It is a mandatory setting."
           ]
         }
       ]
@@ -16730,6 +16744,39 @@
           ],
           "signatures": [
             "hold <status> <period>"
+          ]
+        }
+      ]
+    },
+    "htmldom": {
+      "arguments": [],
+      "description": "Inject content into an HTML response. Optional mode is relaxed (default) or strict. The action selects html, head, title, or body prepend/append, and the content is a log-format string.",
+      "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/response-body-injection/",
+      "examples": [],
+      "name": "htmldom",
+      "sections": [
+        "frontend",
+        "listen",
+        "backend"
+      ],
+      "signatures": [
+        "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
+      ],
+      "variants": [
+        {
+          "arguments": [],
+          "chapter": "enterprise-module",
+          "contexts": [],
+          "description": "Inject content into an HTML response. Optional mode is relaxed (default) or strict. The action selects html, head, title, or body prepend/append, and the content is a log-format string.",
+          "docsUrl": "https://www.haproxy.com/documentation/haproxy-enterprise/enterprise-modules/response-body-injection/",
+          "examples": [],
+          "sections": [
+            "frontend",
+            "listen",
+            "backend"
+          ],
+          "signatures": [
+            "filter htmldom [mode relaxed|strict] <html-prepend|html-append|head-prepend|head-append|title-prepend|title-append|body-prepend|body-append> <log-format>"
           ]
         }
       ]
@@ -35675,7 +35722,7 @@
     },
     "tune.ssl.keylog": {
       "arguments": [],
-      "description": "This option activates the logging of the TLS keys. It should be used with\ncare as it will consume more memory per SSL session and could decrease\nperformances. This is disabled by default.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is\nrequired to decipher traffic with wireshark.\n\nhttps://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/Key_Log_Format\n\nThe SSLKEYLOG is a series of lines which are formatted this way:\n\n  <Label> <space> <ClientRandom> <space> <Secret>\n\nThe ClientRandom is provided by the %[ssl_fc_client_random,hex] sample\nfetch, the secret and the Label could be find in the array below. You need\nto generate a SSLKEYLOGFILE with all the labels in this array.\n\nThe following sample fetches are hexadecimal strings and does not need to be\nconverted.\n\nSSLKEYLOGFILE Label             |  Sample fetches for the Secrets\n--------------------------------|-----------------------------------------\nCLIENT_EARLY_TRAFFIC_SECRET     |  %[ssl_fc_client_early_traffic_secret]\nCLIENT_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_fc_client_handshake_traffic_secret]\nSERVER_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_fc_server_handshake_traffic_secret]\nCLIENT_TRAFFIC_SECRET_0         |  %[ssl_fc_client_traffic_secret_0]\nSERVER_TRAFFIC_SECRET_0         |  %[ssl_fc_server_traffic_secret_0]\nEXPORTER_SECRET                 |  %[ssl_fc_exporter_secret]\nEARLY_EXPORTER_SECRET           |  %[ssl_fc_early_exporter_secret]\n\nThis is only available with OpenSSL 1.1.1, and useful with TLS1.3 session.\n\nIf you want to generate the content of a SSLKEYLOGFILE with TLS < 1.3, you\nonly need this line:\n\n\"CLIENT_RANDOM %[ssl_fc_client_random,hex] %[ssl_fc_session_key,hex]\"",
+      "description": "This option activates the logging of the TLS keys. It should be used with\ncare as it will consume more memory per SSL session and could decrease\nperformances. This is disabled by default.\n\nThe SSLKEYLOGFILE environment variable is not supported by HAProxy. It\ncauses filesystem access and degrades performance. In master-worker mode,\nit also leaks file descriptors on each reload. Use \"tune.ssl.keylog on\"\nand the sample fetches below instead.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is\nrequired to decipher traffic with wireshark.\n\nhttps://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/Key_Log_Format\n\nThe SSLKEYLOG is a series of lines which are formatted this way:\n\n  <Label> <space> <ClientRandom> <space> <Secret>\n\nThe ClientRandom is provided by the %[ssl_fc_client_random,hex] sample\nfetch, the secret and the Label could be find in the array below. You need\nto generate a SSLKEYLOGFILE with all the labels in this array.\n\nThe following sample fetches are hexadecimal strings and does not need to be\nconverted.\n\nSSLKEYLOGFILE Label             |  Sample fetches for the Secrets\n--------------------------------|-----------------------------------------\nCLIENT_EARLY_TRAFFIC_SECRET     |  %[ssl_fc_client_early_traffic_secret]\nCLIENT_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_fc_client_handshake_traffic_secret]\nSERVER_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_fc_server_handshake_traffic_secret]\nCLIENT_TRAFFIC_SECRET_0         |  %[ssl_fc_client_traffic_secret_0]\nSERVER_TRAFFIC_SECRET_0         |  %[ssl_fc_server_traffic_secret_0]\nEXPORTER_SECRET                 |  %[ssl_fc_exporter_secret]\nEARLY_EXPORTER_SECRET           |  %[ssl_fc_early_exporter_secret]\n\nThis is only available with OpenSSL 1.1.1, and useful with TLS1.3 session.\n\nIf you want to generate the content of a SSLKEYLOGFILE with TLS < 1.3, you\nonly need this line:\n\n\"CLIENT_RANDOM %[ssl_fc_client_random,hex] %[ssl_fc_session_key,hex]\"",
       "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-8r1#3.2-tune.ssl.keylog",
       "examples": [],
       "name": "tune.ssl.keylog",
@@ -35690,7 +35737,7 @@
           "arguments": [],
           "chapter": "3.2",
           "contexts": [],
-          "description": "This option activates the logging of the TLS keys. It should be used with\ncare as it will consume more memory per SSL session and could decrease\nperformances. This is disabled by default.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is\nrequired to decipher traffic with wireshark.\n\nhttps://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/Key_Log_Format\n\nThe SSLKEYLOG is a series of lines which are formatted this way:\n\n  <Label> <space> <ClientRandom> <space> <Secret>\n\nThe ClientRandom is provided by the %[ssl_fc_client_random,hex] sample\nfetch, the secret and the Label could be find in the array below. You need\nto generate a SSLKEYLOGFILE with all the labels in this array.\n\nThe following sample fetches are hexadecimal strings and does not need to be\nconverted.\n\nSSLKEYLOGFILE Label             |  Sample fetches for the Secrets\n--------------------------------|-----------------------------------------\nCLIENT_EARLY_TRAFFIC_SECRET     |  %[ssl_fc_client_early_traffic_secret]\nCLIENT_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_fc_client_handshake_traffic_secret]\nSERVER_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_fc_server_handshake_traffic_secret]\nCLIENT_TRAFFIC_SECRET_0         |  %[ssl_fc_client_traffic_secret_0]\nSERVER_TRAFFIC_SECRET_0         |  %[ssl_fc_server_traffic_secret_0]\nEXPORTER_SECRET                 |  %[ssl_fc_exporter_secret]\nEARLY_EXPORTER_SECRET           |  %[ssl_fc_early_exporter_secret]\n\nThis is only available with OpenSSL 1.1.1, and useful with TLS1.3 session.\n\nIf you want to generate the content of a SSLKEYLOGFILE with TLS < 1.3, you\nonly need this line:\n\n\"CLIENT_RANDOM %[ssl_fc_client_random,hex] %[ssl_fc_session_key,hex]\"",
+          "description": "This option activates the logging of the TLS keys. It should be used with\ncare as it will consume more memory per SSL session and could decrease\nperformances. This is disabled by default.\n\nThe SSLKEYLOGFILE environment variable is not supported by HAProxy. It\ncauses filesystem access and degrades performance. In master-worker mode,\nit also leaks file descriptors on each reload. Use \"tune.ssl.keylog on\"\nand the sample fetches below instead.\n\nThese sample fetches should be used to generate the SSLKEYLOGFILE that is\nrequired to decipher traffic with wireshark.\n\nhttps://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/Key_Log_Format\n\nThe SSLKEYLOG is a series of lines which are formatted this way:\n\n  <Label> <space> <ClientRandom> <space> <Secret>\n\nThe ClientRandom is provided by the %[ssl_fc_client_random,hex] sample\nfetch, the secret and the Label could be find in the array below. You need\nto generate a SSLKEYLOGFILE with all the labels in this array.\n\nThe following sample fetches are hexadecimal strings and does not need to be\nconverted.\n\nSSLKEYLOGFILE Label             |  Sample fetches for the Secrets\n--------------------------------|-----------------------------------------\nCLIENT_EARLY_TRAFFIC_SECRET     |  %[ssl_fc_client_early_traffic_secret]\nCLIENT_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_fc_client_handshake_traffic_secret]\nSERVER_HANDSHAKE_TRAFFIC_SECRET |  %[ssl_fc_server_handshake_traffic_secret]\nCLIENT_TRAFFIC_SECRET_0         |  %[ssl_fc_client_traffic_secret_0]\nSERVER_TRAFFIC_SECRET_0         |  %[ssl_fc_server_traffic_secret_0]\nEXPORTER_SECRET                 |  %[ssl_fc_exporter_secret]\nEARLY_EXPORTER_SECRET           |  %[ssl_fc_early_exporter_secret]\n\nThis is only available with OpenSSL 1.1.1, and useful with TLS1.3 session.\n\nIf you want to generate the content of a SSLKEYLOGFILE with TLS < 1.3, you\nonly need this line:\n\n\"CLIENT_RANDOM %[ssl_fc_client_random,hex] %[ssl_fc_session_key,hex]\"",
           "docsUrl": "https://www.haproxy.com/documentation/haproxy-configuration-manual/2-8r1#3.2-tune.ssl.keylog",
           "examples": [],
           "sections": [
