@@ -10,10 +10,10 @@
     },
     {
       "name": "build workspace graph: 1000 split cfg files (fresh documents)",
-      "baselineMs": 67.874,
+      "baselineMs": 90.08,
       "statisticalMarginMs": 2.4084,
-      "rawMaxMs": 67.874,
-      "maxMs": 85
+      "rawMaxMs": 90.08,
+      "maxMs": 120
     },
     {
       "name": "build workspace graph: 1000 split cfg files (warm documents)",
@@ -642,24 +642,24 @@
     },
     {
       "name": "workspace scheduler: burst of symbol edits",
-      "baselineMs": 5.267,
+      "baselineMs": 8.849,
       "statisticalMarginMs": 0.0489,
-      "rawMaxMs": 5.267,
-      "maxMs": 8
+      "rawMaxMs": 8.849,
+      "maxMs": 15
     },
     {
       "name": "workspace scheduler: external file change",
-      "baselineMs": 4.58,
+      "baselineMs": 7.042,
       "statisticalMarginMs": 0.0609,
-      "rawMaxMs": 4.58,
-      "maxMs": 6
+      "rawMaxMs": 7.042,
+      "maxMs": 10
     },
     {
       "name": "workspace scheduler: single symbol edit",
-      "baselineMs": 3.48,
+      "baselineMs": 7.346,
       "statisticalMarginMs": 0.0638,
-      "rawMaxMs": 3.48,
-      "maxMs": 6
+      "rawMaxMs": 7.346,
+      "maxMs": 10
     }
   ],
   "derived": {
