@@ -3,7 +3,7 @@
 import * as vscode from "vscode";
 
 import { makeLineDiagnostic } from "../diagnosticUtils";
-import { parseHaproxyVersion, versionAtLeast } from "../haproxyVersion";
+import { versionInRange } from "../haproxyVersion";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
 import { validationRecord } from "../../schema/validation";
@@ -102,9 +102,6 @@ export function httpSendNameHeaderDiagnostics(
   version: string,
   schema: HaproxySchema,
 ): vscode.Diagnostic[] {
-  if (!versionAtLeast(version, 3, 4)) {
-    return [];
-  }
   if (argIndices.length === 0) {
     return [];
   }
@@ -122,8 +119,7 @@ export function httpSendNameHeaderDiagnostics(
     );
   }
   const forbidden = Object.entries(byVersion).flatMap(([minVersion, values]) => {
-    const parsedMin = parseHaproxyVersion(minVersion);
-    const applies = parsedMin ? versionAtLeast(version, parsedMin.major, parsedMin.minor) : false;
+    const applies = versionInRange(version, { from: minVersion });
     return applies
       ? stringList(
           values,

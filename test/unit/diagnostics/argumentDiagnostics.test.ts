@@ -395,6 +395,15 @@ describe("argumentDiagnostics", () => {
     ).toThrow(/special_argument_rules/);
   });
 
+  it("uses the schema minimum for a backported header restriction", () => {
+    const schema = structuredClone(bundle32.schema);
+    const policy = schema.validation_rules?.special_argument_rules?.["http-send-name-header"];
+    if (!policy) throw new Error("Missing header validation metadata");
+    policy.forbidden_first_arg_by_min_version = { "3.2": ["host"] };
+    const diags = argDiagsForBundle("listen web\n    http-send-name-header host", 1, schema);
+    expect(diags.some((entry) => entry.code === "unknown-value")).toBe(true);
+  });
+
   it("accepts host for http-send-name-header on pre-3.4 schemas", () => {
     const diags = argDiagsForBundle(
       "listen l1\n    http-send-name-header host",

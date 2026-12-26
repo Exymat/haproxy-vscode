@@ -3,7 +3,7 @@
 import * as vscode from "vscode";
 
 import { makeDiagnostic } from "./diagnosticUtils";
-import { parseHaproxyVersion } from "./haproxyVersion";
+import { legacyApplies, supportsFeature } from "./versioned/compatibility";
 import { HaproxySchema } from "../schema/types";
 import type { ProxyCapability } from "../symbolIndex/types";
 import {
@@ -16,13 +16,11 @@ export const PROXY_NAME_COLLISION_CODE = "proxy-name-collision";
 
 export { parseHaproxyVersion } from "./haproxyVersion";
 
-/** Warning on 3.2, error from 3.3, and silent before 3.2. */
 export function proxyNameCollisionSeverity(version: string): vscode.DiagnosticSeverity | null {
-  const parsed = parseHaproxyVersion(version);
-  if (!parsed || parsed.major < 3 || (parsed.major === 3 && parsed.minor < 2)) {
+  if (!supportsFeature(version, "proxy-name-collision")) {
     return null;
   }
-  if (parsed.major === 3 && parsed.minor < 3) {
+  if (legacyApplies(version, "proxy-name-collision-warning")) {
     return vscode.DiagnosticSeverity.Warning;
   }
   return vscode.DiagnosticSeverity.Error;

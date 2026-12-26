@@ -5,9 +5,13 @@ import * as vscode from "vscode";
 import { deleteLineRange, haproxyDiagnosticCode, makeQuickFix, replaceRangeEdit } from "../helpers";
 import type { CodeActionProvideContext, CodeActionRule } from "../types";
 import { tokenizeLine } from "../../../parser";
+import { UNUSED_EXPERIMENTAL_FLAG_VERSIONS } from "../../versioned/compatibility";
 import { UNUSED_EXPERIMENTAL_FLAG_CODE } from "../../experimentalDiagnostics";
-import { DYNAMIC_SERVER_ENABLED_CODE } from "../../versioned/dynamicServerEnabled";
-import { EMPTY_ARGUMENT_CODE } from "../../versioned/emptyArguments";
+import {
+  dynamicServerEnabledRule,
+  DYNAMIC_SERVER_ENABLED_CODE,
+} from "../../versioned/dynamicServerEnabled";
+import { emptyArgumentsRule, EMPTY_ARGUMENT_CODE } from "../../versioned/emptyArguments";
 
 function deleteTokenRange(
   document: vscode.TextDocument,
@@ -112,7 +116,7 @@ export function provideUnusedExperimentalFlagCodeActions(
 export const dynamicServerEnabledCodeActionRule: CodeActionRule = {
   id: "dynamic-server-enabled",
   codes: [DYNAMIC_SERVER_ENABLED_CODE],
-  appliesTo: { from: "2.8" },
+  appliesTo: dynamicServerEnabledRule.appliesTo,
   needsSchema: false,
   provide: provideDynamicServerEnabledCodeActions,
 };
@@ -120,7 +124,7 @@ export const dynamicServerEnabledCodeActionRule: CodeActionRule = {
 export const emptyArgumentCodeActionRule: CodeActionRule = {
   id: "empty-argument",
   codes: [EMPTY_ARGUMENT_CODE],
-  appliesTo: { from: "3.2" },
+  appliesTo: emptyArgumentsRule.appliesTo,
   needsSchema: false,
   provide: provideEmptyArgumentCodeActions,
 };
@@ -128,7 +132,7 @@ export const emptyArgumentCodeActionRule: CodeActionRule = {
 export const unusedExperimentalFlagCodeActionRule: CodeActionRule = {
   id: "unused-experimental-flag",
   codes: [UNUSED_EXPERIMENTAL_FLAG_CODE],
-  appliesTo: { from: "3.4" },
+  appliesTo: UNUSED_EXPERIMENTAL_FLAG_VERSIONS,
   needsSchema: false,
   provide: provideUnusedExperimentalFlagCodeActions,
 };

@@ -108,10 +108,192 @@ describe("unreachable and misplaced rule diagnostics", () => {
     expect(diagnostics[0]?.range.start.line).toBe(4);
   });
 
-  it("flags later use-server after if TRUE", () => {
+  it("keeps a backup selectable when the first matching server is down", () => {
+    const content = [
+      "backend pool",
+      "    use-server primary if TRUE",
+      "    use-server backup if TRUE",
+      "    server primary 127.0.0.1:8001 check",
+      "    server backup 127.0.0.1:8002 check",
+    ].join("\n");
+    expect(codes(content, "unreachable-rule")).toEqual([]);
+    expect(codes(content + "\n    option persist", "unreachable-rule")).toHaveLength(1);
+    const inherited = "defaults\n    option persist\n" + content;
+    expect(codes(inherited, "unreachable-rule")).toHaveLength(1);
+    expect(codes(inherited + "\n    no option persist", "unreachable-rule")).toEqual([]);
+    expect(
+      codes(
+        "defaults named\n    option persist\n" +
+          content.replace("backend pool", "backend pool from named"),
+        "unreachable-rule",
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("keeps the default and later switches live for runtime backend names", () => {
+    const content = [
+      "frontend web",
+      "    mode http",
+      "    use_backend %[req.hdr(host)]",
+      "    use_backend other if HTTP",
+      "    default_backend fallback",
+      "backend fallback",
+      "    mode http",
+    ].join("\n");
+    expect(codes(content, "unreachable-rule")).toEqual([]);
+  });
+
+  it("keeps listen servers available when a runtime backend lookup fails", () => {
+    const content = [
+      "listen web",
+      "    mode http",
+      "    use_backend %[req.hdr(host)]",
+      "    use-server local if TRUE",
+      "    server local 127.0.0.1:8001",
+    ].join("\n");
+    expect(codes(content, "unreachable-rule")).toEqual([]);
+  });
+
+  it("keeps an unknown branch from changing reachability after it ends", () => {
+    const content = [
+      "frontend web",
+      "    http-request deny",
+      ".if defined(EXTRA)",
+      "    http-request allow",
+      ".endif",
+      "    use_backend api",
+    ].join("\n");
+    expect(codes(content, "unreachable-rule").map((d) => d.range.start.line)).toEqual([3, 5]);
+  });
+
+  it("uses the last persistence setting in the proxy and respects inactive overrides", () => {
+    const content = [
+      "backend pool",
+      "    no option persist",
+      "    option persist",
+      ".if 0",
+      "    no option persist",
+      ".endif",
+      "    use-server s1 if TRUE",
+      "    use-server s2 if TRUE",
+    ].join("\n");
+    expect(codes(content, "unreachable-rule")).toHaveLength(1);
+  });
+
+  it.each(["true", "TRUE", "True", "FALSE"])("respects the declared ACL %s", (acl) => {
+    const content = [
+      "frontend web",
+      "    mode http",
+      `    acl ${acl} path /blocked`,
+      `    http-request deny ${acl === "FALSE" ? "unless" : "if"} ${acl}`,
+      "    http-request set-header X-Allowed yes",
+    ].join("\n");
+    expect(codes(content, "unreachable-rule")).toEqual([]);
+  });
+
+  it("flags a default declared before an unconditional static switch", () => {
+    const content = [
+      "frontend web",
+      "    default_backend fallback",
+      "    use_backend api",
+      "backend api",
+      "backend fallback",
+    ].join("\n");
+    const diagnostics = codes(content, "unreachable-rule");
+    expect(diagnostics.map((d) => d.range.start.line)).toEqual([1]);
+    expect(diagnostics[0].relatedInformation?.[0].location.range.start.line).toBe(2);
+    const unpublished = content.replace("\nbackend api\n", "\nbackend api\n    be-unpublished\n");
+    expect(codes(unpublished, "unreachable-rule")).toEqual([]);
+  });
+
+  it("propagates stops into and out of active numeric conditional blocks", () => {
+    const content = [
+      "frontend web",
+      "    http-request deny",
+      ".if 1",
+      "    http-request set-header X-Test yes",
+      ".endif",
+      "    use_backend api",
+      "frontend next",
+      ".if 0",
+      "    http-request allow",
+      ".elif !0",
+      "    http-request deny",
+      ".endif",
+      "    http-request allow",
+    ].join("\n");
+    expect(codes(content, "unreachable-rule").map((d) => d.range.start.line)).toEqual([3, 5, 12]);
+  });
+
+  it("reports each shadowed switch once when a request terminator is declared last", () => {
+    const content = [
+      "frontend web",
+      "    mode http",
+      "    use_backend api",
+      "    use_backend fallback if HTTP",
+      "    http-request deny",
+    ].join("\n");
+    const lines = codes(content, "unreachable-rule").map((d) => d.range.start.line);
+    expect(lines.sort()).toEqual([2, 3]);
+  });
+
+  it("restores the parent stop after a nested uncertain block", () => {
+    const content = [
+      "frontend web",
+      ".if defined(BLOCK)",
+      "    http-request deny",
+      "    .if defined(EXTRA)",
+      "        http-request allow",
+      "    .endif",
+      "    http-request set-header X-Test yes",
+      ".else",
+      "    http-request allow",
+      ".endif",
+      "    use_backend api",
+    ].join("\n");
+    expect(codes(content, "unreachable-rule").map((d) => d.range.start.line)).toEqual([4, 6]);
+  });
+
+  it("keeps uncertain stops local to their branch and out of inherited defaults", () => {
+    const content = [
+      "defaults named",
+      "    mode http",
+      ".if defined(BLOCK)",
+      "    http-request deny",
+      ".else",
+      "    http-request set-header X-Test yes",
+      ".endif",
+      "frontend web from named",
+      "    http-request allow",
+    ].join("\n");
+    expect(codes(content, "unreachable-rule")).toEqual([]);
+  });
+
+  it("evaluates persistence before server selection even if declared later", () => {
+    const content = [
+      "backend pool",
+      "    use-server primary if TRUE",
+      "    use-server backup if TRUE",
+      "    force-persist if TRUE",
+    ].join("\n");
+    expect(codes(content, "unreachable-rule")).toHaveLength(1);
+    const conditional = content.replace(
+      "    force-persist",
+      "    ignore-persist if HTTP\n    force-persist",
+    );
+    expect(codes(conditional, "unreachable-rule")).toEqual([]);
+    const overridden = content.replace(
+      "    force-persist",
+      "    acl TRUE src 127.0.0.1\n    force-persist",
+    );
+    expect(codes(overridden, "unreachable-rule")).toEqual([]);
+  });
+
+  it("flags later use-server after if TRUE with forced persistence", () => {
     const diagnostics = codes(
       [
         "backend web",
+        "    force-persist if TRUE",
         "    server s1 127.0.0.1:80",
         "    server s2 127.0.0.1:81",
         "    use-server s1 if TRUE",
@@ -120,7 +302,7 @@ describe("unreachable and misplaced rule diagnostics", () => {
       "unreachable-rule",
     );
     expect(diagnostics).toHaveLength(1);
-    expect(diagnostics[0]?.range.start.line).toBe(4);
+    expect(diagnostics[0]?.range.start.line).toBe(5);
   });
 
   it("flags later http-request after unconditional allow and leaves switching live", () => {

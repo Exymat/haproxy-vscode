@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { versionedCodeActionsOutsideSupport } from "../../../src/diagnostics/codeActions";
 import { DiagnosticContext } from "../../../src/diagnostics/diagnosticContext";
 import {
   compareHaproxyVersions,
   rangeMatchesAnyVersion,
+  versionAtLeast,
   versionInRange,
 } from "../../../src/diagnostics/haproxyVersion";
 import {
@@ -13,9 +15,20 @@ import {
   runWorkspaceVersionedRules,
   versionedRulesOutsideSupport,
 } from "../../../src/diagnostics/versionedRules";
+import {
+  HAPEE_SCHEMA_VERSIONS,
+  schemaArtifactId,
+  SUPPORTED_HAPROXY_VERSIONS,
+} from "../../../src/extension/version";
+import { runDiagnostics } from "../../helpers/diagnostics";
 import { createDocument } from "../../helpers/document";
 import { parseDocument } from "../../helpers/parse";
-import { loadSchemaBundle, SUPPORTED_VERSIONS } from "../../helpers/schema";
+import { loadSchema, loadSchemaBundle } from "../../helpers/schema";
+
+const supportedArtifacts = [
+  ...SUPPORTED_HAPROXY_VERSIONS,
+  ...HAPEE_SCHEMA_VERSIONS.map((version) => schemaArtifactId(version, "hapee")),
+];
 
 describe("HAProxy version ranges", () => {
   it("compares parseable versions and rejects incomplete ranges", () => {
@@ -28,6 +41,10 @@ describe("HAProxy version ranges", () => {
     expect(versionInRange("3.2r1", { from: "3.2", until: "3.4" })).toBe(true);
     expect(versionInRange("2.6", { from: "2.8" })).toBe(false);
     expect(versionInRange("3.4", { until: "3.2" })).toBe(false);
+    expect(versionInRange("3.2r1", { before: "3.3" })).toBe(true);
+    expect(versionInRange("3.3r1", { before: "3.3" })).toBe(false);
+    expect(versionInRange("3.10", { before: "3.4" })).toBe(false);
+    expect(versionInRange("3.2", { before: "bad" })).toBe(false);
     expect(versionInRange("nope", { from: "3.2" })).toBe(false);
     expect(versionInRange("3.2", { from: "nope" })).toBe(false);
     expect(versionInRange("3.2", { until: "nope" })).toBe(false);
@@ -41,8 +58,58 @@ describe("HAProxy version ranges", () => {
 describe("versioned diagnostic rules", () => {
   it("registers every custom rule against at least one supported version", () => {
     expect(VERSIONED_RULES.length).toBeGreaterThan(0);
-    expect(versionedRulesOutsideSupport(SUPPORTED_VERSIONS)).toEqual([]);
+    expect(versionedRulesOutsideSupport(supportedArtifacts)).toEqual([]);
+    expect(versionedCodeActionsOutsideSupport(supportedArtifacts)).toEqual([]);
     expect(versionedRulesOutsideSupport(["3.4"])).toContain("bind-process-deprecated");
+  });
+
+  it("reports retiring exceptions separately from their ongoing diagnostics", () => {
+    const remaining = ["3.4", "3.4r1", "3.10"];
+    const expired = versionedRulesOutsideSupport(remaining);
+    expect(expired).toEqual(
+      expect.arrayContaining([
+        "duplicate-server-explicit-id-allowed",
+        "duplicate-server-explicit-id-warning",
+        "dynamic-server-enabled-warning",
+        "empty-argument-warning",
+        "mailers-native-deprecation",
+        "program-section-expose-deprecated",
+        "proxy-name-collision-warning",
+        "experimental-rhttp-guard",
+        "experimental-acme-guard",
+        "experimental-quic-server-guard",
+      ]),
+    );
+    for (const id of [
+      "duplicate-servers",
+      "dynamic-server-enabled",
+      "empty-arguments",
+      "mailers",
+      "program-section",
+      "proxy-name-collisions",
+      "experimental-keywords",
+    ]) {
+      expect(expired).not.toContain(id);
+    }
+    expect(versionedCodeActionsOutsideSupport(remaining)).toContain("expose-deprecated-directives");
+    expect(versionedCodeActionsOutsideSupport(["3.2r1", ...remaining])).not.toContain(
+      "expose-deprecated-directives",
+    );
+  });
+
+  it("keeps a legacy exception while either edition still needs it", () => {
+    const supported = ["2.8r1", "3.0", "3.2r1", "3.4"];
+    expect(versionedRulesOutsideSupport(supported)).toEqual(["bind-process-deprecated"]);
+    const after28 = versionedRulesOutsideSupport(["3.0", "3.2r1", "3.4"]);
+    expect(after28).toContain("dynamic-server-enabled-warning");
+    expect(after28).toContain("experimental-rhttp-guard");
+    expect(after28).not.toContain("experimental-acme-guard");
+    expect(after28).not.toContain("empty-argument-warning");
+    const after30 = versionedRulesOutsideSupport(["3.2r1", "3.4"]);
+    expect(after30).toContain("duplicate-server-explicit-id-allowed");
+    expect(after30).toContain("experimental-acme-guard");
+    expect(after30).not.toContain("duplicate-server-explicit-id-warning");
+    expect(after30).not.toContain("experimental-quic-server-guard");
   });
 
   it("skips rules whose version window does not match the schema", () => {
@@ -80,5 +147,31 @@ describe("versioned diagnostic rules", () => {
       [],
     );
     expect(runWorkspaceVersionedRules(document, null, schema)).toEqual([]);
+  });
+});
+
+describe("dynamic-use-backend-stops-switching", () => {
+  it.each(supportedArtifacts)("separates switching from fallback selection on %s", (version) => {
+    const config = [
+      "frontend web",
+      "    mode http",
+      "    default_backend fallback",
+      "    use_backend %[req.hdr(host)]",
+      "    use_backend other if HTTP",
+      "backend fallback",
+      "    mode http",
+    ].join("\n");
+    const diagnostics = runDiagnostics(createDocument(config), loadSchema(version));
+    const unreachable = diagnostics.filter((entry) => entry.code === "unreachable-rule");
+    const legacy = !versionAtLeast(version, 3, 4);
+    expect(unreachable.map((entry) => entry.range.start.line)).toEqual(legacy ? [4] : []);
+  });
+
+  it("retires the dynamic backend override only after its last supported edition", () => {
+    const id = "dynamic-use-backend-stops-switching";
+    expect(versionedRulesOutsideSupport(["3.0", "3.2", "3.4"])).not.toContain(id);
+    expect(versionedRulesOutsideSupport(["3.2", "3.4"])).not.toContain(id);
+    expect(versionedRulesOutsideSupport(["3.2r1", "3.4"])).not.toContain(id);
+    expect(versionedRulesOutsideSupport(["3.4", "3.4r1", "3.10"])).toContain(id);
   });
 });

@@ -3,7 +3,8 @@
 import * as vscode from "vscode";
 
 import { makeDiagnostic, makeLineDiagnostic } from "../diagnosticUtils";
-import { parseHaproxyVersion } from "../haproxyVersion";
+import { versionInRange } from "../haproxyVersion";
+import { legacyApplies } from "./compatibility";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
 import {
@@ -44,17 +45,12 @@ export function mailersDiagnostics(
   parsed: ParsedLine[],
   schema: HaproxySchema,
 ): vscode.Diagnostic[] {
-  const parsedVersion = parseHaproxyVersion(schema.version);
-  if (
-    !parsedVersion ||
-    parsedVersion.major < 3 ||
-    (parsedVersion.major === 3 && parsedVersion.minor < 2)
-  ) {
+  if (!versionInRange(schema.version, mailersRule.appliesTo)) {
     return [];
   }
 
   const diagnostics: vscode.Diagnostic[] = [];
-  const is32 = parsedVersion.major === 3 && parsedVersion.minor === 2;
+  const nativeMailers = legacyApplies(schema.version, "mailers-native-deprecation");
   const branches = conditionalBranchInfoForDocument(parsed);
   const luaConfigured = documentHasLuaLoad(parsed, branches);
 
@@ -66,7 +62,7 @@ export function mailersDiagnostics(
     if (!mailersName) {
       continue;
     }
-    if (is32) {
+    if (nativeMailers) {
       diagnostics.push(
         makeLineDiagnostic(
           line,

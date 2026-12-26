@@ -29,6 +29,8 @@ export function versionEquals(version: string, major: number, minor: number): bo
 export interface HaproxyVersionRange {
   from?: string;
   until?: string;
+  /** Exclusive upper bound for behavior replaced at the start of a release. */
+  before?: string;
 }
 
 export function compareHaproxyVersions(left: string, right: string): number | null {
@@ -56,6 +58,12 @@ export function versionInRange(version: string, range: HaproxyVersionRange): boo
   if (range.until) {
     const compared = compareHaproxyVersions(version, range.until);
     if (compared === null || compared > 0) {
+      return false;
+    }
+  }
+  if (range.before) {
+    const compared = compareHaproxyVersions(version, range.before);
+    if (compared === null || compared >= 0) {
       return false;
     }
   }

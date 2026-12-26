@@ -434,7 +434,7 @@ describe("rule flow coverage", () => {
         ].join("\n"),
         "unreachable-rule",
       ),
-    ).toHaveLength(1);
+    ).toEqual([]);
     expect(
       codes(
         [
@@ -445,7 +445,7 @@ describe("rule flow coverage", () => {
         ].join("\n"),
         "unreachable-rule",
       ),
-    ).toHaveLength(1);
+    ).toEqual([]);
     expect(
       codes(
         [

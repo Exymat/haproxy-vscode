@@ -4,6 +4,7 @@ import * as vscode from "vscode";
 
 import { diagnosticFacts, setDiagnosticFacts } from "./diagnosticFacts";
 import { DIAG_SOURCE, makeDiagnostic } from "./diagnosticUtils";
+import { ruleFlowOverridesFor } from "./versioned/ruleFlow";
 import { conditionalStartIndex } from "../language/directiveUtils";
 import { parseSectionHeader } from "../language/sectionUtils";
 import { ParsedLine } from "../parser";
@@ -85,9 +86,8 @@ interface DefaultsSeed {
   terminator: RuleSite | null;
 }
 
-interface ArmState {
-  stops: Map<RulesetId, RuleSite>;
-  terminator: RuleSite | null;
+interface ArmState extends DefaultsSeed {
+  selectedBackend: RuleSite | null;
   lastDefaultBackend: RuleSite | null;
   seen: RuleSite[];
   maxRequestStage: number;
@@ -163,14 +163,18 @@ function hasIgnoreEmpty(line: ParsedLine, afterDirective: number): boolean {
 
 function trivialConditionAlwaysTrue(kind: string, raw: string): boolean {
   const negated = raw.startsWith("!");
-  const name = (negated ? raw.slice(1) : raw).toUpperCase();
+  const name = negated ? raw.slice(1) : raw;
   if (kind === "if") {
     return (!negated && name === "TRUE") || (negated && name === "FALSE");
   }
   return (!negated && name === "FALSE") || (negated && name === "TRUE");
 }
 
-export function isAlwaysMatching(line: ParsedLine, afterDirective: number): boolean {
+export function isAlwaysMatching(
+  line: ParsedLine,
+  afterDirective: number,
+  declaredConstants?: ReadonlySet<string>,
+): boolean {
   const start = conditionalStartIndex(line, afterDirective);
   if (start >= line.tokens.length) {
     return true;
@@ -179,7 +183,9 @@ export function isAlwaysMatching(line: ParsedLine, afterDirective: number): bool
   if (start + 2 !== line.tokens.length) {
     return false;
   }
-  return trivialConditionAlwaysTrue(kind, line.tokens[start + 1].text);
+  const raw = line.tokens[start + 1].text;
+  // HAProxy resolves a case-sensitive ACL name before consulting built-ins.
+  return !declaredConstants?.has(raw.replace(/^!/, "")) && trivialConditionAlwaysTrue(kind, raw);
 }
 
 function httpRequestFinal(action: string | null, line: ParsedLine): boolean {
@@ -338,7 +344,8 @@ function classifySwitchingRule(
       requestStage: REQUEST_STAGE.useServer,
       responseStage: null,
       alwaysMatching: isAlwaysMatching(line, 0),
-      stopsRuleset: true,
+      // A matching server can be down. Persistence is resolved in the proxy context.
+      stopsRuleset: false,
       terminatesRequest: false,
       targetName: line.tokens[1].text,
     };
@@ -593,6 +600,7 @@ function emptyArm(seed?: DefaultsSeed | null): ArmState {
   return {
     stops: new Map(seed?.stops ?? []),
     terminator: seed?.terminator ?? null,
+    selectedBackend: null,
     lastDefaultBackend: null,
     seen: [],
     maxRequestStage: 0,
@@ -602,40 +610,77 @@ function emptyArm(seed?: DefaultsSeed | null): ArmState {
   };
 }
 
-function collectDisabledProxies(
+function persistOption(line: ParsedLine, active: boolean): boolean | undefined {
+  if (tokenIs(line, 0, "option") && tokenIs(line, 1, "persist") && active) {
+    return true;
+  }
+  if (tokenIs(line, 0, "no") && tokenIs(line, 1, "option") && tokenIs(line, 2, "persist")) {
+    return false;
+  }
+  return undefined;
+}
+
+function collectProxySettings(
   parsed: ParsedLine[],
   branches: ReturnType<typeof conditionalBranchInfoForDocument>,
-): Set<string> {
+): { disabled: Set<string>; persist: Map<number, boolean>; forced: Set<number> } {
   const disabled = new Set<string>();
+  const persist = new Map<number, boolean>();
+  const forced = new Set<number>();
+  let firstPersistenceRule = true;
+  const declaredConstants = new Set<string>();
+  let section = -1;
   let currentName: string | null = null;
+  const collectPersistence = (
+    line: ParsedLine,
+    keyword: string | undefined,
+    active: boolean,
+  ): void => {
+    // Proxy options apply even when written below the rules they affect.
+    const option = persistOption(line, active);
+    if (option !== undefined) {
+      persist.set(section, option);
+    }
+    if (keyword === "acl" && line.tokens[1]) {
+      declaredConstants.add(line.tokens[1].text);
+    }
+    // HAProxy evaluates persistence before selecting a server. An earlier
+    // conditional ignore-persist may win even if force-persist follows it.
+    if (firstPersistenceRule && (keyword === "force-persist" || keyword === "ignore-persist")) {
+      firstPersistenceRule = false;
+      if (keyword === "force-persist" && active && isAlwaysMatching(line, 0, declaredConstants)) {
+        forced.add(section);
+      }
+    }
+  };
+
   for (const line of parsed) {
     const branchState = branches[line.line]?.branchState;
     if (branchState && isInactiveConditionalBranch(branchState)) {
       continue;
     }
     if (line.isSectionHeader) {
+      section = line.line;
+      firstPersistenceRule = true;
+      declaredConstants.clear();
       const raw = line.tokens[0]?.text ?? "";
       const type = raw === raw.toLowerCase() ? raw : raw.toLowerCase();
-      currentName =
-        type === "backend" || type === "listen" || type === "frontend"
-          ? (line.tokens[1]?.text ?? null)
-          : null;
+      currentName = type === "backend" || type === "listen" ? (line.tokens[1]?.text ?? null) : null;
       continue;
     }
-    const keyword = line.tokens[0]?.text;
-    if (currentName && (keyword === "disabled" || keyword?.toLowerCase() === "disabled")) {
+    const keyword = line.tokens[0]?.text.toLowerCase();
+    collectPersistence(line, keyword, branchState === "active");
+    if (currentName && (keyword === "disabled" || keyword === "be-unpublished")) {
       disabled.add(currentName);
     }
   }
-  return disabled;
+  return { disabled, persist, forced };
 }
 
-function useBackendEligible(rule: ClassifiedRule, disabled: Set<string>): boolean {
+function guaranteedBackend(rule: ClassifiedRule, disabled: Set<string>): boolean {
   const target = rule.targetName;
-  if (!target || target.includes("%") || target.includes("$")) {
-    return true;
-  }
-  return !disabled.has(target);
+  // A runtime name can fail to resolve, or resolve to an ineligible backend.
+  return !!target && !target.includes("%") && !target.includes("$") && !disabled.has(target);
 }
 
 function unreachableDiagnostic(
@@ -707,20 +752,17 @@ function misplacedDiagnostic(
   });
 }
 
-function rememberStop(arm: ArmState, rule: ClassifiedRule, disabled: Set<string>): void {
+function rememberStop(arm: DefaultsSeed, rule: ClassifiedRule, site: RuleSite): void {
   if (!rule.alwaysMatching || !rule.stopsRuleset) {
     return;
   }
-  if (rule.ruleset === "use_backend" && !useBackendEligible(rule, disabled)) {
-    return;
-  }
-  if (!arm.stops.has(rule.ruleset)) {
-    arm.stops.set(rule.ruleset, siteFrom(rule));
-  }
-  if (rule.terminatesRequest && rule.requestStage !== null) {
-    if (!arm.terminator || (arm.terminator.requestStage ?? 99) > rule.requestStage) {
-      arm.terminator = siteFrom(rule);
-    }
+  arm.stops.set(rule.ruleset, site);
+  if (
+    rule.terminatesRequest &&
+    rule.requestStage !== null &&
+    rule.requestStage < (arm.terminator?.requestStage ?? Infinity)
+  ) {
+    arm.terminator = site;
   }
 }
 
@@ -788,6 +830,23 @@ function reportCrossStage(ctx: InspectContext): boolean {
   return true;
 }
 
+function reportShadowedDefault(
+  ctx: InspectContext,
+  fallback: ParsedLine,
+  switchSite: RuleSite,
+): void {
+  const order = switchSite.line < fallback.line ? "an earlier" : "a later";
+  ctx.unreachable.push(
+    unreachableDiagnostic(
+      ctx.document,
+      fallback,
+      `'default_backend' is unreachable because ${order} 'use_backend' at line ${switchSite.line + 1} always matches.`,
+      switchSite,
+      ctx.branchKey,
+    ),
+  );
+}
+
 function reportDefaultBackend(ctx: InspectContext): {
   flagged: boolean;
   listenShadow: RuleSite | null;
@@ -795,17 +854,9 @@ function reportDefaultBackend(ctx: InspectContext): {
   const { arm, rule, document, line, unreachable, sectionType, disabled } = ctx;
   const currentSite = siteFrom(rule);
   let flagged = false;
-  const switchStop = arm.stops.get("use_backend");
+  const switchStop = arm.selectedBackend;
   if (switchStop) {
-    unreachable.push(
-      unreachableDiagnostic(
-        document,
-        line,
-        `'default_backend' is unreachable because an earlier 'use_backend' at line ${switchStop.line + 1} always matches.`,
-        switchStop,
-        ctx.branchKey,
-      ),
-    );
+    reportShadowedDefault(ctx, line, switchStop);
     flagged = true;
   } else if (arm.lastDefaultBackend) {
     const previous = ctx.lineByNumber.get(arm.lastDefaultBackend.line);
@@ -823,12 +874,7 @@ function reportDefaultBackend(ctx: InspectContext): {
   }
   arm.lastDefaultBackend = currentSite;
   let listenShadow = ctx.listenShadow;
-  if (
-    sectionType === "listen" &&
-    rule.targetName &&
-    !disabled.has(rule.targetName) &&
-    !listenShadow
-  ) {
+  if (sectionType === "listen" && guaranteedBackend(rule, disabled) && !listenShadow) {
     listenShadow = currentSite;
   }
   return { flagged, listenShadow };
@@ -869,29 +915,7 @@ function flagEarlierLaterStageRules(ctx: InspectContext, terminator: RuleSite): 
   }
 }
 
-function recordDefaultsStop(ctx: InspectContext, currentSite: RuleSite): void {
-  const defaultsSeed = ctx.collectingDefaults;
-  const { rule, disabled } = ctx;
-  if (!defaultsSeed || !rule.alwaysMatching || !rule.stopsRuleset) {
-    return;
-  }
-  if (rule.ruleset === "use_backend" && !useBackendEligible(rule, disabled)) {
-    return;
-  }
-  if (!defaultsSeed.stops.has(rule.ruleset)) {
-    defaultsSeed.stops.set(rule.ruleset, currentSite);
-  }
-  if (
-    rule.terminatesRequest &&
-    rule.requestStage !== null &&
-    (!defaultsSeed.terminator || (defaultsSeed.terminator.requestStage ?? 99) > rule.requestStage)
-  ) {
-    defaultsSeed.terminator = currentSite;
-  }
-}
-
 function rememberSeen(arm: ArmState, rule: ClassifiedRule, currentSite: RuleSite): void {
-  arm.seen.push(currentSite);
   if (rule.requestStage !== null && rule.requestStage >= arm.maxRequestStage) {
     arm.maxRequestStage = rule.requestStage;
     arm.lastRequestSite = currentSite;
@@ -935,35 +959,72 @@ function inspectRule(ctx: InspectContext): RuleSite | null {
   }
 
   if (!flagged) {
+    // Keep only live candidates for a subsequently declared earlier-stage stop.
+    ctx.arm.seen.push(currentSite);
     const previousTerminator = ctx.arm.terminator;
-    rememberStop(ctx.arm, ctx.rule, ctx.disabled);
+    rememberStop(ctx.arm, ctx.rule, currentSite);
+    if (ctx.collectingDefaults) {
+      rememberStop(ctx.collectingDefaults, ctx.rule, currentSite);
+    }
     if (
-      ctx.sectionType === "listen" &&
       ctx.rule.ruleset === "use_backend" &&
       ctx.rule.alwaysMatching &&
-      useBackendEligible(ctx.rule, ctx.disabled) &&
-      !listenShadow
+      guaranteedBackend(ctx.rule, ctx.disabled)
     ) {
-      listenShadow = currentSite;
+      ctx.arm.selectedBackend = currentSite;
+      // The default runs after all switches, regardless of declaration order.
+      if (ctx.arm.lastDefaultBackend) {
+        const fallback = ctx.lineByNumber.get(ctx.arm.lastDefaultBackend.line);
+        if (fallback) {
+          reportShadowedDefault(ctx, fallback, currentSite);
+        }
+      }
+      if (ctx.sectionType === "listen") {
+        listenShadow = currentSite;
+      }
     }
     if (ctx.arm.terminator && ctx.arm.terminator !== previousTerminator) {
       flagEarlierLaterStageRules(ctx, ctx.arm.terminator);
     }
   }
 
-  recordDefaultsStop(ctx, currentSite);
   rememberSeen(ctx.arm, ctx.rule, currentSite);
   return listenShadow;
 }
 
-function seedFromDefaults(state: DefaultsSeed | undefined): DefaultsSeed | null {
-  if (!state) {
+interface ProxyFlowSettings {
+  schema: HaproxySchema;
+  declaredConstants: Set<string>;
+  disabled: Set<string>;
+  persistent: boolean;
+  overrides: ReturnType<typeof ruleFlowOverridesFor>;
+}
+
+function classifyProxyRule(line: ParsedLine, settings: ProxyFlowSettings): ClassifiedRule | null {
+  const { declaredConstants, schema, disabled, persistent, overrides } = settings;
+  if (tokenIs(line, 0, "acl")) {
+    const name = line.tokens[1]?.text;
+    if (name === "TRUE" || name === "FALSE") {
+      declaredConstants.add(name);
+    }
     return null;
   }
-  return {
-    stops: new Map(state.stops),
-    terminator: state.terminator,
-  };
+  const rule = classifyRule(line, schema);
+  if (!rule) {
+    return null;
+  }
+  if (rule.alwaysMatching && declaredConstants.size) {
+    rule.alwaysMatching = isAlwaysMatching(line, rule.afterDirective, declaredConstants);
+  }
+  if (rule.ruleset === "use_backend") {
+    rule.stopsRuleset = guaranteedBackend(rule, disabled);
+  } else if (rule.ruleset === "use-server") {
+    rule.stopsRuleset = persistent;
+  }
+  if (!rule.stopsRuleset && overrides.some((override) => override.stopsRuleset(rule))) {
+    rule.stopsRuleset = true;
+  }
+  return rule;
 }
 
 export function ruleFlowDiagnostics(
@@ -974,7 +1035,15 @@ export function ruleFlowDiagnostics(
   const unreachable: vscode.Diagnostic[] = [];
   const misplaced: vscode.Diagnostic[] = [];
   const branches = conditionalBranchInfoForDocument(parsed);
-  const disabled = collectDisabledProxies(parsed, branches);
+  const { disabled, persist, forced } = collectProxySettings(parsed, branches);
+  const persistenceDefaults = new DefaultsInheritance<boolean>(schema);
+  const settings: ProxyFlowSettings = {
+    schema,
+    disabled,
+    declaredConstants: new Set(),
+    persistent: false,
+    overrides: ruleFlowOverridesFor(schema.version),
+  };
   const defaults = new DefaultsInheritance<DefaultsSeed | null>(schema);
   const lineByNumber = new Map<number, ParsedLine>();
   for (const line of parsed) {
@@ -982,11 +1051,10 @@ export function ruleFlowDiagnostics(
   }
 
   let sectionType: string | null = null;
-  let anonymousDefaults = false;
-  let currentDefaultsSeed: DefaultsSeed | null = null;
   let collectingDefaults: DefaultsSeed | null = null;
   let armBranch = "";
   let arm = emptyArm();
+  const outerArms: { key: string; arm: ArmState; shadow: RuleSite | null }[] = [];
   let listenShadow: RuleSite | null = null;
   const pendingListenServers: ClassifiedRule[] = [];
   let inspectCtx: InspectContext | null = null;
@@ -1010,53 +1078,57 @@ export function ruleFlowDiagnostics(
     pendingListenServers.length = 0;
   };
 
-  const finishDefaults = (): void => {
-    collectingDefaults = null;
-  };
-
   const startSection = (line: ParsedLine): void => {
     flushListenServers();
-    finishDefaults();
+    outerArms.length = 0;
+    collectingDefaults = null;
     const header = parseSectionHeader(line, schema);
     sectionType = header?.sectionType ?? line.tokens[0]?.text.toLowerCase() ?? null;
-    anonymousDefaults = line.anonymousDefaults;
     listenShadow = null;
-    currentDefaultsSeed = null;
-    armBranch = branches[line.line].branchKey;
-    if (sectionType === "defaults" && header?.name && !anonymousDefaults) {
+    armBranch = "";
+    settings.declaredConstants.clear();
+    const inherited = header && persistenceDefaults.parentFor(header);
+    settings.persistent = forced.has(line.line) || (persist.get(line.line) ?? inherited ?? false);
+    if (sectionType === "defaults" && header) {
+      persistenceDefaults.add(header, persist.get(line.line) ?? false);
+    }
+    if (sectionType === "defaults" && header?.name && !line.anonymousDefaults) {
       collectingDefaults = { stops: new Map(), terminator: null };
       defaults.add(header, collectingDefaults);
       arm = emptyArm();
       return;
     }
-    if (
-      header &&
-      (sectionType === "frontend" || sectionType === "backend" || sectionType === "listen")
-    ) {
-      const parent = defaults.parentFor(header);
-      currentDefaultsSeed = seedFromDefaults(parent ?? undefined);
-      if (header.name) {
-        defaults.add(header, null);
-      }
-    } else if (header) {
+    arm = emptyArm(header ? defaults.parentFor(header) : null);
+    if (header) {
       defaults.add(header, null);
     }
-    arm = emptyArm(currentDefaultsSeed);
   };
 
-  const ensureArm = (line: ParsedLine): void => {
-    const nextBranch = branches[line.line].branchKey;
-    if (nextBranch !== armBranch) {
-      flushListenServers();
-      listenShadow = null;
-      armBranch = nextBranch;
-      arm = emptyArm(currentDefaultsSeed);
+  const ensureArm = (branchKey: string, uncertain: boolean): void => {
+    // Resolved blocks are transparent. Unknown alternatives may inherit a stop
+    // but must never contribute one to a sibling, the outer scope or defaults.
+    if (branchKey === armBranch) {
+      return;
     }
+    while (outerArms.length && branchKey !== armBranch && !branchKey.startsWith(armBranch + "/")) {
+      flushListenServers();
+      const parent = outerArms[outerArms.length - 1];
+      outerArms.pop();
+      arm = parent.arm;
+      armBranch = parent.key;
+      listenShadow = parent.shadow;
+    }
+    if (uncertain && branchKey !== armBranch) {
+      flushListenServers();
+      outerArms.push({ key: armBranch, arm, shadow: listenShadow });
+      arm = { ...emptyArm(arm), selectedBackend: arm.selectedBackend };
+    }
+    armBranch = branchKey;
   };
 
   for (const line of parsed) {
-    const branchState = branches[line.line]?.branchState;
-    if (branchState && isInactiveConditionalBranch(branchState)) {
+    const { branchState, branchKey } = branches[line.line];
+    if (isInactiveConditionalBranch(branchState)) {
       continue;
     }
     if (line.isSectionHeader) {
@@ -1066,9 +1138,9 @@ export function ruleFlowDiagnostics(
     if (!sectionType) {
       continue;
     }
-    ensureArm(line);
-
-    const rule = classifyRule(line, schema);
+    const uncertain = branchState === "unknown";
+    ensureArm(branchKey, uncertain);
+    const rule = classifyProxyRule(line, settings);
     if (!rule) {
       continue;
     }
@@ -1088,7 +1160,7 @@ export function ruleFlowDiagnostics(
         sectionType,
         disabled,
         listenShadow,
-        collectingDefaults,
+        collectingDefaults: uncertain ? null : collectingDefaults,
         lineByNumber,
         unreachable,
         misplaced,
@@ -1100,14 +1172,13 @@ export function ruleFlowDiagnostics(
       inspectCtx.arm = arm;
       inspectCtx.sectionType = sectionType;
       inspectCtx.listenShadow = listenShadow;
-      inspectCtx.collectingDefaults = collectingDefaults;
+      inspectCtx.collectingDefaults = uncertain ? null : collectingDefaults;
       inspectCtx.branchKey = armBranch;
     }
     listenShadow = inspectRule(inspectCtx);
   }
 
   flushListenServers();
-  finishDefaults();
   return { unreachable, misplaced };
 }
 

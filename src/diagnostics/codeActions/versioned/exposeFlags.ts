@@ -10,6 +10,7 @@ import {
   isInactiveConditionalBranch,
 } from "../../../parser/conditionalDirectives";
 import { EXPERIMENTAL_CODE } from "../../experimentalDiagnostics";
+import { DEPRECATED_PROGRAM_VERSIONS } from "../../versioned/compatibility";
 import { PROGRAM_SECTION_CODE } from "../../versioned/programSection";
 
 function globalHeaderLine(document: vscode.TextDocument): number | null {
@@ -117,7 +118,7 @@ export const experimentalFlagCodeActionRule: CodeActionRule = {
 export const deprecatedFlagCodeActionRule: CodeActionRule = {
   id: "expose-deprecated-directives",
   codes: [PROGRAM_SECTION_CODE],
-  appliesTo: { from: "3.2", until: "3.2" },
+  appliesTo: DEPRECATED_PROGRAM_VERSIONS,
   needsSchema: false,
   provide: provideDeprecatedFlagCodeActions,
 };

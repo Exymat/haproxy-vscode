@@ -3,7 +3,7 @@
 import * as vscode from "vscode";
 
 import { makeLineDiagnostic } from "../diagnosticUtils";
-import { versionAtLeast } from "../haproxyVersion";
+import { versionInRange } from "../haproxyVersion";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
 import type { LineVersionedRule } from "./types";
@@ -25,7 +25,10 @@ export function bindProcessOptionDiagnostics(
   line: ParsedLine,
   schema: HaproxySchema,
 ): vscode.Diagnostic[] {
-  if (line.tokens.length === 0 || !versionAtLeast(schema.version, 2, 8)) {
+  if (
+    line.tokens.length === 0 ||
+    !versionInRange(schema.version, bindProcessOptionRule.appliesTo)
+  ) {
     return [];
   }
   const processIndex = bindProcessOptionIndex(line);

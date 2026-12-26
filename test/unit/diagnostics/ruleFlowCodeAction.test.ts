@@ -319,6 +319,27 @@ describe("unreachable and misplaced rule quick fixes", () => {
     ).toBe(false);
   });
 
+  it.each(["# comment", "http-response set-header X-Test yes", ".if 1\n.endif"])(
+    "withholds both moves for a blocked pair across %s despite another inversion",
+    (barrier) => {
+      const content = [
+        "frontend web",
+        "    use_backend fallback",
+        "    " + barrier,
+        "    http-request set-header X-Test yes",
+        "    tcp-request connection accept",
+      ].join("\n");
+      const ctx = actionContext(content, []);
+      const diagnostics = computeDiagnostics(ctx.document, loadSchemaBundle("3.4").schema).filter(
+        (entry) =>
+          entry.code === "misplaced-rule" &&
+          entry.range.start.line === content.split("\n").length - 2,
+      );
+      expect(diagnostics).toHaveLength(1);
+      expect(provideMisplacedRuleCodeActions(actionContext(content, diagnostics))).toEqual([]);
+    },
+  );
+
   it("does not offer a layout move across a comment boundary", () => {
     const content = [
       "frontend web",
@@ -415,6 +436,24 @@ describe("rule flow quick-fix branches", () => {
     expect(provideMisplacedRuleCodeActions(actionContext(content, [diagnostic], false))).toEqual(
       [],
     );
+  });
+
+  it("does not reorder defaults to fix an inherited stop in a different section", () => {
+    const content = [
+      "defaults named",
+      "    mode http",
+      "    http-request deny",
+      "    http-request set-header X-Other yes",
+      "frontend web from named",
+      "    http-request set-header X-Test yes",
+    ].join("\n");
+    const ctx = actionContext(content, []);
+    const diagnostics = computeDiagnostics(ctx.document, loadSchemaBundle("3.4").schema).filter(
+      (entry) => entry.code === "unreachable-rule" && entry.range.start.line === 5,
+    );
+    expect(diagnostics).toHaveLength(1);
+    const actions = provideUnreachableRuleCodeActions(actionContext(content, diagnostics));
+    expect(actions.map((action) => action.title)).toEqual(["Delete unreachable line"]);
   });
 
   it("covers unreachable-rule action guards and same-kind movement", () => {
@@ -554,9 +593,9 @@ describe("rule flow quick-fix branches", () => {
           "    mode http",
           "    ignore-persist if is_ignored",
           "    force-persist if TRUE",
-          "    tcp-response content accept if TRUE",
           "    use_backend api if is_api",
           "    http-request set-header X-Foo bar",
+          "    tcp-response content accept if TRUE",
         ].join("\n"),
         title: "Move 'http-request' above 'force-persist'",
       },

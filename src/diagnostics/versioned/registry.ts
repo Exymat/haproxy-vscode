@@ -10,6 +10,7 @@ import { HaproxySchema } from "../../schema/types";
 import type { WorkspaceSymbolIndex } from "../../symbolIndex";
 import { bindProcessDeprecatedRule } from "./bindProcessDeprecated";
 import { bindProcessOptionRule } from "./bindProcessOption";
+import { COMPATIBILITY_WINDOWS } from "./compatibility";
 import { duplicateServersRule } from "./duplicateServers";
 import { dynamicServerEnabledRule } from "./dynamicServerEnabled";
 import { emptyArgumentsRule } from "./emptyArguments";
@@ -18,6 +19,7 @@ import { leftoverRemovedKeywordsRule } from "./leftoverRemovedKeywords";
 import { mailersRule } from "./mailers";
 import { programSectionRule } from "./programSection";
 import { proxyNameCollisionsRule } from "./proxyNameCollisions";
+import { RULE_FLOW_OVERRIDES } from "./ruleFlow";
 import type {
   DocumentVersionedRule,
   LineVersionedRule,
@@ -32,6 +34,7 @@ export type {
   DocumentVersionedRule,
   LineVersionedRule,
   LineVersionedScope,
+  RuleFlowVersionedRule,
   VersionedRule,
   VersionedRuleScope,
   WorkspaceVersionedRule,
@@ -50,6 +53,7 @@ export const VERSIONED_RULES: readonly VersionedRule[] = [
   mailersRule,
   unusedExperimentalFlagRule,
   proxyNameCollisionsRule,
+  ...RULE_FLOW_OVERRIDES,
 ];
 
 function isLineRule(rule: VersionedRule): rule is LineVersionedRule {
@@ -115,7 +119,7 @@ export function runWorkspaceVersionedRules(
 }
 
 export function versionedRulesOutsideSupport(supportedVersions: readonly string[]): string[] {
-  return VERSIONED_RULES.filter(
-    (rule) => !rangeMatchesAnyVersion(rule.appliesTo, supportedVersions),
-  ).map((rule) => rule.id);
+  return [...VERSIONED_RULES, ...COMPATIBILITY_WINDOWS]
+    .filter((rule) => !rangeMatchesAnyVersion(rule.appliesTo, supportedVersions))
+    .map((rule) => rule.id);
 }
