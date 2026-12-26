@@ -68,6 +68,28 @@ function isWorkspaceRule(rule: VersionedRule): rule is WorkspaceVersionedRule {
   return "scope" in rule && rule.scope === "workspace";
 }
 
+const lineRuleCache = new WeakMap<HaproxySchema, Map<LineVersionedScope, LineVersionedRule[]>>();
+
+function lineRulesFor(schema: HaproxySchema, scope: LineVersionedScope): LineVersionedRule[] {
+  let perSchema = lineRuleCache.get(schema);
+  if (!perSchema) {
+    perSchema = new Map();
+    lineRuleCache.set(schema, perSchema);
+  }
+  const cached = perSchema.get(scope);
+  if (cached) {
+    return cached;
+  }
+  const rules = VERSIONED_RULES.filter(
+    (rule): rule is LineVersionedRule =>
+      isLineRule(rule) &&
+      rule.scopes.includes(scope) &&
+      versionInRange(schema.version, rule.appliesTo),
+  );
+  perSchema.set(scope, rules);
+  return rules;
+}
+
 export function runLineVersionedRules(
   scope: LineVersionedScope,
   ctx: DiagnosticContext,
@@ -75,14 +97,11 @@ export function runLineVersionedRules(
   memo: LineDiagnosticMemo | undefined,
 ): vscode.Diagnostic[] {
   const diagnostics: vscode.Diagnostic[] = [];
-  for (const rule of VERSIONED_RULES) {
-    if (!isLineRule(rule) || !rule.scopes.includes(scope)) {
-      continue;
+  for (const rule of lineRulesFor(ctx.schema, scope)) {
+    const produced = rule.run(ctx, line, memo);
+    if (produced.length > 0) {
+      diagnostics.push(...produced);
     }
-    if (!versionInRange(ctx.schema.version, rule.appliesTo)) {
-      continue;
-    }
-    diagnostics.push(...rule.run(ctx, line, memo));
   }
   return diagnostics;
 }

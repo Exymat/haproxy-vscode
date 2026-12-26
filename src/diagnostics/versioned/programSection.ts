@@ -15,23 +15,28 @@ import type { LineVersionedRule } from "./types";
 
 export const PROGRAM_SECTION_CODE = "deprecated-program-section";
 
-function exposeDeprecatedBefore(parsed: ParsedLine[], lineNo: number): boolean {
-  const branches = conditionalBranchInfoForDocument(parsed);
-  for (const line of parsed) {
-    if (line.line >= lineNo) {
-      break;
-    }
-    if (line.section !== "global" || line.tokens.length === 0) {
-      continue;
-    }
-    if (isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active")) {
-      continue;
-    }
-    if (line.tokens[0].text.toLowerCase() === "expose-deprecated-directives") {
-      return true;
-    }
+const deprecatedFlagLineCache = new WeakMap<ParsedLine[], number>();
+
+function firstActiveDeprecatedFlagLine(parsed: ParsedLine[]): number {
+  const cached = deprecatedFlagLineCache.get(parsed);
+  if (cached !== undefined) {
+    return cached;
   }
-  return false;
+  const branches = conditionalBranchInfoForDocument(parsed);
+  const flagLine = parsed.findIndex(
+    (line) =>
+      line.section === "global" &&
+      line.tokens.length > 0 &&
+      !isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active") &&
+      line.tokens[0].text.toLowerCase() === "expose-deprecated-directives",
+  );
+  deprecatedFlagLineCache.set(parsed, flagLine);
+  return flagLine;
+}
+
+function exposeDeprecatedBefore(parsed: ParsedLine[], lineNo: number): boolean {
+  const flagLine = firstActiveDeprecatedFlagLine(parsed);
+  return flagLine >= 0 && flagLine < lineNo;
 }
 
 export function programSectionDiagnostics(

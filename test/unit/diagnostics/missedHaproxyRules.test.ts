@@ -255,6 +255,9 @@ describe("missed HAProxy parser rules", () => {
       programSectionDiagnostics(programParsed[2], programParsed, loadSchemaBundle("3.2").schema),
     ).toHaveLength(1);
     expect(
+      programSectionDiagnostics(programParsed[2], programParsed, loadSchemaBundle("3.2").schema),
+    ).toHaveLength(1);
+    expect(
       programSectionDiagnostics(programParsed[2], programParsed, schemaWithVersion("nope", "3.2")),
     ).toEqual([]);
     expect(

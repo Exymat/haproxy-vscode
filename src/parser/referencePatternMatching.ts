@@ -8,9 +8,21 @@ export interface ReferencePatternMatch {
   targetToken: ParsedToken;
 }
 
+const loweredMatchTokens = new WeakMap<ReferencePattern, string[]>();
+
+function matchTokensLower(pattern: ReferencePattern): string[] {
+  const cached = loweredMatchTokens.get(pattern);
+  if (cached) {
+    return cached;
+  }
+  const lowered = pattern.match_tokens.map((token) => token.toLowerCase());
+  loweredMatchTokens.set(pattern, lowered);
+  return lowered;
+}
+
 function tokensMatchPattern(tokens: ParsedToken[], start: number, matchTokens: string[]): boolean {
   for (let i = 0; i < matchTokens.length; i += 1) {
-    const expected = matchTokens[i]?.toLowerCase();
+    const expected = matchTokens[i];
     if (expected === "*") {
       continue;
     }
@@ -54,12 +66,10 @@ export function findReferencePatternMatches(
   }
 
   const hits: ReferencePatternMatch[] = [];
-  const startPositions =
-    pattern.scope === "section-header"
-      ? [0]
-      : Array.from({ length: tokens.length - matchLength + 1 }, (_, index) => index);
-  for (const start of startPositions) {
-    if (!tokensMatchPattern(tokens, start, pattern.match_tokens)) {
+  const matchTokens = matchTokensLower(pattern);
+  const startCount = pattern.scope === "section-header" ? 1 : tokens.length - matchLength + 1;
+  for (let start = 0; start < startCount; start += 1) {
+    if (!tokensMatchPattern(tokens, start, matchTokens)) {
       continue;
     }
     const targetIndex = start + pattern.target_token_index;

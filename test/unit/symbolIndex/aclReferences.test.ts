@@ -1,5 +1,8 @@
 import { parseDocument } from "../../helpers/parse";
-import { aclReferenceExpectedAt } from "../../../src/symbolIndex/aclReferences";
+import {
+  aclReferenceExpectedAt,
+  collectAclReferences,
+} from "../../../src/symbolIndex/aclReferences";
 import { aclReferenceAt, collectLineSymbolSites } from "../../../src/symbolIndex/build";
 import {
   buildSymbolIndex,
@@ -153,6 +156,12 @@ describe("symbolIndex acl references", () => {
     const aclCriteria = keywordGroupSet(schema, "acl_criteria");
     expect(aclReferenceAt(schema, line, 99, aclOperators, fetchNames, aclCriteria)).toBeNull();
 
+    const predefined = parseDocument(doc("frontend web\n    http-request deny if TRUE"))[1];
+    const trueIdx = predefined.tokens.findIndex((token) => token.text === "TRUE");
+    expect(
+      aclReferenceAt(schema, predefined, trueIdx, aclOperators, fetchNames, aclCriteria),
+    ).toBeNull();
+
     const gapAfterIf = {
       ...line,
       tokens: [
@@ -164,6 +173,17 @@ describe("symbolIndex acl references", () => {
       ],
     };
     expect(aclReferenceAt(schema, gapAfterIf, 4, aclOperators, fetchNames, aclCriteria)).toBeNull();
+    const sparseAclRefs: Parameters<typeof collectAclReferences>[2] = [];
+    collectAclReferences(
+      gapAfterIf,
+      "frontend:web",
+      sparseAclRefs,
+      schema,
+      aclOperators,
+      fetchNames,
+      aclCriteria,
+    );
+    expect(sparseAclRefs).toEqual([]);
 
     const inlineFetch = parseDocument(
       doc("frontend web\n    http-request deny if { dst_port -m int 80 }"),

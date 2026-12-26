@@ -72,6 +72,12 @@ describe("logFormat core", () => {
 
   it("covers embedded regions and validation", () => {
     expect(
+      extractLogFormatRegions("timeout connect 5s", tokenizeLine("timeout connect 5s"), schemaStub),
+    ).toEqual([]);
+    expect(
+      extractLogFormatRegions('LOG-FORMAT "%ci"', tokenizeLine('LOG-FORMAT "%ci"'), schemaStub),
+    ).toEqual([expect.objectContaining({ text: '"%ci"' })]);
+    expect(
       extractLogFormatRegions(
         "http-check send uri-lf %ci ver HTTP/1.1",
         tokenizeLine("http-check send uri-lf %ci ver HTTP/1.1"),

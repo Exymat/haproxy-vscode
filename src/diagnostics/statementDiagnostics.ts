@@ -100,9 +100,9 @@ function validateFixedSlots(
   schema: HaproxySchema,
   rule: StatementRule,
   slots: FixedSlotSpec[],
+  nestedStart: number,
 ): vscode.Diagnostic[] {
   const diagnostics: vscode.Diagnostic[] = [];
-  const nestedStart = resolveLineOptionStartIndex(schema, line, rule);
   const condStart = conditionalStartIndex(line, 0);
   const limit = Math.min(condStart, nestedStart >= 0 ? nestedStart : 1 + slots.length);
 
@@ -502,9 +502,9 @@ function scanNestedOptions(
   line: ParsedLine,
   rule: StatementRule,
   schema: HaproxySchema,
+  nestedStart: number,
 ): vscode.Diagnostic[] {
   const diagnostics: vscode.Diagnostic[] = [];
-  const nestedStart = resolveLineOptionStartIndex(schema, line, rule);
   const groupName = rule.group;
   if (!groupName) {
     return diagnostics;
@@ -618,6 +618,7 @@ export function statementDiagnostics(
   line: ParsedLine,
   schema: HaproxySchema,
   rule: StatementRule | undefined = findStatementRule(schema, line),
+  lineOptionStart?: number,
 ): vscode.Diagnostic[] {
   const t0 = lowerToken(line.tokens[0]?.text ?? "");
   const policyKey = addressDirectivePolicyKey(schema, t0);
@@ -637,11 +638,15 @@ export function statementDiagnostics(
     return [];
   }
 
+  const nestedStart = lineOptionStart ?? resolveLineOptionStartIndex(schema, line, rule);
   const diagnostics: vscode.Diagnostic[] = [];
   const fixedSlots = rule.fixed_slots;
   if (fixedSlots?.length) {
-    diagnostics.push(...validateFixedSlots(line, schema, rule, fixedSlots));
+    diagnostics.push(...validateFixedSlots(line, schema, rule, fixedSlots, nestedStart));
   }
-  diagnostics.push(...scanNestedOptions(line, rule, schema));
+  const nested = scanNestedOptions(line, rule, schema, nestedStart);
+  if (nested.length > 0) {
+    diagnostics.push(...nested);
+  }
   return diagnostics;
 }

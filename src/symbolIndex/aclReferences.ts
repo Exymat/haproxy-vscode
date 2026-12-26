@@ -55,7 +55,7 @@ function aclReferenceContextAfterPrev(
 
 function aclConditionStartIndex(tokens: ParsedLine["tokens"]): number | null {
   for (let i = 0; i < tokens.length; i += 1) {
-    const lower = tokens[i].text.toLowerCase();
+    const lower = tokens[i]?.text.toLowerCase();
     if (lower === "if" || lower === "unless") {
       return i + 1;
     }
@@ -114,10 +114,22 @@ export function aclReferenceAt(
     return null;
   }
   const name = withoutNegation(token.text);
-  if (schema.tokens.acl_predefined?.includes(name)) {
+  if (predefinedAclNames(schema).has(name)) {
     return null;
   }
   return { name, tokenIndex, start: token.end - name.length, end: token.end };
+}
+
+const predefinedAclCache = new WeakMap<HaproxySchema, Set<string>>();
+
+function predefinedAclNames(schema: HaproxySchema): Set<string> {
+  const cached = predefinedAclCache.get(schema);
+  if (cached) {
+    return cached;
+  }
+  const names = new Set(schema.tokens.acl_predefined ?? []);
+  predefinedAclCache.set(schema, names);
+  return names;
 }
 
 export function collectAclReferences(
@@ -126,23 +138,50 @@ export function collectAclReferences(
   references: SymbolSite[],
   schema: HaproxySchema,
   aclOperators: Set<string>,
-  fetchNames: Set<string>,
-  aclCriteria: Set<string>,
+  _fetchNames: Set<string>,
+  _aclCriteria: Set<string>,
 ): void {
   if (!scopeKey) {
     return;
   }
-  for (let i = 1; i < line.tokens.length; i += 1) {
-    const hit = aclReferenceAt(schema, line, i, aclOperators, fetchNames, aclCriteria);
-    if (!hit) {
+  const tokens = line.tokens;
+  const conditionStart = aclConditionStartIndex(tokens);
+  if (conditionStart === null) {
+    return;
+  }
+  const predefined = predefinedAclNames(schema);
+  let braceDepth = 0;
+  for (let i = conditionStart; i < tokens.length; i += 1) {
+    const token = tokens[i];
+    if (!token) {
+      continue;
+    }
+    const name = withoutNegation(token.text);
+    if (name === "{") {
+      braceDepth += 1;
+      continue;
+    }
+    if (name === "}") {
+      braceDepth -= 1;
+      continue;
+    }
+    if (braceDepth > 0) {
+      continue;
+    }
+    if (
+      !isPlainAclNameToken(name) ||
+      aclOperators.has(name.toLowerCase()) ||
+      !aclReferenceContextAfterPrev(tokens[i - 1]?.text, aclOperators) ||
+      predefined.has(name)
+    ) {
       continue;
     }
     references.push({
       kind: "acl",
-      name: hit.name,
+      name,
       line: line.line,
-      start: hit.start,
-      end: hit.end,
+      start: token.end - name.length,
+      end: token.end,
       scopeKey,
       role: "reference",
     });
