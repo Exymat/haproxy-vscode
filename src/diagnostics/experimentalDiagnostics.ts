@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 import { makeDiagnostic, makeLineDiagnostic } from "./diagnosticUtils";
 import { versionInRange } from "./haproxyVersion";
 import { supportsFeature, UNUSED_EXPERIMENTAL_FLAG_VERSIONS } from "./versioned/compatibility";
+import { exposureLines } from "./deprecatedUtils";
 import { DiagnosticContext, LineDiagnosticMemo } from "./diagnosticContext";
 import { ParsedLine } from "../parser";
 import { HaproxyLanguageData } from "../language/languageData";
@@ -127,26 +128,8 @@ export function buildExperimentalIndex(
   return index;
 }
 
-const experimentalFlagLineCache = new WeakMap<ParsedLine[], number>();
-
-function firstActiveExperimentalFlagLine(parsed: ParsedLine[]): number {
-  const cached = experimentalFlagLineCache.get(parsed);
-  if (cached !== undefined) {
-    return cached;
-  }
-  const branches = conditionalBranchInfoForDocument(parsed);
-  const flagLine = parsed.findIndex(
-    (line) =>
-      !isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active") &&
-      line.section === "global" &&
-      line.tokens[0]?.text.toLowerCase() === "expose-experimental-directives",
-  );
-  experimentalFlagLineCache.set(parsed, flagLine);
-  return flagLine;
-}
-
 function exposeExperimentalBefore(parsed: ParsedLine[], lineNo: number): boolean {
-  const flagLine = firstActiveExperimentalFlagLine(parsed);
+  const flagLine = exposureLines(parsed).experimentalFlagLine;
   return flagLine >= 0 && flagLine < lineNo;
 }
 
@@ -303,7 +286,7 @@ export function unusedExperimentalFlagDiagnostics(
     return [];
   }
   const branches = conditionalBranchInfoForDocument(parsed);
-  const flagIndex = firstActiveExperimentalFlagLine(parsed);
+  const flagIndex = exposureLines(parsed).experimentalFlagLine;
   const flagLine = flagIndex >= 0 ? parsed[flagIndex] : undefined;
   if (!flagLine) {
     return [];

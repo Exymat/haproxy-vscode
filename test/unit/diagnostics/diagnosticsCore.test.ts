@@ -2,6 +2,8 @@ import {
   computeDiagnostics,
   finalizeDiagnosticsCacheForClosedDocument,
 } from "../../../src/diagnostics";
+import { exposureLines } from "../../../src/diagnostics/deprecatedUtils";
+import { DiagnosticContext } from "../../../src/diagnostics/diagnosticContext";
 import { createDocument, updateDocument } from "../../helpers/document";
 import { loadSchemaBundle } from "../../helpers/schema";
 
@@ -26,6 +28,39 @@ describe("diagnostics core branches", () => {
     expect(computeDiagnostics(document, bundle34.schema)).toEqual(
       expect.arrayContaining([expect.objectContaining({ code: "unknown-keyword" })]),
     );
+  });
+
+  it("keeps global exposure directives after an inactive section header", () => {
+    const config = [
+      "global",
+      "    .if FALSE",
+      "frontend skipped",
+      "    .endif",
+      "    expose-deprecated-directives",
+      "    expose-experimental-directives",
+    ].join("\n");
+    const document = createDocument(config);
+    const flags = () => exposureLines(new DiagnosticContext(document, bundle34.schema).parsed);
+    expect(flags()).toEqual({ deprecatedFlagLine: 4, experimentalFlagLine: 5 });
+    updateDocument(document, config.replace(".if FALSE", ".if TRUE"));
+    expect(flags()).toEqual({ deprecatedFlagLine: -1, experimentalFlagLine: -1 });
+  });
+
+  it("tracks the first active occurrence of each exposure flag independently across edits", () => {
+    const config = [
+      "global",
+      "    expose-deprecated-directives",
+      "    .if FALSE",
+      "    expose-experimental-directives",
+      "    .endif",
+      "    expose-deprecated-directives",
+      "    expose-experimental-directives",
+    ].join("\n");
+    const document = createDocument(config);
+    const flags = () => exposureLines(new DiagnosticContext(document, bundle34.schema).parsed);
+    expect(flags()).toEqual({ deprecatedFlagLine: 1, experimentalFlagLine: 6 });
+    updateDocument(document, config.replace(".if FALSE", ".if TRUE"));
+    expect(flags()).toEqual({ deprecatedFlagLine: 1, experimentalFlagLine: 3 });
   });
 
   it("rechecks experimental diagnostics when an inactive expose flag becomes active", () => {

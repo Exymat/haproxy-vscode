@@ -28,6 +28,38 @@ import { workspaceUriKey as workspaceUriKeyImpl } from "../core/uriKey";
 
 const FOREIGN_CFG_DISCOVERY_EXTRA = 100;
 const DISK_ENTRY_LOAD_CONCURRENCY = 8;
+
+function reusedPreviousDocumentEntries(
+  documents: Map<string, WorkspaceDocumentSymbols>,
+  previousDocuments: Map<string, WorkspaceDocumentSymbols>,
+): boolean {
+  for (const [key, entry] of documents) {
+    if (previousDocuments.get(key) !== entry) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function reusableFolderIndex(
+  previousIndex: WorkspaceSymbolIndex | undefined,
+  documents: Map<string, WorkspaceDocumentSymbols>,
+  capped: boolean,
+  incomplete: boolean,
+): WorkspaceSymbolIndex | undefined {
+  if (
+    previousIndex &&
+    !capped &&
+    previousIndex.capped === capped &&
+    previousIndex.incomplete === incomplete &&
+    documents.size === previousIndex.documents.size &&
+    reusedPreviousDocumentEntries(documents, previousIndex.documents)
+  ) {
+    return previousIndex;
+  }
+  return undefined;
+}
+
 const workspaceUriKey = workspaceUriKeyImpl;
 
 function recordSkipReason(
@@ -179,6 +211,7 @@ export async function buildFolderWorkspaceIndex(
   previousDocuments: Map<string, WorkspaceDocumentSymbols>,
   scope: WorkspaceRebuildScope,
   schemaForUri?: (uri: vscode.Uri) => Promise<HaproxySchema>,
+  previousIndex?: WorkspaceSymbolIndex,
 ): Promise<WorkspaceSymbolIndex> {
   const label = folderLabel(folder, folderKey);
   logWorkspaceIndexStarted(folderKey, label, scope, settings);
@@ -253,12 +286,16 @@ export async function buildFolderWorkspaceIndex(
 
     capReason ??= discovery.capped ? "maxFiles" : undefined;
     const capped = capReason !== undefined;
-    const index = aggregateDocuments(
-      generation,
-      capped,
-      capped ? new Map<string, WorkspaceDocumentSymbols>() : documents,
-      !capped && hasBlockingSkipReasons(skipReasons),
-    );
+    const incomplete = !capped && hasBlockingSkipReasons(skipReasons);
+    const reusedIndex = reusableFolderIndex(previousIndex, documents, capped, incomplete);
+    const index =
+      reusedIndex ??
+      aggregateDocuments(
+        generation,
+        capped,
+        capped ? new Map<string, WorkspaceDocumentSymbols>() : documents,
+        incomplete,
+      );
     logWorkspaceIndexCompleted({
       folderKey,
       folderLabel: label,

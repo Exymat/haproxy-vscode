@@ -333,7 +333,32 @@ describe("extension workspace symbol integration", () => {
     expect(symbolIndex.isWorkspaceRebuildPending()).toBe(false);
   });
 
-  it("schedules diagnostics and workspace content rebuilds when a haproxy document is saved", async () => {
+  it("restores a capped folder when a saved buffer fits the line limit again", async () => {
+    const saves: Array<(doc: MockDoc) => void> = [];
+    vi.spyOn(workspace, "onDidSaveTextDocument").mockImplementation((listener) => {
+      saves.push(listener);
+      return { dispose: () => {} };
+    });
+    setMockConfig("haproxy", "workspaceSymbols.enabled", true);
+    setMockConfig("haproxy", "workspaceSymbols.maxTotalLines", 100);
+    const uri = "file:///repo/backend.cfg";
+    setMockWorkspaceFolders([workspaceFolder("file:///repo")]);
+    setMockWorkspaceFile(uri, "backend api");
+    const document = createDocument("backend api" + "\n# filler".repeat(100), uri);
+    mockTextDocuments.push(document as never);
+    activate(mockExtensionContext() as never);
+    await vi.waitFor(async () => {
+      await pumpRebuildTimers();
+      expect(symbolIndex.isDocumentWorkspaceIndexCapped(document)).toBe(true);
+    });
+
+    updateDocument(document, "backend api");
+    saves.at(-1)?.(document as never);
+    await waitUntilIndexed(uri);
+    expect(symbolIndex.isDocumentWorkspaceIndexCapped(document)).toBe(false);
+  });
+
+  it("schedules diagnostics and an incremental workspace update when a haproxy document is saved", async () => {
     const saveListeners: Array<(doc: MockDoc) => void> = [];
     vi.spyOn(workspace, "onDidSaveTextDocument").mockImplementation((listener) => {
       saveListeners.push(listener);

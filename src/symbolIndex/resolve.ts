@@ -12,11 +12,7 @@ import {
 import { getParsedDocument } from "../parser/parseCache";
 import { ParsedLine } from "../parser";
 import { findReferencePatternAtToken } from "../parser/referencePatternMatching";
-import {
-  isTopLevelSectionHeader,
-  parseSectionHeader,
-  sectionHeaderFromProfileTokenIndex,
-} from "../language/sectionUtils";
+import { isTopLevelSectionHeader, parseSectionHeader } from "../language/sectionUtils";
 import { HaproxySchema, StatementRule } from "../schema/types";
 import { symbolStringList } from "../schema/symbols";
 import { keywordGroupSet } from "../schema/keywords";
@@ -87,9 +83,8 @@ function resolveSectionHeaderSymbol(
     };
   }
 
-  const profileIndex = sectionHeaderFromProfileTokenIndex(line, schema);
-  if (profileIndex >= 0 && tokenIndex === profileIndex) {
-    return { kind: "defaults-profile", name: line.tokens[profileIndex].text, scopeKey: null };
+  if (header.profileName && tokenIndex === header.fromIndex + 1) {
+    return { kind: "defaults-profile", name: header.profileName, scopeKey: null };
   }
 
   return null;

@@ -56,6 +56,21 @@ describe("workspace symbol index reuse and resilience", () => {
     expect(second).not.toBe(first);
   });
 
+  it("reuses the aggregate and an unchanged open file on a content refresh", async () => {
+    const uri = "file:///live.cfg";
+    const document = createDocument("backend api", uri);
+    setMockWorkspaceFile(uri, document.getText());
+    mockTextDocuments.push(document as never);
+    const first = expectWorkspaceIndex(await buildWorkspace());
+    const read = vi.spyOn(document, "getText");
+    scheduleWorkspaceSymbolIndexRebuild(schema, defaultWorkspaceSymbolSettings(), 4000, {
+      scope: "content",
+    });
+    await vi.runAllTimersAsync();
+    expect(getWorkspaceSymbolIndex()).toBe(first);
+    expect(read).not.toHaveBeenCalled();
+  });
+
   it("reuses open document entries when content fingerprint is unchanged", async () => {
     setMockWorkspaceFile("file:///api.cfg", "backend api");
     const doc = createDocument("backend api", "file:///api.cfg");
@@ -114,6 +129,7 @@ describe("workspace symbol index reuse and resilience", () => {
   it("reuses cached discovery on content rebuilds", async () => {
     setMockWorkspaceFile("file:///a.cfg", "backend a");
     await buildWorkspace();
+    const firstIndex = expectWorkspaceIndex(getWorkspaceSymbolIndex());
     const findFilesSpy = vi.spyOn(workspace, "findFiles");
     findFilesSpy.mockClear();
 
@@ -124,6 +140,7 @@ describe("workspace symbol index reuse and resilience", () => {
     await Promise.resolve();
 
     expect(findFilesSpy).not.toHaveBeenCalled();
+    expect(getWorkspaceSymbolIndex()).toBe(firstIndex);
   });
 
   it("evicts unreadable disk files instead of keeping cached entries", async () => {

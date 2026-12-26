@@ -191,7 +191,7 @@ function findSectionCandidate(
 ): { index: number; match: SectionMatch; keyword: string } | null {
   const limit = Math.min(lines.length, MAX_LEADING_LINES);
   for (let index = 0; index < limit; index += 1) {
-    const line = lines[index] ?? "";
+    const line = stripBom(lines[index] ?? "");
     const tokens = tokenizeLine(line);
     if (tokens.length === 0 || isPreamble(tokens)) {
       continue;
@@ -208,7 +208,7 @@ function findSectionCandidate(
 function hasWitness(lines: readonly string[], start: number, sectionKeyword: string): boolean {
   let seen = 0;
   for (let index = start; index < lines.length && seen < MAX_WITNESS_LINES; index += 1) {
-    const line = lines[index] ?? "";
+    const line = stripBom(lines[index] ?? "");
     const tokens = tokenizeLine(line);
     if (tokens.length === 0) {
       continue;
@@ -227,13 +227,12 @@ function stripBom(line: string): string {
 
 /** True when the lines open like a HAProxy config, skipping comments and preambles. */
 export function detectHaproxyConfig(lines: readonly string[]): boolean {
-  const normalized = lines.map(stripBom);
-  const candidate = findSectionCandidate(normalized);
+  const candidate = findSectionCandidate(lines);
   if (!candidate) {
     return false;
   }
   if (candidate.match.distinctive) {
     return true;
   }
-  return hasWitness(normalized, candidate.index + 1, candidate.keyword);
+  return hasWitness(lines, candidate.index + 1, candidate.keyword);
 }

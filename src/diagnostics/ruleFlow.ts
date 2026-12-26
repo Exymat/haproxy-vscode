@@ -4,6 +4,7 @@ import * as vscode from "vscode";
 
 import { diagnosticFacts, setDiagnosticFacts } from "./diagnosticFacts";
 import { DIAG_SOURCE, makeDiagnostic } from "./diagnosticUtils";
+import { legacyApplies } from "./versioned/compatibility";
 import { conditionalStartIndex } from "../language/directiveUtils";
 import { parseSectionHeader } from "../language/sectionUtils";
 import { ParsedLine } from "../parser";
@@ -11,6 +12,7 @@ import {
   conditionalBranchInfoForDocument,
   isInactiveConditionalBranch,
 } from "../parser/conditionalDirectives";
+import { unquoteConfigToken } from "../parser/tokenUtils";
 import { DefaultsInheritance } from "../parser/defaultsInheritance";
 import { keywordGroupSet } from "../schema/keywords";
 import { HaproxySchema } from "../schema/types";
@@ -178,6 +180,13 @@ function hasIgnoreEmpty(line: ParsedLine, afterDirective: number): boolean {
   return false;
 }
 
+function recordAclOverride(line: ParsedLine, declaredConstants: Set<string>): void {
+  const name = unquoteConfigToken(line.tokens[1]?.text ?? "");
+  if (name === "TRUE" || name === "FALSE") {
+    declaredConstants.add(name);
+  }
+}
+
 function trivialConditionAlwaysTrue(kind: string, raw: string): boolean {
   const negated = raw.startsWith("!");
   const name = negated ? raw.slice(1) : raw;
@@ -200,7 +209,7 @@ export function isAlwaysMatching(
   if (start + 2 !== line.tokens.length) {
     return false;
   }
-  const raw = line.tokens[start + 1].text;
+  const raw = unquoteConfigToken(line.tokens[start + 1].text);
   // HAProxy resolves a case-sensitive ACL name before consulting built-ins.
   return !declaredConstants?.has(raw.replace(/^!/, "")) && trivialConditionAlwaysTrue(kind, raw);
 }
@@ -307,7 +316,7 @@ function classifySwitchingRule(
       alwaysMatching: isAlwaysMatching(line, 0),
       stopsRuleset: true,
       terminatesRequest: false,
-      targetName: line.tokens[1].text,
+      targetName: unquoteConfigToken(line.tokens[1].text),
     };
   }
 
@@ -793,8 +802,8 @@ function collectProxySettings(
     if (option !== undefined) {
       persist.set(section, option);
     }
-    if (keyword === "acl" && line.tokens[1]) {
-      declaredConstants.add(line.tokens[1].text);
+    if (keyword === "acl") {
+      recordAclOverride(line, declaredConstants);
     }
     // HAProxy evaluates persistence before selecting a server. An earlier
     // conditional ignore-persist may win even if force-persist follows it.
@@ -861,18 +870,15 @@ function guaranteedBackend(
   return !!target && !isDynamicBackendName(target) && (forceSwitch || !disabled.has(target));
 }
 
-function dynamicSwitchStopsRuleset(
-  rule: ClassifiedRule,
-  disabled: Set<string>,
-  forceSwitch: boolean,
-): boolean {
-  // A matching dynamic name ends switching even if lookup fails. Evaluation
-  // continues only when the resolved backend is disabled or unpublished.
-  return (
-    isDynamicBackendName(rule.targetName) &&
-    rule.alwaysMatching &&
-    (forceSwitch || disabled.size === 0)
-  );
+function switchStopsRuleset(rule: ClassifiedRule, settings: ProxyFlowSettings): boolean {
+  const { disabled, forceSwitch, stopOnIneligibleDynamicBackend } = settings;
+  const target = rule.targetName;
+  if (!target || forceSwitch || disabled.size === 0) {
+    return !!target;
+  }
+  // An unresolved runtime name falls back to default_backend. A resolved
+  // but ineligible backend can allow evaluation of the next use_backend.
+  return isDynamicBackendName(target) ? stopOnIneligibleDynamicBackend : !disabled.has(target);
 }
 
 function unreachableDiagnostic(
@@ -1193,15 +1199,13 @@ interface ProxyFlowSettings {
   disabled: Set<string>;
   forceSwitch: boolean;
   persistent: boolean;
+  stopOnIneligibleDynamicBackend: boolean;
 }
 
 function classifyProxyRule(line: ParsedLine, settings: ProxyFlowSettings): ClassifiedRule | null {
-  const { declaredConstants, schema, disabled, forceSwitch, persistent } = settings;
+  const { declaredConstants, schema, persistent } = settings;
   if (tokenIs(line, 0, "acl")) {
-    const name = line.tokens[1]?.text;
-    if (name === "TRUE" || name === "FALSE") {
-      declaredConstants.add(name);
-    }
+    recordAclOverride(line, declaredConstants);
     return null;
   }
   const rule = classifyRule(line, schema);
@@ -1212,9 +1216,7 @@ function classifyProxyRule(line: ParsedLine, settings: ProxyFlowSettings): Class
     rule.alwaysMatching = isAlwaysMatching(line, rule.afterDirective, declaredConstants);
   }
   if (rule.ruleset === "use_backend") {
-    rule.stopsRuleset =
-      guaranteedBackend(rule, disabled, forceSwitch) ||
-      dynamicSwitchStopsRuleset(rule, disabled, forceSwitch);
+    rule.stopsRuleset = switchStopsRuleset(rule, settings);
   } else if (rule.ruleset === "use-server") {
     rule.stopsRuleset = persistent;
   }
@@ -1241,6 +1243,10 @@ export function ruleFlowDiagnostics(
     forceSwitch: false,
     declaredConstants: new Set(),
     persistent: false,
+    stopOnIneligibleDynamicBackend: legacyApplies(
+      schema.version,
+      "dynamic-use-backend-stops-switching",
+    ),
   };
   const defaults = new DefaultsInheritance<DefaultsSeed | null>(schema);
 

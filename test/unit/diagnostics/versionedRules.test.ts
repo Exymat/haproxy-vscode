@@ -7,7 +7,6 @@ import {
   rangeMatchesAnyVersion,
   versionInRange,
 } from "../../../src/diagnostics/haproxyVersion";
-import { ruleFlowOverridesFor } from "../../../src/diagnostics/versioned/ruleFlow";
 import {
   VERSIONED_RULES,
   runDocumentVersionedRules,
@@ -63,15 +62,12 @@ describe("versioned diagnostic rules", () => {
     expect(versionedRulesOutsideSupport(["3.4"])).toContain("bind-process-deprecated");
   });
 
-  it("returns no rule-flow overrides when none are registered", () => {
-    expect(ruleFlowOverridesFor("3.4")).toEqual([]);
-  });
-
   it("reports retiring exceptions separately from their ongoing diagnostics", () => {
     const remaining = ["3.4", "3.4r1", "3.10"];
     const expired = versionedRulesOutsideSupport(remaining);
     expect(expired).toEqual(
       expect.arrayContaining([
+        "dynamic-use-backend-stops-switching",
         "duplicate-server-explicit-id-allowed",
         "duplicate-server-explicit-id-warning",
         "dynamic-server-enabled-warning",
@@ -155,6 +151,26 @@ describe("versioned diagnostic rules", () => {
 });
 
 describe("dynamic use_backend switching", () => {
+  it.each(supportedArtifacts)("accounts for disabled runtime targets on %s", (version) => {
+    const config = [
+      "frontend web",
+      "    default_backend fallback",
+      "    use_backend %[req.hdr(host)]",
+      "    use_backend other if HTTP",
+      "backend offline",
+      "    disabled",
+      "backend fallback",
+      "backend other",
+    ].join("\n");
+    const schema = loadSchema(version);
+    const unreachable = runDiagnostics(createDocument(config), schema).filter(
+      (entry) => entry.code === "unreachable-rule",
+    );
+    expect(unreachable.map((entry) => entry.range.start.line)).toEqual(
+      versionInRange(schema.version, { before: "3.4" }) ? [3] : [],
+    );
+  });
+
   it.each(supportedArtifacts)("ends switching after a matching runtime name on %s", (version) => {
     const config = [
       "frontend web",

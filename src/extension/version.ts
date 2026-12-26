@@ -114,9 +114,14 @@ function expandBracePatterns(pattern: string): string[] {
   );
 }
 
-function globMatch(pattern: string, value: string): boolean {
+const globRegexCache = new Map<string, RegExp | null>();
+
+function globRegex(pattern: string): RegExp | null {
+  const cached = globRegexCache.get(pattern);
+  if (cached !== undefined) {
+    return cached;
+  }
   const normalizedPattern = pattern.replace(/\\/g, "/");
-  const normalizedValue = value.replace(/\\/g, "/");
   let source = "^";
   for (let i = 0; i < normalizedPattern.length; i += 1) {
     const ch = normalizedPattern[i];
@@ -149,7 +154,19 @@ function globMatch(pattern: string, value: string): boolean {
       source += ch.replace(/[.+^${}()|[\]\\]/g, "\\$&");
     }
   }
-  return new RegExp(`${source}$`, "i").test(normalizedValue);
+  let regex: RegExp | null;
+  try {
+    regex = new RegExp(`${source}$`, "i");
+  } catch {
+    // Invalid character ranges in files.associations must not block other patterns.
+    regex = null;
+  }
+  globRegexCache.set(pattern, regex);
+  return regex;
+}
+
+function globMatch(pattern: string, value: string): boolean {
+  return globRegex(pattern)?.test(value.replace(/\\/g, "/")) ?? false;
 }
 
 function associationMatchesUri(pattern: string, resource: vscode.Uri): boolean {
@@ -288,7 +305,8 @@ export interface VersionConfigurationChange {
   affectedFolderUris: (string | undefined)[];
 }
 
-interface CollectedVersionChange extends VersionConfigurationChange {
+interface CollectedVersionChange {
+  affectedFolderUris: (string | undefined)[];
   forceReload: boolean;
 }
 
@@ -298,6 +316,9 @@ function collectVersionConfigurationChange(
   const versionSection = `${CONFIG_SECTION}.${CONFIG_VERSION}`;
   const editionSection = `${CONFIG_SECTION}.${CONFIG_EDITION}`;
   const associationsChanged = event.affectsConfiguration("files.associations");
+  if (associationsChanged) {
+    globRegexCache.clear();
+  }
   if (
     !event.affectsConfiguration(versionSection) &&
     !event.affectsConfiguration(editionSection) &&
@@ -306,7 +327,6 @@ function collectVersionConfigurationChange(
     return undefined;
   }
 
-  const versions = new Set<HaproxyVersion>();
   const affectedFolderUris: (string | undefined)[] = [];
   const seenFolderUris = new Set<string | undefined>();
 
@@ -321,7 +341,6 @@ function collectVersionConfigurationChange(
         seenFolderUris.add(folderUri);
         affectedFolderUris.push(folderUri);
       }
-      versions.add(getConfiguredVersionForUri(folder.uri));
     }
   }
 
@@ -330,10 +349,9 @@ function collectVersionConfigurationChange(
       return undefined;
     }
     affectedFolderUris.push(undefined);
-    versions.add(getConfiguredVersion());
   }
 
-  return { versions: [...versions], affectedFolderUris, forceReload: associationsChanged };
+  return { affectedFolderUris, forceReload: associationsChanged };
 }
 
 function configuredFolderProfiles(): Map<string | undefined, string> {
@@ -360,9 +378,7 @@ export function onVersionConfigurationChanged(
       const currentProfiles = configuredFolderProfiles();
       const changedFolders = change.forceReload
         ? change.affectedFolderUris
-        : change.affectedFolderUris.filter(
-            (uri) => profiles.has(uri) && profiles.get(uri) !== currentProfiles.get(uri),
-          );
+        : change.affectedFolderUris.filter((uri) => profiles.get(uri) !== currentProfiles.get(uri));
       profiles = currentProfiles;
       if (changedFolders.length === 0) {
         return;

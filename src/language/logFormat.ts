@@ -1,5 +1,6 @@
 /** Parses, validates, and analyzes HAProxy log-format strings. */
 import { ParsedToken } from "../parser";
+import { findClosingSquareBracket } from "../parser/expressionParsing";
 import { HaproxySchema, LogformatAlias, LogformatSlot } from "../schema/types";
 import { logformatStopTokenSet } from "../schema/validation";
 
@@ -14,7 +15,7 @@ export interface LogFormatRegion {
 }
 
 export interface LogFormatLineMemo {
-  regions: LogFormatRegion[];
+  readonly regions: readonly LogFormatRegion[];
 }
 
 export interface LogFormatItemSpan {
@@ -35,7 +36,7 @@ export interface LogFormatDiagnostic {
 
 const logformatSlotCache = new WeakMap<HaproxySchema, LogformatSlot[]>();
 const logformatSlotIndexCache = new WeakMap<HaproxySchema, LogFormatSlotIndex>();
-const EMPTY_LOG_FORMAT_REGIONS: LogFormatRegion[] = [];
+const EMPTY_LOG_FORMAT_REGIONS: readonly LogFormatRegion[] = Object.freeze([]);
 
 interface LogFormatSlotIndex {
   lineTail: Set<string>;
@@ -200,8 +201,8 @@ export function extractLogFormatRegions(
   lineText: string,
   tokens: ParsedToken[],
   schema: HaproxySchema,
-): LogFormatRegion[] {
-  logformatSlots(schema);
+): readonly LogFormatRegion[] {
+  const slots = logformatSlots(schema);
   if (!lineMayContainLogFormatRegions(tokens, schema)) {
     return EMPTY_LOG_FORMAT_REGIONS;
   }
@@ -209,7 +210,7 @@ export function extractLogFormatRegions(
   const regions: LogFormatRegion[] = [];
   const seen = new Set<string>();
 
-  for (const slot of logformatSlots(schema)) {
+  for (const slot of slots) {
     if (slot.kind === "line_tail" && slot.directive) {
       const region = lineTailRegion(lineText, tokens, slot.directive, slot.skip ?? 0, schema);
       if (region) {
@@ -361,7 +362,7 @@ export function extractLogFormatItems(text: string): LogFormatItemSpan[] {
     }
 
     if (text[i] === "[") {
-      const close = text.indexOf("]", i + 1);
+      const close = findClosingSquareBracket(text, i);
       spans.push({
         start,
         end: close >= 0 ? close + 1 : text.length,
@@ -487,7 +488,7 @@ export function validateLogFormatLine(
   lineText: string,
   tokens: ParsedToken[],
   schema: HaproxySchema,
-  cachedRegions?: LogFormatRegion[],
+  cachedRegions?: readonly LogFormatRegion[],
 ): LogFormatDiagnostic[] {
   const issues: LogFormatDiagnostic[] = [];
   const regions = cachedRegions ?? extractLogFormatRegions(lineText, tokens, schema);

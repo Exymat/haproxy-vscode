@@ -277,7 +277,7 @@ function validatePortPart(
 
 function validateRhttpAddress(token: string, policy: PortAddressPolicy): AddressValidationResult {
   const body = token.slice("rhttp@".length);
-  if (!body) {
+  if (!body || /^\s*rhttp@/i.test(body)) {
     return { valid: false, message: `invalid address '${token}'`, code: "invalid-address" };
   }
   if (RHTTP_TARGET_RE.test(body)) {

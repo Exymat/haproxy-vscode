@@ -203,6 +203,16 @@ describe("symbolIndex references", () => {
     expect(sparseRefs).toEqual([]);
   });
 
+  it("indexes quoted backend arguments and keeps rename ranges inside their quotes", () => {
+    const format = "    log-format \"%[nbsrv('api')]\"";
+    const content = ["backend api", "frontend web", format].join("\n");
+    const index = buildSymbolIndex(parseDocument(doc(content)), schema);
+    const start = format.indexOf("api");
+    expect(index.referencesByKey.get("proxy-section:api")).toEqual([
+      expect.objectContaining({ name: "api", start, end: start + 3 }),
+    ]);
+  });
+
   it("indexes sample-fetch references inside expressions, braces, and log-format strings", () => {
     const parsed = parseDocument(
       doc(

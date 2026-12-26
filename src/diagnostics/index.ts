@@ -5,13 +5,9 @@ import * as vscode from "vscode";
 import { persistDocumentSession } from "../document/sessionStore";
 import { getSymbolIndex as getSymbolIndexImpl } from "../document/session";
 import { getDocumentAnalysis } from "../parser/documentAnalysis";
-import type { ParsedLine } from "../parser";
-import {
-  isInactiveConditionalBranch,
-  type ConditionalLineInfo,
-} from "../parser/conditionalDirectives";
 import { runLineDiagnosticPipeline } from "./diagnosticPipeline";
 import { DiagnosticContext } from "./diagnosticContext";
+import { exposureLines } from "./deprecatedUtils";
 import { HaproxyLanguageData } from "../language/languageData";
 import { HaproxySchema } from "../schema/types";
 import { UriLruCache } from "../core/uriLruCache";
@@ -228,38 +224,13 @@ function fillLineDiagnostics(
   });
 }
 
-function firstActiveDirectiveLine(
-  parsed: ParsedLine[],
-  branches: ConditionalLineInfo[],
-  keyword: string,
-  section?: string,
-): number {
-  return parsed.findIndex(
-    (line) =>
-      (!section || line.section === section) &&
-      !isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active") &&
-      line.tokens[0]?.text.toLowerCase() === keyword,
-  );
-}
-
 function lineCacheContext(ctx: DiagnosticContext): LineCacheContext {
   return {
     hasLuaLoad: ctx.hasLuaLoad,
     suppressDeprecated: ctx.suppressDeprecated,
     modesByLine: ctx.modesByLine,
     branchInfoByLine: ctx.branchInfoByLine,
-    experimentalFlagLine: firstActiveDirectiveLine(
-      ctx.parsed,
-      ctx.branchInfoByLine,
-      "expose-experimental-directives",
-      "global",
-    ),
-    deprecatedFlagLine: firstActiveDirectiveLine(
-      ctx.parsed,
-      ctx.branchInfoByLine,
-      "expose-deprecated-directives",
-      "global",
-    ),
+    ...exposureLines(ctx.parsed),
     anonymousDefaultsByLine: ctx.parsed.map((line) => line.anonymousDefaults),
   };
 }

@@ -15,7 +15,7 @@ import {
 } from "../language/sampleExpression";
 
 function mightContainExpressionSyntax(lineText: string): boolean {
-  return lineText.includes("%[") || lineText.includes("{");
+  return lineText.includes("%[") || lineText.includes("%(") || lineText.includes("{");
 }
 
 export function expressionDiagnostics(

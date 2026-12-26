@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  aggregateDocuments,
   createDiskEntry,
   createOpenDocumentEntry,
+  indexedOpenDocumentIsStale,
   looksLikeHaproxyConfig,
+  workspaceIndexHasStaleOpenDocument,
 } from "../../../src/symbolIndex/workspaceDocuments";
 import type { WorkspaceDocumentSymbols } from "../../../src/symbolIndex/workspaceTypes";
 import * as symbolCache from "../../../src/symbolIndex/cache";
@@ -209,5 +212,51 @@ describe("createOpenDocumentEntry", () => {
     expect(createOpenDocumentEntry(document, schema, 4000).entry?.uriKey).toBe(
       "file:///listen.cfg",
     );
+  });
+
+  it("treats matching document versions as fresh without rereading line texts", () => {
+    const document = createDocument("backend api", "file:///api.cfg");
+    const entry = createOpenDocumentEntry(document, schema, 4000).entry;
+    expect(entry).not.toBeNull();
+    if (!entry) {
+      return;
+    }
+    const lineTextsForDocument = vi.fn(() => ["changed"]);
+    expect(indexedOpenDocumentIsStale(entry, document, lineTextsForDocument)).toBe(false);
+    expect(lineTextsForDocument).not.toHaveBeenCalled();
+  });
+
+  it("falls back to line texts when the indexed version is missing or stale", () => {
+    const document = createDocument("backend api", "file:///api.cfg");
+    const entry = createOpenDocumentEntry(document, schema, 4000).entry;
+    expect(entry).not.toBeNull();
+    if (!entry) {
+      return;
+    }
+    const diskIndexed = { ...entry, version: null };
+    expect(indexedOpenDocumentIsStale(diskIndexed, document, () => ["backend api"])).toBe(false);
+    Object.defineProperty(document, "version", { value: document.version + 1 });
+    expect(indexedOpenDocumentIsStale(entry, document, () => ["backend api"])).toBe(false);
+    expect(indexedOpenDocumentIsStale(entry, document, () => ["backend other"])).toBe(true);
+  });
+
+  it("detects a stale open buffer once even when it is also listed in textDocuments", () => {
+    resetMockVscode();
+    const document = createDocument("backend api", "file:///api.cfg");
+    const other = createDocument("frontend web", "file:///web.cfg");
+    const entry = createOpenDocumentEntry(document, schema, 4000).entry;
+    expect(entry).not.toBeNull();
+    if (!entry) {
+      return;
+    }
+    mockTextDocuments.push(document as never, other as never);
+    const workspaceIndex = aggregateDocuments(1, false, new Map([[entry.uriKey, entry]]));
+    expect(
+      workspaceIndexHasStaleOpenDocument(workspaceIndex, document, () => ["backend api"]),
+    ).toBe(false);
+    Object.defineProperty(document, "version", { value: document.version + 1 });
+    expect(
+      workspaceIndexHasStaleOpenDocument(workspaceIndex, document, () => ["backend other"]),
+    ).toBe(true);
   });
 });

@@ -28,7 +28,7 @@ import {
 import { getExtensionSettings } from "../extension/settings";
 import { SymbolSite } from "../symbolIndex/types";
 import { WorkspaceSymbolSite } from "../symbolIndex/workspace";
-import { sameLineTexts } from "../symbolIndex/workspaceDocuments";
+import { workspaceIndexHasStaleOpenDocument } from "../symbolIndex/workspaceDocuments";
 import { lineTextsForDocument } from "../parser/parseIncremental";
 
 function siteRange(site: SymbolSite): vscode.Range {
@@ -196,10 +196,7 @@ export function provideRenameEdits(
   const workspaceIndex = workspaceIndexForDocument(document);
   if (
     workspaceIndex &&
-    [document, ...vscode.workspace.textDocuments].some((open) => {
-      const indexed = workspaceIndex.documents.get(workspaceUriKey(open.uri));
-      return indexed && !sameLineTexts(indexed.lineTexts, lineTextsForDocument(open));
-    })
+    workspaceIndexHasStaleOpenDocument(workspaceIndex, document, lineTextsForDocument)
   ) {
     throw new Error(WORKSPACE_RENAME_RETRY);
   }

@@ -53,7 +53,16 @@ const schemaStub: HaproxySchema = {
 };
 
 describe("logFormat core", () => {
+  it("prevents a caller from modifying the shared empty region list", () => {
+    const empty = extractLogFormatRegions("global", tokenizeLine("global"), schemaStub);
+    expect(Object.isFrozen(empty)).toBe(true);
+  });
+
   it("parses items, regions, and prefixes", () => {
+    const nested = "%(field){+Q}[req.hdr(X),regsub([ab],%ci)]";
+    expect(extractLogFormatItems(nested)).toEqual([
+      expect.objectContaining({ kind: "expression", end: nested.length }),
+    ]);
     expect(extractLogFormatItems("%{+Q}o %ci %[src] %%literal")).toEqual([
       expect.objectContaining({ kind: "alias", alias: "%o", flags: ["Q"] }),
       expect.objectContaining({ kind: "alias", alias: "%ci" }),

@@ -125,6 +125,7 @@ describe("expressionDiagnostics", () => {
     const cases = [
       'frontend web\n    bind :80\n    http-request set-header X "%[not_a_fetch]"',
       'frontend web\n    bind :80\n    log-format "%[not_a_fetch]"',
+      'frontend web\n    bind :80\n    log-format "%(field)[not_a_fetch]"',
     ];
     for (const content of cases) {
       const diags = computeDiagnostics(createDocument(content), schema, {

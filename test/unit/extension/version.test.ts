@@ -28,7 +28,7 @@ import {
 
 describe("version", () => {
   it("resolves matching explicit versioned file associations", () => {
-    const uri = Uri.parse("file:///test.cfg") as unknown as import("vscode").Uri;
+    const uri = Uri.parse("file:///test.cfg") as never;
     mockTextDocuments.push({ uri, languageId: "haproxy", getText: () => "" } as never);
     for (const [language, version, edition] of [
       ["haproxy-2.8r1", "2.8", "hapee"],
@@ -45,6 +45,18 @@ describe("version", () => {
     expect(getConfiguredVersionForUri(uri)).toBe("3.2");
     setMockConfig("files", "associations", { "*.conf": "haproxy-2.8r1" });
     expect(getConfiguredVersionForUri(uri)).toBe("3.2");
+  });
+
+  it("ignores an invalid character range and continues to valid associations", () => {
+    const uri = Uri.parse("file:///test.cfg") as never;
+    setMockConfig("files", "associations", {
+      "[z-a]*.cfg": "haproxy-3.4",
+      "*.cfg": "haproxy-2.8",
+    });
+    expect(getConfiguredVersionForUri(uri)).toBe("2.8");
+    expect(getConfiguredVersionForUri(Uri.parse("file:///other.txt") as never)).toBe(
+      DEFAULT_HAPROXY_VERSION,
+    );
   });
 
   it("resolves file associations for a URI that is not open", () => {
@@ -73,6 +85,7 @@ describe("version", () => {
     setMockConfig("files", "associations", { "[!0-9]*.cfg": "haproxy-3.4" });
     expect(getConfiguredVersionForUri(Uri.parse("file:///test.cfg") as never)).toBe("3.4");
     setMockConfig("files", "associations", { "foo[.cfg": "haproxy-3.4" });
+    expect(getConfiguredVersionForUri(Uri.parse("file:///foo[.cfg") as never)).toBe("3.4");
     expect(getConfiguredVersionForUri(Uri.parse("file:///foo[.cfg") as never)).toBe("3.4");
   });
 
@@ -362,6 +375,28 @@ describe("version", () => {
       });
       vi.runAllTimers();
       expect(listener).not.toHaveBeenCalled();
+    } finally {
+      subscription.dispose();
+      vi.useRealTimers();
+    }
+  });
+
+  it("reloads the first profile change for a root added after activation", () => {
+    vi.useFakeTimers();
+    const first = Uri.parse("file:///original");
+    const added = Uri.parse("file:///added");
+    setMockWorkspaceFolders([{ uri: first }]);
+    const listener = vi.fn();
+    const subscription = onVersionConfigurationChanged(listener);
+    try {
+      setMockWorkspaceFolders([{ uri: first }, { uri: added }]);
+      setMockConfigForUri(added, "haproxy", "version", "2.6");
+      triggerMockFolderConfigurationChange("haproxy.version", { folderUris: [added.toString()] });
+      vi.runAllTimers();
+      expect(listener).toHaveBeenCalledExactlyOnceWith({
+        versions: ["2.6"],
+        affectedFolderUris: [added.toString()],
+      });
     } finally {
       subscription.dispose();
       vi.useRealTimers();
