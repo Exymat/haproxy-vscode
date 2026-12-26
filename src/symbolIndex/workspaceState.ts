@@ -24,6 +24,8 @@ let contentRevision = 0;
 let onDidChangeWorkspaceIndex: ((event: WorkspaceIndexChangeEvent) => void) | undefined;
 const notifiedCappedFolders = new Set<string>();
 const cappedFolderKeys = new Set<string>();
+const incompleteFolderKeys = new Set<string>();
+const failedFolderReasons = new Map<string, string>();
 
 export function getActiveGeneration(): number {
   return activeGeneration;
@@ -82,16 +84,34 @@ export function clearNotifiedCappedFolders(): void {
 
 export function clearCappedFolderKeys(): void {
   cappedFolderKeys.clear();
+  incompleteFolderKeys.clear();
 }
 
 export function resetWorkspaceIndexState(): void {
   activeWorkspaceIndexes = new Map();
   clearCappedFolderKeys();
   clearNotifiedCappedFolders();
+  failedFolderReasons.clear();
+}
+
+export function recordWorkspaceFolderFailure(folderKey: string, reason: string): void {
+  failedFolderReasons.set(folderKey, reason);
+}
+
+export function clearWorkspaceFolderFailure(folderKey: string): void {
+  failedFolderReasons.delete(folderKey);
+}
+
+export function workspaceFolderFailureReason(folderKey: string): string | undefined {
+  return failedFolderReasons.get(folderKey);
 }
 
 export function isDocumentWorkspaceIndexCapped(document: vscode.TextDocument): boolean {
   return cappedFolderKeys.has(workspaceFolderKey(workspaceFolderForUri(document.uri)));
+}
+
+export function isDocumentWorkspaceIndexIncomplete(document: vscode.TextDocument): boolean {
+  return incompleteFolderKeys.has(workspaceFolderKey(workspaceFolderForUri(document.uri)));
 }
 
 export function hasCappedWorkspaceFolders(): boolean {
@@ -121,6 +141,7 @@ function updateCappedFolderTracking(
 ): void {
   if (newIndex.capped) {
     cappedFolderKeys.add(folderKey);
+    incompleteFolderKeys.delete(folderKey);
     if (!previousIndex?.capped && !notifiedCappedFolders.has(folderKey)) {
       notifiedCappedFolders.add(folderKey);
       notifyWorkspaceIndexCapped();
@@ -128,6 +149,11 @@ function updateCappedFolderTracking(
     return;
   }
   cappedFolderKeys.delete(folderKey);
+  if (newIndex.incomplete) {
+    incompleteFolderKeys.add(folderKey);
+  } else {
+    incompleteFolderKeys.delete(folderKey);
+  }
 }
 
 export function setFolderWorkspaceIndex(
@@ -143,9 +169,12 @@ export function setFolderWorkspaceIndex(
 
 export function rebuildCappedFolderKeys(indexes: Map<string, WorkspaceSymbolIndex>): void {
   cappedFolderKeys.clear();
+  incompleteFolderKeys.clear();
   for (const [folderKey, index] of indexes) {
     if (index.capped) {
       cappedFolderKeys.add(folderKey);
+    } else if (index.incomplete) {
+      incompleteFolderKeys.add(folderKey);
     }
   }
 }

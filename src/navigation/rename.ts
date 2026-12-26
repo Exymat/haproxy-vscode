@@ -13,9 +13,19 @@ import {
   findWorkspaceDefinitions,
   getSymbolIndex,
   getWorkspaceSymbolIndex,
+  isUriExcludedFromWorkspaceSymbols,
+  isUriIncludedInWorkspaceSymbols,
+  isWorkspaceIndexingActive,
   isWorkspaceRebuildPending,
   workspaceUriKey,
 } from "../symbolIndex";
+import { workspaceFolderForUri, workspaceFolderKey } from "../symbolIndex/workspaceDiscovery";
+import {
+  isDocumentWorkspaceIndexCapped,
+  isDocumentWorkspaceIndexIncomplete,
+  workspaceFolderFailureReason,
+} from "../symbolIndex/workspaceState";
+import { getExtensionSettings } from "../extension/settings";
 import { SymbolSite } from "../symbolIndex/types";
 import { WorkspaceSymbolSite } from "../symbolIndex/workspace";
 import { sameLineTexts } from "../symbolIndex/workspaceDocuments";
@@ -89,6 +99,66 @@ function workspaceIndexForDocument(document: vscode.TextDocument) {
   return workspaceIndex;
 }
 
+const WORKSPACE_RENAME_RETRY =
+  "Workspace symbols are updating. Try renaming again after the index refreshes.";
+
+function workspaceRenameSettings() {
+  const settings = getExtensionSettings();
+  return {
+    enabled: settings.workspaceSymbolsEnabled,
+    include: settings.workspaceSymbolsInclude,
+    exclude: settings.workspaceSymbolsExclude,
+    roots: settings.workspaceSymbolsRoots,
+    maxFiles: settings.workspaceSymbolsMaxFiles,
+    maxTotalLines: settings.workspaceSymbolsMaxTotalLines,
+    maxFileBytes: settings.workspaceSymbolsMaxFileBytes,
+    maxTotalBytes: settings.workspaceSymbolsMaxTotalBytes,
+    maxLineBytes: settings.workspaceSymbolsMaxLineBytes,
+    debounceMs: settings.workspaceSymbolsDebounceMs,
+  };
+}
+
+function assertWorkspaceRenameReady(document: vscode.TextDocument): void {
+  if (!isWorkspaceIndexingActive()) {
+    return;
+  }
+  const settings = workspaceRenameSettings();
+  if (!settings.enabled) {
+    return;
+  }
+  const folder = workspaceFolderForUri(document.uri);
+  if (
+    !isUriIncludedInWorkspaceSymbols(document.uri, settings, folder) ||
+    isUriExcludedFromWorkspaceSymbols(document.uri, settings, folder)
+  ) {
+    return;
+  }
+  if (isWorkspaceRebuildPending(document)) {
+    throw new Error(WORKSPACE_RENAME_RETRY);
+  }
+  if (isDocumentWorkspaceIndexCapped(document)) {
+    return;
+  }
+  if (isDocumentWorkspaceIndexIncomplete(document)) {
+    throw new Error(
+      "Workspace symbol index skipped eligible files. Rename is blocked until those files are indexed. Increase the line or size limits and try again.",
+    );
+  }
+  const folderKey = workspaceFolderKey(folder);
+  if (workspaceFolderFailureReason(folderKey)) {
+    throw new Error(
+      "Workspace symbol index failed to build. Try renaming again after the index refreshes.",
+    );
+  }
+  const workspaceIndex = getWorkspaceSymbolIndex(document);
+  if (!workspaceIndex) {
+    throw new Error(WORKSPACE_RENAME_RETRY);
+  }
+  if (!workspaceIndex.documents.has(workspaceUriKey(document.uri))) {
+    throw new Error(WORKSPACE_RENAME_RETRY);
+  }
+}
+
 export function prepareRename(
   document: vscode.TextDocument,
   position: vscode.Position,
@@ -122,18 +192,16 @@ export function provideRenameEdits(
   const { index, site } = resolved;
   const oldName = site.name;
   const unchangedName = oldName === newName;
+  assertWorkspaceRenameReady(document);
   const workspaceIndex = workspaceIndexForDocument(document);
   if (
     workspaceIndex &&
-    (isWorkspaceRebuildPending(document) ||
-      [document, ...vscode.workspace.textDocuments].some((open) => {
-        const indexed = workspaceIndex.documents.get(workspaceUriKey(open.uri));
-        return indexed && !sameLineTexts(indexed.lineTexts, lineTextsForDocument(open));
-      }))
+    [document, ...vscode.workspace.textDocuments].some((open) => {
+      const indexed = workspaceIndex.documents.get(workspaceUriKey(open.uri));
+      return indexed && !sameLineTexts(indexed.lineTexts, lineTextsForDocument(open));
+    })
   ) {
-    throw new Error(
-      "Workspace symbols are updating. Try renaming again after the index refreshes.",
-    );
+    throw new Error(WORKSPACE_RENAME_RETRY);
   }
 
   if (!unchangedName) {

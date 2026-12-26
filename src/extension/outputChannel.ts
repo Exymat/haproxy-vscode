@@ -29,7 +29,8 @@ export type WorkspaceEntrySkipReason =
   | "file-too-large"
   | "line-too-long"
   | "not-haproxy-config"
-  | "read-failed";
+  | "read-failed"
+  | "schema-load-failed";
 
 export interface WorkspaceIndexBuildStats {
   folderKey: string;

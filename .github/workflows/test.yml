@@ -2,6 +2,12 @@ name: Test
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      full:
+        description: "Run every job without changed-path shortcuts"
+        type: boolean
+        default: false
   push:
     paths:
       - "**/*.md"
@@ -21,6 +27,7 @@ on:
       - "scripts/**/*.d.mts"
       - "tsconfig*.json"
       - "eslint.config.mjs"
+      - "vitest*.mjs"
       - "vitest*.ts"
       - "language-configuration.json"
       - ".vscodeignore"
@@ -47,6 +54,7 @@ on:
       - "scripts/**/*.d.mts"
       - "tsconfig*.json"
       - "eslint.config.mjs"
+      - "vitest*.mjs"
       - "vitest*.ts"
       - "language-configuration.json"
       - ".vscodeignore"
@@ -105,11 +113,14 @@ jobs:
               - 'test/helpers/**'
               - 'test/__mocks__/**'
               - 'vitest.config.mjs'
+              - 'vitest*.mjs'
               - 'tsconfig.test.json'
+              - 'package-lock.json'
             integration_tests:
               - 'test/integration/**'
               - '.vscode-test.js'
               - 'tsconfig.integration.json'
+              - 'package-lock.json'
             scripts:
               - 'scripts/**'
             tooling:
@@ -155,6 +166,7 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.docs == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -176,6 +188,7 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.package == 'true' ||
       needs.changes.outputs.workflows == 'true'
     runs-on: ubuntu-latest
@@ -201,6 +214,7 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.packaging == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -220,11 +234,15 @@ jobs:
       - name: Package extension
         run: npx @vscode/vsce package --no-dependencies --out /tmp/haproxy-test.vsix
 
+      - name: Verify archive inventory
+        run: node scripts/verify-vsix-inventory.mjs /tmp/haproxy-test.vsix
+
   lint:
     name: Lint
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.source == 'true' ||
       needs.changes.outputs.build_tooling == 'true' ||
       needs.changes.outputs.unit_tests == 'true' ||
@@ -253,6 +271,7 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.source == 'true' ||
       needs.changes.outputs.build_tooling == 'true' ||
       needs.changes.outputs.unit_tests == 'true' ||
@@ -282,6 +301,7 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.deps == 'true' ||
       needs.changes.outputs.package == 'true'
     runs-on: ubuntu-latest
@@ -304,6 +324,7 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.source == 'true' ||
       needs.changes.outputs.build_tooling == 'true' ||
       needs.changes.outputs.unit_tests == 'true' ||
@@ -333,6 +354,7 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.bench_code == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -354,6 +376,7 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.threshold_validation == 'true' ||
       needs.changes.outputs.workflows == 'true'
     runs-on: ubuntu-latest
@@ -372,6 +395,7 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.source == 'true' ||
       needs.changes.outputs.build_tooling == 'true' ||
       needs.changes.outputs.scripts == 'true' ||
@@ -401,9 +425,11 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.source == 'true' ||
       needs.changes.outputs.unit_tests == 'true' ||
-      needs.changes.outputs.build_tooling == 'true'
+      needs.changes.outputs.build_tooling == 'true' ||
+      needs.changes.outputs.deps == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -431,9 +457,11 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.source == 'true' ||
       needs.changes.outputs.integration_tests == 'true' ||
-      needs.changes.outputs.build_tooling == 'true'
+      needs.changes.outputs.build_tooling == 'true' ||
+      needs.changes.outputs.deps == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -466,6 +494,7 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.integration_perf == 'true' ||
       needs.changes.outputs.integration_perf_thresholds == 'true'
     runs-on: ubuntu-latest
@@ -499,6 +528,7 @@ jobs:
     needs: changes
     if: >
       github.event_name == 'workflow_dispatch' ||
+      inputs.full ||
       needs.changes.outputs.source == 'true' ||
       needs.changes.outputs.bench_code == 'true' ||
       needs.changes.outputs.bench_thresholds == 'true'

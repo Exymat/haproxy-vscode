@@ -13,7 +13,10 @@ import { HaproxyVersion } from "./version";
 export interface ExtensionBundleService extends vscode.Disposable {
   ensureBundleResilient: (uri?: vscode.Uri) => Promise<ExtensionBundle>;
   safeEnsureBundle: (uri?: vscode.Uri) => Promise<ExtensionBundle | undefined>;
-  resolveWorkspaceSchema: (folder: vscode.WorkspaceFolder | undefined) => Promise<HaproxySchema>;
+  resolveWorkspaceSchema: (
+    folder: vscode.WorkspaceFolder | undefined,
+    uri?: vscode.Uri,
+  ) => Promise<HaproxySchema>;
   invalidate: (version?: HaproxyVersion) => void;
   reportBundleError: (message: string) => void;
   resetErrorReporting: () => void;
@@ -52,8 +55,9 @@ export function createExtensionBundleService(
 
   const resolveWorkspaceSchema = async (
     folder: vscode.WorkspaceFolder | undefined,
+    uri?: vscode.Uri,
   ): Promise<HaproxySchema> => {
-    const bundle = await safeEnsureBundle(folder?.uri);
+    const bundle = await safeEnsureBundle(uri ?? folder?.uri);
     if (!bundle) {
       throw new Error("HAProxy schema bundle is unavailable");
     }

@@ -99,6 +99,62 @@ export function getConfiguredVersion(): HaproxyVersion {
   return readConfiguredVersion(workspace.getConfiguration(CONFIG_SECTION));
 }
 
+function expandBracePatterns(pattern: string): string[] {
+  const start = pattern.indexOf("{");
+  const end = start >= 0 ? pattern.indexOf("}", start + 1) : -1;
+  if (start < 0 || end < 0) {
+    return [pattern];
+  }
+  const options = pattern.slice(start + 1, end).split(",");
+  if (options.length < 2 || options.some((option) => option.length === 0)) {
+    return [pattern];
+  }
+  return options.flatMap((option) =>
+    expandBracePatterns(`${pattern.slice(0, start)}${option}${pattern.slice(end + 1)}`),
+  );
+}
+
+function globMatch(pattern: string, value: string): boolean {
+  const normalizedPattern = pattern.replace(/\\/g, "/");
+  const normalizedValue = value.replace(/\\/g, "/");
+  let source = "^";
+  for (let i = 0; i < normalizedPattern.length; i += 1) {
+    const ch = normalizedPattern[i];
+    if (ch === "*" && normalizedPattern[i + 1] === "*") {
+      i += 1;
+      if (normalizedPattern[i + 1] === "/") {
+        source += "(?:.*/)?";
+        i += 1;
+      } else {
+        source += ".*";
+      }
+    } else if (ch === "*") {
+      source += "[^/]*";
+    } else if (ch === "?") {
+      source += "[^/]";
+    } else {
+      source += ch.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+    }
+  }
+  return new RegExp(`${source}$`, "i").test(normalizedValue);
+}
+
+function associationMatchesUri(pattern: string, resource: vscode.Uri): boolean {
+  const path = (resource.path ?? resource.fsPath ?? resource.toString()).replace(/\\/g, "/");
+  const base = path.split("/").filter(Boolean).at(-1) ?? path;
+  const folder = workspace.getWorkspaceFolder?.(resource);
+  const relative = folder
+    ? path.slice((folder.uri.path ?? folder.uri.fsPath ?? "").replace(/\\/g, "/").length)
+    : path;
+  return expandBracePatterns(pattern).some(
+    (expanded) =>
+      globMatch(expanded, path) ||
+      globMatch(expanded, path.replace(/^\//, "")) ||
+      globMatch(expanded, base) ||
+      globMatch(expanded, relative.replace(/^\//, "")),
+  );
+}
+
 /** Resolve explicit versioned file associations before extension defaults. */
 function associatedProfile(
   resource?: vscode.Uri,
@@ -107,13 +163,9 @@ function associatedProfile(
   const associations = workspace
     .getConfiguration("files", resource)
     .get<Record<string, string>>("associations", {});
-  const document = workspace.textDocuments.find(
-    (item) => item.uri.toString() === resource.toString(),
-  );
-  if (!document) return undefined;
   let language: string | undefined;
   for (const [pattern, value] of Object.entries(associations)) {
-    if (vscode.languages.match({ pattern }, document) > 0) language = value;
+    if (associationMatchesUri(pattern, resource)) language = value;
   }
   const match = /^haproxy-(\d+\.\d+)(r1)?$/.exec(language ?? "");
   if (!match || !SUPPORTED_HAPROXY_VERSIONS.includes(match[1])) return undefined;

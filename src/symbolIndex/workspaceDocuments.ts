@@ -130,6 +130,7 @@ export function aggregateDocuments(
   generation: number,
   capped: boolean,
   documents: Map<string, WorkspaceDocumentSymbols>,
+  incomplete = false,
 ): WorkspaceSymbolIndex {
   const definitions = new Map<string, WorkspaceSymbolSite[]>();
   const references: WorkspaceSymbolSite[] = [];
@@ -158,6 +159,7 @@ export function aggregateDocuments(
     generation,
     revision: bumpWorkspaceContentRevision(),
     capped,
+    incomplete,
     totalLines,
     totalBytes,
     documents,

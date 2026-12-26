@@ -154,6 +154,8 @@ The workspace symbol graph is built from **VS Code glob patterns** (`haproxy.wor
 
 Use `haproxy.workspaceSymbols.roots` to narrow discovery **inside** a workspace folder to known config trees (for example `haproxy.d` or `etc/haproxy`). It does not create a separate graph per subdirectory; put independent configs in separate VS Code workspace folders. Narrow `include` when unrelated `.cfg` files share names and would collide on cross-file rename.
 
+Run **HAProxy: Show Workspace Index Status** to see the active folder, indexed file count, include/exclude/roots filters, and any fallback reason.
+
 For extensionless fragments, add a matching glob to `haproxy.workspaceSymbols.include`. For example, `["**/*.cfg", "**/haproxy.d/**/*"]` also discovers files such as `haproxy.d/default` and `haproxy.d/backends/api`.
 
 ### Go to definition, find references, and rename
@@ -167,7 +169,7 @@ Jump across related config with standard editor navigation (**Go to Definition**
 - **Filters, cache, userlist, resolvers, peers** — section and statement definitions indexed from the schema
 - **Environment variables** — `setenv` / `presetenv` definitions and references from `unsetenv` / `resetenv`, double-quoted `$VAR` / `${VAR}` / `${VAR-default}` / `${VAR-sub}`, and `env(VAR)` sample fetches. With the workspace graph active, Go to Definition, Find References, and Rename follow those names across indexed `.cfg` files
 - **Runtime variables** — `set-var` / `set-var-fmt` definitions and `var(...)` / `%[var(...)]` / `unset-var(...)` references (file-wide and across the workspace graph). Hover on the name peeks the defining `set-var` line; hover on `set-var` / `var` still shows action and fetch docs
-- **Rename Symbol** (F2) — with the workspace graph active, rename updates matching definitions and references across indexed `.cfg` files for backends, ACLs, defaults profiles, servers, filters, environment variables, runtime variables, and related named sections. Invalid names and same-scope collisions (including an existing name in another indexed file) are rejected
+- **Rename Symbol** (F2) — with the workspace graph active, rename updates matching definitions and references across indexed `.cfg` files for backends, ACLs, defaults profiles, servers, filters, environment variables, runtime variables, and related named sections. Invalid names and same-scope collisions (including an existing name in another indexed file) are rejected. While the owning folder graph is building, rename asks you to retry instead of applying a partial edit
 
 Reference resolution is **schema-driven** via reference patterns in the bundled language data, not hardcoded heuristics. With the workspace graph active, definitions, references, and rename can span multiple `.cfg` files. Narrow scope with `haproxy.workspaceSymbols.include` or disable workspace symbols when independent configs share names — duplicate section names across unrelated files can make cross-file rename affect more than you intend. When the graph is disabled or over configured limits, rename falls back to the current file
 

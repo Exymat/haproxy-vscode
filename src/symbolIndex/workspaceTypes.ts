@@ -56,6 +56,8 @@ export interface WorkspaceSymbolIndex {
   /** Monotonic id for published graph contents; used to invalidate diagnostics caches. */
   revision: number;
   capped: boolean;
+  /** True when eligible files were skipped for line, size, or read limits. */
+  incomplete: boolean;
   documents: Map<string, WorkspaceDocumentSymbols>;
   definitions: Map<string, WorkspaceSymbolSite[]>;
   references: WorkspaceSymbolSite[];

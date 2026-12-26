@@ -2,6 +2,7 @@
 
 import * as vscode from "vscode";
 
+import { setDiagnosticFacts } from "./diagnosticFacts";
 import { makeDiagnostic } from "./diagnosticUtils";
 import { HaproxySchema } from "../schema/types";
 import { symbolStringMap } from "../schema/symbols";
@@ -49,11 +50,14 @@ export function missingReferenceDiagnostics(
     }
     reported.add(key);
     diagnostics.push(
-      makeDiagnostic(
-        siteRange(reference),
-        `${symbolLabel(schema, reference.kind)} '${reference.name}' is referenced but not defined ${scopeLabel}`,
-        vscode.DiagnosticSeverity.Warning,
-        "missing-reference",
+      setDiagnosticFacts(
+        makeDiagnostic(
+          siteRange(reference),
+          `${symbolLabel(schema, reference.kind)} '${reference.name}' is referenced but not defined ${scopeLabel}`,
+          vscode.DiagnosticSeverity.Warning,
+          "missing-reference",
+        ),
+        { kind: "missing-reference", symbolKind: reference.kind, name: reference.name },
       ),
     );
   }

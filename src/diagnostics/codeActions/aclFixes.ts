@@ -10,6 +10,7 @@ import {
   replaceRangeEdit,
 } from "./helpers";
 import type { CodeActionProvideContext } from "./types";
+import { missingReferenceFacts } from "../diagnosticFacts";
 import { parseDocument } from "../../parser";
 import {
   conditionalBranchInfoForDocument,
@@ -20,6 +21,10 @@ import { sectionHeaderSet } from "../../schema/layout";
 const MISSING_ACL = /^Acl '([^']+)' is referenced but not defined /;
 
 function aclNameFromMissing(diagnostic: vscode.Diagnostic): string | null {
+  const facts = missingReferenceFacts(diagnostic);
+  if (facts?.symbolKind === "acl") {
+    return facts.name;
+  }
   return MISSING_ACL.exec(diagnostic.message)?.[1] ?? null;
 }
 
@@ -72,7 +77,7 @@ export function provideMissingAclStubCodeActions(
       new vscode.Position(endLine, endText.length),
       `\n${indent}acl ${name} always_true`,
     );
-    actions.push(makeQuickFix(`Create ACL '${name}' stub`, diagnostic, edit, true));
+    actions.push(makeQuickFix(`Create ACL '${name}' stub`, diagnostic, edit));
   }
   return actions;
 }
@@ -94,7 +99,6 @@ export function provideUnusedAclCodeActions(ctx: CodeActionProvideContext): vsco
         "Delete unused ACL",
         diagnostic,
         replaceRangeEdit(ctx.document, deleteLineRange(ctx.document, lineNo), ""),
-        true,
       ),
     );
   }

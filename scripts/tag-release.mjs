@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 const push = process.argv.includes("--push");
 const dryRun = process.argv.includes("--dry-run");
+const requireHead = process.argv.includes("--require-head");
 
 /**
  * @param {string[]} args
@@ -75,11 +76,23 @@ function main() {
     allowFailure: true,
   });
 
+  const head = git(["rev-parse", "HEAD"]);
+  if (requireHead && head !== versionCommit) {
+    throw new Error(
+      `HEAD ${head} differs from version commit ${versionCommit}; refuse to package or tag different source`,
+    );
+  }
+
   if (existing) {
     const taggedCommit = git(["rev-parse", `${version}^{commit}`]);
     if (taggedCommit !== versionCommit) {
       throw new Error(
         `Tag ${version} already points at ${taggedCommit}, expected ${versionCommit}`,
+      );
+    }
+    if (requireHead && head !== taggedCommit) {
+      throw new Error(
+        `HEAD ${head} differs from tagged ${version} at ${taggedCommit}; refuse to package different source`,
       );
     }
     console.log(`Tag ${version} already exists on ${versionCommit}`);

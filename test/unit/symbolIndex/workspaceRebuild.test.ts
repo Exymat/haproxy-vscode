@@ -188,6 +188,53 @@ describe("workspaceRebuild scheduling", () => {
     );
   });
 
+  it("marks the folder incomplete when one file profile fails to load", async () => {
+    const backend = createDocument("backend api", "file:///backends/api.cfg");
+    const frontend = createDocument(
+      "frontend web\n    use_backend api",
+      "file:///frontends/web.cfg",
+    );
+    setMockWorkspaceFiles([backend, frontend]);
+    await seedFolderIndex(backend);
+    const settings = delayedSettings();
+    const resolveSchema = (_folder: unknown, uri?: { toString(): string }) =>
+      uri?.toString().includes("web.cfg")
+        ? Promise.reject(new Error("schema unavailable"))
+        : Promise.resolve(schema);
+    scheduleWorkspaceSymbolIndexRebuild(resolveSchema, settings, 4000, {
+      scope: "incremental",
+      document: backend,
+    });
+    scheduleWorkspaceSymbolIndexRebuild(resolveSchema, settings, 4000, {
+      scope: "incremental",
+      document: frontend,
+    });
+    await flushRebuildTimers();
+    expect(getWorkspaceSymbolIndex(backend)?.incomplete).toBe(true);
+    expect(getWorkspaceSymbolIndex(backend)?.documents.has(frontend.uri.toString())).toBe(false);
+  });
+
+  it("marks the folder incomplete when one file profile fails during a full rebuild", async () => {
+    const backend = createDocument("backend api", "file:///backends/api.cfg");
+    const frontend = createDocument(
+      "frontend web\n    use_backend api",
+      "file:///frontends/web.cfg",
+    );
+    setMockWorkspaceFiles([backend, frontend]);
+    const resolveSchema = (_folder: unknown, uri?: { toString(): string }) =>
+      uri?.toString().includes("web.cfg")
+        ? Promise.reject(new Error("schema unavailable"))
+        : Promise.resolve(schema);
+    scheduleWorkspaceSymbolIndexRebuild(resolveSchema, delayedSettings(), 4000, {
+      scope: "full",
+      uri: backend.uri,
+    });
+    await flushRebuildTimers();
+    expect(getWorkspaceSymbolIndex(backend)?.incomplete).toBe(true);
+    expect(getWorkspaceSymbolIndex(backend)?.documents.has(backend.uri.toString())).toBe(true);
+    expect(getWorkspaceSymbolIndex(backend)?.documents.has(frontend.uri.toString())).toBe(false);
+  });
+
   it("recovers from a schema failure during an incremental rebuild", async () => {
     const document = createDocument("backend api", "file:///a.cfg");
     setMockWorkspaceFiles([document]);
@@ -235,7 +282,7 @@ describe("workspaceRebuild scheduling", () => {
     expect(schemaSource).toHaveBeenCalledTimes(1);
     releaseSchemaLoad();
     await flushRebuildTimers();
-    expect(schemaSource).toHaveBeenCalledTimes(2);
+    expect(schemaSource).toHaveBeenCalledTimes(4);
     expect(getWorkspaceSymbolIndex(a)?.documents.has(a.uri.toString())).toBe(true);
     expect(getWorkspaceSymbolIndex(b)?.documents.has(b.uri.toString())).toBe(true);
   });
@@ -372,7 +419,7 @@ describe("workspaceRebuild scheduling", () => {
     removeWorkspaceSymbolFolders([folderB.uri] as never);
     releaseSchemaLoad();
     await flushRebuildTimers();
-    expect(schemaSource).toHaveBeenCalledOnce();
+    expect(schemaSource).toHaveBeenCalledTimes(2);
     expect(getWorkspaceSymbolIndex(a)?.documents.has(a.uri.toString())).toBe(true);
     setMockWorkspaceFolders([folderA, folderB]);
     expect(getWorkspaceSymbolIndex(b)).toBeNull();
@@ -416,6 +463,59 @@ describe("workspaceRebuild scheduling", () => {
     expect(isWorkspaceRebuildPending()).toBe(false);
   });
 
+  it("marks the folder incomplete when a per-file schema load fails incrementally", async () => {
+    const document = createDocument(
+      "backend api\n    server s1 127.0.0.1:80",
+      "file:///folder-a/a.cfg",
+    );
+    setMockWorkspaceFolders([workspaceFolder("file:///folder-a")]);
+    setMockWorkspaceFiles([document]);
+    await seedFolderIndex(document);
+
+    const edited = createDocument(
+      "backend renamed\n    server s1 127.0.0.1:80",
+      "file:///folder-a/a.cfg",
+    );
+    setMockWorkspaceFiles([edited]);
+    let calls = 0;
+    const resolveSchema = vi.fn(() => {
+      calls += 1;
+      if (calls === 1) {
+        return Promise.resolve(schema);
+      }
+      return Promise.reject(new Error("schema failed"));
+    });
+    scheduleWorkspaceSymbolIndexRebuild(resolveSchema, delayedSettings(), 4000, {
+      scope: "incremental",
+      document: edited,
+    });
+    await flushRebuildTimers();
+    expect(getWorkspaceSymbolIndex(edited)?.incomplete).toBe(true);
+    expect(getWorkspaceSymbolIndex(edited)?.documents.has(edited.uri.toString())).toBe(false);
+  });
+
+  it("resolves a distinct schema for each indexed file URI", async () => {
+    const folderDoc = createDocument("backend api", "file:///folder-a/default.cfg");
+    const specialDoc = createDocument("backend special", "file:///folder-a/special.cfg");
+    setMockWorkspaceFolders([workspaceFolder("file:///folder-a")]);
+    setMockWorkspaceFiles([folderDoc, specialDoc]);
+    const schema26 = loadSchema("2.6");
+    const resolveSchema = vi.fn((_folder: unknown, uri?: { toString(): string }) =>
+      Promise.resolve(uri?.toString().includes("special.cfg") ? schema : schema26),
+    );
+    scheduleWorkspaceSymbolIndexRebuild(resolveSchema, delayedSettings(), 4000, {
+      scope: "full",
+      uri: folderDoc.uri,
+    });
+    await flushRebuildTimers();
+    expect(
+      resolveSchema.mock.calls.some((call) => call[1]?.toString().includes("special.cfg")),
+    ).toBe(true);
+    expect(
+      getWorkspaceSymbolIndex(specialDoc)?.definitions.get("proxy-section:special"),
+    ).toHaveLength(1);
+  });
+
   it("drops an indexed document that no longer qualifies during an incremental rebuild", async () => {
     const document = createDocument(
       "backend api\n    server s1 127.0.0.1:80",
@@ -435,6 +535,23 @@ describe("workspaceRebuild scheduling", () => {
     expect(getWorkspaceSymbolIndex(document)?.documents.has(document.uri.toString()) ?? false).toBe(
       false,
     );
+  });
+
+  it("cancels an in-flight folder rebuild after the debounce timer has fired", async () => {
+    const folderA = workspaceFolder("file:///folder-a");
+    const a = createDocument("backend a", "file:///folder-a/a.cfg");
+    setMockWorkspaceFolders([folderA]);
+    setMockWorkspaceFiles([a]);
+    const { schemaSource, releaseSchemaLoad } = blockedSchemaSource();
+    scheduleWorkspaceSymbolIndexRebuild(schemaSource, delayedSettings(), 4000, {
+      scope: "full",
+      uri: a.uri,
+    });
+    await advanceRebuildDebounce();
+    removeWorkspaceSymbolFolders([folderA.uri] as never);
+    releaseSchemaLoad();
+    await flushRebuildTimers();
+    expect(getWorkspaceSymbolIndex(a)).toBeNull();
   });
 
   it("drops queued document edits when their root is removed", async () => {

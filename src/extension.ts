@@ -23,6 +23,7 @@ import { registerDiagnosticsLinesStatusBar } from "./extension/diagnosticsLinesS
 import { registerSymbolLinesStatusBar } from "./extension/symbolLinesStatusBar";
 import { clearWorkspaceSymbolIndex, setWorkspaceSymbolIndexChangeListener } from "./symbolIndex";
 import { registerWorkspaceIndexStatusBar } from "./extension/workspaceIndexStatusBar";
+import { registerWorkspaceIndexStatusCommand } from "./extension/workspaceIndexStatus";
 
 let activeBundleService: ExtensionBundleService | undefined;
 let activeDiagnosticsService: ExtensionDiagnosticsService | undefined;
@@ -40,6 +41,7 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   const refreshWorkspaceIndexStatusBar = registerWorkspaceIndexStatusBar(context);
+  registerWorkspaceIndexStatusCommand(context);
   registerSymbolLinesStatusBar(context, getSettings);
   registerDiagnosticsLinesStatusBar(context, getSettings);
   registerVersionStatusBar(context);

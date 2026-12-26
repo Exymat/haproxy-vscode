@@ -242,5 +242,28 @@ describe("signatureHelp", () => {
       4000,
     );
     expect(described?.signatures[0]?.parameters[0]?.documentation).toBeDefined();
+
+    const undocumentedErrorfile = {
+      ...schema,
+      keywords: {
+        ...schema.keywords,
+        errorfile: {
+          ...errorfile,
+          arguments: [],
+          variants: (errorfile.variants ?? []).map((variant) => ({
+            ...variant,
+            arguments: [],
+          })),
+        },
+      },
+    };
+    const undocumented = provideSignatureHelp(
+      createDocument("defaults\n    errorfile 400 "),
+      cursorAtLineEnd("defaults\n    errorfile 400 ", 1),
+      undocumentedErrorfile,
+      bundle.languageData,
+      4000,
+    );
+    expect(undocumented?.signatures[0]?.parameters[0]?.documentation).toBeUndefined();
   });
 });

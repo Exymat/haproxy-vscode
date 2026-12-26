@@ -2,7 +2,7 @@
   "name": "haproxy-config",
   "displayName": "HAProxy Language Support",
   "description": "HAProxy config support: syntax highlighting, completion, hovers, diagnostics, formatting, rename, cross-file navigation, and workspace symbol graph — community LTS 2.6-3.4 and HAProxy Enterprise (HAPEE) 2.6r1-3.4r1.",
-  "version": "0.24.5",
+  "version": "0.25.0",
   "publisher": "Exymat",
   "icon": "icon.png",
   "license": "MIT",
@@ -404,6 +404,11 @@
         "command": "haproxy.openWorkspaceSymbolSettings",
         "title": "Open Workspace Symbol Settings",
         "category": "HAProxy"
+      },
+      {
+        "command": "haproxy.showWorkspaceIndexStatus",
+        "title": "Show Workspace Index Status",
+        "category": "HAProxy"
       }
     ],
     "semanticTokenTypes": [
@@ -484,6 +489,7 @@
     "validate:manifest": "node scripts/validate-manifest.mjs",
     "validate:bench-thresholds": "node scripts/validate-bench-thresholds.mjs",
     "verify:package-assets": "node scripts/verify-package-assets.mjs",
+    "verify:vsix": "node scripts/verify-vsix-inventory.mjs",
     "clean:out": "node scripts/clean-out.mjs",
     "bundle": "node scripts/bundle.mjs",
     "compile": "npm run clean:out && npm run bundle",

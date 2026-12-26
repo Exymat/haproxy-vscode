@@ -191,7 +191,7 @@ describe("workspace symbol coverage paths", () => {
     await vi.runAllTimersAsync();
     await Promise.resolve();
 
-    expect(resolveSchema).toHaveBeenCalledTimes(2);
+    expect(resolveSchema).toHaveBeenCalledTimes(3);
     expect(
       workspaceEntryForDocument(createDocument("backend a", "file:///folder-a/a.cfg")),
     ).toBeDefined();

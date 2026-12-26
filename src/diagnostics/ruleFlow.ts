@@ -2,6 +2,7 @@
 
 import * as vscode from "vscode";
 
+import { diagnosticFacts, setDiagnosticFacts } from "./diagnosticFacts";
 import { DIAG_SOURCE, makeDiagnostic } from "./diagnosticUtils";
 import { conditionalStartIndex } from "../language/directiveUtils";
 import { parseSectionHeader } from "../language/sectionUtils";
@@ -642,6 +643,7 @@ function unreachableDiagnostic(
   line: ParsedLine,
   message: string,
   related: RuleSite,
+  branchKey: string,
 ): vscode.Diagnostic {
   const textLength = line.textLength ?? document.lineAt(line.line).text.length;
   const diagnostic = makeDiagnostic(
@@ -660,13 +662,20 @@ function unreachableDiagnostic(
       related.label,
     ),
   ];
-  return diagnostic;
+  return setDiagnosticFacts(diagnostic, {
+    kind: "unreachable-rule",
+    relatedLine: related.line,
+    stage: related.requestStage ?? related.responseStage,
+    branchKey,
+    reason: message,
+  });
 }
 
 function misplacedDiagnostic(
   document: vscode.TextDocument,
   rule: ClassifiedRule,
   earlierRunning: RuleSite,
+  branchKey: string,
 ): vscode.Diagnostic {
   const token = rule.line.tokens[0];
   const diagnostic = makeDiagnostic(
@@ -689,7 +698,13 @@ function misplacedDiagnostic(
       earlierRunning.label,
     ),
   ];
-  return diagnostic;
+  return setDiagnosticFacts(diagnostic, {
+    kind: "misplaced-rule",
+    relatedLine: earlierRunning.line,
+    stage: rule.requestStage ?? rule.responseStage,
+    branchKey,
+    reason: "misplaced",
+  });
 }
 
 function rememberStop(arm: ArmState, rule: ClassifiedRule, disabled: Set<string>): void {
@@ -730,6 +745,7 @@ interface InspectContext {
   lineByNumber: Map<number, ParsedLine>;
   unreachable: vscode.Diagnostic[];
   misplaced: vscode.Diagnostic[];
+  branchKey: string;
 }
 
 function reportMisplaced(ctx: InspectContext): void {
@@ -739,14 +755,14 @@ function reportMisplaced(ctx: InspectContext): void {
     arm.maxRequestStage > rule.requestStage &&
     arm.lastRequestSite
   ) {
-    misplaced.push(misplacedDiagnostic(document, rule, arm.lastRequestSite));
+    misplaced.push(misplacedDiagnostic(document, rule, arm.lastRequestSite, ctx.branchKey));
   }
   if (
     rule.responseStage !== null &&
     arm.maxResponseStage > rule.responseStage &&
     arm.lastResponseSite
   ) {
-    misplaced.push(misplacedDiagnostic(document, rule, arm.lastResponseSite));
+    misplaced.push(misplacedDiagnostic(document, rule, arm.lastResponseSite, ctx.branchKey));
   }
 }
 
@@ -766,6 +782,7 @@ function reportCrossStage(ctx: InspectContext): boolean {
       line,
       `'${rule.keyword}' is unreachable because an earlier '${arm.terminator.label}' at line ${arm.terminator.line + 1} always ends the request.`,
       arm.terminator,
+      ctx.branchKey,
     ),
   );
   return true;
@@ -786,6 +803,7 @@ function reportDefaultBackend(ctx: InspectContext): {
         line,
         `'default_backend' is unreachable because an earlier 'use_backend' at line ${switchStop.line + 1} always matches.`,
         switchStop,
+        ctx.branchKey,
       ),
     );
     flagged = true;
@@ -798,6 +816,7 @@ function reportDefaultBackend(ctx: InspectContext): {
           previous,
           `'default_backend' is unreachable because a later 'default_backend' at line ${line.line + 1} replaces it.`,
           currentSite,
+          ctx.branchKey,
         ),
       );
     }
@@ -823,7 +842,7 @@ function reportSameRuleset(ctx: InspectContext): boolean {
   const message = finalRuleset(ctx.rule.ruleset)
     ? `'${ctx.rule.keyword}' is unreachable because an earlier '${stop.label}' at line ${stop.line + 1} is final and always matches.`
     : `'${ctx.rule.keyword}' is unreachable because an earlier '${stop.label}' at line ${stop.line + 1} always matches.`;
-  ctx.unreachable.push(unreachableDiagnostic(ctx.document, ctx.line, message, stop));
+  ctx.unreachable.push(unreachableDiagnostic(ctx.document, ctx.line, message, stop, ctx.branchKey));
   return true;
 }
 
@@ -842,6 +861,7 @@ function flagEarlierLaterStageRules(ctx: InspectContext, terminator: RuleSite): 
             seenLine,
             `'${seen.ruleset}' is unreachable because a later '${terminator.label}' at line ${terminator.line + 1} always ends the request.`,
             terminator,
+            ctx.branchKey,
           ),
         );
       }
@@ -908,6 +928,7 @@ function inspectRule(ctx: InspectContext): RuleSite | null {
         ctx.line,
         `'use-server' is unused because '${listenShadow.label}' at line ${listenShadow.line + 1} always takes precedence.`,
         listenShadow,
+        ctx.branchKey,
       ),
     );
     flagged = true;
@@ -982,6 +1003,7 @@ export function ruleFlowDiagnostics(
           rule.line,
           `'${rule.keyword}' is unused because '${listenShadow.label}' at line ${listenShadow.line + 1} always takes precedence.`,
           listenShadow,
+          armBranch,
         ),
       );
     }
@@ -1070,6 +1092,7 @@ export function ruleFlowDiagnostics(
         lineByNumber,
         unreachable,
         misplaced,
+        branchKey: armBranch,
       };
     } else {
       inspectCtx.line = line;
@@ -1078,6 +1101,7 @@ export function ruleFlowDiagnostics(
       inspectCtx.sectionType = sectionType;
       inspectCtx.listenShadow = listenShadow;
       inspectCtx.collectingDefaults = collectingDefaults;
+      inspectCtx.branchKey = armBranch;
     }
     listenShadow = inspectRule(inspectCtx);
   }
@@ -1087,9 +1111,36 @@ export function ruleFlowDiagnostics(
   return { unreachable, misplaced };
 }
 
+export interface RuleFlowClassification {
+  keyword: string;
+  label: string;
+  requestStage: number | null;
+  responseStage: number | null;
+}
+
+export function classifyRuleForFlow(
+  line: ParsedLine,
+  schema: HaproxySchema,
+): RuleFlowClassification | null {
+  const rule = classifyRule(line, schema);
+  if (!rule) {
+    return null;
+  }
+  return {
+    keyword: rule.keyword,
+    label: rule.label,
+    requestStage: rule.requestStage,
+    responseStage: rule.responseStage,
+  };
+}
+
 export function relatedRuleLine(diagnostic: vscode.Diagnostic): number | null {
   if (diagnostic.source && diagnostic.source !== DIAG_SOURCE) {
     return null;
+  }
+  const facts = diagnosticFacts(diagnostic);
+  if (facts?.kind === "unreachable-rule" || facts?.kind === "misplaced-rule") {
+    return facts.relatedLine;
   }
   const related = diagnostic.relatedInformation?.[0];
   return related ? related.location.range.start.line : null;
