@@ -2,7 +2,7 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
-## 0.25.0
+## 0.25.1
 
 - **Safer rule-flow edits** — misplaced-rule fixes reorder only contiguous classified rules in the same conditional arm and keep equal-stage order. Bulk moves no longer cross `.if` / `.else` / `.endif` boundaries, and the bulk action is omitted when the selected pair cannot move across a comment or other barrier. Terminating-rule moves stay available but are no longer preferred.
 - **Rename waits for the workspace graph** — F2 refuses with a retry message while the owning folder index is building, including the first build, and after a failed folder-index build. If eligible files were skipped for line, size, or read limits, or a file profile failed to load, rename is blocked instead of editing only the indexed files. Capped, excluded, or disabled graphs still fall back to the current file.
@@ -10,7 +10,7 @@ All notable user-facing changes to **HAProxy Language Support**.
 - **Profile resolution** — `files.associations` apply to matching files before they are opened, including brace patterns such as `**/*.{cfg,conf}`, and workspace indexing resolves the schema per file URI. Globstar segments stay on directory boundaries, so `prod/**/*.cfg` does not match `production/web.cfg`.
 - **Path completion** — a cancelled path search no longer fills a later completion list, and the workspace path cache stays bounded. A cancelled caller no longer discards an in-flight search that a later caller is still waiting on.
 - **Quick-fix ranking** — ACL stubs, unused-ACL deletion, and `mode http` inserts or rewrites stay available but are no longer preferred. Duplicate-server rename and missing-backend stubs remain preferred.
-- **Release control** — publication waits for a full candidate test run, packages one VSIX from that SHA, and refuses to tag a later commit for an existing version. A `package.json` change that leaves the version unchanged skips publication. A partial-publish retry reuses the VSIX from the run that created the tag and keeps that artifact's recorded digest. A full rerun of that same workflow run reuses the artifact from the earlier attempt. HAProxy `-c` parity stays available as its own workflow and no longer blocks publication when upstream git is unreachable.
+- **Release control** — publication waits for a full candidate test run, packages one VSIX from that SHA, and refuses to tag a later commit for an existing version. A `package.json` change that leaves the version unchanged skips publication. A partial-publish retry reuses the VSIX from the run that created the tag and keeps that artifact's recorded digest. A full rerun of that same workflow run reuses the artifact from the earlier attempt. HAProxy `-c` parity stays available as its own workflow and no longer blocks publication when upstream git is unreachable. Performance benchmarks still run on the candidate SHA, but a benchmark failure does not block publication.
 
 ## 0.24.5
 
