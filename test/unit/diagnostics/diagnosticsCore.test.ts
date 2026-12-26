@@ -28,6 +28,126 @@ describe("diagnostics core branches", () => {
     );
   });
 
+  it("rechecks experimental diagnostics when an inactive expose flag becomes active", () => {
+    const before = [
+      "global",
+      "    .if FALSE",
+      "    expose-experimental-directives",
+      "    .endif",
+      "frontend web",
+      "    bind :80",
+      "    http-request normalize-uri",
+    ].join("\n");
+    const after = before.replace(".if FALSE", ".if TRUE");
+    const document = createDocument(before);
+    const options = { languageData: bundle34.languageData, missingReferences: false };
+    expect(
+      computeDiagnostics(document, bundle34.schema, options).some(
+        (diagnostic) => diagnostic.code === "experimental-keyword",
+      ),
+    ).toBe(true);
+    updateDocument(document, after);
+    expect(
+      computeDiagnostics(document, bundle34.schema, options).some(
+        (diagnostic) => diagnostic.code === "experimental-keyword",
+      ),
+    ).toBe(false);
+    updateDocument(document, after.replace(".if TRUE", ".if FALSE"));
+    expect(
+      computeDiagnostics(document, bundle34.schema, options).some(
+        (diagnostic) => diagnostic.code === "experimental-keyword",
+      ),
+    ).toBe(true);
+  });
+
+  it("rechecks experimental diagnostics when an active flag is added below an inactive one", () => {
+    const before = [
+      "global",
+      "    .if FALSE",
+      "    expose-experimental-directives",
+      "    .endif",
+      "    maxconn 100",
+      "frontend web",
+      "    bind :80",
+      "    http-request normalize-uri",
+    ].join("\n");
+    const document = createDocument(before);
+    const options = { languageData: bundle34.languageData, missingReferences: false };
+    expect(
+      computeDiagnostics(document, bundle34.schema, options).some(
+        (diagnostic) => diagnostic.code === "experimental-keyword",
+      ),
+    ).toBe(true);
+    updateDocument(
+      document,
+      before.replace("    maxconn 100", "    expose-experimental-directives"),
+    );
+    expect(
+      computeDiagnostics(document, bundle34.schema, options).some(
+        (diagnostic) => diagnostic.code === "experimental-keyword",
+      ),
+    ).toBe(false);
+  });
+
+  it("rechecks named-defaults warnings after a conditional defaults edit", () => {
+    for (const body of ["    acl is_admin path_beg /admin", "    http-request deny if TRUE"]) {
+      const before = [".if TRUE", "defaults", ".else", "defaults foo", ".endif", body].join("\n");
+      const document = createDocument(before);
+      expect(
+        computeDiagnostics(document, bundle34.schema).some(
+          (diagnostic) => diagnostic.code === "named-defaults-required",
+        ),
+      ).toBe(true);
+      updateDocument(document, before.replace(".if TRUE", ".if FALSE"));
+      expect(
+        computeDiagnostics(document, bundle34.schema).some(
+          (diagnostic) => diagnostic.code === "named-defaults-required",
+        ),
+      ).toBe(false);
+      updateDocument(document, before);
+      expect(
+        computeDiagnostics(document, bundle34.schema).some(
+          (diagnostic) => diagnostic.code === "named-defaults-required",
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it("rechecks 3.2 program diagnostics when an inactive deprecated flag toggles", () => {
+    const bundle32 = loadSchemaBundle("3.2");
+    const before = [
+      "global",
+      "    .if FALSE",
+      "    expose-deprecated-directives",
+      "    .endif",
+      "program p1",
+      "    command true",
+    ].join("\n");
+    const document = createDocument(before);
+    const options = {
+      deprecatedWarnings: false,
+      unusedSymbols: false,
+      missingReferences: false,
+    };
+    expect(
+      computeDiagnostics(document, bundle32.schema, options).some(
+        (diagnostic) => diagnostic.code === "deprecated-program-section",
+      ),
+    ).toBe(true);
+    updateDocument(document, before.replace(".if FALSE", ".if TRUE"));
+    expect(
+      computeDiagnostics(document, bundle32.schema, options).some(
+        (diagnostic) => diagnostic.code === "deprecated-program-section",
+      ),
+    ).toBe(false);
+    updateDocument(document, before);
+    expect(
+      computeDiagnostics(document, bundle32.schema, options).some(
+        (diagnostic) => diagnostic.code === "deprecated-program-section",
+      ),
+    ).toBe(true);
+  });
+
   it("rechecks bind warnings when an edit leaves the symbol graph unchanged", () => {
     const document = createDocument("frontend web\n    # no bind");
     const options = { unusedSymbols: true };

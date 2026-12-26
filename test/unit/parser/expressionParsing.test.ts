@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  findClosingSquareBracket,
   isIdChar,
   parseOneArg,
   readIdentifier,
@@ -29,5 +30,9 @@ describe("expressionParsing", () => {
   it("reports unclosed quotes", () => {
     const result = parseOneArg('"host', 0);
     expect("error" in result ? result.error.code : undefined).toBe("sample-syntax");
+  });
+
+  it("honors escaped quotes while scanning sample expressions", () => {
+    expect(findClosingSquareBracket('%[foo("a\\"]b")]', 1)).toBe('%[foo("a\\"]b")]'.length - 1);
   });
 });

@@ -1,8 +1,13 @@
 import {
   extractExpressionSpans,
+  findLastSampleExpression,
+  lineParsesQuotedSampleExpressions,
+  sampleExpressionBracketAt,
   validateExpressionBody,
   validateSampleExpressions,
 } from "../../../src/language/sampleExpression";
+import { parseDocument } from "../../helpers/parse";
+import { createDocument } from "../../helpers/document";
 import {
   findClosingBrace,
   findClosingSquareBracket,
@@ -33,6 +38,53 @@ describe("extractExpressionSpans", () => {
 
   it("ignores acl brace syntax", () => {
     expect(extractExpressionSpans("if { always_true }")).toEqual([]);
+  });
+
+  it("extracts quoted sample expressions when asked", () => {
+    expect(extractExpressionSpans('set-header X "%[src]"')).toEqual([]);
+    expect(extractExpressionSpans('set-header X "%[src]"', { parseQuoted: true })).toEqual([
+      { text: "src", start: 16 },
+    ]);
+  });
+
+  it("extracts flagged and named log-format sample expressions", () => {
+    expect(extractExpressionSpans("log-format %{+Q}[src]")).toEqual([{ text: "src", start: 17 }]);
+    expect(extractExpressionSpans("log-format %(txn.x)[src]")).toEqual([
+      { text: "src", start: 20 },
+    ]);
+    expect(extractExpressionSpans("log-format %%[src]")).toEqual([]);
+    expect(extractExpressionSpans("log-format %{+Q src")).toEqual([]);
+    expect(extractExpressionSpans("log-format %(txn.x src")).toEqual([]);
+    expect(sampleExpressionBracketAt("x", 0)).toBe(-1);
+    expect(sampleExpressionBracketAt("%%[src]", 0)).toBe(-1);
+    expect(findLastSampleExpression("ab %[src]", 2)).toBeNull();
+    expect(findLastSampleExpression("%[src]")).toEqual({ percent: 0, bracket: 1 });
+  });
+});
+
+describe("lineParsesQuotedSampleExpressions", () => {
+  it("recognizes action and log-format lines and ignores literals", () => {
+    const schema = schema32;
+    const empty = parseDocument(createDocument(""))[0];
+    expect(lineParsesQuotedSampleExpressions(empty, schema)).toBe(false);
+    expect(
+      lineParsesQuotedSampleExpressions(
+        parseDocument(createDocument('frontend web\n    description "x"'))[1],
+        schema,
+      ),
+    ).toBe(false);
+    expect(
+      lineParsesQuotedSampleExpressions(
+        parseDocument(createDocument("frontend web\n    http-request deny"))[1],
+        schema,
+      ),
+    ).toBe(true);
+    expect(
+      lineParsesQuotedSampleExpressions(
+        parseDocument(createDocument('defaults\n    log-format "%ci"'))[1],
+        schema,
+      ),
+    ).toBe(true);
   });
 });
 

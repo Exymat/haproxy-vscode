@@ -2,6 +2,7 @@ import {
   isAddressOrPathToken,
   isDirectivePart,
   isLikelyValue,
+  isProxySectionName,
   isNumberToken,
   isWordToken,
   joinTokens,
@@ -11,6 +12,7 @@ import {
   resolveLongestDirectiveMatch,
   resolveSubcommandSpan,
   resolveTokenIndex,
+  unquoteConfigToken,
 } from "../../../src/parser/tokenUtils";
 import { prefixFamilies } from "../../../src/schema/layout";
 import { parseDocument } from "../../helpers/parse";
@@ -46,6 +48,8 @@ describe("tokenUtils", () => {
     expect(isLikelyValue("unknownword")).toBe(false);
     expect(isLikelyValue("TRUE", new Set(["true"]))).toBe(true);
     expect(isLikelyValue("be_%[req.hdr(host)]")).toBe(true);
+    expect(isProxySectionName("api:v1")).toBe(true);
+    expect(isProxySectionName("api/v1")).toBe(false);
     expect(isLikelyValue("%[var(http_host),lower,map(map.lst)]")).toBe(true);
     expect(isLikelyValue("api")).toBe(false);
     expect(isAddressOrPathToken(":443")).toBe(true);
@@ -157,5 +161,12 @@ describe("tokenUtils", () => {
     const match = resolveLongestDirectiveMatch(line, new Set(["mode"]), 1);
     expect(match.matched).toBe(true);
     expect(match.keyword).toBe("mode");
+  });
+
+  it("unquotes complete and partial config tokens", () => {
+    expect(unquoteConfigToken('"http"')).toBe("http");
+    expect(unquoteConfigToken("'http'")).toBe("http");
+    expect(unquoteConfigToken('"ap')).toBe("ap");
+    expect(unquoteConfigToken("http")).toBe("http");
   });
 });

@@ -207,4 +207,15 @@ describe("statementDiagnostics addresses", () => {
     const line = parseDocument(doc)[1];
     expect(statementDiagnostics(line, schema)).toEqual([]);
   });
+
+  it("accepts reverse-HTTP bind addresses when experimental directives are exposed", () => {
+    const diags = computeDiagnostics(
+      createDocument(
+        "global\n    expose-experimental-directives\nfrontend web\n    bind rhttp@app/s1",
+      ),
+      bundle.schema,
+      { languageData: bundle.languageData, unusedSymbols: false, missingReferences: false },
+    );
+    expect(diags.some((diagnostic) => diagnostic.code === "invalid-address")).toBe(false);
+  });
 });

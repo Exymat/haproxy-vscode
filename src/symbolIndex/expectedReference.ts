@@ -13,7 +13,12 @@ import { keywordGroupSet } from "../schema/keywords";
 import { sectionHeaderSet } from "../schema/layout";
 import { sampleExpressionNameSets } from "../schema/tokens";
 import { candidateRules, ruleMatchesLine } from "../schema/statementLayout";
-import { isLikelyValue, resolveTokenIndex } from "../parser/tokenUtils";
+import {
+  isLikelyValue,
+  isProxySectionName,
+  resolveTokenIndex,
+  unquoteConfigToken,
+} from "../parser/tokenUtils";
 import { runtimeVariableNameExpectedAt } from "../core/runtimeVariables";
 
 import { aclReferenceExpectedAt } from "./aclReferences";
@@ -164,7 +169,11 @@ function expectedStatementRuleReference(
       continue;
     }
     const token = line.tokens[tokenIndex];
-    if (token && isLikelyValue(token.text)) {
+    const name = token ? unquoteConfigToken(token.text) : "";
+    if (
+      token &&
+      (rule.reference_kind === "proxy-section" ? !isProxySectionName(name) : isLikelyValue(name))
+    ) {
       return null;
     }
     const kind = rule.reference_kind;
@@ -386,7 +395,8 @@ export function resolveExpectedSymbolReferenceAtCompletion(
       if (resolved.kind === "variable") {
         return { kind: "variable", scopeKey: resolved.scopeKey };
       }
-      if (isLikelyValue(token.text)) {
+      const name = unquoteConfigToken(token.text);
+      if (resolved.kind === "proxy-section" ? !isProxySectionName(name) : isLikelyValue(name)) {
         return null;
       }
       return {

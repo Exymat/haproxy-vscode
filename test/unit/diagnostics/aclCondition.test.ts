@@ -141,4 +141,26 @@ describe("validateAclConditions", () => {
       expect.objectContaining({ code: "sample-unknown-fetch" }),
     ]);
   });
+
+  it("validates uppercase fetch arguments and converter chains in ACL braces", () => {
+    const customSchema = structuredClone(schema);
+    customSchema.sample_fetches = {
+      ...customSchema.sample_fetches,
+      needs_arg: {
+        name: "needs_arg",
+        args: ["string"],
+        out_type: "str",
+        min_args: 1,
+        max_args: 1,
+      },
+    };
+    expect(validateAclConditions("deny if { NEEDS_ARG }", customSchema)[0]?.code).toBe(
+      "sample-fetch-args",
+    );
+    expect(
+      validateAclConditions("deny if { url,not_a_converter -i /health }", schema).some(
+        (issue) => issue.code === "sample-unknown-converter",
+      ),
+    ).toBe(true);
+  });
 });

@@ -32,8 +32,9 @@ function useServiceRule(schema: CompletionContext["schema"]): {
 export function tryUseServiceCompletion(cc: CompletionContext): vscode.CompletionItem[] | null {
   const { ctx, partial } = cc;
   const rule = useServiceRule(cc.schema);
+  const keyword = ctx.line.tokens[0]?.text.toLowerCase() ?? "";
   if (
-    !rule.ruleKinds.includes(ctx.kind) ||
+    (!rule.ruleKinds.includes(ctx.kind) && !rule.ruleKinds.includes(keyword)) ||
     ctx.tokenIndex < 2 ||
     ctx.line.tokens[1]?.text.toLowerCase() !== rule.action
   ) {

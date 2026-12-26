@@ -433,8 +433,8 @@ describe("rule flow coverage", () => {
           "    use_backend other if is_other",
         ].join("\n"),
         "unreachable-rule",
-      ),
-    ).toEqual([]);
+      ).map((diagnostic) => diagnostic.range.start.line),
+    ).toEqual([3]);
     expect(
       codes(
         [
@@ -444,8 +444,8 @@ describe("rule flow coverage", () => {
           "    use_backend other if is_other",
         ].join("\n"),
         "unreachable-rule",
-      ),
-    ).toEqual([]);
+      ).map((diagnostic) => diagnostic.range.start.line),
+    ).toEqual([3]);
     expect(
       codes(
         [

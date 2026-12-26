@@ -3,13 +3,13 @@ import * as vscode from "vscode";
 
 import { findIndexedGroupItem } from "../../language/languageDataIndexes";
 import { actionGroupForCompletionKind, actionGroupNames } from "../../schema/semantic";
-import { normalizeActionName } from "../../parser/tokenUtils";
+import { normalizeActionName, unquoteConfigToken } from "../../parser/tokenUtils";
 import { sampleTokenCandidates } from "../helpers";
 import { hoverMarkdown } from "../markdown";
 import { HoverContext } from "../types";
 
 function actionNameCandidates(hc: HoverContext): string[] {
-  const token = hc.ctx.token.text;
+  const token = unquoteConfigToken(hc.ctx.token.text);
   const seen = new Set<string>();
   const out: string[] = [];
   const push = (value: string): void => {

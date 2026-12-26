@@ -5,6 +5,11 @@ import * as vscode from "vscode";
 import { persistDocumentSession } from "../document/sessionStore";
 import { getSymbolIndex as getSymbolIndexImpl } from "../document/session";
 import { getDocumentAnalysis } from "../parser/documentAnalysis";
+import type { ParsedLine } from "../parser";
+import {
+  isInactiveConditionalBranch,
+  type ConditionalLineInfo,
+} from "../parser/conditionalDirectives";
 import { runLineDiagnosticPipeline } from "./diagnosticPipeline";
 import { DiagnosticContext } from "./diagnosticContext";
 import { HaproxyLanguageData } from "../language/languageData";
@@ -22,7 +27,6 @@ import { runDocumentVersionedRules, runWorkspaceVersionedRules } from "./version
 import { affectsRuleFlow, ruleFlowDiagnostics, type RuleFlowDiagnostics } from "./ruleFlow";
 import type { SymbolIndex, WorkspaceSymbolIndex } from "../symbolIndex";
 import { applyDiagnosticSuppressions } from "./diagnosticSuppressions";
-import type { ParsedLine } from "../parser";
 
 const getSymbolIndex = getSymbolIndexImpl;
 const getWorkspaceSymbolIndex = getWorkspaceSymbolIndexImpl;
@@ -53,6 +57,7 @@ type LineCacheContext = Pick<
 > & {
   experimentalFlagLine: number;
   deprecatedFlagLine: number;
+  anonymousDefaultsByLine: boolean[];
 };
 
 let diagnosticsCache = new WeakMap<vscode.TextDocument, DiagnosticsCacheEntry>();
@@ -146,13 +151,16 @@ function computeDocumentSymbolDiagnostics(
   const diagnostics: vscode.Diagnostic[] = [];
   const effectiveIndex = symbolIndexForWorkspaceDiagnostics(document, index, workspaceIndex);
 
+  const workspaceIncomplete = Boolean(workspaceIndex?.incomplete);
   if (options.unusedSymbols) {
-    diagnostics.push(
-      ...unusedSymbolDiagnostics(document, ctx.parsed, effectiveIndex, ctx, { enabled: true }),
-    );
+    if (!workspaceIncomplete) {
+      diagnostics.push(
+        ...unusedSymbolDiagnostics(document, ctx.parsed, effectiveIndex, ctx, { enabled: true }),
+      );
+    }
     diagnostics.push(...entryPointWithoutBindDiagnostics(document, ctx.parsed, ctx));
   }
-  if (options.missingReferences !== false) {
+  if (options.missingReferences !== false && !workspaceIncomplete) {
     const missingReferenceScope =
       workspaceIndex && workspaceIndex.documents.has(workspaceUriKey(document.uri))
         ? "workspace"
@@ -209,7 +217,9 @@ function fillLineDiagnostics(
       if (
         old.modesByLine[i] === current.modesByLine[i] &&
         old.branchInfoByLine[i]?.branchState === current.branchInfoByLine[i]?.branchState &&
-        old.branchInfoByLine[i]?.effectiveSection === current.branchInfoByLine[i]?.effectiveSection
+        old.branchInfoByLine[i]?.effectiveSection ===
+          current.branchInfoByLine[i]?.effectiveSection &&
+        old.anonymousDefaultsByLine[i] === current.anonymousDefaultsByLine[i]
       ) {
         return previous.lineDiagnostics[i];
       }
@@ -218,10 +228,17 @@ function fillLineDiagnostics(
   });
 }
 
-function firstDirectiveLine(parsed: ParsedLine[], keyword: string, section?: string): number {
+function firstActiveDirectiveLine(
+  parsed: ParsedLine[],
+  branches: ConditionalLineInfo[],
+  keyword: string,
+  section?: string,
+): number {
   return parsed.findIndex(
     (line) =>
-      (!section || line.section === section) && line.tokens[0]?.text.toLowerCase() === keyword,
+      (!section || line.section === section) &&
+      !isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active") &&
+      line.tokens[0]?.text.toLowerCase() === keyword,
   );
 }
 
@@ -231,8 +248,19 @@ function lineCacheContext(ctx: DiagnosticContext): LineCacheContext {
     suppressDeprecated: ctx.suppressDeprecated,
     modesByLine: ctx.modesByLine,
     branchInfoByLine: ctx.branchInfoByLine,
-    experimentalFlagLine: firstDirectiveLine(ctx.parsed, "expose-experimental-directives"),
-    deprecatedFlagLine: firstDirectiveLine(ctx.parsed, "expose-deprecated-directives", "global"),
+    experimentalFlagLine: firstActiveDirectiveLine(
+      ctx.parsed,
+      ctx.branchInfoByLine,
+      "expose-experimental-directives",
+      "global",
+    ),
+    deprecatedFlagLine: firstActiveDirectiveLine(
+      ctx.parsed,
+      ctx.branchInfoByLine,
+      "expose-deprecated-directives",
+      "global",
+    ),
+    anonymousDefaultsByLine: ctx.parsed.map((line) => line.anonymousDefaults),
   };
 }
 

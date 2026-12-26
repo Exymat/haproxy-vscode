@@ -97,6 +97,21 @@ describe("validateLineDelimiters", () => {
     expect(validateLineDelimiters("    acl x hdr('say \"hi\"') if { ok }")).toEqual([]);
   });
 
+  it("ignores literal brackets inside quoted strings", () => {
+    expect(validateLineDelimiters('    log-format "%ST [%B"')).toEqual([]);
+    expect(validateLineDelimiters('    log-format "%[req.hdr(host)"')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: "delimiter-unclosed", message: "missing closing ']'" }),
+      ]),
+    );
+    expect(validateLineDelimiters('    description "array[0"')).toEqual([]);
+    expect(validateLineDelimiters('    http-request set-header X "%[req.hdr(host)"')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: "delimiter-unclosed", message: "missing closing ']'" }),
+      ]),
+    );
+  });
+
   it("balances nested brackets inside quoted log-format strings", () => {
     expect(
       validateLineDelimiters(

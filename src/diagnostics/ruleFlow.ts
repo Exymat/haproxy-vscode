@@ -4,7 +4,6 @@ import * as vscode from "vscode";
 
 import { diagnosticFacts, setDiagnosticFacts } from "./diagnosticFacts";
 import { DIAG_SOURCE, makeDiagnostic } from "./diagnosticUtils";
-import { ruleFlowOverridesFor } from "./versioned/ruleFlow";
 import { conditionalStartIndex } from "../language/directiveUtils";
 import { parseSectionHeader } from "../language/sectionUtils";
 import { ParsedLine } from "../parser";
@@ -122,7 +121,16 @@ const RULE_STARTS = new Set([
 
 // The settings pass reads proxy eligibility, persistence and ACL overrides
 // in addition to the directives handled by the rule classifier.
-const FLOW_INPUTS = new Set([...RULE_STARTS, "acl", "option", "no", "disabled", "be-unpublished"]);
+const FLOW_INPUTS = new Set([
+  ...RULE_STARTS,
+  "acl",
+  "option",
+  "no",
+  "disabled",
+  "enabled",
+  "be-unpublished",
+  "force-be-switch",
+]);
 
 export function affectsRuleFlow(line: ParsedLine): boolean {
   const keyword = line.tokens[0]?.text.toLowerCase() ?? "";
@@ -620,7 +628,10 @@ function emptyArm(seed?: DefaultsSeed | null): ArmState {
 }
 
 function persistOption(line: ParsedLine, active: boolean): boolean | undefined {
-  if (tokenIs(line, 0, "option") && tokenIs(line, 1, "persist") && active) {
+  if (!active) {
+    return undefined;
+  }
+  if (tokenIs(line, 0, "option") && tokenIs(line, 1, "persist")) {
     return true;
   }
   if (tokenIs(line, 0, "no") && tokenIs(line, 1, "option") && tokenIs(line, 2, "persist")) {
@@ -629,17 +640,149 @@ function persistOption(line: ParsedLine, active: boolean): boolean | undefined {
   return undefined;
 }
 
+interface SectionFlowFlags {
+  header: ReturnType<typeof parseSectionHeader>;
+  name: string | null;
+  type: string;
+  disabled: boolean | undefined;
+  unpublished: boolean;
+  forceSwitch: boolean;
+  defaultBackend: RuleSite | null;
+}
+
+function sectionFlagsFromHeader(line: ParsedLine, schema: HaproxySchema): SectionFlowFlags {
+  const header = parseSectionHeader(line, schema);
+  return {
+    header,
+    name: header?.name ?? line.tokens[1]?.text ?? null,
+    type: header?.sectionType ?? line.tokens[0]?.text.toLowerCase() ?? "",
+    disabled: undefined,
+    unpublished: false,
+    forceSwitch: false,
+    defaultBackend: null,
+  };
+}
+
+function applySectionFlowKeyword(
+  flags: SectionFlowFlags,
+  line: ParsedLine,
+  keyword: string | undefined,
+  declaredConstants: Set<string>,
+): void {
+  if (keyword === "disabled") {
+    flags.disabled = true;
+    return;
+  }
+  if (keyword === "enabled") {
+    flags.disabled = false;
+    return;
+  }
+  if (keyword === "be-unpublished") {
+    flags.unpublished = true;
+    return;
+  }
+  if (keyword === "force-be-switch" && isAlwaysMatching(line, 0, declaredConstants)) {
+    flags.forceSwitch = true;
+    return;
+  }
+  if (
+    keyword === "default_backend" &&
+    line.tokens[1] &&
+    isAlwaysMatching(line, 0, declaredConstants)
+  ) {
+    flags.defaultBackend = {
+      line: line.line,
+      start: line.tokens[0]?.start ?? 0,
+      end: line.tokens[0]?.end ?? 0,
+      label: "default_backend",
+      ruleset: "default_backend",
+      requestStage: REQUEST_STAGE.useBackend,
+      responseStage: null,
+    };
+  }
+}
+
+function recordInheritedProxyFlags(
+  line: ParsedLine,
+  flags: SectionFlowFlags,
+  inherited: SectionFlowFlags | undefined,
+  disabled: Set<string>,
+  forceSwitch: Set<number>,
+  inheritedDefaultBackend: Map<number, RuleSite>,
+): void {
+  const isDisabled = flags.disabled ?? inherited?.disabled ?? false;
+  if (flags.name && (flags.type === "backend" || flags.type === "listen") && isDisabled) {
+    disabled.add(flags.name);
+  }
+  if (flags.name && flags.unpublished) {
+    disabled.add(flags.name);
+  }
+  if (flags.forceSwitch || inherited?.forceSwitch) {
+    forceSwitch.add(line.line);
+  }
+  if (flags.type === "listen" && inherited?.defaultBackend) {
+    inheritedDefaultBackend.set(line.line, inherited.defaultBackend);
+  }
+}
+
+function inheritSectionFlowFlags(
+  parsed: ParsedLine[],
+  branches: ReturnType<typeof conditionalBranchInfoForDocument>,
+  schema: HaproxySchema,
+  sections: Map<number, SectionFlowFlags>,
+): {
+  disabled: Set<string>;
+  forceSwitch: Set<number>;
+  inheritedDefaultBackend: Map<number, RuleSite>;
+} {
+  const disabled = new Set<string>();
+  const forceSwitch = new Set<number>();
+  const inheritedDefaultBackend = new Map<number, RuleSite>();
+  const defaults = new DefaultsInheritance<SectionFlowFlags>(schema);
+  for (const line of parsed) {
+    const branchState = branches[line.line]?.branchState;
+    if (branchState && isInactiveConditionalBranch(branchState)) {
+      continue;
+    }
+    const flags = sections.get(line.line);
+    if (!flags?.header) {
+      continue;
+    }
+    if (flags.type === "defaults") {
+      defaults.add(flags.header, flags);
+      continue;
+    }
+    recordInheritedProxyFlags(
+      line,
+      flags,
+      defaults.parentFor(flags.header),
+      disabled,
+      forceSwitch,
+      inheritedDefaultBackend,
+    );
+  }
+  return { disabled, forceSwitch, inheritedDefaultBackend };
+}
+
 function collectProxySettings(
   parsed: ParsedLine[],
   branches: ReturnType<typeof conditionalBranchInfoForDocument>,
-): { disabled: Set<string>; persist: Map<number, boolean>; forced: Set<number> } {
-  const disabled = new Set<string>();
+  schema: HaproxySchema,
+): {
+  disabled: Set<string>;
+  persist: Map<number, boolean>;
+  forced: Set<number>;
+  forceSwitch: Set<number>;
+  inheritedDefaultBackend: Map<number, RuleSite>;
+} {
   const persist = new Map<number, boolean>();
   const forced = new Set<number>();
+  const sections = new Map<number, SectionFlowFlags>();
   let firstPersistenceRule = true;
+  let uncertainIgnorePersist = false;
   const declaredConstants = new Set<string>();
   let section = -1;
-  let currentName: string | null = null;
+  let currentFlags: SectionFlowFlags | null = null;
   const collectPersistence = (
     line: ParsedLine,
     keyword: string | undefined,
@@ -655,11 +798,27 @@ function collectProxySettings(
     }
     // HAProxy evaluates persistence before selecting a server. An earlier
     // conditional ignore-persist may win even if force-persist follows it.
-    if (firstPersistenceRule && (keyword === "force-persist" || keyword === "ignore-persist")) {
-      firstPersistenceRule = false;
-      if (keyword === "force-persist" && active && isAlwaysMatching(line, 0, declaredConstants)) {
-        forced.add(section);
+    // An unknown ignore-persist may still win at runtime, but an unknown
+    // force-persist must not hide a later definite force-persist.
+    if (keyword !== "force-persist" && keyword !== "ignore-persist") {
+      return;
+    }
+    if (!active) {
+      if (firstPersistenceRule && keyword === "ignore-persist") {
+        uncertainIgnorePersist = true;
       }
+      return;
+    }
+    if (!firstPersistenceRule) {
+      return;
+    }
+    firstPersistenceRule = false;
+    if (
+      !uncertainIgnorePersist &&
+      keyword === "force-persist" &&
+      isAlwaysMatching(line, 0, declaredConstants)
+    ) {
+      forced.add(section);
     }
   };
 
@@ -671,25 +830,49 @@ function collectProxySettings(
     if (line.isSectionHeader) {
       section = line.line;
       firstPersistenceRule = true;
+      uncertainIgnorePersist = false;
       declaredConstants.clear();
-      const raw = line.tokens[0]?.text ?? "";
-      const type = raw.toLowerCase();
-      currentName = type === "backend" || type === "listen" ? (line.tokens[1]?.text ?? null) : null;
+      currentFlags = sectionFlagsFromHeader(line, schema);
+      sections.set(section, currentFlags);
       continue;
     }
     const keyword = line.tokens[0]?.text.toLowerCase();
-    collectPersistence(line, keyword, branchState === "active");
-    if (currentName && (keyword === "disabled" || keyword === "be-unpublished")) {
-      disabled.add(currentName);
+    const active = branchState === "active";
+    collectPersistence(line, keyword, active);
+    if (currentFlags && active) {
+      applySectionFlowKeyword(currentFlags, line, keyword, declaredConstants);
     }
   }
-  return { disabled, persist, forced };
+
+  return { persist, forced, ...inheritSectionFlowFlags(parsed, branches, schema, sections) };
 }
 
-function guaranteedBackend(rule: ClassifiedRule, disabled: Set<string>): boolean {
+function isDynamicBackendName(target: string | null): boolean {
+  return !!target && (target.includes("%") || target.includes("$"));
+}
+
+function guaranteedBackend(
+  rule: ClassifiedRule,
+  disabled: Set<string>,
+  forceSwitch: boolean,
+): boolean {
   const target = rule.targetName;
   // A runtime name can fail to resolve, or resolve to an ineligible backend.
-  return !!target && !target.includes("%") && !target.includes("$") && !disabled.has(target);
+  return !!target && !isDynamicBackendName(target) && (forceSwitch || !disabled.has(target));
+}
+
+function dynamicSwitchStopsRuleset(
+  rule: ClassifiedRule,
+  disabled: Set<string>,
+  forceSwitch: boolean,
+): boolean {
+  // A matching dynamic name ends switching even if lookup fails. Evaluation
+  // continues only when the resolved backend is disabled or unpublished.
+  return (
+    isDynamicBackendName(rule.targetName) &&
+    rule.alwaysMatching &&
+    (forceSwitch || disabled.size === 0)
+  );
 }
 
 function unreachableDiagnostic(
@@ -791,6 +974,7 @@ interface InspectContext {
   arm: ArmState;
   sectionType: string | null;
   disabled: Set<string>;
+  forceSwitch: boolean;
   listenShadow: RuleSite | null;
   collectingDefaults: DefaultsSeed | null;
   parsed: ParsedLine[];
@@ -860,7 +1044,7 @@ function reportDefaultBackend(ctx: InspectContext): {
   flagged: boolean;
   listenShadow: RuleSite | null;
 } {
-  const { arm, rule, document, line, unreachable, sectionType, disabled } = ctx;
+  const { arm, rule, document, line, unreachable, sectionType, disabled, forceSwitch } = ctx;
   const currentSite = siteFrom(rule);
   let flagged = false;
   const switchStop = arm.selectedBackend;
@@ -883,7 +1067,7 @@ function reportDefaultBackend(ctx: InspectContext): {
   }
   arm.lastDefaultBackend = currentSite;
   let listenShadow = ctx.listenShadow;
-  if (sectionType === "listen" && guaranteedBackend(rule, disabled) && !listenShadow) {
+  if (sectionType === "listen" && guaranteedBackend(rule, disabled, forceSwitch) && !listenShadow) {
     listenShadow = currentSite;
   }
   return { flagged, listenShadow };
@@ -936,7 +1120,6 @@ function rememberSeen(arm: ArmState, rule: ClassifiedRule, currentSite: RuleSite
 }
 
 function inspectRule(ctx: InspectContext): RuleSite | null {
-  reportMisplaced(ctx);
   const currentSite = siteFrom(ctx.rule);
   let flagged = reportCrossStage(ctx);
   let listenShadow = ctx.listenShadow;
@@ -978,7 +1161,7 @@ function inspectRule(ctx: InspectContext): RuleSite | null {
     if (
       ctx.rule.ruleset === "use_backend" &&
       ctx.rule.alwaysMatching &&
-      guaranteedBackend(ctx.rule, ctx.disabled)
+      guaranteedBackend(ctx.rule, ctx.disabled, ctx.forceSwitch)
     ) {
       ctx.arm.selectedBackend = currentSite;
       // The default runs after all switches, regardless of declaration order.
@@ -997,7 +1180,10 @@ function inspectRule(ctx: InspectContext): RuleSite | null {
     }
   }
 
-  rememberSeen(ctx.arm, ctx.rule, currentSite);
+  if (!flagged) {
+    reportMisplaced(ctx);
+    rememberSeen(ctx.arm, ctx.rule, currentSite);
+  }
   return listenShadow;
 }
 
@@ -1005,12 +1191,12 @@ interface ProxyFlowSettings {
   schema: HaproxySchema;
   declaredConstants: Set<string>;
   disabled: Set<string>;
+  forceSwitch: boolean;
   persistent: boolean;
-  overrides: ReturnType<typeof ruleFlowOverridesFor>;
 }
 
 function classifyProxyRule(line: ParsedLine, settings: ProxyFlowSettings): ClassifiedRule | null {
-  const { declaredConstants, schema, disabled, persistent, overrides } = settings;
+  const { declaredConstants, schema, disabled, forceSwitch, persistent } = settings;
   if (tokenIs(line, 0, "acl")) {
     const name = line.tokens[1]?.text;
     if (name === "TRUE" || name === "FALSE") {
@@ -1026,12 +1212,11 @@ function classifyProxyRule(line: ParsedLine, settings: ProxyFlowSettings): Class
     rule.alwaysMatching = isAlwaysMatching(line, rule.afterDirective, declaredConstants);
   }
   if (rule.ruleset === "use_backend") {
-    rule.stopsRuleset = guaranteedBackend(rule, disabled);
+    rule.stopsRuleset =
+      guaranteedBackend(rule, disabled, forceSwitch) ||
+      dynamicSwitchStopsRuleset(rule, disabled, forceSwitch);
   } else if (rule.ruleset === "use-server") {
     rule.stopsRuleset = persistent;
-  }
-  if (!rule.stopsRuleset && overrides.some((override) => override.stopsRuleset(rule))) {
-    rule.stopsRuleset = true;
   }
   return rule;
 }
@@ -1044,14 +1229,18 @@ export function ruleFlowDiagnostics(
   const unreachable: vscode.Diagnostic[] = [];
   const misplaced: vscode.Diagnostic[] = [];
   const branches = conditionalBranchInfoForDocument(parsed);
-  const { disabled, persist, forced } = collectProxySettings(parsed, branches);
+  const { disabled, persist, forced, forceSwitch, inheritedDefaultBackend } = collectProxySettings(
+    parsed,
+    branches,
+    schema,
+  );
   const persistenceDefaults = new DefaultsInheritance<boolean>(schema);
   const settings: ProxyFlowSettings = {
     schema,
     disabled,
+    forceSwitch: false,
     declaredConstants: new Set(),
     persistent: false,
-    overrides: ruleFlowOverridesFor(schema.version),
   };
   const defaults = new DefaultsInheritance<DefaultsSeed | null>(schema);
 
@@ -1089,9 +1278,10 @@ export function ruleFlowDiagnostics(
     collectingDefaults = null;
     const header = parseSectionHeader(line, schema);
     sectionType = header?.sectionType ?? line.tokens[0]?.text.toLowerCase() ?? null;
-    listenShadow = null;
+    listenShadow = inheritedDefaultBackend.get(line.line) ?? null;
     armBranch = "";
     settings.declaredConstants.clear();
+    settings.forceSwitch = forceSwitch.has(line.line);
     const inherited = header && persistenceDefaults.parentFor(header);
     settings.persistent = forced.has(line.line) || (persist.get(line.line) ?? inherited ?? false);
     if (sectionType === "defaults" && header) {
@@ -1164,6 +1354,7 @@ export function ruleFlowDiagnostics(
         arm,
         sectionType,
         disabled,
+        forceSwitch: settings.forceSwitch,
         listenShadow,
         collectingDefaults: uncertain ? null : collectingDefaults,
         parsed,
@@ -1176,6 +1367,7 @@ export function ruleFlowDiagnostics(
       inspectCtx.rule = rule;
       inspectCtx.arm = arm;
       inspectCtx.sectionType = sectionType;
+      inspectCtx.forceSwitch = settings.forceSwitch;
       inspectCtx.listenShadow = listenShadow;
       inspectCtx.collectingDefaults = uncertain ? null : collectingDefaults;
       inspectCtx.branchKey = armBranch;

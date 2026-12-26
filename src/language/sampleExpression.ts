@@ -1,9 +1,6 @@
 /** Extracts and validates HAProxy sample expression spans. */
-import { HaproxySchema, SampleFunction } from "../schema/types";
-import { validationRecord } from "../schema/validation";
-import { sampleExpressionNameSets } from "../schema/tokens";
+import { commentStartIndex, ParsedLine } from "../parser";
 import { canCast, resolveOutType, SampleDiagnostic, sampleIssue } from "../parser/expressionTypes";
-import { commentStartIndex } from "../parser";
 import {
   findClosingSquareBracket,
   isInsideQuotedString,
@@ -13,8 +10,39 @@ import {
   sampleMinArgs,
   skipSpace,
 } from "../parser/expressionParsing";
+import { logFormatDirectiveKeywordSet } from "../schema/layout";
+import { actionCompletionKindSet } from "../schema/semantic";
+import { findStatementRule } from "../schema/statementLayout";
+import { sampleExpressionNameSets } from "../schema/tokens";
+import { HaproxySchema, SampleFunction } from "../schema/types";
+import { validationRecord } from "../schema/validation";
 
 export type { SampleDiagCode, SampleDiagnostic } from "../parser/expressionTypes";
+
+const ACTION_DIRECTIVES = new Set([
+  "http-request",
+  "http-response",
+  "http-after-response",
+  "tcp-request",
+  "tcp-response",
+  "quic-initial",
+]);
+
+/** HAProxy unquotes these arguments and then parses `%[…]` sample expressions. */
+export function lineParsesQuotedSampleExpressions(
+  line: ParsedLine,
+  schema: HaproxySchema,
+): boolean {
+  const keyword = line.tokens[0]?.text.toLowerCase() ?? "";
+  if (!keyword) {
+    return false;
+  }
+  if (logFormatDirectiveKeywordSet(schema).has(keyword) || ACTION_DIRECTIVES.has(keyword)) {
+    return true;
+  }
+  const rule = findStatementRule(schema, line);
+  return Boolean(rule && actionCompletionKindSet(schema).has(rule.kind));
+}
 
 export interface ExpressionSpan {
   text: string;
@@ -22,22 +50,93 @@ export interface ExpressionSpan {
   start: number;
 }
 
-export function extractExpressionSpans(lineText: string): ExpressionSpan[] {
+export interface SampleExpressionOpen {
+  percent: number;
+  bracket: number;
+}
+
+/** Index of `[` for `%[`, `%{flags}[`, or `%(name)[` sample wrappers. */
+export function sampleExpressionBracketAt(source: string, percent: number): number {
+  if (source[percent] !== "%" || source[percent + 1] === "%") {
+    return -1;
+  }
+  let pos = percent + 1;
+  if (source[pos] === "(") {
+    const close = source.indexOf(")", pos + 1);
+    if (close < 0) {
+      return -1;
+    }
+    pos = close + 1;
+  }
+  if (source[pos] === "{") {
+    const close = source.indexOf("}", pos + 1);
+    if (close < 0) {
+      return -1;
+    }
+    pos = close + 1;
+  }
+  return source[pos] === "[" ? pos : -1;
+}
+
+export function findNextSampleExpression(
+  source: string,
+  from: number,
+): SampleExpressionOpen | null {
+  let idx = from;
+  while (idx < source.length) {
+    const percent = source.indexOf("%", idx);
+    if (percent < 0) {
+      return null;
+    }
+    if (source[percent + 1] === "%") {
+      idx = percent + 2;
+      continue;
+    }
+    const bracket = sampleExpressionBracketAt(source, percent);
+    if (bracket >= 0) {
+      return { percent, bracket };
+    }
+    idx = percent + 1;
+  }
+  return null;
+}
+
+export function findLastSampleExpression(
+  source: string,
+  end = source.length,
+): SampleExpressionOpen | null {
+  let last: SampleExpressionOpen | null = null;
+  let idx = 0;
+  while (idx < end) {
+    const next = findNextSampleExpression(source, idx);
+    if (!next || next.percent >= end) {
+      break;
+    }
+    last = next;
+    idx = next.bracket + 1;
+  }
+  return last;
+}
+
+export function extractExpressionSpans(
+  lineText: string,
+  options: { parseQuoted?: boolean } = {},
+): ExpressionSpan[] {
   const spans: ExpressionSpan[] = [];
   const comment = commentStartIndex(lineText);
   const source = comment < 0 ? lineText : lineText.slice(0, comment);
   let idx = 0;
   while (idx < source.length) {
-    const pct = source.indexOf("%[", idx);
-    if (pct < 0) {
+    const open = findNextSampleExpression(source, idx);
+    if (!open) {
       break;
     }
-    if (isInsideQuotedString(source, pct)) {
-      idx = pct + 2;
+    if (!options.parseQuoted && isInsideQuotedString(source, open.percent)) {
+      idx = open.bracket + 1;
       continue;
     }
-    const start = pct + 2;
-    const end = findClosingSquareBracket(source, pct + 1);
+    const start = open.bracket + 1;
+    const end = findClosingSquareBracket(source, open.bracket);
     if (end < 0) {
       spans.push({ text: source.slice(start), start });
       break;
@@ -363,13 +462,14 @@ export function validateExpressionBody(
 export function validateSampleExpressions(
   lineText: string,
   schema: HaproxySchema,
+  options: { parseQuoted?: boolean } = {},
 ): SampleDiagnostic[] {
   const fetches = schema.sample_fetches ?? {};
   const converters = schema.sample_converters ?? {};
   const { fetchNames, convNames } = sampleExpressionNameSets(schema);
 
   const issues: SampleDiagnostic[] = [];
-  for (const span of extractExpressionSpans(lineText)) {
+  for (const span of extractExpressionSpans(lineText, options)) {
     issues.push(
       ...validateExpressionBody(
         span.text,

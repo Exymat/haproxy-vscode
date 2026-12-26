@@ -3,12 +3,17 @@ import * as vscode from "vscode";
 
 import { indexedGroupItems, indexedGroupItemsByName } from "../../language/languageDataIndexes";
 import { actionGroupForCompletionKind } from "../../schema/semantic";
+import { findStatementRule } from "../../schema/statementLayout";
 import { CompletionContext } from "../types";
 import { filterByPrefix, markdownDoc } from "../helpers";
 
 export function tryActionCompletion(cc: CompletionContext): vscode.CompletionItem[] | null {
   const actionKind = actionGroupForCompletionKind(cc.schema, cc.ctx.kind);
   if (!actionKind) {
+    return null;
+  }
+  const rule = findStatementRule(cc.schema, cc.ctx.line);
+  if (rule?.action_token_index != null && cc.ctx.tokenIndex !== rule.action_token_index) {
     return null;
   }
   const actionsByName = indexedGroupItemsByName(cc.data, actionKind);

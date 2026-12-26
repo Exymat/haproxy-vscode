@@ -15,7 +15,11 @@ import {
 } from "./keywordVariant";
 import { ParsedLine } from "../parser";
 import { HaproxySchema } from "../schema/types";
-import { isAddressOrPathToken, resolveLongestDirectiveMatch } from "../parser/tokenUtils";
+import {
+  isAddressOrPathToken,
+  resolveLongestDirectiveMatch,
+  unquoteConfigToken,
+} from "../parser/tokenUtils";
 
 export interface ResolvedDirective {
   keyword: string;
@@ -68,8 +72,9 @@ export function argumentPosition(tokenIndex: number, directiveEnd: number): numb
 }
 
 function normalizeValueName(token: string): string {
-  const paren = token.indexOf("(");
-  return (paren >= 0 ? token.slice(0, paren) : token).toLowerCase();
+  const unquoted = unquoteConfigToken(token);
+  const paren = unquoted.indexOf("(");
+  return (paren >= 0 ? unquoted.slice(0, paren) : unquoted).toLowerCase();
 }
 
 export function findArgumentValue(

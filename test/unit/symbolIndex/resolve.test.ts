@@ -303,4 +303,30 @@ describe("symbolIndex resolve", () => {
     const nameCol = "customsec named".indexOf("named");
     expect(resolveSymbolAtPosition(document, pos(0, nameCol), customSchema)).toBeNull();
   });
+
+  it("does not resolve the from keyword on a defaults from header", () => {
+    const document = doc("defaults from base\n    mode http\ndefaults base\n    mode tcp");
+    const fromCol = "defaults from base".indexOf("from");
+    expect(resolveSymbolAtPosition(document, pos(0, fromCol), schema)).toBeNull();
+    expect(
+      resolveSymbolAtPosition(document, pos(0, "defaults from base".indexOf("base")), schema),
+    ).toEqual({
+      kind: "defaults-profile",
+      name: "base",
+      scopeKey: null,
+    });
+  });
+
+  it("resolves proxy names that contain a colon", () => {
+    const document = doc(
+      [
+        "backend api:v1",
+        "    server s1 127.0.0.1:80",
+        "frontend web",
+        "    bind :80",
+        "    default_backend api:v1",
+      ].join("\n"),
+    );
+    expect(resolveSymbolAtPosition(document, pos(4, 22), schema)?.name).toBe("api:v1");
+  });
 });

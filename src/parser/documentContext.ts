@@ -9,6 +9,10 @@ import { commentStartIndex, ParsedLine, ParsedToken } from "./index";
 import { HaproxySchema } from "../schema/types";
 import { sortedSectionHeaders } from "../schema/layout";
 import { candidateRules, ruleMatchesLine } from "../schema/statementLayout";
+import {
+  findLastSampleExpression,
+  lineParsesQuotedSampleExpressions,
+} from "../language/sampleExpression";
 import { keywordsForSection } from "../language/languageDataIndexes";
 import {
   isSectionHeaderCompletionContext,
@@ -67,14 +71,26 @@ function classifyByRules(
   return null;
 }
 
-function insideUnclosedFetchArgument(lineText: string, character: number): boolean {
+function sampleExpressionAllowedAt(
+  lineText: string,
+  position: number,
+  parseQuoted: boolean,
+): boolean {
+  return parseQuoted || !isInsideQuotedString(lineText, position);
+}
+
+function insideUnclosedFetchArgument(
+  lineText: string,
+  character: number,
+  parseQuoted: boolean,
+): boolean {
   const before = lineText.slice(0, character);
-  const sampleStart = before.lastIndexOf("%[");
+  const sample = findLastSampleExpression(before);
   const aclStart = before.lastIndexOf("{");
   const sampleOpen =
-    sampleStart >= 0 &&
-    !isInsideQuotedString(lineText, sampleStart) &&
-    findClosingSquareBracket(before, sampleStart + 1) < 0;
+    sample !== null &&
+    sampleExpressionAllowedAt(lineText, sample.percent, parseQuoted) &&
+    findClosingSquareBracket(before, sample.bracket) < 0;
   const aclOpen =
     aclStart >= 0 &&
     before[aclStart - 1] !== "%" &&
@@ -83,7 +99,7 @@ function insideUnclosedFetchArgument(lineText: string, character: number): boole
   if (!sampleOpen && !aclOpen) {
     return false;
   }
-  const expression = before.slice(sampleOpen ? sampleStart + 2 : aclStart + 1);
+  const expression = before.slice(sampleOpen && sample ? sample.bracket + 1 : aclStart + 1);
   const fetch = readIdentifier(expression, 0);
   const end = skipSpace(expression, fetch.end);
   if (expression[end] !== "(") {
@@ -93,14 +109,18 @@ function insideUnclosedFetchArgument(lineText: string, character: number): boole
   return afterArgs >= expression.length && expression[expression.length - 1] !== ")";
 }
 
-function expressionKindAt(lineText: string, character: number): CompletionKind | null {
+function expressionKindAt(
+  lineText: string,
+  character: number,
+  parseQuoted: boolean,
+): CompletionKind | null {
   const before = lineText.slice(0, character);
-  const sampleStart = before.lastIndexOf("%[");
+  const sample = findLastSampleExpression(before);
   const aclStart = before.lastIndexOf("{");
   const sampleOpen =
-    sampleStart >= 0 &&
-    !isInsideQuotedString(lineText, sampleStart) &&
-    findClosingSquareBracket(before, sampleStart + 1) < 0;
+    sample !== null &&
+    sampleExpressionAllowedAt(lineText, sample.percent, parseQuoted) &&
+    findClosingSquareBracket(before, sample.bracket) < 0;
   const aclOpen =
     aclStart >= 0 &&
     before[aclStart - 1] !== "%" &&
@@ -109,7 +129,7 @@ function expressionKindAt(lineText: string, character: number): CompletionKind |
   if (!sampleOpen && !aclOpen) {
     return null;
   }
-  const expression = before.slice(sampleOpen ? sampleStart + 2 : aclStart + 1);
+  const expression = before.slice(sampleOpen && sample ? sample.bracket + 1 : aclStart + 1);
   const fetch = readIdentifier(expression, 0);
   let end = skipSpace(expression, fetch.end);
   if (expression[end] === "(") {
@@ -140,7 +160,8 @@ export function getDocumentContext(
   const tokenIndex = resolved.index;
   const token = resolved.token;
   const prefix = linePrefixBeforeCursor(lineText, position.character);
-  if (insideUnclosedFetchArgument(lineText, position.character)) {
+  const parseQuoted = lineParsesQuotedSampleExpressions(line, schema);
+  if (insideUnclosedFetchArgument(lineText, position.character, parseQuoted)) {
     return { line, lineText, tokenIndex, token, kind: EDITOR_KINDS.directiveArgument, prefix };
   }
 
@@ -176,7 +197,7 @@ export function getDocumentContext(
     return null;
   }
 
-  const exprKind = expressionKindAt(lineText, position.character);
+  const exprKind = expressionKindAt(lineText, position.character, parseQuoted);
   if (exprKind) {
     return { line, lineText, tokenIndex, token, kind: exprKind, prefix };
   }

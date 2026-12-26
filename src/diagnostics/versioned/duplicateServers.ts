@@ -18,6 +18,28 @@ export interface ServerSite {
   end: number;
   hasExplicitId: boolean;
   sectionKey: string;
+  branchKey: string;
+}
+
+/** True when two conditional paths can be active in the same HAProxy run. */
+export function branchKeysCanCoexist(left: string, right: string): boolean {
+  if (left === right) {
+    return true;
+  }
+  const leftParts = left ? left.split("/") : [];
+  const rightParts = right ? right.split("/") : [];
+  const shared = Math.min(leftParts.length, rightParts.length);
+  for (let i = 0; i < shared; i += 1) {
+    const leftPart = leftParts[i] ?? "";
+    const rightPart = rightParts[i] ?? "";
+    if (leftPart === rightPart) {
+      continue;
+    }
+    const leftFrame = leftPart.split(":")[0];
+    const rightFrame = rightPart.split(":")[0];
+    return leftFrame !== rightFrame;
+  }
+  return true;
 }
 
 function serverHasExplicitId(line: ParsedLine): boolean {
@@ -62,7 +84,8 @@ export function collectServers(parsed: ParsedLine[]): ServerSite[] {
       start: nameToken.start,
       end: nameToken.end,
       hasExplicitId: serverHasExplicitId(line),
-      sectionKey: `${sectionKey}:${branchKey}`,
+      sectionKey,
+      branchKey,
     });
   }
   return servers;
@@ -121,6 +144,9 @@ export function duplicateServerDiagnostics(
         const others: ServerSite[] = [];
         for (let j = 0; j < named.length; j += 1) {
           if (i === j) {
+            continue;
+          }
+          if (!branchKeysCanCoexist(site.branchKey, named[j].branchKey)) {
             continue;
           }
           const otherSeverity = duplicateSeverity(schema.version, site, named[j]);

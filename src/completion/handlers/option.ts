@@ -56,6 +56,10 @@ export function tryOptionCompletion(cc: CompletionContext): vscode.CompletionIte
   if (!optionGroup || optionGroup !== groups.options) {
     return null;
   }
+  const optionIndex = cc.ctx.line.tokens[0]?.text.toLowerCase() === "no" ? 2 : 1;
+  if (cc.ctx.tokenIndex !== optionIndex) {
+    return null;
+  }
   const optionsByName = indexedGroupItemsByName(cc.data, groups.options);
   const options = indexedGroupItems(cc.data, groups.options).map((g) => g.name);
   return filterByPrefix(options, cc.partial).map((name) =>

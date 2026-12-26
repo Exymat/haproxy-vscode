@@ -2,13 +2,15 @@
 import * as vscode from "vscode";
 
 import { groupItems } from "../../parser/documentContext";
-import { semanticStringList, statementRuleGroupForKind } from "../../schema/semantic";
+import { semanticStringList } from "../../schema/semantic";
 import { CompletionContext } from "../types";
 import { filterByPrefix } from "../helpers";
 
 export function tryAclCriterionCompletion(cc: CompletionContext): vscode.CompletionItem[] | null {
-  const aclGroup = statementRuleGroupForKind(cc.schema, cc.ctx.kind);
-  if (!aclGroup) {
+  if (cc.ctx.kind !== "acl-criterion") {
+    return null;
+  }
+  if (cc.ctx.tokenIndex !== 2) {
     return null;
   }
   const groups = semanticStringList(cc.schema, "acl_criterion_groups");

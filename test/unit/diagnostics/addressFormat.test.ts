@@ -147,8 +147,9 @@ describe("validateHaproxyAddress", () => {
     expect(validateHaproxyAddress("[bad-host]:8080", policies.bind).code).toBe("invalid-address");
   });
 
-  it("rejects malformed prefixed bracketed IPv6 addresses", () => {
-    expect(validateHaproxyAddress("ipv6@[::1]:8080", policies.bind).code).toBe("invalid-address");
+  it("accepts family-prefixed bracketed IPv6 addresses", () => {
+    expect(validateHaproxyAddress("ipv6@[::1]:8080", policies.bind)).toEqual({ valid: true });
+    expect(validateHaproxyAddress("ipv6@[::1", policies.bind).code).toBe("invalid-address");
   });
 
   it("accepts wildcard ipv4 hosts", () => {
@@ -187,6 +188,14 @@ describe("validateHaproxyAddress", () => {
 
   it("handles host-only port separator", () => {
     expect(validateHaproxyAddress(":8080", policies.bind)).toEqual({ valid: true });
+  });
+
+  it("accepts reverse-HTTP and family-prefixed addresses", () => {
+    expect(validateHaproxyAddress("rhttp@app/s1", policies.bind)).toEqual({ valid: true });
+    expect(validateHaproxyAddress("rhttp@127.0.0.1:80", policies.bind)).toEqual({ valid: true });
+    expect(validateHaproxyAddress("rhttp@", policies.bind).valid).toBe(false);
+    expect(validateHaproxyAddress("rhttp@not a host", policies.bind).valid).toBe(false);
+    expect(validateHaproxyAddress("ipv4@127.0.0.1:80", policies.bind)).toEqual({ valid: true });
   });
 });
 

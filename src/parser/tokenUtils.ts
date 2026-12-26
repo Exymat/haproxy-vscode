@@ -41,6 +41,21 @@ export function lowerToken(token: string): string {
   return token.toLowerCase();
 }
 
+/** Strip matching quotes, or a leading quote while the token is still being typed. */
+export function unquoteConfigToken(text: string): string {
+  if (text.length >= 2) {
+    const first = text[0];
+    const last = text[text.length - 1];
+    if ((first === '"' && last === '"') || (first === "'" && last === "'")) {
+      return text.slice(1, -1);
+    }
+  }
+  if (text.startsWith('"') || text.startsWith("'")) {
+    return text.slice(1);
+  }
+  return text;
+}
+
 export function normalizedOptionToken(token: string): string {
   return lowerToken(token).replace(/\*$/, "");
 }
@@ -55,6 +70,11 @@ export function isDirectivePart(token: string): boolean {
 
 export function isNumberToken(token: string): boolean {
   return /^[0-9]+(?:\.[0-9]+)?(?:[kmgt]?s|ms|m|h|d|k|%)?$/i.test(token);
+}
+
+/** HAProxy proxy and ACL names may contain `:`; addresses and paths may not be names. */
+export function isProxySectionName(token: string): boolean {
+  return /^[A-Za-z0-9_.:-]+$/.test(token);
 }
 
 export function isLikelyValue(token: string, conditionals?: Set<string>): boolean {

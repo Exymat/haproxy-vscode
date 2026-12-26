@@ -6,7 +6,7 @@ import {
   candidateRules as candidateRulesImpl,
   ruleMatchesLine as ruleMatchesLineImpl,
 } from "../../schema/statementLayout";
-import { isLikelyValue } from "../../parser/tokenUtils";
+import { isLikelyValue, isProxySectionName, unquoteConfigToken } from "../../parser/tokenUtils";
 
 import { collectAclReferences as collectAclReferencesImpl } from "../aclReferences";
 import { SymbolBuildContext } from "../context";
@@ -57,10 +57,11 @@ function isValidSymbolNameToken(kind: SymbolKind, tokenText: string): boolean {
   if (kind === "environment-variable") {
     return isEnvironmentVariableName(tokenText);
   }
-  if (kind === "proxy-section" && /^[0-9][A-Za-z0-9_.-]*$/.test(tokenText)) {
-    return true;
+  const name = unquoteConfigToken(tokenText);
+  if (kind === "proxy-section") {
+    return isProxySectionName(name);
   }
-  return !isLikelyValue(tokenText);
+  return !isLikelyValue(name);
 }
 
 export function collectStatementRuleSites(
@@ -87,7 +88,14 @@ export function collectStatementRuleSites(
           continue;
         }
         const kind = rule.definition_kind;
-        const site = siteFromToken(kind, token.text, line, idx, scopeKey, "definition");
+        const site = siteFromToken(
+          kind,
+          unquoteConfigToken(token.text),
+          line,
+          idx,
+          scopeKey,
+          "definition",
+        );
         addSite(context.scopedSymbolKinds, definitions, references, site);
       }
     }
@@ -101,7 +109,7 @@ export function collectStatementRuleSites(
         const kind = rule.reference_kind;
         const site = siteFromToken(
           kind,
-          token.text,
+          unquoteConfigToken(token.text),
           line,
           idx,
           effectiveScopeKey(context.scopedSymbolKinds, kind, scopeKey),

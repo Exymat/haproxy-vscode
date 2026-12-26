@@ -311,6 +311,47 @@ describe("expose flag quick fixes", () => {
     ).toEqual([]);
   });
 
+  it("still offers the experimental flag quick fix when the flag is outside global", () => {
+    const content =
+      "frontend web\n    expose-experimental-directives\n    bind :80\n    http-request normalize-uri";
+    const bundle = loadSchemaBundle("3.4");
+    const document = createDocument(content);
+    const diagnostics = [
+      diagnostic(3, 17, 30, "'normalize-uri' is experimental", "experimental-keyword"),
+    ];
+    const actions = provideExperimentalFlagCodeActions({
+      document,
+      context: { diagnostics, only: undefined, triggerKind: 1 },
+      schema: bundle.schema,
+      languageData: bundle.languageData,
+      maxSymbolLines: 4000,
+    });
+    expect(actions.map((action) => action.title)).toContain(
+      "Insert 'expose-experimental-directives' in global",
+    );
+  });
+
+  it("still offers an experimental flag quick fix when the flag is only inactive", () => {
+    const content = [
+      "global",
+      "    .if FALSE",
+      "    expose-experimental-directives",
+      "    .endif",
+      "frontend web",
+      "    bind :80",
+      "    http-request normalize-uri",
+    ].join("\n");
+    expect(
+      provideExperimentalFlagCodeActions(
+        contextFor(
+          content,
+          [diagnostic(6, 17, 30, "'normalize-uri' is experimental", "experimental-keyword")],
+          "3.4",
+        ),
+      ),
+    ).toHaveLength(1);
+  });
+
   it("inserts expose-deprecated-directives for program sections", () => {
     const content = "global\n    daemon\nprogram checker";
     const actions = provideDeprecatedFlagCodeActions(
@@ -475,6 +516,80 @@ describe("ACL, delimiter, mode, and spelling branches", () => {
         ]),
       ),
     ).toEqual([]);
+  });
+
+  it("changes the active mode line instead of an inactive one", () => {
+    const content = [
+      "backend api",
+      "    .if FALSE",
+      "    mode tcp",
+      "    .endif",
+      "    mode tcp",
+      "    http-request deny",
+    ].join("\n");
+    const [action] = provideModeHttpCodeActions(
+      contextFor(
+        content,
+        [
+          diagnostic(
+            5,
+            4,
+            16,
+            "'http-request' is not supported in mode 'tcp' (allowed in: http)",
+            "wrong-context",
+          ),
+        ],
+        "3.4",
+      ),
+    );
+    expect(recordedEdits(action)[0]?.range.start.line).toBe(4);
+  });
+
+  it("inserts a missing ACL stub after an inactive section header", () => {
+    const content = [
+      "frontend web",
+      "    bind :80",
+      "    http-request deny if missingacl",
+      ".if FALSE",
+      "backend hidden",
+      ".endif",
+      "    timeout client 1s",
+    ].join("\n");
+    const [action] = provideMissingAclStubCodeActions(
+      contextFor(
+        content,
+        [
+          diagnostic(
+            2,
+            25,
+            35,
+            "Acl 'missingacl' is referenced but not defined in this file",
+            "missing-reference",
+          ),
+        ],
+        "3.4",
+      ),
+    );
+    expect(recordedInserts(action)[0]?.position.line).toBe(6);
+  });
+
+  it("offers a frontend spelling fix after an inactive backend header", () => {
+    const content = [
+      "frontend web",
+      "    bind :80",
+      ".if FALSE",
+      "backend hidden",
+      ".endif",
+      "    bindx :81",
+    ].join("\n");
+    const actions = provideSpellingCodeActions(
+      contextFor(
+        content,
+        [diagnostic(5, 4, 9, "Unknown keyword 'bindx' in section 'frontend'", "unknown-keyword")],
+        "3.4",
+      ),
+    );
+    expect(actions.some((action) => action.title.includes("'bind'"))).toBe(true);
   });
 
   it("rewrites or skips mode http fixes for remaining branches", () => {

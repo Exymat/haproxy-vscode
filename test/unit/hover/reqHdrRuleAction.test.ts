@@ -120,4 +120,18 @@ describe("req.hdr hover on rule action arguments", () => {
     expect(fetch.hover.toLowerCase()).toContain("header");
     expect(fetch.hover.toLowerCase()).not.toContain("access control for layer 7 requests");
   });
+
+  it("does not hover an unrelated host option inside a fetch argument", () => {
+    const content = "frontend web\n    http-request set-header X %[req.hdr(Host)]";
+    const hover = provideHover(
+      createDocument(content),
+      {
+        line: 1,
+        character: "    http-request set-header X %[req.hdr(Host)]".indexOf("Host") + 1,
+      } as never,
+      languageData,
+      schema,
+    );
+    expect(JSON.stringify(hover?.contents ?? "")).not.toContain("**host**");
+  });
 });

@@ -194,4 +194,20 @@ describe("createOpenDocumentEntry", () => {
     expect(entry).toBeNull();
     expect(skipReason).toBe("file-too-large");
   });
+
+  it("indexes an open plaintext HAProxy buffer", () => {
+    const document = createDocument("backend api", "file:///listen.cfg");
+    Object.defineProperty(document, "languageId", { value: "plaintext" });
+    expect(createOpenDocumentEntry(document, schema, 4000).entry?.uriKey).toBe(
+      "file:///listen.cfg",
+    );
+  });
+
+  it("indexes an open properties HAProxy buffer", () => {
+    const document = createDocument("backend api", "file:///listen.cfg");
+    Object.defineProperty(document, "languageId", { value: "properties" });
+    expect(createOpenDocumentEntry(document, schema, 4000).entry?.uriKey).toBe(
+      "file:///listen.cfg",
+    );
+  });
 });

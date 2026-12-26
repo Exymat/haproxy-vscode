@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { computeDiagnostics } from "../../../src/diagnostics";
 import { provideDefinition, provideReferences } from "../../../src/navigation";
 import {
+  clearWorkspaceSymbolIndex,
   findWorkspaceDefinitions,
   findWorkspaceReferences,
   getWorkspaceSymbolIndex,
@@ -12,6 +13,7 @@ import {
 } from "../../../src/symbolIndex";
 import {
   mockTextDocuments,
+  resetMockVscode,
   setMockWorkspaceFile,
   setMockWorkspaceFolders,
 } from "../../helpers/vscode";
@@ -633,5 +635,73 @@ describe("workspace symbol index diagnostics", () => {
         (diag) => formatDiagnosticCode(diag.code) === "unused-section",
       ),
     ).toBe(true);
+  });
+});
+
+describe("incomplete and stale workspace indexes", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    resetMockVscode();
+    mockTextDocuments.length = 0;
+    clearWorkspaceSymbolIndex();
+    setMockWorkspaceFolders([{ uri: { toString: () => "file:///" }, name: "root" }]);
+  });
+
+  afterEach(() => {
+    clearWorkspaceSymbolIndex();
+    vi.useRealTimers();
+  });
+
+  it("does not report unused backends from an incomplete workspace index", async () => {
+    const backend = createDocument(
+      "backend api\n    server s1 127.0.0.1:80",
+      "file:///backends/api.cfg",
+    );
+    const frontend = createDocument(
+      "frontend web\n    bind :80\n    use_backend api",
+      "file:///frontends/web.cfg",
+    );
+    setMockWorkspaceFile(backend.uri.toString(), backend.getText());
+    setMockWorkspaceFile(frontend.uri.toString(), frontend.getText());
+    mockTextDocuments.push(backend as never, frontend as never);
+    const resolveSchema = (_folder: unknown, uri?: { toString(): string }) =>
+      uri?.toString().includes("web.cfg")
+        ? Promise.reject(new Error("schema unavailable"))
+        : Promise.resolve(schema);
+    scheduleWorkspaceSymbolIndexRebuild(resolveSchema, defaultWorkspaceSymbolSettings(), 4000);
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+    expect(getWorkspaceSymbolIndex(backend)?.incomplete).toBe(true);
+    expect(
+      computeDiagnostics(backend, schema, {
+        unusedSymbols: true,
+        missingReferences: true,
+        maxSymbolLines: 4000,
+      }).some((diagnostic) => diagnostic.code === "unused-section"),
+    ).toBe(false);
+  });
+
+  it("does not jump to a stale workspace definition after an open file edit", async () => {
+    const backend = createDocument(
+      "backend api\n    server s1 127.0.0.1:80",
+      "file:///backends/api.cfg",
+    );
+    const frontend = createDocument(
+      "frontend web\n    bind :80\n    use_backend api",
+      "file:///frontends/web.cfg",
+    );
+    setMockWorkspaceFile(backend.uri.toString(), backend.getText());
+    setMockWorkspaceFile(frontend.uri.toString(), frontend.getText());
+    mockTextDocuments.push(backend as never, frontend as never);
+    scheduleWorkspaceSymbolIndexRebuild(schema, defaultWorkspaceSymbolSettings(), 4000);
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+    expect(
+      provideDefinition(frontend, { line: 2, character: 18 } as never, schema, 4000),
+    ).not.toBeNull();
+    updateDocument(backend, "backend other\n    server s1 127.0.0.1:80");
+    expect(
+      provideDefinition(frontend, { line: 2, character: 18 } as never, schema, 4000),
+    ).toBeNull();
   });
 });

@@ -426,4 +426,50 @@ describe("symbol reference completion", () => {
     expect(filtered).not.toContain("sess.");
     expect(filtered).toEqual([]);
   });
+
+  it("completes quoted backend names", async () => {
+    const items = await completionAt(
+      'backend api\nfrontend web\n    use_backend "ap',
+      2,
+      '    use_backend "ap'.length,
+    );
+    expect(items.some((item) => item.label === "api")).toBe(true);
+  });
+
+  it("completes frontend ACLs after an inactive backend header", async () => {
+    const content = [
+      "frontend web",
+      "    acl is_admin hdr(host) -i admin.example",
+      ".if FALSE",
+      "backend hidden",
+      ".endif",
+      "    http-request deny if is_",
+    ].join("\n");
+    const items = await completionAt(content, 5, "    http-request deny if is_".length);
+    expect(items.some((item) => item.label === "is_admin")).toBe(true);
+  });
+
+  it("completes proxy names and . after stats scope", async () => {
+    const items = await completionAt(
+      "backend api\nfrontend web\n    stats scope ",
+      2,
+      "    stats scope ".length,
+    );
+    expect(items.some((item) => item.label === "api")).toBe(true);
+    expect(items.some((item) => item.label === ".")).toBe(true);
+
+    const named = await completionAt(
+      "backend api\nfrontend web\n    stats scope api",
+      2,
+      "    stats scope api".length,
+    );
+    expect(named.some((item) => item.label === "api")).toBe(true);
+  });
+
+  it("completes backends after track", async () => {
+    const content =
+      "backend api\n    server s1 127.0.0.1:80\nbackend other\n    server s2 127.0.0.1:81 track ";
+    const items = await completionAt(content, 3, "    server s2 127.0.0.1:81 track ".length);
+    expect(items.some((item) => item.label === "api")).toBe(true);
+  });
 });

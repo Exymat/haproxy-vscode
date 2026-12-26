@@ -601,4 +601,21 @@ describe("expectedReferenceTesting helpers", () => {
       ),
     ).toBeNull();
   });
+
+  it("expects a proxy-section after stats scope and track", () => {
+    expect(
+      resolveExpectedSymbolReferenceAtCompletion(
+        createDocument("frontend web\n    stats scope"),
+        { line: 1, character: "    stats scope".length } as never,
+        schema,
+      )?.kind,
+    ).toBe("proxy-section");
+    expect(
+      resolveExpectedSymbolReferenceAtCompletion(
+        createDocument("backend other\n    server s2 127.0.0.1:81 track"),
+        { line: 1, character: "    server s2 127.0.0.1:81 track".length } as never,
+        schema,
+      )?.kind,
+    ).toBe("proxy-section");
+  });
 });
