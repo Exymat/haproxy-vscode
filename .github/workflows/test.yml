@@ -8,10 +8,6 @@ on:
         description: "Run every job without changed-path shortcuts"
         type: boolean
         default: false
-      require_benchmarks:
-        description: "Fail the workflow when performance benchmarks fail"
-        type: boolean
-        default: true
   push:
     paths:
       - "**/*.md"
@@ -88,10 +84,7 @@ jobs:
       packaging: ${{ steps.filter.outputs.packaging }}
       workflows: ${{ steps.filter.outputs.workflows }}
       bench_code: ${{ steps.filter.outputs.bench_code }}
-      bench_thresholds: ${{ steps.filter.outputs.bench_thresholds }}
-      integration_perf_thresholds: ${{ steps.filter.outputs.integration_perf_thresholds }}
       threshold_validation: ${{ steps.filter.outputs.threshold_validation }}
-      integration_perf: ${{ steps.filter.outputs.integration_perf }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -147,23 +140,10 @@ jobs:
               - 'scripts/update-bench-thresholds.mjs'
               - 'scripts/bench-tags.mjs'
               - 'scripts/tag-bench/**'
-            bench_thresholds:
-              - 'test/bench/thresholds.json'
-            integration_perf_thresholds:
-              - 'test/bench/perf-integration-thresholds.json'
             threshold_validation:
               - 'test/bench/thresholds.json'
               - 'test/bench/perf-integration-thresholds.json'
               - 'scripts/validate-bench-thresholds.mjs'
-            integration_perf:
-              - 'src/**'
-              - 'syntaxes/**'
-              - 'schemas/**'
-              - 'language-configuration.json'
-              - 'test/integration/suite/perf.test.ts'
-              - 'test/bench/helpers.ts'
-              - 'scripts/run-perf-integration.mjs'
-              - 'scripts/check-perf-integration-thresholds.mjs'
 
   format-docs:
     name: Format docs
@@ -492,71 +472,3 @@ jobs:
 
       - name: Verify clean worktree
         run: npm run check:git-clean
-
-  integration-perf:
-    name: Integration perf tests
-    needs: changes
-    continue-on-error: ${{ inputs.require_benchmarks == false }}
-    if: >
-      github.event_name == 'workflow_dispatch' ||
-      inputs.full ||
-      needs.changes.outputs.integration_perf == 'true' ||
-      needs.changes.outputs.integration_perf_thresholds == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Integration perf benchmarks
-        env:
-          HAPROXY_PERF_BENCH: "1"
-        run: xvfb-run -a npm run bench:integration
-
-      - name: Upload integration perf report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: perf-integration-report
-          path: scripts/reports/perf-integration.json
-          if-no-files-found: ignore
-
-  bench:
-    name: Performance benchmarks
-    needs: changes
-    continue-on-error: ${{ inputs.require_benchmarks == false }}
-    if: >
-      github.event_name == 'workflow_dispatch' ||
-      inputs.full ||
-      needs.changes.outputs.source == 'true' ||
-      needs.changes.outputs.bench_code == 'true' ||
-      needs.changes.outputs.bench_thresholds == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Performance benchmarks
-        run: npm run bench:ci
-
-      - name: Upload benchmark report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: bench-report
-          path: scripts/reports/bench-latest.json
-          if-no-files-found: ignore

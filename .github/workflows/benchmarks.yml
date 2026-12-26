@@ -1,0 +1,64 @@
+name: Benchmarks
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: benchmarks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration-perf:
+    name: Integration perf tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Integration perf benchmarks
+        env:
+          HAPROXY_PERF_BENCH: "1"
+        run: xvfb-run -a npm run bench:integration
+
+      - name: Upload integration perf report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-integration-report
+          path: scripts/reports/perf-integration.json
+          if-no-files-found: ignore
+
+  bench:
+    name: Performance benchmarks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Performance benchmarks
+        run: npm run bench:ci
+
+      - name: Upload benchmark report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bench-report
+          path: scripts/reports/bench-latest.json
+          if-no-files-found: ignore

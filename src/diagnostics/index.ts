@@ -19,7 +19,7 @@ import { missingReferenceDiagnostics } from "./missingReferenceDiagnostics";
 import { unusedSymbolDiagnostics } from "./unusedSymbolDiagnostics";
 import { duplicateSectionDiagnostics } from "./duplicateSymbolDiagnostics";
 import { runDocumentVersionedRules, runWorkspaceVersionedRules } from "./versionedRules";
-import { ruleFlowDiagnostics } from "./ruleFlow";
+import { affectsRuleFlow, ruleFlowDiagnostics, type RuleFlowDiagnostics } from "./ruleFlow";
 import type { SymbolIndex, WorkspaceSymbolIndex } from "../symbolIndex";
 import { applyDiagnosticSuppressions } from "./diagnosticSuppressions";
 import type { ParsedLine } from "../parser";
@@ -43,6 +43,7 @@ interface DiagnosticsCacheEntry {
   key: DiagnosticsCacheKey;
   lineContext: LineCacheContext;
   lineDiagnostics: vscode.Diagnostic[][];
+  ruleFlow: RuleFlowDiagnostics;
   diagnostics: vscode.Diagnostic[];
 }
 
@@ -101,8 +102,33 @@ function sameCacheKey(left: DiagnosticsCacheKey, right: DiagnosticsCacheKey): bo
   );
 }
 
+// Keep the raw pass result so suppressions are reapplied to the current text.
+// The parser supplies replacedLine only for a one-line edit with stable positions.
+function reusableRuleFlow(
+  analysis: ReturnType<typeof getDocumentAnalysis>,
+  current: LineCacheContext,
+  cached: DiagnosticsCacheEntry | undefined,
+): RuleFlowDiagnostics | undefined {
+  const { reuse } = analysis.parsedEntry;
+  const reusable =
+    cached &&
+    cached.version === reuse.previousVersion &&
+    cached.key.schema === analysis.schema &&
+    cached.lineContext.branchInfoByLine === current.branchInfoByLine &&
+    reuse.replacedLine &&
+    !affectsRuleFlow(reuse.replacedLine) &&
+    !affectsRuleFlow(analysis.parsed[reuse.prefixLines]);
+  return reusable ? cached.ruleFlow : undefined;
+}
+
 function flattenDiagnostics(lineDiagnostics: vscode.Diagnostic[][]): vscode.Diagnostic[] {
-  return lineDiagnostics.flatMap((diags) => diags);
+  const result: vscode.Diagnostic[] = [];
+  for (const line of lineDiagnostics) {
+    for (const diagnostic of line) {
+      result.push(diagnostic);
+    }
+  }
+  return result;
 }
 
 type SymbolDiagnosticContext = Pick<
@@ -297,7 +323,9 @@ export function computeDiagnostics(
   diagnostics.push(
     ...runDocumentVersionedRules(document, analysis.parsed, schema, options.languageData),
   );
-  const ruleFlow = ruleFlowDiagnostics(document, analysis.parsed, schema);
+  const ruleFlow =
+    reusableRuleFlow(analysis, lineContext, cached) ??
+    ruleFlowDiagnostics(document, analysis.parsed, schema);
   diagnostics.push(...ruleFlow.unreachable, ...ruleFlow.misplaced);
   appendSymbolDiagnostics(
     document,
@@ -316,6 +344,7 @@ export function computeDiagnostics(
     key,
     lineContext,
     lineDiagnostics,
+    ruleFlow,
     diagnostics: finalDiagnostics,
   };
   diagnosticsCache.set(document, entry);

@@ -37,6 +37,8 @@ npm run test:integration -- --shard settings
 
 Run `npm run bench:report` for a full Vitest report in `scripts/reports/bench-latest.json`. Run `npm run bench:check` to check all configured limits and detect new workloads without thresholds. For a filtered run, pass its report directly to `node scripts/check-bench-thresholds.mjs <report.json>`.
 
+CI latency checks run from the Benchmarks workflow on a weekly schedule and on manual dispatch. Every-commit Test verifies generated fixtures and threshold files.
+
 After reviewing timing changes, use `npm run bench:update-thresholds` to calibrate from the latest complete local report. To combine multiple complete reports from the same suite, pass them with `npm run bench:update-thresholds -- report1.json report2.json` or use `npm run bench:update-thresholds -- --downloads` for extracted CI artifacts. Use `--prune` only when removing or renaming cases. The updater rejects failed, incomplete, and mismatched suites before writing.
 
 Each guarded workload gets its own limit. The updater uses the highest retained p99.5 plus the largest of 1 ms, 25% of that latency, and the statistical margin, then rounds up. With five or more reports it filters upper outliers using the interquartile range. Use `--conservative` to retain every run. Full-recompute diagnostic comparisons and line-counted fixtures under 500 lines are informational. Large tokenization cases also have a per-line limit.

@@ -69,7 +69,6 @@ jobs:
     uses: ./.github/workflows/test.yml
     with:
       full: true
-      require_benchmarks: false
 
   package:
     name: Build candidate VSIX
