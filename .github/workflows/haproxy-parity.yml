@@ -1,6 +1,8 @@
 name: HAProxy Parity
 
 on:
+  schedule:
+    - cron: "0 6 * * 1"
   workflow_call:
     inputs:
       version:
@@ -52,11 +54,32 @@ jobs:
         if: ${{ (inputs.version || 'all') == 'all' || (inputs.version || 'all') == matrix.version }}
         run: |
           mkdir -p haproxy_git
-          git clone --depth 1 "http://git.haproxy.org/git/haproxy-${{ matrix.version }}.git" "haproxy_git/haproxy-${{ matrix.version }}"
+          dest="haproxy_git/haproxy-${{ matrix.version }}"
+          url="https://git.haproxy.org/git/haproxy-${{ matrix.version }}.git"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "$dest"
+            if git clone --depth 1 "$url" "$dest"; then
+              exit 0
+            fi
+            echo "Clone attempt ${attempt} failed for ${url}"
+            sleep $((attempt * 10))
+          done
+          echo "Unable to clone ${url} after 5 attempts"
+          exit 1
 
       - name: Pull HAProxy Docker image
         if: ${{ (inputs.version || 'all') == 'all' || (inputs.version || 'all') == matrix.version }}
-        run: docker pull "haproxy:${{ matrix.version }}-trixie"
+        run: |
+          image="haproxy:${{ matrix.version }}-trixie"
+          for attempt in 1 2 3 4 5; do
+            if docker pull "$image"; then
+              exit 0
+            fi
+            echo "Docker pull attempt ${attempt} failed for ${image}"
+            sleep $((attempt * 10))
+          done
+          echo "Unable to pull ${image} after 5 attempts"
+          exit 1
 
       - name: Compare diagnostics with haproxy -c (tests/conf + examples)
         if: ${{ (inputs.version || 'all') == 'all' || (inputs.version || 'all') == matrix.version }}

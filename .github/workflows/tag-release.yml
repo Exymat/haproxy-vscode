@@ -70,14 +70,6 @@ jobs:
     with:
       full: true
 
-  parity:
-    name: HAProxy parity
-    needs: [detect, candidate]
-    if: needs.detect.outputs.changed == 'true'
-    uses: ./.github/workflows/haproxy-parity.yml
-    with:
-      version: all
-
   package:
     name: Build candidate VSIX
     needs: [detect, candidate]
@@ -212,7 +204,7 @@ jobs:
 
   release:
     name: Tag and publish
-    needs: [detect, candidate, parity, package, smoke]
+    needs: [detect, candidate, package, smoke]
     if: needs.detect.outputs.changed == 'true'
     runs-on: ubuntu-latest
     steps:

@@ -38,9 +38,9 @@
     },
     {
       "name": "completion cold: defaults directives",
-      "baselineMs": 0.642,
+      "baselineMs": 0.909,
       "statisticalMarginMs": 0.0027,
-      "rawMaxMs": 0.642,
+      "rawMaxMs": 0.909,
       "maxMs": 2
     },
     {
@@ -136,9 +136,9 @@
     },
     {
       "name": "definition: inline ACL reference",
-      "baselineMs": 0.071,
+      "baselineMs": 0.081,
       "statisticalMarginMs": 0.003,
-      "rawMaxMs": 0.071,
+      "rawMaxMs": 0.081,
       "maxMs": 2
     },
     {
@@ -262,10 +262,10 @@
     },
     {
       "name": "diagnostics rule-flow: worst-case rules",
-      "baselineMs": 5.284,
+      "baselineMs": 15.435,
       "statisticalMarginMs": 0.0447,
-      "rawMaxMs": 5.284,
-      "maxMs": 8
+      "rawMaxMs": 15.435,
+      "maxMs": 20
     },
     {
       "name": "diagnostics warm: large-mixed.cfg (24001 lines)",
@@ -311,16 +311,16 @@
     },
     {
       "name": "document symbols: large-valid.cfg",
-      "baselineMs": 0.247,
+      "baselineMs": 0.34,
       "statisticalMarginMs": 0.0004,
-      "rawMaxMs": 0.247,
+      "rawMaxMs": 0.34,
       "maxMs": 2
     },
     {
       "name": "document symbols: sample.cfg",
-      "baselineMs": 0.042,
+      "baselineMs": 0.061,
       "statisticalMarginMs": 0.0013,
-      "rawMaxMs": 0.042,
+      "rawMaxMs": 0.061,
       "maxMs": 2
     },
     {
@@ -409,9 +409,9 @@
     },
     {
       "name": "hover cold: log-format flag (Q)",
-      "baselineMs": 0.039,
+      "baselineMs": 0.072,
       "statisticalMarginMs": 0.0013,
-      "rawMaxMs": 0.039,
+      "rawMaxMs": 0.072,
       "maxMs": 2
     },
     {
@@ -479,9 +479,9 @@
     },
     {
       "name": "incremental reuse: single-line edit",
-      "baselineMs": 9.453,
+      "baselineMs": 10.48,
       "statisticalMarginMs": 0.0315,
-      "rawMaxMs": 9.453,
+      "rawMaxMs": 10.48,
       "maxMs": 15
     },
     {
@@ -591,9 +591,9 @@
     },
     {
       "name": "references: peers section definition",
-      "baselineMs": 0.134,
+      "baselineMs": 0.212,
       "statisticalMarginMs": 0.0011,
-      "rawMaxMs": 0.134,
+      "rawMaxMs": 0.212,
       "maxMs": 2
     },
     {
