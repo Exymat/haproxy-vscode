@@ -8,6 +8,7 @@ import { tryFilterCompletion } from "./handlers/filter";
 import { tryLineOptionCompletion } from "./handlers/lineOption";
 import { tryLogFormatCompletion } from "./handlers/logFormat";
 import { tryOptionCompletion } from "./handlers/option";
+import { tryPhaseCompletion } from "./handlers/phase";
 import { clearPathCompletionCache, tryPathCompletion } from "./handlers/pathCompletion";
 import { trySectionCompletion } from "./handlers/section";
 import { trySymbolReferenceCompletion } from "./handlers/symbolReference";
@@ -34,6 +35,7 @@ export async function runCompletionHandlers(
     (context) => tryPathCompletion(context, context.cancellation),
     tryLineOptionCompletion,
     tryUseServiceCompletion,
+    tryPhaseCompletion,
     tryActionCompletion,
     tryFilterCompletion,
     tryExpressionCompletion,

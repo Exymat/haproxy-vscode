@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 
+import { getSymbolIndex } from "../../../src/document/session";
 import { prepareRename, provideRenameEdits } from "../../../src/navigation/rename";
 import {
   clearWorkspaceSymbolIndex,
@@ -669,5 +670,51 @@ describe("rename provider", () => {
     ).toBe(false);
     clearWorkspaceSymbolIndex();
     vi.useRealTimers();
+  });
+
+  it("does not offer rename for predefined ACL conditions", () => {
+    const document = createDocument("frontend web\n    http-request deny if HTTP");
+    const col = "    http-request deny if HTTP".indexOf("HTTP");
+    const index = getSymbolIndex(document, schema, 4000);
+
+    expect(index?.references.filter((site) => site.kind === "acl")).toEqual([]);
+    expect(prepareRename(document, pos(1, col), schema, 4000)).toBeNull();
+  });
+
+  it("renames backend references in nbsrv, track, and stats scope", () => {
+    const document = createDocument(
+      [
+        "backend api",
+        "    server s1 127.0.0.1:80",
+        "frontend web",
+        "    acl slow nbsrv(api) lt 1",
+        "    use_backend api",
+        "backend other",
+        "    server s2 127.0.0.1:81 track api/s1",
+        "    stats scope api",
+      ].join("\n"),
+    );
+    const edit = provideRenameEdits(document, pos(0, "backend ".length), "api_v2", schema, 4000);
+    const texts =
+      (edit as unknown as { edits: Array<{ newText: string }> } | null)?.edits.map(
+        (entry) => entry.newText,
+      ) ?? [];
+    expect(texts.filter((text) => text === "api_v2").length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("does not rewrite stats scope when renaming a same-named frontend", () => {
+    const document = createDocument(
+      [
+        "frontend api",
+        "    bind :80",
+        "backend api",
+        "    server s1 127.0.0.1:80",
+        "    stats scope api",
+      ].join("\n"),
+    );
+    const edit = provideRenameEdits(document, pos(0, 9), "api_fe", schema, 4000);
+    const ranges = editRanges(edit as vscode.WorkspaceEdit);
+    expect(ranges.some((entry) => entry.line === 4)).toBe(false);
+    expect(ranges.some((entry) => entry.line === 0)).toBe(true);
   });
 });

@@ -65,6 +65,15 @@ describe("version", () => {
     );
     setMockConfig("files", "associations", { "**.cfg": "haproxy-3.2" });
     expect(getConfiguredVersionForUri(Uri.parse("file:///deep/nested.cfg") as never)).toBe("3.2");
+    setMockConfig("files", "associations", { "[a-z]*.cfg": "haproxy-3.4" });
+    expect(getConfiguredVersionForUri(Uri.parse("file:///test.cfg") as never)).toBe("3.4");
+    expect(getConfiguredVersionForUri(Uri.parse("file:///1test.cfg") as never)).toBe(
+      DEFAULT_HAPROXY_VERSION,
+    );
+    setMockConfig("files", "associations", { "[!0-9]*.cfg": "haproxy-3.4" });
+    expect(getConfiguredVersionForUri(Uri.parse("file:///test.cfg") as never)).toBe("3.4");
+    setMockConfig("files", "associations", { "foo[.cfg": "haproxy-3.4" });
+    expect(getConfiguredVersionForUri(Uri.parse("file:///foo[.cfg") as never)).toBe("3.4");
   });
 
   it("keeps a 3.4 association on a 2.6 folder before, during, and after opening the file", () => {
@@ -278,6 +287,24 @@ describe("version", () => {
     onVersionConfigurationChanged(listener);
     triggerMockConfigurationChange("editor.tabSize");
     expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("notifies onVersionConfigurationChanged when file associations change the profile", async () => {
+    resetMockVscode();
+    mockTextDocuments.length = 0;
+    const listener = vi.fn();
+    onVersionConfigurationChanged(listener);
+    setMockConfig("haproxy", "version", "2.6");
+    mockTextDocuments.push({
+      uri: Uri.parse("file:///test.cfg"),
+      languageId: "haproxy",
+      getText: () => "",
+    } as never);
+    setMockConfig("files", "associations", { "*.cfg": "haproxy-3.4" });
+    triggerMockConfigurationChange("files.associations");
+    await vi.waitFor(() => expect(listener).toHaveBeenCalled());
+    const change = listener.mock.calls[0]?.[0] as { versions: string[] } | undefined;
+    expect(change?.versions).toEqual(expect.arrayContaining(["3.4"]));
   });
 
   it("collects affected workspace folders for folder-scoped version changes", async () => {

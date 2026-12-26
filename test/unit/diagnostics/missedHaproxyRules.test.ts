@@ -458,4 +458,91 @@ describe("missed HAProxy parser rules", () => {
       lineUsesExperimental(bindOnly, loadSchemaBundle("3.0").schema, undefined, index),
     ).toBeNull();
   });
+
+  it("requires expose-experimental-directives in global before experimental features", () => {
+    const frontendFlag = [
+      "frontend web",
+      "    expose-experimental-directives",
+      "    bind :80",
+      "    http-request normalize-uri",
+    ].join("\n");
+    expect(codes(diagnosticsFor("3.4", frontendFlag))).toContain("experimental-keyword");
+    expect(
+      codes(
+        diagnosticsFor(
+          "3.4",
+          [
+            "global",
+            "    expose-experimental-directives",
+            "frontend web",
+            "    bind :80",
+            "    http-request normalize-uri",
+          ].join("\n"),
+        ),
+      ),
+    ).not.toContain("experimental-keyword");
+  });
+
+  it("does not treat inactive experimental use as making the flag used", () => {
+    const parsed = parseDocument(
+      createDocument(
+        "global\n    expose-experimental-directives\nfrontend web\n    .if FALSE\n    http-request normalize-uri\n    .endif\n    bind :80",
+      ),
+      "3.4",
+    );
+    expect(
+      unusedExperimentalFlagDiagnostics(
+        parsed,
+        loadSchemaBundle("3.4").schema,
+        loadSchemaBundle("3.4").languageData,
+      ),
+    ).toHaveLength(1);
+
+    const inactiveFlag = diagnosticsFor(
+      "3.4",
+      "global\n    .if FALSE\n    expose-experimental-directives\n    .endif\nfrontend web\n    bind :80\n    http-request normalize-uri",
+    ).filter((diag) => formatDiagnosticCode(diag.code) === "experimental-keyword");
+    expect(inactiveFlag.length).toBeGreaterThan(0);
+  });
+
+  it("ignores inactive mailers references and inactive lua-load", () => {
+    const inactiveMailers = parseDocument(
+      createDocument(
+        "frontend web\n    bind :80\n    .if FALSE\n    email-alert mailers m1\n    .endif",
+      ),
+      "3.4",
+    );
+    expect(mailersDiagnostics(inactiveMailers, loadSchemaBundle("3.4").schema)).toEqual([]);
+
+    const inactiveLua = parseDocument(
+      createDocument(
+        "global\n    .if FALSE\n    lua-load mailers.lua\n    .endif\nfrontend web\n    bind :80\n    email-alert mailers m1",
+      ),
+      "3.4",
+    );
+    expect(mailersDiagnostics(inactiveLua, loadSchemaBundle("3.4").schema).length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it("honors expose-deprecated-directives after an inactive section header", () => {
+    const schema32 = loadSchemaBundle("3.2").schema;
+    const document = createDocument(
+      [
+        "global",
+        ".if FALSE",
+        "frontend hidden",
+        ".endif",
+        "    expose-deprecated-directives",
+        "program p1",
+        "    command true",
+      ].join("\n"),
+    );
+    const diags = computeDiagnostics(document, schema32, {
+      unusedSymbols: false,
+      missingReferences: false,
+      maxSymbolLines: 4000,
+    }).filter((diag) => formatDiagnosticCode(diag.code) === "deprecated-program-section");
+    expect(diags).toEqual([]);
+  });
 });

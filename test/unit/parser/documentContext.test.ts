@@ -330,4 +330,9 @@ describe("documentContext", () => {
     const names = getSectionKeywords(schema);
     expect(names).toEqual(expect.arrayContaining(["global", "defaults", "frontend", "backend"]));
   });
+
+  it("keeps the frontend section after an inactive backend header", () => {
+    const context = ctx("frontend web\n.if FALSE\nbackend hidden\n.endif\n    ", 4, 4);
+    expect(context?.line.section).toBe("frontend");
+  });
 });

@@ -89,4 +89,62 @@ describe("expressionDiagnostics", () => {
     expect(soft.some((diag) => diag.code === "sample-unknown-fetch")).toBe(true);
     expect(soft.every((diag) => diag.severity === vscode.DiagnosticSeverity.Hint)).toBe(true);
   });
+
+  it("diagnoses flagged quoted log-format sample expressions", () => {
+    const codes = (text: string) =>
+      computeDiagnostics(createDocument(text), schema, {
+        unusedSymbols: false,
+        missingReferences: false,
+      }).map((diagnostic) => formatDiagnosticCode(diagnostic.code));
+    expect(codes('frontend web\n    bind :80\n    log-format "%{+Q}[not_a_fetch]"')).toContain(
+      "sample-unknown-fetch",
+    );
+    expect(codes("frontend web\n    bind :80\n    log-format %{+Q}[not_a_fetch]")).toContain(
+      "sample-unknown-fetch",
+    );
+  });
+
+  it("ignores sample expressions in comments and quoted literal strings", () => {
+    const cases = [
+      "frontend web\n    bind :80\n    http-request deny if TRUE # { not_a_fetch }",
+      'frontend web\n    bind :80\n    http-request set-header X-Debug "value { not_a_fetch }"',
+      "frontend web\n    bind :80\n    http-request deny if TRUE # %[not_a_fetch]",
+      'frontend web\n    bind :80\n    description "%[not_a_fetch]"',
+    ];
+    for (const content of cases) {
+      const diags = computeDiagnostics(createDocument(content), schema, {
+        unusedSymbols: false,
+        missingReferences: false,
+        maxSymbolLines: 4000,
+      }).filter((diag) => formatDiagnosticCode(diag.code).includes("sample"));
+      expect(diags).toEqual([]);
+    }
+  });
+
+  it("diagnoses sample expressions inside quoted action and log-format arguments", () => {
+    const cases = [
+      'frontend web\n    bind :80\n    http-request set-header X "%[not_a_fetch]"',
+      'frontend web\n    bind :80\n    log-format "%[not_a_fetch]"',
+    ];
+    for (const content of cases) {
+      const diags = computeDiagnostics(createDocument(content), schema, {
+        unusedSymbols: false,
+        missingReferences: false,
+        maxSymbolLines: 4000,
+      }).filter((diag) => formatDiagnosticCode(diag.code).includes("sample"));
+      expect(diags.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("does not soften unknown fetches because of an inactive lua-load", () => {
+    const diags = computeDiagnostics(
+      createDocument(
+        "global\n    .if FALSE\n    lua-load mailers.lua\n    .endif\nfrontend web\n    bind :80\n    http-request deny if { not_a_fetch }",
+      ),
+      schema,
+      { unusedSymbols: false, missingReferences: false, maxSymbolLines: 4000 },
+    ).filter((diag) => diag.code === "sample-unknown-fetch");
+    expect(diags).toHaveLength(1);
+    expect(diags[0]?.severity).toBe(vscode.DiagnosticSeverity.Error);
+  });
 });

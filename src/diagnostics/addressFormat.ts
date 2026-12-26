@@ -33,7 +33,10 @@ export interface AddressValidationResult {
 }
 
 const ADDRESS_PREFIX_RE =
-  /^(?:(?:stream|dgram|quic)\+)?(?:ipv4|ipv6|ip|unix|uxdg@|uxst@|fd@|abnsz?@|sockpair@|tcp4@|tcp6@|udp4@|udp6@|tcp@|udp@|quic4@|quic6@|mptcp4@|mptcp6@|mptcp@)/i;
+  /^(?:(?:stream|dgram|quic)\+)?(?:ipv4@|ipv6@|ip@|unix@|uxdg@|uxst@|fd@|abnsz?@|sockpair@|tcp4@|tcp6@|udp4@|udp6@|tcp@|udp@|quic4@|quic6@|mptcp4@|mptcp6@|mptcp@|rhttp@)/i;
+
+const RHTTP_TARGET_RE =
+  /^[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?\/[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?$/;
 
 const IPV4_OCTET = /^(25[0-5]|2[0-4]\d|[01]?\d\d?)$/;
 
@@ -272,6 +275,17 @@ function validatePortPart(
   return validateSinglePort(portPart, policy);
 }
 
+function validateRhttpAddress(token: string, policy: PortAddressPolicy): AddressValidationResult {
+  const body = token.slice("rhttp@".length);
+  if (!body) {
+    return { valid: false, message: `invalid address '${token}'`, code: "invalid-address" };
+  }
+  if (RHTTP_TARGET_RE.test(body)) {
+    return { valid: true };
+  }
+  return validateHaproxyAddress(body, { ...policy, portMandatory: false });
+}
+
 export function validateHaproxyAddress(
   token: string,
   policy: PortAddressPolicy,
@@ -279,6 +293,10 @@ export function validateHaproxyAddress(
   const trimmed = token.trim();
   if (!trimmed) {
     return { valid: false, message: "address is empty", code: "invalid-address" };
+  }
+
+  if (trimmed.toLowerCase().startsWith("rhttp@")) {
+    return validateRhttpAddress(trimmed, policy);
   }
 
   const { body, prefix } = stripAddressPrefixes(trimmed);

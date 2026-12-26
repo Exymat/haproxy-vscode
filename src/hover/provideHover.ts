@@ -16,6 +16,7 @@ import { tryLogFormatHover } from "./handlers/logFormatHover";
 import { tryLineOptionHover } from "./handlers/lineOptionHover";
 import { tryOptionHover } from "./handlers/optionHover";
 import { trySymbolHover } from "./handlers/symbolHover";
+import { unquoteConfigToken } from "../parser/tokenUtils";
 import { DocumentContextWithToken, HoverContext } from "./types";
 
 export function provideHover(
@@ -54,7 +55,7 @@ export function provideHover(
     ctx: ctx as DocumentContextWithToken,
     range: new vscode.Range(ctx.line.line, ctx.token.start, ctx.line.line, ctx.token.end),
     cursorOffset: position.character - ctx.token.start,
-    tokenLower: ctx.token.text.toLowerCase(),
+    tokenLower: unquoteConfigToken(ctx.token.text).toLowerCase(),
     analyzed: semantic.analyzed,
     maxSymbolLines,
     symbolIndex: index,

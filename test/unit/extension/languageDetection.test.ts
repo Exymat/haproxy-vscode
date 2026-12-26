@@ -58,6 +58,12 @@ describe("detectHaproxyConfig", () => {
     expect(detectHaproxyConfig(["listen stats", "    server app 8080"])).toBe(true);
   });
 
+  it("accepts userlist, program, and resolvers once a section directive confirms them", () => {
+    expect(detectHaproxyConfig(["userlist users", "    user alice"])).toBe(true);
+    expect(detectHaproxyConfig(["program foo", "    command /bin/true"])).toBe(true);
+    expect(detectHaproxyConfig(["resolvers dns", "    nameserver ns1 127.0.0.1:53"])).toBe(true);
+  });
+
   it("accepts tune and ssl-default directives, or a later section, as confirmation", () => {
     expect(detectHaproxyConfig(["global", "    tune.bufsize 16384"])).toBe(true);
     expect(detectHaproxyConfig(["global", "    ssl-default-bind-ciphers DEFAULT"])).toBe(true);
@@ -89,5 +95,13 @@ describe("detectHaproxyConfig", () => {
     const filler = Array.from({ length: 40 }, () => "    noise");
     expect(detectHaproxyConfig(["global", ...filler, "    maxconn 1"])).toBe(false);
     expect(detectHaproxyConfig(["global", ...filler.slice(0, 39), "    maxconn 1"])).toBe(true);
+  });
+
+  it("detects cache, mailers, and BOM-prefixed configs", () => {
+    expect(detectHaproxyConfig(["cache shared", "    total-max-size 4"])).toBe(true);
+    expect(detectHaproxyConfig(["mailers m", "    mailer smtp 1.1.1.1:25"])).toBe(true);
+    expect(detectHaproxyConfig(["userlist users", "    user alice"])).toBe(true);
+    expect(detectHaproxyConfig(["program foo", "    command /bin/true"])).toBe(true);
+    expect(detectHaproxyConfig(["\uFEFFglobal", "    daemon"])).toBe(true);
   });
 });

@@ -23,7 +23,12 @@ import { keywordGroupSet } from "../schema/keywords";
 import { sectionHeaderSet } from "../schema/layout";
 import { sampleExpressionNameSets } from "../schema/tokens";
 import { ruleMatchesLine } from "../schema/statementLayout";
-import { tokenIndexAtPosition, isLikelyValue } from "../parser/tokenUtils";
+import {
+  tokenIndexAtPosition,
+  isLikelyValue,
+  isProxySectionName,
+  unquoteConfigToken,
+} from "../parser/tokenUtils";
 
 import { aclReferenceAt } from "./aclReferences";
 import { scopeKeyAtLine } from "./scope";
@@ -142,12 +147,17 @@ function resolveRuleReference(
     if (kind === "environment-variable" && !isEnvironmentVariableName(token.text)) {
       continue;
     }
-    if (kind !== "environment-variable" && isLikelyValue(token.text)) {
+    const name = unquoteConfigToken(token.text);
+    if (
+      kind === "proxy-section"
+        ? !isProxySectionName(name)
+        : kind !== "environment-variable" && isLikelyValue(name)
+    ) {
       continue;
     }
     return {
       kind,
-      name: token.text,
+      name,
       scopeKey: effectiveScopeKeyForSchema(schema, kind, scopeKey),
       proxyCapabilities: proxyCapabilitiesForReference(kind, line.tokens[0]?.text),
     };

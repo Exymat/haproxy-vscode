@@ -73,6 +73,9 @@ const DIRECTIVE_WITNESSES = new Set([
   "setenv",
   "presetenv",
   "errorfile",
+  "mailer",
+  "total-max-size",
+  "max-object-size",
 ]);
 
 interface SectionMatch {
@@ -151,7 +154,13 @@ function isServerWitness(tokens: ParsedToken[]): boolean {
   return address !== undefined && looksLikeServerAddress(address);
 }
 
-function isIndentedDirectiveWitness(tokens: ParsedToken[]): boolean {
+const SECTION_WITNESSES: Record<string, ReadonlySet<string>> = {
+  userlist: new Set(["user", "group"]),
+  program: new Set(["command"]),
+  resolvers: new Set(["nameserver"]),
+};
+
+function isIndentedDirectiveWitness(tokens: ParsedToken[], sectionKeyword: string): boolean {
   const keyword = tokenText(tokens[0]);
   if (keyword === "mode") {
     return isModeWitness(tokens);
@@ -162,22 +171,24 @@ function isIndentedDirectiveWitness(tokens: ParsedToken[]): boolean {
   if (keyword.startsWith("tune.") || keyword.startsWith("ssl-default-")) {
     return true;
   }
-  return DIRECTIVE_WITNESSES.has(keyword);
+  return (
+    DIRECTIVE_WITNESSES.has(keyword) || Boolean(SECTION_WITNESSES[sectionKeyword]?.has(keyword))
+  );
 }
 
-function isWitnessLine(line: string, tokens: ParsedToken[]): boolean {
+function isWitnessLine(line: string, tokens: ParsedToken[], sectionKeyword: string): boolean {
   if (tokens.length === 0 || lineHasBrace(line)) {
     return false;
   }
   if (tokens[0].start === 0) {
     return matchSection(line, tokens) !== null;
   }
-  return isIndentedDirectiveWitness(tokens);
+  return isIndentedDirectiveWitness(tokens, sectionKeyword);
 }
 
 function findSectionCandidate(
   lines: readonly string[],
-): { index: number; match: SectionMatch } | null {
+): { index: number; match: SectionMatch; keyword: string } | null {
   const limit = Math.min(lines.length, MAX_LEADING_LINES);
   for (let index = 0; index < limit; index += 1) {
     const line = lines[index] ?? "";
@@ -189,12 +200,12 @@ function findSectionCandidate(
     if (!match) {
       return null;
     }
-    return { index, match };
+    return { index, match, keyword: tokenText(tokens[0]) };
   }
   return null;
 }
 
-function hasWitness(lines: readonly string[], start: number): boolean {
+function hasWitness(lines: readonly string[], start: number, sectionKeyword: string): boolean {
   let seen = 0;
   for (let index = start; index < lines.length && seen < MAX_WITNESS_LINES; index += 1) {
     const line = lines[index] ?? "";
@@ -203,21 +214,26 @@ function hasWitness(lines: readonly string[], start: number): boolean {
       continue;
     }
     seen += 1;
-    if (isWitnessLine(line, tokens)) {
+    if (isWitnessLine(line, tokens, sectionKeyword)) {
       return true;
     }
   }
   return false;
 }
 
+function stripBom(line: string): string {
+  return line.charCodeAt(0) === 0xfeff ? line.slice(1) : line;
+}
+
 /** True when the lines open like a HAProxy config, skipping comments and preambles. */
 export function detectHaproxyConfig(lines: readonly string[]): boolean {
-  const candidate = findSectionCandidate(lines);
+  const normalized = lines.map(stripBom);
+  const candidate = findSectionCandidate(normalized);
   if (!candidate) {
     return false;
   }
   if (candidate.match.distinctive) {
     return true;
   }
-  return hasWitness(lines, candidate.index + 1);
+  return hasWitness(normalized, candidate.index + 1, candidate.keyword);
 }

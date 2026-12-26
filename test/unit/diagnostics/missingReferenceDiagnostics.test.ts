@@ -266,4 +266,29 @@ describe("missingReferenceDiagnostics", () => {
       ).filter((diag) => diag.message.includes("Variable")),
     ).toEqual([]);
   });
+
+  it("reports missing backend references from nbsrv, track, and stats scope", () => {
+    const diags = missingRefs(
+      [
+        "frontend web",
+        "    bind :80",
+        "    acl slow nbsrv(missingbe) lt 1",
+        "backend api",
+        "    server s1 127.0.0.1:80 track missingbe/s1",
+        "    stats scope missingbe",
+      ].join("\n"),
+    );
+    expect(diags.map((diag) => diag.message)).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("missingbe"),
+        expect.stringContaining("missingbe"),
+      ]),
+    );
+
+    expect(missingRefs("backend api\n    server s1 127.0.0.1:80 track missingbe")).toEqual([]);
+  });
+
+  it("does not treat stats scope . as a missing proxy", () => {
+    expect(missingRefs("frontend web\n    bind :80\n    stats scope .")).toEqual([]);
+  });
 });

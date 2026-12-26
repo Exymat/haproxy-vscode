@@ -12,6 +12,9 @@ export function tryFilterCompletion(cc: CompletionContext): vscode.CompletionIte
   if (!filterGroup || filterGroup !== groups.filters) {
     return null;
   }
+  if (cc.ctx.tokenIndex !== 1) {
+    return null;
+  }
   const filters = groupItems(cc.data, groups.filters).map((g) => g.name);
   return filterByPrefix(filters, cc.partial).map((name) => {
     const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Value);

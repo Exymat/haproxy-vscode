@@ -132,6 +132,19 @@ function globMatch(pattern: string, value: string): boolean {
       source += "[^/]*";
     } else if (ch === "?") {
       source += "[^/]";
+    } else if (ch === "[") {
+      const close = normalizedPattern.indexOf("]", i + 1);
+      if (close < 0) {
+        source += "\\[";
+      } else {
+        let cls = normalizedPattern.slice(i + 1, close);
+        const negate = cls.startsWith("!") || cls.startsWith("^");
+        if (negate) {
+          cls = cls.slice(1);
+        }
+        source += `[${negate ? "^" : ""}${cls.replace(/\\/g, "\\\\")}]`;
+        i = close;
+      }
     } else {
       source += ch.replace(/[.+^${}()|[\]\\]/g, "\\$&");
     }
@@ -275,12 +288,21 @@ export interface VersionConfigurationChange {
   affectedFolderUris: (string | undefined)[];
 }
 
+interface CollectedVersionChange extends VersionConfigurationChange {
+  forceReload: boolean;
+}
+
 function collectVersionConfigurationChange(
   event: vscode.ConfigurationChangeEvent,
-): VersionConfigurationChange | undefined {
+): CollectedVersionChange | undefined {
   const versionSection = `${CONFIG_SECTION}.${CONFIG_VERSION}`;
   const editionSection = `${CONFIG_SECTION}.${CONFIG_EDITION}`;
-  if (!event.affectsConfiguration(versionSection) && !event.affectsConfiguration(editionSection)) {
+  const associationsChanged = event.affectsConfiguration("files.associations");
+  if (
+    !event.affectsConfiguration(versionSection) &&
+    !event.affectsConfiguration(editionSection) &&
+    !associationsChanged
+  ) {
     return undefined;
   }
 
@@ -290,6 +312,7 @@ function collectVersionConfigurationChange(
 
   for (const folder of workspace.workspaceFolders ?? []) {
     if (
+      associationsChanged ||
       event.affectsConfiguration(versionSection, folder.uri) ||
       event.affectsConfiguration(editionSection, folder.uri)
     ) {
@@ -310,7 +333,7 @@ function collectVersionConfigurationChange(
     versions.add(getConfiguredVersion());
   }
 
-  return { versions: [...versions], affectedFolderUris };
+  return { versions: [...versions], affectedFolderUris, forceReload: associationsChanged };
 }
 
 function configuredFolderProfiles(): Map<string | undefined, string> {
@@ -335,9 +358,11 @@ export function onVersionConfigurationChanged(
     const change = collectVersionConfigurationChange(event);
     if (change) {
       const currentProfiles = configuredFolderProfiles();
-      const changedFolders = change.affectedFolderUris.filter(
-        (uri) => profiles.has(uri) && profiles.get(uri) !== currentProfiles.get(uri),
-      );
+      const changedFolders = change.forceReload
+        ? change.affectedFolderUris
+        : change.affectedFolderUris.filter(
+            (uri) => profiles.has(uri) && profiles.get(uri) !== currentProfiles.get(uri),
+          );
       profiles = currentProfiles;
       if (changedFolders.length === 0) {
         return;
@@ -346,6 +371,11 @@ export function onVersionConfigurationChanged(
         const uri = folderUri ? vscode.Uri.parse(folderUri) : undefined;
         pendingVersions.add(getConfiguredVersionForUri(uri));
         pendingFolderUris.add(folderUri);
+      }
+      if (change.forceReload) {
+        for (const document of workspace.textDocuments) {
+          pendingVersions.add(getConfiguredVersionForUri(document.uri));
+        }
       }
       if (timer) {
         clearTimeout(timer);

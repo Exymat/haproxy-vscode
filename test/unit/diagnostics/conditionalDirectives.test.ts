@@ -188,6 +188,21 @@ describe("conditionalDirectives", () => {
     expect(info[34].branchState).toBe("unknown");
   });
 
+  it("evaluates streq predicates whose quoted arguments contain commas", () => {
+    const parsed = parseDocument(createDocument('.if streq("a,b", "a,b")\nfrontend web\n.endif'));
+    expect(conditionalBranchInfoForDocument(parsed)[1]?.branchState).toBe("active");
+    const singleQuoted = parseDocument(
+      createDocument(".if streq('a,b', 'a,b')\nfrontend web\n.endif"),
+    );
+    expect(conditionalBranchInfoForDocument(singleQuoted)[1]?.branchState).toBe("active");
+    const escaped = parseDocument(
+      createDocument('.if streq("a\\"b", "a\\"b")\nfrontend web\n.endif'),
+    );
+    expect(conditionalBranchInfoForDocument(escaped)[1]?.branchState).toBe("active");
+    const incomplete = parseDocument(createDocument(".if streq(onlyone)\nfrontend web\n.endif"));
+    expect(conditionalBranchInfoForDocument(incomplete)[1]?.branchState).toBe("unknown");
+  });
+
   it("evaluates unequal quoted streq constants", () => {
     const parsed = parseDocument(
       createDocument(

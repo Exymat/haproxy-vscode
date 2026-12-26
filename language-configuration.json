@@ -40,8 +40,8 @@
   ],
   "wordPattern": "(-?\\d*\\.\\d\\w*)|([A-Za-z0-9_.-]+)",
   "indentationRules": {
-    "increaseIndentPattern": "^(acme|backend|cache|crt-list|crt-store|defaults|fcgi-app|frontend|global|healthcheck|http-errors|listen|log-forward|log-profile|mailers|peers|program|resolvers|ring|traces|userlist)(\\s+\\S+)?\\s*$",
-    "decreaseIndentPattern": "^(acme|backend|cache|crt-list|crt-store|defaults|fcgi-app|frontend|global|healthcheck|http-errors|listen|log-forward|log-profile|mailers|peers|program|resolvers|ring|traces|userlist)\\b"
+    "increaseIndentPattern": "^(acme|backend|botmgmt-profile|cache|captcha|crt-list|crt-store|defaults|fcgi-app|frontend|global|healthcheck|http-errors|listen|log-forward|log-profile|mailers|oidc-sso|peers|program|resolvers|rhi-bgp|ring|traces|udp-lb|userlist|waf-global|waf-profile)(\\s+\\S+)?\\s*$",
+    "decreaseIndentPattern": "^(acme|backend|botmgmt-profile|cache|captcha|crt-list|crt-store|defaults|fcgi-app|frontend|global|healthcheck|http-errors|listen|log-forward|log-profile|mailers|oidc-sso|peers|program|resolvers|rhi-bgp|ring|traces|udp-lb|userlist|waf-global|waf-profile)\\b"
   },
   "onEnterRules": [
     {
@@ -52,7 +52,7 @@
       }
     },
     {
-      "beforeText": "^(acme|backend|cache|crt-list|crt-store|defaults|fcgi-app|frontend|global|healthcheck|http-errors|listen|log-forward|log-profile|mailers|peers|program|resolvers|ring|traces|userlist)(\\s+\\S+)?\\s*$",
+      "beforeText": "^(acme|backend|botmgmt-profile|cache|captcha|crt-list|crt-store|defaults|fcgi-app|frontend|global|healthcheck|http-errors|listen|log-forward|log-profile|mailers|oidc-sso|peers|program|resolvers|rhi-bgp|ring|traces|udp-lb|userlist|waf-global|waf-profile)(\\s+\\S+)?\\s*$",
       "action": {
         "indent": "indent",
         "appendText": ""

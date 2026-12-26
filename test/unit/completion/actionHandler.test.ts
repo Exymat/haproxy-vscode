@@ -48,10 +48,27 @@ describe("tryActionCompletion", () => {
   });
 
   it("returns tcp-request actions", () => {
-    const items = tryActionCompletion(actionContext("tcp-request", "ac"));
+    const cc = actionContext("tcp-request", "ac");
+    cc.ctx = {
+      ...cc.ctx,
+      tokenIndex: 2,
+      line: {
+        ...cc.ctx.line,
+        tokens: [
+          { text: "tcp-request", start: 4, end: 15 },
+          { text: "connection", start: 16, end: 26 },
+          { text: "ac", start: 27, end: 29 },
+        ],
+      },
+    };
+    const items = tryActionCompletion(cc);
     expect(items).not.toBeNull();
     expect(
       items?.some((item) => typeof item.label === "string" && item.label.includes("accept")),
     ).toBe(true);
+  });
+
+  it("returns null on the tcp-request phase slot", () => {
+    expect(tryActionCompletion(actionContext("tcp-request", "con"))).toBeNull();
   });
 });

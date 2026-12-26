@@ -213,6 +213,16 @@ function pushUnclosedDelimiterIssues(
   }
 }
 
+function firstKeyword(lineText: string): string {
+  const trimmed = lineText.trimStart();
+  const space = trimmed.search(/\s/);
+  return (space < 0 ? trimmed : trimmed.slice(0, space)).toLowerCase();
+}
+
+function quotedSquareBracketsAreStructural(lineText: string): boolean {
+  return firstKeyword(lineText) === "log-format-sd";
+}
+
 /** Line-oriented delimiter balance check (# comments ignored; `[` `]` still count inside quotes). */
 export function validateLineDelimiters(lineText: string): DelimiterDiagnostic[] {
   if (!mightContainDelimiters(lineText)) {
@@ -227,6 +237,7 @@ export function validateLineDelimiters(lineText: string): DelimiterDiagnostic[] 
   };
   const commentStart = commentStartIndex(lineText);
   const limit = commentStart >= 0 ? commentStart : lineText.length;
+  const structuralQuotedBrackets = quotedSquareBracketsAreStructural(lineText);
 
   for (let i = 0; i < limit; i += 1) {
     const escapedAt = trySkipEscape(lineText, i, limit, state);
@@ -240,8 +251,17 @@ export function validateLineDelimiters(lineText: string): DelimiterDiagnostic[] 
       continue;
     }
     if (state.squote || state.dquote) {
+      const quotedSample = advancePastPercentBracketExpr(lineText, i);
+      if (quotedSample) {
+        if (quotedSample.unclosedBracketStart >= 0) {
+          state.stack.push({ kind: "[", start: quotedSample.unclosedBracketStart });
+          break;
+        }
+        i = quotedSample.end;
+        continue;
+      }
       // Log-format strings nest %[…] inside [sd-id …]; those brackets must balance.
-      if (ch === "[" || ch === "]") {
+      if (structuralQuotedBrackets && (ch === "[" || ch === "]")) {
         applyBareDelimiter(ch, i, lineText, state, issues);
       }
       continue;

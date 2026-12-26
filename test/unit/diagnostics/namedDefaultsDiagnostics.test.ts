@@ -1,6 +1,8 @@
+import { computeDiagnostics } from "../../../src/diagnostics";
 import { parseDocument } from "../../helpers/parse";
 import { namedDefaultsDiagnostics } from "../../../src/diagnostics/namedDefaultsDiagnostics";
 import { createDocument } from "../../helpers/document";
+import { formatDiagnosticCode } from "../../helpers/diagnosticFormat";
 import { loadSchema } from "../../helpers/schema";
 
 const schema34 = loadSchema("3.4");
@@ -38,5 +40,17 @@ describe("namedDefaultsDiagnostics", () => {
     const doc = createDocument("defaults\n    acl is_api path -m beg /api");
     const parsed = parseDocument(doc);
     expect(namedDefaultsDiagnostics(parsed[1], schema)).toEqual([]);
+  });
+
+  it("keeps anonymous defaults warnings after an inactive named defaults header", () => {
+    const document = createDocument(
+      "defaults\n.if FALSE\ndefaults named\n.endif\n    http-request deny",
+    );
+    const diags = computeDiagnostics(document, schema34, {
+      unusedSymbols: false,
+      missingReferences: false,
+      maxSymbolLines: 4000,
+    }).filter((diag) => formatDiagnosticCode(diag.code) === "named-defaults-required");
+    expect(diags.length).toBeGreaterThan(0);
   });
 });

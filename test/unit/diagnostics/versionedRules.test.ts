@@ -5,9 +5,9 @@ import { DiagnosticContext } from "../../../src/diagnostics/diagnosticContext";
 import {
   compareHaproxyVersions,
   rangeMatchesAnyVersion,
-  versionAtLeast,
   versionInRange,
 } from "../../../src/diagnostics/haproxyVersion";
+import { ruleFlowOverridesFor } from "../../../src/diagnostics/versioned/ruleFlow";
 import {
   VERSIONED_RULES,
   runDocumentVersionedRules,
@@ -61,6 +61,10 @@ describe("versioned diagnostic rules", () => {
     expect(versionedRulesOutsideSupport(supportedArtifacts)).toEqual([]);
     expect(versionedCodeActionsOutsideSupport(supportedArtifacts)).toEqual([]);
     expect(versionedRulesOutsideSupport(["3.4"])).toContain("bind-process-deprecated");
+  });
+
+  it("returns no rule-flow overrides when none are registered", () => {
+    expect(ruleFlowOverridesFor("3.4")).toEqual([]);
   });
 
   it("reports retiring exceptions separately from their ongoing diagnostics", () => {
@@ -150,8 +154,8 @@ describe("versioned diagnostic rules", () => {
   });
 });
 
-describe("dynamic-use-backend-stops-switching", () => {
-  it.each(supportedArtifacts)("separates switching from fallback selection on %s", (version) => {
+describe("dynamic use_backend switching", () => {
+  it.each(supportedArtifacts)("ends switching after a matching runtime name on %s", (version) => {
     const config = [
       "frontend web",
       "    mode http",
@@ -163,15 +167,6 @@ describe("dynamic-use-backend-stops-switching", () => {
     ].join("\n");
     const diagnostics = runDiagnostics(createDocument(config), loadSchema(version));
     const unreachable = diagnostics.filter((entry) => entry.code === "unreachable-rule");
-    const legacy = !versionAtLeast(version, 3, 4);
-    expect(unreachable.map((entry) => entry.range.start.line)).toEqual(legacy ? [4] : []);
-  });
-
-  it("retires the dynamic backend override only after its last supported edition", () => {
-    const id = "dynamic-use-backend-stops-switching";
-    expect(versionedRulesOutsideSupport(["3.0", "3.2", "3.4"])).not.toContain(id);
-    expect(versionedRulesOutsideSupport(["3.2", "3.4"])).not.toContain(id);
-    expect(versionedRulesOutsideSupport(["3.2r1", "3.4"])).not.toContain(id);
-    expect(versionedRulesOutsideSupport(["3.4", "3.4r1", "3.10"])).toContain(id);
+    expect(unreachable.map((entry) => entry.range.start.line)).toEqual([4]);
   });
 });

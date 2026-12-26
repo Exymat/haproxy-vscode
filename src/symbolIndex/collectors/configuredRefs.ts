@@ -6,7 +6,7 @@ import { isSymbolKind } from "../../core/editorKinds";
 
 import { FetchReferenceRule } from "../context";
 import { pushReference } from "../referenceHelpers";
-import { SymbolSite } from "../types";
+import { proxyCapabilitiesForSectionType, SymbolSite } from "../types";
 
 import { collectSampleFetchReferences as collectSampleFetchReferencesImpl } from "./sampleFetch";
 
@@ -132,6 +132,7 @@ function collectTrackAndStatsScopeReferences(line: ParsedLine, references: Symbo
         end: token.end,
         scopeKey: null,
         role: "reference",
+        proxyCapabilities: proxyCapabilitiesForSectionType(line.section ?? ""),
       });
     }
   }

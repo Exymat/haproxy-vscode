@@ -17,7 +17,18 @@ describe("language configuration indentation", () => {
     const increase = new RegExp(configuration.indentationRules.increaseIndentPattern);
     const decrease = new RegExp(configuration.indentationRules.decreaseIndentPattern);
     const headers = new Set<string>();
-    for (const version of ["2.6", "2.8", "3.0", "3.2", "3.4"] as const) {
+    for (const version of [
+      "2.6",
+      "2.8",
+      "3.0",
+      "3.2",
+      "3.4",
+      "2.6r1",
+      "2.8r1",
+      "3.0r1",
+      "3.2r1",
+      "3.4r1",
+    ] as const) {
       for (const header of loadSchema(version).line_layout?.section_headers ?? []) {
         headers.add(header);
       }

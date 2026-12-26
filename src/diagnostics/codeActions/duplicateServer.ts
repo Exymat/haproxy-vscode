@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 import { DIAG_SOURCE } from "../diagnosticUtils";
 import { diagnosticCodeText } from "../diagnosticSuppressions";
 import {
+  branchKeysCanCoexist,
   collectServers,
   DUPLICATE_SERVER_CODE,
   type ServerSite,
@@ -65,7 +66,10 @@ function siteForDiagnostic(
 
 function groupForSite(servers: ServerSite[], site: ServerSite): DuplicateGroup | null {
   const inSection = servers.filter((candidate) => candidate.sectionKey === site.sectionKey);
-  const sites = inSection.filter((candidate) => candidate.name === site.name);
+  const sites = inSection.filter(
+    (candidate) =>
+      candidate.name === site.name && branchKeysCanCoexist(candidate.branchKey, site.branchKey),
+  );
   if (sites.length < 2) {
     return null;
   }

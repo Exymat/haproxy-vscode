@@ -2,14 +2,23 @@
 import * as vscode from "vscode";
 
 import { getKeywordFromLanguage, getKeywordFromSchema } from "../../language/directiveUtils";
+import { unquoteConfigToken } from "../../parser/tokenUtils";
 import { groupItems } from "../../parser/documentContext";
 import { addContextExtra, addSectionExtra, hoverMarkdown } from "../markdown";
 import { HoverContext } from "../types";
 
 function optionKeywordForHover(hc: HoverContext) {
   return (
-    getKeywordFromLanguage(hc.data, `option ${hc.ctx.token.text}`, hc.ctx.line.section) ??
-    getKeywordFromLanguage(hc.data, `no option ${hc.ctx.token.text}`, hc.ctx.line.section)
+    getKeywordFromLanguage(
+      hc.data,
+      `option ${unquoteConfigToken(hc.ctx.token.text)}`,
+      hc.ctx.line.section,
+    ) ??
+    getKeywordFromLanguage(
+      hc.data,
+      `no option ${unquoteConfigToken(hc.ctx.token.text)}`,
+      hc.ctx.line.section,
+    )
   );
 }
 

@@ -19,6 +19,8 @@ import {
   workspaceSiteRange,
   workspaceUriKey,
 } from "../symbolIndex";
+import { sameLineTexts } from "../symbolIndex/workspaceDocuments";
+import { lineTextsForDocument } from "../parser/parseIncremental";
 
 interface ResolvedNavigationSymbol {
   kind: SymbolSite["kind"];
@@ -108,6 +110,14 @@ function resolveNavigationSymbol(
 function workspaceIndexForDocument(document: vscode.TextDocument): WorkspaceSymbolIndex | null {
   const workspaceIndex = getWorkspaceSymbolIndex(document);
   if (!workspaceIndex?.documents.has(workspaceUriKey(document.uri))) {
+    return null;
+  }
+  if (
+    [document, ...vscode.workspace.textDocuments].some((open) => {
+      const indexed = workspaceIndex.documents.get(workspaceUriKey(open.uri));
+      return indexed && !sameLineTexts(indexed.lineTexts, lineTextsForDocument(open));
+    })
+  ) {
     return null;
   }
   return workspaceIndex;

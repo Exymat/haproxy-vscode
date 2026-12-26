@@ -115,8 +115,8 @@ function tryPrefixDirectiveHover(hc: HoverContext): vscode.Hover | null {
 }
 
 function tryGroupItemHover(hc: HoverContext): vscode.Hover | null {
-  const { ctx, data, range } = hc;
-  const group = findGroupItem(data, ctx.token.text, (groupName) =>
+  const { data, range } = hc;
+  const group = findGroupItem(data, hc.tokenLower, (groupName) =>
     aclRefGroupApplies(hc, groupName),
   );
   if (!group) {

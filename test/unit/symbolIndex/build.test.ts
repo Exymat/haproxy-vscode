@@ -621,4 +621,12 @@ describe("symbolIndex build", () => {
     expect(patched.index.definitions.get("proxy-section:api")).toEqual([defA]);
     expect(patched.index.referencesByKey.get("proxy-section:api")).toEqual([refKept]);
   });
+
+  it("does not treat defaults from as a profile named from", () => {
+    const document = doc("defaults from base\n    mode http\ndefaults base\n    mode tcp");
+    const index = buildSymbolIndex(parseDocument(document), schema);
+
+    expect(index.definitions.has("defaults-profile:from")).toBe(false);
+    expect(index.definitions.has("defaults-profile:base")).toBe(true);
+  });
 });

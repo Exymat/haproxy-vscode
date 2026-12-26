@@ -309,4 +309,15 @@ describe("provideHover keyword docs", () => {
       ),
     ).toBeNull();
   });
+
+  it("hovers quoted argument values", () => {
+    const { languageData, schema } = bundles["3.4"];
+    const hover = provideHover(
+      createDocument('defaults\n    mode "http"'),
+      { line: 1, character: 12 } as never,
+      languageData,
+      schema,
+    );
+    expect(hover).not.toBeNull();
+  });
 });

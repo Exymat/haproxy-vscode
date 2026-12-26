@@ -202,4 +202,38 @@ describe("symbolIndex references", () => {
     });
     expect(sparseRefs).toEqual([]);
   });
+
+  it("indexes sample-fetch references inside expressions, braces, and log-format strings", () => {
+    const parsed = parseDocument(
+      doc(
+        [
+          "backend api",
+          "    server s1 127.0.0.1:80",
+          "frontend web",
+          "    bind :80",
+          '    log-format "%[nbsrv(api)]"',
+          "    http-request set-header X-N %[nbsrv(api)]",
+          "    http-request deny if { nbsrv( api ) gt 0 }",
+        ].join("\n"),
+      ),
+    );
+    const index = buildSymbolIndex(parsed, schema);
+    expect(index.referencesByKey.get("proxy-section:api")?.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("tracks proxy names that contain a colon", () => {
+    const parsed = parseDocument(
+      doc(
+        [
+          "backend api:v1",
+          "    server s1 127.0.0.1:80",
+          "frontend web",
+          "    bind :80",
+          "    default_backend api:v1",
+        ].join("\n"),
+      ),
+    );
+    const index = buildSymbolIndex(parsed, schema);
+    expect(index.references.some((site) => site.name === "api:v1")).toBe(true);
+  });
 });

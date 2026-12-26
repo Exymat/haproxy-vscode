@@ -257,6 +257,22 @@ describe("entryPointDiagnostics", () => {
     );
   });
 
+  it("does not count inactive bind lines or inactive frontends", () => {
+    const missingBind = createDocument("frontend web\n    .if FALSE\n    bind :80\n    .endif");
+    expect(
+      entryPointWithoutBindDiagnostics(
+        missingBind,
+        parseDocument(missingBind, "3.4"),
+        entryCtx,
+      ).some((diag) => diag.code === "no-bind-entry-point"),
+    ).toBe(true);
+
+    const ghost = createDocument(".if FALSE\nfrontend ghost\n.endif\nfrontend real\n    bind :80");
+    expect(entryPointWithoutBindDiagnostics(ghost, parseDocument(ghost, "3.4"), entryCtx)).toEqual(
+      [],
+    );
+  });
+
   it("reuses cached entry-point diagnostics at the same document version", () => {
     const document = createDocument("frontend web\n    mode http");
     const parsed = parseDocument(document);

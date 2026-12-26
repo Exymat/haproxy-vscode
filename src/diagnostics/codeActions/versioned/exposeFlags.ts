@@ -34,7 +34,7 @@ function documentHasFlag(document: vscode.TextDocument, flag: string): boolean {
     if (isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active")) {
       continue;
     }
-    if (line.tokens[0]?.text.toLowerCase() === flag) {
+    if (line.section === "global" && line.tokens[0]?.text.toLowerCase() === flag) {
       return true;
     }
   }

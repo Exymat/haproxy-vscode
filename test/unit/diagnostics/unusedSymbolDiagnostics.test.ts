@@ -556,4 +556,38 @@ describe("symbolIndex reference expansion", () => {
       ).filter((diag) => diag.code === "unused-variable"),
     ).toHaveLength(0);
   });
+
+  it("does not report unused sections referenced from nbsrv sample fetches", () => {
+    const unused = unusedDiags(
+      [
+        "backend api",
+        "    server s1 127.0.0.1:80",
+        "frontend web",
+        "    bind :80",
+        '    log-format "%[nbsrv(api)]"',
+        "    http-request set-header X-N %[nbsrv(api)]",
+        "    http-request deny if { nbsrv( api ) gt 0 }",
+      ].join("\n"),
+    ).filter((diag) => formatDiagnosticCode(diag.code) === "unused-section");
+    expect(unused).toEqual([]);
+  });
+
+  it("does not flag proxy names that contain a colon as missing or unused", () => {
+    const document = createDocument(
+      [
+        "backend api:v1",
+        "    server s1 127.0.0.1:80",
+        "frontend web",
+        "    bind :80",
+        "    default_backend api:v1",
+      ].join("\n"),
+    );
+    expect(
+      computeDiagnostics(document, schema, {
+        unusedSymbols: true,
+        missingReferences: true,
+        maxSymbolLines: 4000,
+      }).some((diagnostic) => String(diagnostic.message).includes("api:v1")),
+    ).toBe(false);
+  });
 });

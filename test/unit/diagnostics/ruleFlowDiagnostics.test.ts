@@ -187,7 +187,7 @@ describe("unreachable and misplaced rule diagnostics", () => {
     ).toHaveLength(1);
   });
 
-  it("keeps the default and later switches live for runtime backend names", () => {
+  it("ends switching on a matching runtime backend name and keeps the default live", () => {
     const content = [
       "frontend web",
       "    mode http",
@@ -197,7 +197,9 @@ describe("unreachable and misplaced rule diagnostics", () => {
       "backend fallback",
       "    mode http",
     ].join("\n");
-    expect(codes(content, "unreachable-rule")).toEqual([]);
+    expect(
+      codes(content, "unreachable-rule").map((diagnostic) => diagnostic.range.start.line),
+    ).toEqual([3]);
   });
 
   it("keeps listen servers available when a runtime backend lookup fails", () => {
@@ -344,6 +346,21 @@ describe("unreachable and misplaced rule diagnostics", () => {
       "    acl TRUE src 127.0.0.1\n    force-persist",
     );
     expect(codes(overridden, "unreachable-rule")).toEqual([]);
+    const unknownForce = [
+      "backend pool",
+      "    .if defined(EXTRA)",
+      "    force-persist",
+      "    .endif",
+      "    force-persist",
+      "    use-server primary if TRUE",
+      "    use-server backup if TRUE",
+    ].join("\n");
+    expect(codes(unknownForce, "unreachable-rule")).toHaveLength(1);
+    const unknownIgnore = unknownForce.replace(
+      "    .if defined(EXTRA)\n    force-persist\n    .endif",
+      "    .if defined(EXTRA)\n    ignore-persist\n    .endif",
+    );
+    expect(codes(unknownIgnore, "unreachable-rule")).toEqual([]);
   });
 
   it("flags later use-server after if TRUE with forced persistence", () => {
@@ -602,5 +619,127 @@ describe("unreachable and misplaced rule diagnostics", () => {
     expect(diagnostics).toHaveLength(1);
     expect(diagnostics[0]?.range.start.line).toBe(4);
     expect(diagnostics[0]?.message).toContain("still runs first");
+  });
+
+  it("inherits disabled from defaults and honors enabled afterwards", () => {
+    expect(
+      codes(
+        [
+          "defaults",
+          "    disabled",
+          "frontend web",
+          "    enabled",
+          "    use_backend api",
+          "    use_backend other",
+          "backend api",
+          "    server s1 127.0.0.1:80",
+          "backend other",
+          "    server s2 127.0.0.1:81",
+        ].join("\n"),
+        "unreachable-rule",
+      ),
+    ).toEqual([]);
+    expect(
+      codes(
+        [
+          "frontend web",
+          "    use_backend api",
+          "    use_backend other",
+          "backend api",
+          "    disabled",
+          "    enabled",
+          "    server s1 127.0.0.1:80",
+          "backend other",
+          "    server s2 127.0.0.1:81",
+        ].join("\n"),
+        "unreachable-rule",
+      ).map((diagnostic) => diagnostic.range.start.line),
+    ).toEqual([2]);
+  });
+
+  it("lets force-be-switch select a disabled backend", () => {
+    expect(
+      codes(
+        [
+          "frontend web",
+          "    force-be-switch if TRUE",
+          "    use_backend api",
+          "    use_backend other",
+          "backend api",
+          "    disabled",
+          "    server s1 127.0.0.1:80",
+          "backend other",
+          "    server s2 127.0.0.1:81",
+        ].join("\n"),
+        "unreachable-rule",
+      ).map((diagnostic) => diagnostic.range.start.line),
+    ).toEqual([3]);
+  });
+
+  it("flags listen servers shadowed by an inherited default_backend", () => {
+    expect(
+      codes(
+        [
+          "defaults named",
+          "    default_backend api",
+          "listen web from named",
+          "    bind :80",
+          "    server s1 127.0.0.1:80",
+          "backend api",
+          "    server s2 127.0.0.1:81",
+        ].join("\n"),
+        "unreachable-rule",
+      ).map((diagnostic) => diagnostic.range.start.line),
+    ).toEqual([4]);
+    expect(
+      codes(
+        [
+          "defaults named",
+          "    default_backend api",
+          "listen web from named",
+          "    bind :80",
+          "    default_backend api",
+          "    server s1 127.0.0.1:80",
+          "backend api",
+          "    server s2 127.0.0.1:81",
+        ].join("\n"),
+        "unreachable-rule",
+      ).map((diagnostic) => diagnostic.range.start.line),
+    ).toEqual([5]);
+  });
+
+  it("does not treat an unknown no option persist as a definite override", () => {
+    expect(
+      codes(
+        [
+          "backend pool",
+          "    option persist",
+          ".if defined(EXTRA)",
+          "    no option persist",
+          ".endif",
+          "    use-server s1 if TRUE",
+          "    use-server s2 if TRUE",
+        ].join("\n"),
+        "unreachable-rule",
+      ).map((diagnostic) => diagnostic.range.start.line),
+    ).toEqual([6]);
+  });
+
+  it("does not also mark an unreachable later-stage rule as misplaced", () => {
+    const diagnostics = runDiagnostics(
+      createDocument(
+        [
+          "frontend web",
+          "    mode http",
+          "    http-request deny",
+          "    use_backend api",
+          "    http-request set-header X-Ok yes",
+        ].join("\n"),
+      ),
+      schemas["3.4"],
+      "3.4",
+    );
+    expect(diagnostics.some((diagnostic) => diagnostic.code === "unreachable-rule")).toBe(true);
+    expect(diagnostics.some((diagnostic) => diagnostic.code === "misplaced-rule")).toBe(false);
   });
 });

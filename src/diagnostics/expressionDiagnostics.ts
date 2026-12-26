@@ -9,7 +9,10 @@ import {
   filterExpressionIssuesAgainstDelimiters,
 } from "./delimiterDiagnostics";
 import { validateAclConditions } from "./aclCondition";
-import { validateSampleExpressions } from "../language/sampleExpression";
+import {
+  lineParsesQuotedSampleExpressions,
+  validateSampleExpressions,
+} from "../language/sampleExpression";
 
 function mightContainExpressionSyntax(lineText: string): boolean {
   return lineText.includes("%[") || lineText.includes("{");
@@ -27,7 +30,12 @@ export function expressionDiagnostics(
   }
   const diagnostics: vscode.Diagnostic[] = [];
   const expressionIssues = filterExpressionIssuesAgainstDelimiters(
-    [...validateSampleExpressions(lineText, schema), ...validateAclConditions(lineText, schema)],
+    [
+      ...validateSampleExpressions(lineText, schema, {
+        parseQuoted: lineParsesQuotedSampleExpressions(line, schema),
+      }),
+      ...validateAclConditions(lineText, schema),
+    ],
     delimiterIssues,
   );
   for (const issue of expressionIssues) {

@@ -21,6 +21,10 @@ describe("isInsideQuotedString", () => {
     expect(isInsideQuotedString("reg 'a(b)'", 6)).toBe(true);
     expect(isInsideQuotedString('reg "a(b)"', 3)).toBe(false);
   });
+
+  it("honors escaped quotes while scanning quoted strings", () => {
+    expect(isInsideQuotedString('foo "a\\"b"', 8)).toBe(true);
+  });
 });
 
 describe("tokenizeLine", () => {

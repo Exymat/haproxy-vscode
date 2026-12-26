@@ -303,4 +303,65 @@ describe("completion core", () => {
     expect(items).toHaveLength(1);
     expect(items[0]?.detail).toBe("argument");
   });
+
+  it("completes phases and action arguments without leftover tokens", async () => {
+    const labels = async (text: string) => {
+      const lines = text.split("\n");
+      const last = lines[lines.length - 1] ?? "";
+      return completionLabels(text, lines.length - 1, last.length);
+    };
+    expect(await labels("frontend web\n    tcp-request ")).toEqual(
+      expect.arrayContaining(["connection", "session", "content"]),
+    );
+    expect(await labels("frontend web\n    tcp-request con")).toEqual(
+      expect.arrayContaining(["connection"]),
+    );
+    expect(await labels("frontend web\n    tcp-response con")).toEqual(
+      expect.arrayContaining(["content"]),
+    );
+    expect(await labels("frontend web\n    http-request redirect ")).not.toContain("deny");
+    expect(await labels("frontend web\n    http-request redirect ")).not.toContain("path_beg");
+    expect(await labels("frontend web\n    http-request use-service ")).toContain(
+      "prometheus-exporter",
+    );
+    expect(await labels("frontend web\n    filter compression ")).not.toContain("compression");
+    expect(await labels("frontend web\n    filter compression ")).not.toContain("path_beg");
+    expect(await labels("frontend web\n    acl is_api path_beg ")).not.toContain("path_beg");
+    expect(await labels("frontend web\n    acl is_api ")).toContain("path_beg");
+    expect(await labels("defaults\n    option httplog ")).not.toContain("httplog");
+    expect(await labels("defaults\n    option httplog ")).not.toContain("path_beg");
+    expect(await labels("defaults\n    no option httplog ")).not.toContain("httplog");
+  });
+
+  it("completes frontend keywords after an inactive backend header", async () => {
+    const content = "frontend web\n.if FALSE\nbackend hidden\n.endif\n    ";
+    const labels = await completionLabels(content, 4, 4);
+    expect(labels).toContain("bind");
+    expect(labels).not.toContain("server");
+  });
+
+  it("does not complete sample fetches inside fetch arguments", async () => {
+    const labels = await completionLabels(
+      "frontend web\n    http-request set-header X %[req.hdr(ho",
+      1,
+      "    http-request set-header X %[req.hdr(ho".length,
+    );
+    expect(labels).not.toContain("hostname");
+  });
+
+  it("does not offer HTTP actions inside fetch arguments and completes quoted sample expressions", async () => {
+    const actionLabels = await completionLabels(
+      "frontend web\n    http-request set-header X %[req.hdr(",
+      1,
+      "    http-request set-header X %[req.hdr(".length,
+    );
+    expect(actionLabels).not.toContain("deny");
+
+    const quotedLabels = await completionLabels(
+      'frontend web\n    http-request set-header X-Debug "%[ho',
+      1,
+      '    http-request set-header X-Debug "%[ho'.length,
+    );
+    expect(quotedLabels).toContain("hostname");
+  });
 });

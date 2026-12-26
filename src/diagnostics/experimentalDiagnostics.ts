@@ -136,7 +136,10 @@ function exposeExperimentalBefore(parsed: ParsedLine[], lineNo: number): boolean
     if (isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active")) {
       continue;
     }
-    if (line.tokens[0]?.text.toLowerCase() === "expose-experimental-directives") {
+    if (
+      line.section === "global" &&
+      line.tokens[0]?.text.toLowerCase() === "expose-experimental-directives"
+    ) {
       return true;
     }
   }
@@ -298,6 +301,7 @@ export function unusedExperimentalFlagDiagnostics(
   const flagLine = parsed.find(
     (line) =>
       !isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active") &&
+      line.section === "global" &&
       line.tokens[0]?.text.toLowerCase() === "expose-experimental-directives",
   );
   if (!flagLine) {
