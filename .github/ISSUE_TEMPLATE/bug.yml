@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a HAProxy Language Support problem with sanitized details
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste production secrets, private keys, or full customer configurations.
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+    validations:
+      required: true
+  - type: input
+    id: editor-version
+    attributes:
+      label: Editor and version
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+    validations:
+      required: true
+  - type: input
+    id: profile
+    attributes:
+      label: Active profile
+      description: haproxy.version, haproxy.edition, and any files.associations
+    validations:
+      required: true
+  - type: textarea
+    id: layout
+    attributes:
+      label: Workspace layout
+      description: One folder or multi-root, and whether configs are split across files
+    validations:
+      required: true
+  - type: textarea
+    id: index-status
+    attributes:
+      label: Index status
+      description: Output of HAProxy Show Workspace Index Status
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Sanitized config snippet
+      render: haproxy
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual edit or diagnostic
+    validations:
+      required: true

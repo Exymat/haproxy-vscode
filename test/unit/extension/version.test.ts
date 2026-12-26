@@ -1,4 +1,7 @@
-import { languages, mockTextDocuments, Uri } from "../../helpers/vscode";
+import { computeDiagnostics } from "../../../src/diagnostics";
+import { createDocument } from "../../helpers/document";
+import { loadSchemaBundle } from "../../helpers/schema";
+import { mockTextDocuments, Uri } from "../../helpers/vscode";
 import {
   DEFAULT_HAPROXY_VERSION,
   effectiveEditionForVersion,
@@ -27,7 +30,6 @@ describe("version", () => {
   it("resolves matching explicit versioned file associations", () => {
     const uri = Uri.parse("file:///test.cfg") as unknown as import("vscode").Uri;
     mockTextDocuments.push({ uri, languageId: "haproxy", getText: () => "" } as never);
-    const matcher = vi.spyOn(languages, "match").mockReturnValue(10);
     for (const [language, version, edition] of [
       ["haproxy-2.8r1", "2.8", "hapee"],
       ["haproxy-3.0", "3.0", "community"],
@@ -41,8 +43,106 @@ describe("version", () => {
     setMockConfig("files", "associations", { "*.cfg": "haproxy-2.8r1" });
     vi.spyOn(HAPEE_SCHEMA_VERSIONS, "includes").mockReturnValueOnce(false);
     expect(getConfiguredVersionForUri(uri)).toBe("3.2");
-    matcher.mockReturnValue(0);
+    setMockConfig("files", "associations", { "*.conf": "haproxy-2.8r1" });
     expect(getConfiguredVersionForUri(uri)).toBe("3.2");
+  });
+
+  it("resolves file associations for a URI that is not open", () => {
+    const uri = Uri.parse("file:///closed.cfg") as unknown as import("vscode").Uri;
+    setMockConfig("files", "associations", { "*.cfg": "haproxy-3.4r1" });
+    expect(getConfiguredVersionForUri(uri)).toBe("3.4");
+    expect(getConfiguredEditionForUri(uri)).toBe("hapee");
+    setMockConfig("files", "associations", {
+      "**/*.cfg": "haproxy-2.8",
+      "file?.cfg": "haproxy-3.0",
+    });
+    expect(getConfiguredVersionForUri(Uri.parse("file:///nested/app.cfg") as never)).toBe("2.8");
+    expect(getConfiguredVersionForUri(Uri.parse("file:///file1.cfg") as never)).toBe("3.0");
+    setMockWorkspaceFolders([{ uri: Uri.parse("file:///repo"), name: "repo" }]);
+    setMockConfig("files", "associations", { "haproxy.d/*.cfg": "haproxy-2.6" });
+    expect(getConfiguredVersionForUri(Uri.parse("file:///repo/haproxy.d/app.cfg") as never)).toBe(
+      "2.6",
+    );
+    setMockConfig("files", "associations", { "**.cfg": "haproxy-3.2" });
+    expect(getConfiguredVersionForUri(Uri.parse("file:///deep/nested.cfg") as never)).toBe("3.2");
+  });
+
+  it("keeps a 3.4 association on a 2.6 folder before, during, and after opening the file", () => {
+    resetMockVscode();
+    mockTextDocuments.length = 0;
+    const uri = Uri.parse("file:///repo/special.cfg") as unknown as import("vscode").Uri;
+    setMockWorkspaceFolders([{ uri: Uri.parse("file:///repo"), name: "repo" }]);
+    setMockConfig("haproxy", "version", "2.6");
+    setMockConfig("files", "associations", { "special.cfg": "haproxy-3.4" });
+    expect(getConfiguredVersionForUri(uri)).toBe("3.4");
+
+    mockTextDocuments.push({ uri, languageId: "haproxy-3.4", getText: () => "" } as never);
+    expect(getConfiguredVersionForUri(uri)).toBe("3.4");
+
+    mockTextDocuments.length = 0;
+    expect(getConfiguredVersionForUri(uri)).toBe("3.4");
+    expect(getConfiguredVersionForUri(Uri.parse("file:///repo/other.cfg") as never)).toBe("2.6");
+
+    const content = "global\n    acme.scheduler default";
+    const associated = createDocument(content, "file:///repo/special.cfg");
+    const folderDefault = createDocument(content, "file:///repo/other.cfg");
+    const bundle34 = loadSchemaBundle("3.4");
+    const bundle26 = loadSchemaBundle("2.6");
+    expect(
+      computeDiagnostics(associated, bundle34.schema, { languageData: bundle34.languageData }).some(
+        (diagnostic) => diagnostic.code === "unknown-keyword",
+      ),
+    ).toBe(false);
+    expect(
+      computeDiagnostics(folderDefault, bundle26.schema, {
+        languageData: bundle26.languageData,
+      }).some((diagnostic) => diagnostic.code === "unknown-keyword"),
+    ).toBe(true);
+  });
+
+  it("matches brace associations the same way before, during, and after opening", () => {
+    resetMockVscode();
+    mockTextDocuments.length = 0;
+    const uri = Uri.parse("file:///repo/app.cfg") as unknown as import("vscode").Uri;
+    setMockWorkspaceFolders([{ uri: Uri.parse("file:///repo"), name: "repo" }]);
+    setMockConfig("haproxy", "version", "2.6");
+    setMockConfig("files", "associations", { "**/*.{cfg,conf}": "haproxy-3.4" });
+    expect(getConfiguredVersionForUri(uri)).toBe("3.4");
+    mockTextDocuments.push({ uri, languageId: "haproxy-3.4", getText: () => "" } as never);
+    expect(getConfiguredVersionForUri(uri)).toBe("3.4");
+    mockTextDocuments.length = 0;
+    expect(getConfiguredVersionForUri(uri)).toBe("3.4");
+    expect(getConfiguredVersionForUri(Uri.parse("file:///repo/app.conf") as never)).toBe("3.4");
+    expect(getConfiguredVersionForUri(Uri.parse("file:///repo/app.txt") as never)).toBe("2.6");
+    setMockConfig("files", "associations", { "**/*.{cfg}": "haproxy-3.4" });
+    expect(getConfiguredVersionForUri(uri)).toBe("2.6");
+    setMockConfig("files", "associations", { "**/*.{cfg,}": "haproxy-3.4" });
+    expect(getConfiguredVersionForUri(uri)).toBe("2.6");
+  });
+
+  it("keeps globstar directory boundaries in file associations", () => {
+    resetMockVscode();
+    setMockWorkspaceFolders([{ uri: Uri.parse("file:///repo"), name: "repo" }]);
+    setMockConfig("haproxy", "version", "2.6");
+    setMockConfig("files", "associations", { "prod/**/*.cfg": "haproxy-3.4" });
+    expect(getConfiguredVersionForUri(Uri.parse("file:///repo/prod/web.cfg") as never)).toBe("3.4");
+    expect(getConfiguredVersionForUri(Uri.parse("file:///repo/prod/app/web.cfg") as never)).toBe(
+      "3.4",
+    );
+    expect(getConfiguredVersionForUri(Uri.parse("file:///repo/production/web.cfg") as never)).toBe(
+      "2.6",
+    );
+  });
+
+  it("leaves malformed brace associations unexpanded", () => {
+    const uri = Uri.parse("file:///repo/app.cfg") as unknown as import("vscode").Uri;
+    setMockConfig("haproxy", "version", "2.6");
+    setMockConfig("files", "associations", { "**/*.{cfg}": "haproxy-3.4" });
+    expect(getConfiguredVersionForUri(uri)).toBe("2.6");
+    setMockConfig("files", "associations", { "**/*.{cfg,}": "haproxy-3.4" });
+    expect(getConfiguredVersionForUri(uri)).toBe("2.6");
+    setMockConfig("files", "associations", { "**/*.{,conf}": "haproxy-3.4" });
+    expect(getConfiguredVersionForUri(uri)).toBe("2.6");
   });
 
   beforeEach(() => {

@@ -46,7 +46,7 @@ describe("workspaceIndexStatusBar", () => {
 
     expect(items).toHaveLength(1);
     expect(items[0]?.text).toBe("$(warning) HAProxy index capped");
-    expect(items[0]?.command).toBe(OPEN_WORKSPACE_SYMBOL_SETTINGS_COMMAND);
+    expect(items[0]?.command).toBe("haproxy.showWorkspaceIndexStatus");
     expect(getRegisteredCommand(OPEN_WORKSPACE_SYMBOL_SETTINGS_COMMAND)).toBeDefined();
   });
 

@@ -14,6 +14,7 @@ import { CompletionContext } from "../types";
 const MAX_PATH_RESULTS = 100;
 const MAX_PATH_SCAN_RESULTS = 1000;
 const CACHE_TTL_MS = 5000;
+export const PATH_SEARCH_CACHE_LIMIT = 32;
 
 interface PathSearchCacheEntry {
   expiresAt: number;
@@ -21,6 +22,23 @@ interface PathSearchCacheEntry {
 }
 
 const pathSearchCache = new Map<string, PathSearchCacheEntry>();
+
+function prunePathSearchCache(now: number): void {
+  for (const [key, entry] of pathSearchCache) {
+    if (entry.expiresAt <= now) {
+      pathSearchCache.delete(key);
+    }
+  }
+  while (pathSearchCache.size > PATH_SEARCH_CACHE_LIMIT) {
+    const oldest = pathSearchCache.keys().next().value;
+    pathSearchCache.delete(oldest ?? "");
+  }
+}
+
+export function pathSearchCacheSize(): number {
+  prunePathSearchCache(Date.now());
+  return pathSearchCache.size;
+}
 
 function pathPrefix(partial: string): string {
   return partial.replace(/^['"]|['"]$/g, "");
@@ -94,17 +112,30 @@ function cachedWorkspaceFiles(
 ): Thenable<vscode.Uri[]> {
   const key = `${folder?.uri.toString() ?? ""}\0${pattern}`;
   const now = Date.now();
+  prunePathSearchCache(now);
   const cached = pathSearchCache.get(key);
   if (cached && cached.expiresAt > now) {
+    pathSearchCache.delete(key);
+    pathSearchCache.set(key, cached);
     return cached.uris;
   }
   const include = folder ? new vscode.RelativePattern(folder, pattern) : pattern;
-  const uris = vscode.workspace.findFiles(
-    include,
-    "**/{node_modules,.git,dist,out,vendor}/**",
-    MAX_PATH_SCAN_RESULTS,
+  const uris = Promise.resolve(
+    vscode.workspace.findFiles(
+      include,
+      "**/{node_modules,.git,dist,out,vendor}/**",
+      MAX_PATH_SCAN_RESULTS,
+    ),
+  ).then(
+    (found) => found,
+    (error: unknown) => {
+      pathSearchCache.delete(key);
+      throw error;
+    },
   );
+  pathSearchCache.delete(key);
   pathSearchCache.set(key, { expiresAt: now + CACHE_TTL_MS, uris });
+  prunePathSearchCache(now);
   return uris;
 }
 
@@ -112,8 +143,13 @@ export function clearPathCompletionCache(): void {
   pathSearchCache.clear();
 }
 
+function isCancelled(token?: vscode.CancellationToken): boolean {
+  return token?.isCancellationRequested === true;
+}
+
 export async function tryPathCompletion(
   cc: CompletionContext,
+  cancellation?: vscode.CancellationToken,
 ): Promise<vscode.CompletionItem[] | null> {
   if (cc.ctx.kind !== "directive-argument" && !lineOptionGroupForKind(cc.schema, cc.ctx.kind)) {
     return null;
@@ -134,7 +170,13 @@ export async function tryPathCompletion(
   const prefix = pathPrefix(
     token?.text.slice(0, cc.position.character - token.start) ?? cc.partial,
   );
+  if (isCancelled(cancellation)) {
+    return null;
+  }
   const uris = await cachedWorkspaceFiles(folder, pathSearchPattern(prefix));
+  if (isCancelled(cancellation)) {
+    return null;
+  }
   const items: vscode.CompletionItem[] = [];
   for (const uri of uris) {
     const name = fileName(uri);

@@ -12,6 +12,7 @@ export interface CompletionContext {
   schema: HaproxySchema;
   ctx: DocumentContext;
   partial: string;
+  cancellation?: vscode.CancellationToken;
 }
 
 export type CompletionHandler = (cc: CompletionContext) => vscode.CompletionItem[] | null;

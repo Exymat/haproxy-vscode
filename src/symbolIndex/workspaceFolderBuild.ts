@@ -44,6 +44,24 @@ function hasSkipReasons(skipReasons: Partial<Record<WorkspaceEntrySkipReason, nu
   return Object.values(skipReasons).some((count) => (count ?? 0) > 0);
 }
 
+const BLOCKING_SKIP_REASONS: ReadonlySet<WorkspaceEntrySkipReason> = new Set([
+  "too-many-lines",
+  "file-too-large",
+  "line-too-long",
+  "read-failed",
+  "schema-load-failed",
+]);
+
+export function hasBlockingSkipReasons(
+  skipReasons: Partial<Record<WorkspaceEntrySkipReason, number>>,
+): boolean {
+  return [...BLOCKING_SKIP_REASONS].some((reason) => (skipReasons[reason] ?? 0) > 0);
+}
+
+export function isBlockingSkipReason(reason: WorkspaceEntrySkipReason | undefined): boolean {
+  return reason !== undefined && BLOCKING_SKIP_REASONS.has(reason);
+}
+
 function logReadFailureIfPresent(result: WorkspaceEntryLoadResult): void {
   if (result.readFailure) {
     logDiskEntryReadFailure(result.readFailure.uri, result.readFailure.code);
@@ -54,9 +72,25 @@ interface LoadedDiskEntry {
   result: WorkspaceEntryLoadResult;
 }
 
+async function loadDiskEntryForUri(
+  uri: vscode.Uri,
+  schemaForUri: (uri: vscode.Uri) => Promise<HaproxySchema>,
+  maxLines: number,
+  previous: WorkspaceDocumentSymbols | undefined,
+  byteLimits: { maxFileBytes: number; maxLineBytes: number },
+): Promise<WorkspaceEntryLoadResult> {
+  let schema: HaproxySchema;
+  try {
+    schema = await schemaForUri(uri);
+  } catch {
+    return { entry: null, skipReason: "schema-load-failed" };
+  }
+  return loadDiskEntry(uri, schema, maxLines, previous, byteLimits);
+}
+
 async function* loadDiskEntriesInDiscoveryOrder(
   uris: readonly vscode.Uri[],
-  schema: HaproxySchema,
+  schemaForUri: (uri: vscode.Uri) => Promise<HaproxySchema>,
   maxLines: number,
   previousDocuments: Map<string, WorkspaceDocumentSymbols>,
   byteLimits: { maxFileBytes: number; maxLineBytes: number },
@@ -93,7 +127,7 @@ async function* loadDiskEntriesInDiscoveryOrder(
       const uriKey = workspaceUriKey(uri);
       const load =
         loadCache?.get(uriKey) ??
-        loadDiskEntry(uri, schema, maxLines, previousDocuments.get(uriKey), byteLimits);
+        loadDiskEntryForUri(uri, schemaForUri, maxLines, previousDocuments.get(uriKey), byteLimits);
       loadCache?.set(uriKey, load);
       void load
         .then((result) => {
@@ -144,6 +178,7 @@ export async function buildFolderWorkspaceIndex(
   forceRediscover: boolean,
   previousDocuments: Map<string, WorkspaceDocumentSymbols>,
   scope: WorkspaceRebuildScope,
+  schemaForUri?: (uri: vscode.Uri) => Promise<HaproxySchema>,
 ): Promise<WorkspaceSymbolIndex> {
   const label = folderLabel(folder, folderKey);
   logWorkspaceIndexStarted(folderKey, label, scope, settings);
@@ -171,7 +206,7 @@ export async function buildFolderWorkspaceIndex(
 
     for await (const { result } of loadDiskEntriesInDiscoveryOrder(
       uris,
-      schema,
+      schemaForUri ?? (() => Promise.resolve(schema)),
       maxLines,
       previousDocuments,
       byteLimits,
@@ -222,6 +257,7 @@ export async function buildFolderWorkspaceIndex(
       generation,
       capped,
       capped ? new Map<string, WorkspaceDocumentSymbols>() : documents,
+      !capped && hasBlockingSkipReasons(skipReasons),
     );
     logWorkspaceIndexCompleted({
       folderKey,

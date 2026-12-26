@@ -31,7 +31,7 @@ export async function runCompletionHandlers(
     trySectionCompletion,
     (context) => trySymbolReferenceCompletion(context, options.maxSymbolLines),
     tryOptionCompletion,
-    tryPathCompletion,
+    (context) => tryPathCompletion(context, context.cancellation),
     tryLineOptionCompletion,
     tryUseServiceCompletion,
     tryActionCompletion,

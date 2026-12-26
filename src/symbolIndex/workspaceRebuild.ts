@@ -9,7 +9,7 @@ import {
 import { HaproxySchema } from "../schema/types";
 import { lineTextsForDocument } from "../parser/parseIncremental";
 
-import { buildFolderWorkspaceIndex } from "./workspaceFolderBuild";
+import { buildFolderWorkspaceIndex, isBlockingSkipReason } from "./workspaceFolderBuild";
 import { sameSymbolGraph } from "./utils";
 import {
   aggregateDocuments,
@@ -38,6 +38,8 @@ import {
   rethrowUnlessStaleWorkspaceGeneration,
   resetWorkspaceIndexState,
   setActiveWorkspaceIndexes,
+  clearWorkspaceFolderFailure,
+  recordWorkspaceFolderFailure,
   setFolderWorkspaceIndex,
   setWorkspaceIndexChangeListener,
 } from "./workspaceState";
@@ -52,11 +54,15 @@ import {
 import { workspaceUriKey } from "./workspaceUri";
 
 export type WorkspaceSchemaSource =
-  HaproxySchema | ((folder: vscode.WorkspaceFolder | undefined) => Promise<HaproxySchema>);
+  | HaproxySchema
+  | ((folder: vscode.WorkspaceFolder | undefined, uri?: vscode.Uri) => Promise<HaproxySchema>);
 
-function normalizeSchemaSource(
-  source: WorkspaceSchemaSource,
-): (folder: vscode.WorkspaceFolder | undefined) => Promise<HaproxySchema> {
+type ResolvedSchemaSource = (
+  folder: vscode.WorkspaceFolder | undefined,
+  uri?: vscode.Uri,
+) => Promise<HaproxySchema>;
+
+function normalizeSchemaSource(source: WorkspaceSchemaSource): ResolvedSchemaSource {
   if (typeof source === "function") {
     return source;
   }
@@ -175,7 +181,7 @@ function pendingFolderKeys(pending: PendingRebuild): Set<string> {
 }
 
 async function flushPendingRebuild(
-  resolveSchema: (folder: vscode.WorkspaceFolder | undefined) => Promise<HaproxySchema>,
+  resolveSchema: ResolvedSchemaSource,
   settings: WorkspaceSymbolSettings,
   maxLines: number,
   generation: number,
@@ -255,6 +261,14 @@ export function resolveWorkspaceRebuildScopeOnOpen(
   return "incremental";
 }
 
+export function isWorkspaceIndexingActive(): boolean {
+  return activeSettings?.enabled === true;
+}
+
+export function activeWorkspaceSymbolSettings(): WorkspaceSymbolSettings | null {
+  return activeSettings;
+}
+
 export function isWorkspaceRebuildPending(document?: vscode.TextDocument): boolean {
   const keys = pendingFolderKeys(pendingRebuild);
   if (inFlightRebuild) {
@@ -269,7 +283,7 @@ export function isWorkspaceRebuildPending(document?: vscode.TextDocument): boole
 
 async function updateFolderDocuments(
   targets: readonly IncrementalTarget[],
-  resolveSchema: (folder: vscode.WorkspaceFolder | undefined) => Promise<HaproxySchema>,
+  resolveSchema: ResolvedSchemaSource,
   settings: WorkspaceSymbolSettings,
   maxLines: number,
   generation: number,
@@ -292,20 +306,28 @@ async function updateFolderDocuments(
     return false;
   }
 
-  let schema: HaproxySchema;
   try {
-    schema = await resolveSchema(folder);
+    await resolveSchema(folder, uri);
   } catch (error) {
     assertCurrentWorkspaceGeneration(generation);
     logWorkspaceIndexSchemaLoadFailed(folderLabel(folder, folderKey), "incremental", error);
     const indexes = getActiveWorkspaceIndexes();
     indexes.delete(folderKey);
+    recordWorkspaceFolderFailure(folderKey, "schema-load-failed");
     rebuildCappedFolderKeys(indexes);
     return true;
   }
   assertCurrentWorkspaceGeneration(generation);
-  const { documents, totalLines, totalBytes, graphChanged, documentsChanged } =
-    await stageFolderDocumentUpdates(existing, targets, schema, settings, maxLines, generation);
+  const { documents, totalLines, totalBytes, graphChanged, documentsChanged, skippedBlocking } =
+    await stageFolderDocumentUpdates(
+      existing,
+      targets,
+      settings,
+      maxLines,
+      generation,
+      folder,
+      resolveSchema,
+    );
   assertCurrentWorkspaceGeneration(generation);
   if (!documentsChanged) {
     return false;
@@ -314,11 +336,12 @@ async function updateFolderDocuments(
     setFolderWorkspaceIndex(folderKey, aggregateDocuments(generation, true, new Map()));
     return true;
   }
+  const incomplete = existing.incomplete || skippedBlocking;
   setFolderWorkspaceIndex(
     folderKey,
-    graphChanged
-      ? aggregateDocuments(generation, false, documents)
-      : { ...existing, documents, totalLines, totalBytes },
+    graphChanged || incomplete !== existing.incomplete
+      ? aggregateDocuments(generation, false, documents, incomplete)
+      : { ...existing, documents, totalLines, totalBytes, incomplete },
   );
   return graphChanged;
 }
@@ -326,10 +349,11 @@ async function updateFolderDocuments(
 async function stageFolderDocumentUpdates(
   existing: WorkspaceSymbolIndex,
   targets: readonly IncrementalTarget[],
-  schema: HaproxySchema,
   settings: WorkspaceSymbolSettings,
   maxLines: number,
   generation: number,
+  folder: vscode.WorkspaceFolder | undefined,
+  resolveSchema: ResolvedSchemaSource,
 ) {
   const byteLimits = { maxFileBytes: settings.maxFileBytes, maxLineBytes: settings.maxLineBytes };
   const documents = new Map(existing.documents);
@@ -337,15 +361,30 @@ async function stageFolderDocumentUpdates(
   let totalBytes = existing.totalBytes;
   let graphChanged = false;
   let documentsChanged = false;
+  let skippedBlocking = false;
   for (const target of targets) {
     const key = workspaceUriKey(target.uri);
     const previous = existing.documents.get(key)!;
-    const { entry } =
+    let fileSchema: HaproxySchema;
+    try {
+      fileSchema = await resolveSchema(folder, target.uri);
+    } catch {
+      assertCurrentWorkspaceGeneration(generation);
+      documentsChanged = true;
+      skippedBlocking = true;
+      totalLines -= previous.lineCount;
+      totalBytes -= previous.byteLength;
+      documents.delete(key);
+      graphChanged = true;
+      continue;
+    }
+    const { entry, skipReason } =
       target.document && !target.document.isClosed
-        ? createOpenDocumentEntry(target.document, schema, maxLines, previous, byteLimits)
-        : await loadDiskEntry(target.uri, schema, maxLines, previous, byteLimits);
+        ? createOpenDocumentEntry(target.document, fileSchema, maxLines, previous, byteLimits)
+        : await loadDiskEntry(target.uri, fileSchema, maxLines, previous, byteLimits);
     assertCurrentWorkspaceGeneration(generation);
     documentsChanged ||= previous !== entry;
+    skippedBlocking ||= isBlockingSkipReason(skipReason);
     totalLines += (entry?.lineCount ?? 0) - previous.lineCount;
     totalBytes += (entry?.byteLength ?? 0) - previous.byteLength;
     if (entry) {
@@ -355,7 +394,7 @@ async function stageFolderDocumentUpdates(
     }
     graphChanged ||= !entry || !sameSymbolGraph(previous.index, entry.index);
   }
-  return { documents, totalLines, totalBytes, graphChanged, documentsChanged };
+  return { documents, totalLines, totalBytes, graphChanged, documentsChanged, skippedBlocking };
 }
 
 function sameWorkspaceGraph(
@@ -365,6 +404,7 @@ function sameWorkspaceGraph(
   if (
     !previous ||
     previous.capped !== next.capped ||
+    previous.incomplete !== next.incomplete ||
     previous.documents.size !== next.documents.size
   ) {
     return false;
@@ -389,7 +429,7 @@ function retainConfiguredFolderIndexes(indexes: Map<string, WorkspaceSymbolIndex
 }
 
 async function rebuildWorkspaceIndexes(
-  resolveSchema: (folder: vscode.WorkspaceFolder | undefined) => Promise<HaproxySchema>,
+  resolveSchema: ResolvedSchemaSource,
   settings: WorkspaceSymbolSettings,
   maxLines: number,
   generation: number,
@@ -428,10 +468,11 @@ async function rebuildWorkspaceIndexes(
   for (const { folder, folderKey } of folderRefs) {
     let schema: HaproxySchema;
     try {
-      schema = await resolveSchema(folder);
+      schema = await resolveSchema(folder, folder?.uri);
     } catch (error) {
       assertCurrentWorkspaceGeneration(generation);
       logWorkspaceIndexSchemaLoadFailed(folderLabel(folder, folderKey), scope, error);
+      recordWorkspaceFolderFailure(folderKey, "schema-load-failed");
       graphChanged = true;
       continue;
     }
@@ -449,7 +490,9 @@ async function rebuildWorkspaceIndexes(
       forceRediscover,
       previousDocuments,
       scope,
+      (uri) => resolveSchema(folder, uri),
     );
+    clearWorkspaceFolderFailure(folderKey);
     assertCurrentWorkspaceGeneration(generation);
     const previous = activeWorkspaceIndexes.get(folderKey);
     if (sameWorkspaceGraph(previous, index) && previous) {

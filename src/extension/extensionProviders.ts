@@ -56,7 +56,7 @@ export function registerExtensionProviders(
     vscode.languages.registerCompletionItemProvider(
       selector,
       {
-        async provideCompletionItems(document, position) {
+        async provideCompletionItems(document, position, cancellation) {
           const b = await options.safeEnsureBundle(document.uri);
           if (!b) {
             return [];
@@ -67,6 +67,7 @@ export function registerExtensionProviders(
             b.languageData,
             b.schema,
             options.getSettings().maxSymbolLines,
+            cancellation,
           );
         },
       },

@@ -14,7 +14,9 @@ export {
   workspaceSiteText,
 } from "./workspaceQueries";
 export {
+  activeWorkspaceSymbolSettings,
   clearWorkspaceSymbolIndex,
+  isWorkspaceIndexingActive,
   isWorkspaceRebuildPending,
   refreshWorkspaceSymbolIndexNow,
   removeWorkspaceSymbolFolders,
@@ -28,7 +30,9 @@ export {
   getWorkspaceSymbolIndexes,
   hasCappedWorkspaceFolders,
   isDocumentWorkspaceIndexCapped,
+  isDocumentWorkspaceIndexIncomplete,
   workspaceEntryForDocument,
+  workspaceFolderFailureReason,
 } from "./workspaceState";
 export type {
   WorkspaceIndexChangeEvent,

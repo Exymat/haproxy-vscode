@@ -11,20 +11,216 @@ on:
 permissions:
   contents: write
   id-token: write
+  actions: read
 
 concurrency:
   group: tag-release
   cancel-in-progress: false
 
 jobs:
+  detect:
+    name: Detect package version change
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      changed: ${{ steps.version.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Detect package version change
+        id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Manual run for $version"
+            exit 0
+          fi
+
+          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          previous="$(git show "${BEFORE_SHA}:package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")"
+          if [ "$version" = "$previous" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "package.json changed, but version is still $version"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Version changed from $previous to $version"
+          fi
+
+  candidate:
+    name: Test candidate SHA
+    needs: detect
+    if: needs.detect.outputs.changed == 'true'
+    uses: ./.github/workflows/test.yml
+    with:
+      full: true
+
+  parity:
+    name: HAProxy parity
+    needs: [detect, candidate]
+    if: needs.detect.outputs.changed == 'true'
+    uses: ./.github/workflows/haproxy-parity.yml
+    with:
+      version: all
+
+  package:
+    name: Build candidate VSIX
+    needs: [detect, candidate]
+    if: needs.detect.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.meta.outputs.sha }}
+      digest: ${{ steps.meta.outputs.digest }}
+      artifact: ${{ steps.meta.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Detect package version
+        id: version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse a later SHA for an existing version tag
+        run: node scripts/tag-release.mjs --dry-run --require-head
+
+      - name: Detect partial-publish retry
+        id: retry
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          if git rev-parse --verify "refs/tags/${version}" >/dev/null 2>&1; then
+            echo "retry=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "retry=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Reuse retained candidate VSIX
+        if: steps.retry.outputs.retry == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/reuse-candidate-vsix.mjs "${{ steps.version.outputs.version }}" "${{ github.sha }}"
+
+      - name: Install dependencies
+        if: steps.retry.outputs.retry != 'true'
+        run: npm ci
+
+      - name: Compile and verify working-tree assets
+        if: steps.retry.outputs.retry != 'true'
+        run: npm run compile && npm run verify:package-assets
+
+      - name: Package extension
+        if: steps.retry.outputs.retry != 'true'
+        run: npx @vscode/vsce package --no-dependencies --out "haproxy-config-${{ steps.version.outputs.version }}.vsix"
+
+      - name: Record artifact digest
+        id: meta
+        run: |
+          vsix="haproxy-config-${{ steps.version.outputs.version }}.vsix"
+          if [ "${{ steps.retry.outputs.retry }}" = "true" ]; then
+            test -f release-artifact.txt
+            digest="$(awk -F= '/^sha256=/{print $2}' release-artifact.txt)"
+            actual="$(sha256sum "$vsix" | awk '{print $1}')"
+            test -n "$digest"
+            test "$actual" = "$digest"
+            grep -q "source=${{ github.sha }}" release-artifact.txt
+          else
+            digest="$(sha256sum "$vsix" | awk '{print $1}')"
+            printf 'source=%s\nsha256=%s\n' "${{ github.sha }}" "$digest" > release-artifact.txt
+          fi
+          echo "sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "artifact=$vsix" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies for inventory verification
+        if: steps.retry.outputs.retry == 'true'
+        run: npm ci
+
+      - name: Verify archive inventory
+        run: node scripts/verify-vsix-inventory.mjs "haproxy-config-${{ steps.version.outputs.version }}.vsix"
+
+      - name: Upload candidate VSIX
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate-vsix
+          path: |
+            haproxy-config-${{ steps.version.outputs.version }}.vsix
+            release-artifact.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  smoke:
+    name: Smoke-test candidate VSIX
+    needs: [detect, package]
+    if: needs.detect.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.package.outputs.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download candidate VSIX
+        uses: actions/download-artifact@v7
+        with:
+          name: candidate-vsix
+
+      - name: Verify retained digest
+        run: |
+          expected="${{ needs.package.outputs.digest }}"
+          actual="$(sha256sum "haproxy-config-${{ needs.package.outputs.version }}.vsix" | awk '{print $1}')"
+          test "$actual" = "$expected"
+
+      - name: Compile integration suite
+        run: npm run compile && npm run compile:integration
+
+      - name: Install the candidate VSIX and run smoke tests
+        env:
+          HAPROXY_SMOKE_VSIX: haproxy-config-${{ needs.package.outputs.version }}.vsix
+        run: xvfb-run -a npm run test:integration -- --shard smoke
+
   release:
     name: Tag and publish
+    needs: [detect, candidate, parity, package, smoke]
+    if: needs.detect.outputs.changed == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
+          ref: ${{ needs.package.outputs.sha }}
 
       - uses: actions/setup-node@v7
         with:
@@ -60,21 +256,29 @@ jobs:
             echo "Version changed from $previous to $version"
           fi
 
+      - name: Download candidate VSIX
+        if: steps.version.outputs.changed == 'true'
+        uses: actions/download-artifact@v7
+        with:
+          name: candidate-vsix
+
+      - name: Verify retained digest and source commit
+        if: steps.version.outputs.changed == 'true'
+        run: |
+          expected="${{ needs.package.outputs.digest }}"
+          actual="$(sha256sum "haproxy-config-${{ needs.package.outputs.version }}.vsix" | awk '{print $1}')"
+          test "$actual" = "$expected"
+          grep -q "source=${{ needs.package.outputs.sha }}" release-artifact.txt
+          test "$(git rev-parse HEAD)" = "${{ needs.package.outputs.sha }}"
+
       - name: Create tag when package version changes
-        run: node scripts/tag-release.mjs --push
-
-      - name: Install dependencies
         if: steps.version.outputs.changed == 'true'
-        run: npm ci
-
-      - name: Package extension
-        if: steps.version.outputs.changed == 'true'
-        run: npx @vscode/vsce package --no-dependencies --out "haproxy-config-${{ steps.version.outputs.version }}.vsix"
+        run: node scripts/tag-release.mjs --push --require-head
 
       - name: Publish to Visual Studio Marketplace
         if: steps.version.outputs.changed == 'true'
-        run: npx @vscode/vsce publish --oidc --packagePath "haproxy-config-${{ steps.version.outputs.version }}.vsix" --skip-duplicate
+        run: npx @vscode/vsce publish --oidc --packagePath "haproxy-config-${{ needs.package.outputs.version }}.vsix" --skip-duplicate
 
       - name: Publish to Open VSX
         if: steps.version.outputs.changed == 'true'
-        run: npx ovsx publish "haproxy-config-${{ steps.version.outputs.version }}.vsix" --trusted-publishing --skip-duplicate
+        run: npx ovsx publish "haproxy-config-${{ needs.package.outputs.version }}.vsix" --trusted-publishing --skip-duplicate

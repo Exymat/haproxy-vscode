@@ -15,6 +15,7 @@ export function provideCompletionItems(
   data: HaproxyLanguageData,
   schema: HaproxySchema,
   maxSymbolLines = Number.POSITIVE_INFINITY,
+  cancellation?: vscode.CancellationToken,
 ): Promise<vscode.CompletionItem[]> {
   const ctx = getDocumentContext(document, position, schema);
   if (!ctx) {
@@ -31,6 +32,7 @@ export function provideCompletionItems(
     schema,
     ctx,
     partial,
+    cancellation,
   };
 
   return runCompletionHandlers(cc, { maxSymbolLines });

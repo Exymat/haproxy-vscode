@@ -4,6 +4,7 @@ import * as vscode from "vscode";
 
 import { haproxyDiagnosticCode, leadingIndent, makeQuickFix } from "./helpers";
 import type { CodeActionProvideContext } from "./types";
+import { wrongContextFacts } from "../diagnosticFacts";
 import { parseDocument, tokenizeLine } from "../../parser";
 import { sectionHeaderSet } from "../../schema/layout";
 import { HaproxySchema } from "../../schema/types";
@@ -12,8 +13,12 @@ import {
   isInactiveConditionalBranch,
 } from "../../parser/conditionalDirectives";
 
-function allowsHttp(message: string): boolean {
-  const match = /allowed in: ([^)]+)\)/.exec(message);
+function allowsHttp(diagnostic: vscode.Diagnostic): boolean {
+  const facts = wrongContextFacts(diagnostic);
+  if (facts) {
+    return facts.allowed.some((part) => part.trim().toLowerCase() === "http");
+  }
+  const match = /allowed in: ([^)]+)\)/.exec(diagnostic.message);
   if (!match?.[1]) {
     return false;
   }
@@ -72,7 +77,7 @@ export function provideModeHttpCodeActions(ctx: CodeActionProvideContext): vscod
   const actions: vscode.CodeAction[] = [];
   const seen = new Set<number>();
   for (const diagnostic of ctx.context.diagnostics) {
-    if (haproxyDiagnosticCode(diagnostic) !== "wrong-context" || !allowsHttp(diagnostic.message)) {
+    if (haproxyDiagnosticCode(diagnostic) !== "wrong-context" || !allowsHttp(diagnostic)) {
       continue;
     }
     const headerLine = sectionHeaderLine(ctx.document, diagnostic.range.start.line, schema);
@@ -96,7 +101,7 @@ export function provideModeHttpCodeActions(ctx: CodeActionProvideContext): vscod
         new vscode.Range(modeLine, tokens[1].start, modeLine, tokens[1].end),
         "http",
       );
-      actions.push(makeQuickFix("Change mode to http", diagnostic, edit, true));
+      actions.push(makeQuickFix("Change mode to http", diagnostic, edit));
       continue;
     }
 
@@ -107,7 +112,7 @@ export function provideModeHttpCodeActions(ctx: CodeActionProvideContext): vscod
       new vscode.Position(headerLine, headerText.length),
       `\n${indent}mode http`,
     );
-    actions.push(makeQuickFix("Insert 'mode http'", diagnostic, edit, true));
+    actions.push(makeQuickFix("Insert 'mode http'", diagnostic, edit));
   }
   return actions;
 }

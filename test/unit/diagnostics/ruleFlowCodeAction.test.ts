@@ -10,6 +10,8 @@ import type { CodeActionProvideContext } from "../../../src/diagnostics/codeActi
 import { computeDiagnostics } from "../../../src/diagnostics";
 import { makeDiagnostic } from "../../../src/diagnostics/diagnosticUtils";
 import * as parserModule from "../../../src/parser";
+import * as conditionalModule from "../../../src/parser/conditionalDirectives";
+import * as ruleFlowModule from "../../../src/diagnostics/ruleFlow";
 import { parseDocument } from "../../../src/parser";
 import { sectionHeaderSet } from "../../../src/schema/layout";
 import { createDocument } from "../../helpers/document";
@@ -69,6 +71,22 @@ describe("unreachable and misplaced rule quick fixes", () => {
         "    use_backend api",
       ].join("\n"),
     );
+    const document = createDocument(content);
+    const bundle = loadSchemaBundle("3.4");
+    const diagnostics = computeDiagnostics(document, bundle.schema, {
+      languageData: bundle.languageData,
+    });
+    const actions = provideHaproxyCodeActions({
+      document,
+      context: { diagnostics, only: undefined, triggerKind: 1 },
+      schema: bundle.schema,
+      languageData: bundle.languageData,
+      maxSymbolLines: 4000,
+    });
+    const move = actions.find(
+      (action) => action.title === "Move 'use_backend' after later rules of the same kind",
+    );
+    expect(move?.isPreferred).toBeFalsy();
   });
 
   it("deletes an unreachable use_backend line", () => {
@@ -119,6 +137,215 @@ describe("unreachable and misplaced rule quick fixes", () => {
         "    use_backend api if is_api",
       ].join("\n"),
     );
+  });
+
+  it("preserves same-stage order when moving misplaced http-request rules", () => {
+    const content = [
+      "frontend web",
+      "    bind :80",
+      "    mode http",
+      "    use_backend api if TRUE",
+      "    http-request set-header X-First 1",
+      "    http-request set-header X-Second 2",
+    ].join("\n");
+    const moved = applyAction(content, "Move 'http-request' above 'use_backend'");
+    expect(moved).toBe(
+      [
+        "frontend web",
+        "    bind :80",
+        "    mode http",
+        "    http-request set-header X-First 1",
+        "    http-request set-header X-Second 2",
+        "    use_backend api if TRUE",
+      ].join("\n"),
+    );
+    const document = createDocument(moved);
+    const bundle = loadSchemaBundle("3.4");
+    const diagnostics = computeDiagnostics(document, bundle.schema, {
+      languageData: bundle.languageData,
+    });
+    expect(diagnostics.some((diagnostic) => diagnostic.code === "misplaced-rule")).toBe(false);
+  });
+
+  it("keeps conditional branch membership when moving later-running rules", () => {
+    const content = [
+      "frontend web",
+      "    bind :80",
+      "    mode http",
+      ".if TRUE",
+      "    use_backend api if TRUE",
+      "    http-request set-header X-First 1",
+      ".else",
+      "    use_backend fallback",
+      ".endif",
+    ].join("\n");
+    expect(applyAction(content, "Move later-running rules to the end of the section")).toBe(
+      [
+        "frontend web",
+        "    bind :80",
+        "    mode http",
+        ".if TRUE",
+        "    http-request set-header X-First 1",
+        "    use_backend api if TRUE",
+        ".else",
+        "    use_backend fallback",
+        ".endif",
+      ].join("\n"),
+    );
+  });
+
+  it("keeps nested and elif branch membership when moving later-running rules", () => {
+    const nested = [
+      "frontend web",
+      "    bind :80",
+      "    mode http",
+      ".if TRUE",
+      "    .if TRUE",
+      "        use_backend api if TRUE",
+      "        http-request set-header X-First 1",
+      "    .endif",
+      ".endif",
+    ].join("\n");
+    expect(applyAction(nested, "Move later-running rules to the end of the section")).toBe(
+      [
+        "frontend web",
+        "    bind :80",
+        "    mode http",
+        ".if TRUE",
+        "    .if TRUE",
+        "        http-request set-header X-First 1",
+        "        use_backend api if TRUE",
+        "    .endif",
+        ".endif",
+      ].join("\n"),
+    );
+
+    const elif = [
+      "frontend web",
+      "    bind :80",
+      "    mode http",
+      ".if FALSE",
+      "    use_backend hidden",
+      ".elif TRUE",
+      "    use_backend api if TRUE",
+      "    http-request set-header X-First 1",
+      ".else",
+      "    use_backend fallback",
+      ".endif",
+    ].join("\n");
+    expect(applyAction(elif, "Move later-running rules to the end of the section")).toBe(
+      [
+        "frontend web",
+        "    bind :80",
+        "    mode http",
+        ".if FALSE",
+        "    use_backend hidden",
+        ".elif TRUE",
+        "    http-request set-header X-First 1",
+        "    use_backend api if TRUE",
+        ".else",
+        "    use_backend fallback",
+        ".endif",
+      ].join("\n"),
+    );
+  });
+
+  it("splits request and response rules into separate reorder runs", () => {
+    const content = [
+      "frontend web",
+      "    bind :80",
+      "    mode http",
+      "    http-after-response set-header X-After 1",
+      "    http-response set-header X-Resp 1",
+      "    use_backend api if is_api",
+      "    http-request set-header X-Req 1",
+    ].join("\n");
+    expect(applyAction(content, "Move 'http-request' above 'use_backend'")).toBe(
+      [
+        "frontend web",
+        "    bind :80",
+        "    mode http",
+        "    http-after-response set-header X-After 1",
+        "    http-response set-header X-Resp 1",
+        "    http-request set-header X-Req 1",
+        "    use_backend api if is_api",
+      ].join("\n"),
+    );
+    expect(applyAction(content, "Move later-running rules to the end of the section")).toBe(
+      [
+        "frontend web",
+        "    bind :80",
+        "    mode http",
+        "    http-response set-header X-Resp 1",
+        "    http-after-response set-header X-After 1",
+        "    http-request set-header X-Req 1",
+        "    use_backend api if is_api",
+      ].join("\n"),
+    );
+  });
+
+  it("does not offer a bulk move for a blocked pair when a later pair can still move", () => {
+    const content = [
+      "frontend web",
+      "    bind :80",
+      "    mode http",
+      "    use_backend api if is_api",
+      "    # keep this comment",
+      "    http-request set-header X-Foo bar",
+      "    # second pair",
+      "    use_backend app if is_app",
+      "    http-request set-header X-Bar baz",
+    ].join("\n");
+    const document = createDocument(content);
+    const bundle = loadSchemaBundle("3.4");
+    const diagnostics = computeDiagnostics(document, bundle.schema, {
+      languageData: bundle.languageData,
+    });
+    const first = diagnostics.find(
+      (diagnostic) => diagnostic.code === "misplaced-rule" && diagnostic.range.start.line === 5,
+    );
+    expect(first).toBeDefined();
+    const actions = provideMisplacedRuleCodeActions({
+      document,
+      context: { diagnostics: first ? [first] : [], only: undefined, triggerKind: 1 },
+      schema: bundle.schema,
+      languageData: bundle.languageData,
+      maxSymbolLines: 4000,
+    });
+    expect(
+      actions.some(
+        (action) => action.title === "Move later-running rules to the end of the section",
+      ),
+    ).toBe(false);
+  });
+
+  it("does not offer a layout move across a comment boundary", () => {
+    const content = [
+      "frontend web",
+      "    bind :80",
+      "    mode http",
+      "    use_backend api if is_api",
+      "    # keep this comment",
+      "    http-request set-header X-Foo bar",
+    ].join("\n");
+    const document = createDocument(content);
+    const bundle = loadSchemaBundle("3.4");
+    const diagnostics = computeDiagnostics(document, bundle.schema, {
+      languageData: bundle.languageData,
+    });
+    const actions = provideHaproxyCodeActions({
+      document,
+      context: { diagnostics, only: undefined, triggerKind: 1 },
+      schema: bundle.schema,
+      languageData: bundle.languageData,
+      maxSymbolLines: 4000,
+    });
+    expect(actions.some((action) => action.title.includes("above"))).toBe(false);
+    expect(
+      actions.some(
+        (action) => action.title === "Move later-running rules to the end of the section",
+      ),
+    ).toBe(false);
   });
 
   it("deletes an overwritten default_backend", () => {
@@ -408,7 +635,26 @@ describe("rule flow quick-fix branches", () => {
 
     const headerRelated = relatedDiagnostic(noLaterDoc, 3, "misplaced", "misplaced-rule", 0);
     const headerActions = provideMisplacedRuleCodeActions(actionContext(noLater, [headerRelated]));
-    expect(headerActions.some((action) => action.title.includes("above"))).toBe(true);
+    expect(headerActions.some((action) => action.title.includes("above"))).toBe(false);
+
+    const splitSections = [
+      "frontend web",
+      "    bind :80",
+      "    mode http",
+      "    use_backend api if is_api",
+      "    http-request set-header X-Foo bar",
+      "backend api",
+      "    mode http",
+      "    http-request set-header X-Bar baz",
+      "    use_backend other if is_other",
+    ].join("\n");
+    const splitDoc = createDocument(splitSections);
+    const splitDiagnostic = relatedDiagnostic(splitDoc, 4, "misplaced", "misplaced-rule", 7);
+    expect(
+      provideMisplacedRuleCodeActions(actionContext(splitSections, [splitDiagnostic])).some(
+        (action) => action.title === "Move later-running rules to the end of the section",
+      ),
+    ).toBe(false);
 
     const branched = [
       "frontend web",
@@ -461,6 +707,114 @@ describe("rule flow quick-fix branches", () => {
     ).toBeGreaterThanOrEqual(0);
   });
 
+  it("ignores classified rules that have no request or response stage", () => {
+    const content = [
+      "frontend web",
+      "    bind :80",
+      "    mode http",
+      "    use_backend api if is_api",
+      "    http-request set-header X-Foo bar",
+    ].join("\n");
+    const classifySpy = vi.spyOn(ruleFlowModule, "classifyRuleForFlow").mockReturnValue({
+      keyword: "http-request",
+      label: "http-request",
+      requestStage: null,
+      responseStage: null,
+    });
+    const document = createDocument(content);
+    const diagnostic = relatedDiagnostic(document, 4, "misplaced", "misplaced-rule", 3);
+    expect(provideMisplacedRuleCodeActions(actionContext(content, [diagnostic]))).toEqual([]);
+    classifySpy.mockRestore();
+  });
+
+  it("refuses same-kind moves across inactive and foreign-arm lines", () => {
+    const content = [
+      "frontend web",
+      "    bind :80",
+      "    http-request deny",
+      "    bind :81",
+      "    http-request allow if TRUE",
+    ].join("\n");
+    const document = createDocument(content);
+    const inactive = parseDocument(document, {
+      sectionHeaders: sectionHeaderSet(loadSchemaBundle("3.4").schema),
+    }).map((_, line) => ({
+      nestDepth: 0,
+      branchState: line === 3 ? "inactive" : "active",
+      effectiveSection: "frontend",
+      branchKey: "",
+    }));
+    const inactiveSpy = vi
+      .spyOn(conditionalModule, "conditionalBranchInfoForDocument")
+      .mockReturnValue(inactive as never);
+    const diagnostic = relatedDiagnostic(document, 4, "unreachable", "unreachable-rule", 2);
+    expect(
+      provideUnreachableRuleCodeActions(actionContext(content, [diagnostic])).some((action) =>
+        action.title.startsWith("Move "),
+      ),
+    ).toBe(false);
+    inactiveSpy.mockRestore();
+
+    const foreign = parseDocument(document, {
+      sectionHeaders: sectionHeaderSet(loadSchemaBundle("3.4").schema),
+    }).map((_, line) => ({
+      nestDepth: 0,
+      branchState: "active",
+      effectiveSection: "frontend",
+      branchKey: line === 3 ? "else" : "",
+    }));
+    const foreignSpy = vi
+      .spyOn(conditionalModule, "conditionalBranchInfoForDocument")
+      .mockReturnValue(foreign as never);
+    expect(
+      provideUnreachableRuleCodeActions(actionContext(content, [diagnostic])).some((action) =>
+        action.title.startsWith("Move "),
+      ),
+    ).toBe(false);
+    foreignSpy.mockRestore();
+  });
+
+  it("treats inactive and foreign-arm lines as move boundaries", () => {
+    const content = [
+      "frontend web",
+      "    bind :80",
+      "    http-request deny",
+      "    http-request allow if TRUE",
+    ].join("\n");
+    const document = createDocument(content);
+    const bundle = loadSchemaBundle("3.4");
+    const parsed = parseDocument(document, { sectionHeaders: sectionHeaderSet(bundle.schema) });
+    const branches = parsed.map((_, line) => ({
+      nestDepth: 0,
+      branchState: line === 3 ? "inactive" : "active",
+      effectiveSection: "frontend",
+      branchKey: line === 3 ? "else" : "",
+    }));
+    const branchSpy = vi
+      .spyOn(conditionalModule, "conditionalBranchInfoForDocument")
+      .mockReturnValue(branches as never);
+    const diagnostic = relatedDiagnostic(document, 3, "unreachable", "unreachable-rule", 2);
+    const actions = provideUnreachableRuleCodeActions(actionContext(content, [diagnostic]));
+    expect(actions.some((action) => action.title.startsWith("Move "))).toBe(false);
+    branchSpy.mockRestore();
+  });
+
+  it("refuses unreachable moves that cross conditional boundaries", () => {
+    const content = [
+      "frontend web",
+      "    bind :80",
+      "    http-request deny",
+      ".if TRUE",
+      "    http-request set-header X-Foo bar",
+      ".endif",
+      "    http-request allow if TRUE",
+    ].join("\n");
+    const document = createDocument(content);
+    const diagnostic = relatedDiagnostic(document, 4, "unreachable", "unreachable-rule", 2);
+    const actions = provideUnreachableRuleCodeActions(actionContext(content, [diagnostic]));
+    expect(actions.some((action) => action.title.startsWith("Move "))).toBe(false);
+  });
+
   it("covers missing branch metadata while scanning later lines", () => {
     const content = [
       "frontend web",
@@ -491,7 +845,29 @@ describe("rule flow quick-fix branches", () => {
         languageData: bundle.languageData,
         maxSymbolLines: 4000,
       }).length,
-    ).toBeGreaterThan(0);
+    ).toBe(0);
     parseSpy.mockRestore();
+
+    const fullParsed = parseDocument(document, {
+      sectionHeaders: sectionHeaderSet(bundle.schema),
+    });
+    const shortBranches = conditionalModule
+      .conditionalBranchInfoForDocument(fullParsed)
+      .slice(0, 2);
+    const shortBranchSpy = vi
+      .spyOn(conditionalModule, "conditionalBranchInfoForDocument")
+      .mockReturnValue(shortBranches);
+    const fullParseSpy = vi.spyOn(parserModule, "parseDocument").mockReturnValue(fullParsed);
+    expect(
+      provideUnreachableRuleCodeActions({
+        document,
+        context: { diagnostics: [diagnostic], only: undefined, triggerKind: 1 },
+        schema: bundle.schema,
+        languageData: bundle.languageData,
+        maxSymbolLines: 4000,
+      }).length,
+    ).toBeGreaterThan(0);
+    fullParseSpy.mockRestore();
+    shortBranchSpy.mockRestore();
   });
 });

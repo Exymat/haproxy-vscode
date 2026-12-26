@@ -5,7 +5,14 @@ import {
   clearWorkspaceSymbolIndex,
   scheduleWorkspaceSymbolIndexRebuild,
 } from "../../../src/symbolIndex";
-import { mockTextDocuments, resetMockVscode, setMockWorkspaceFile } from "../../helpers/vscode";
+import {
+  mockTextDocuments,
+  resetMockVscode,
+  setMockConfig,
+  setMockWorkspaceFile,
+  setMockWorkspaceFolders,
+  Uri,
+} from "../../helpers/vscode";
 import { createDocument, updateDocument } from "../../helpers/document";
 import { loadSchema } from "../../helpers/schema";
 import { defaultWorkspaceSymbolSettings } from "../workspaceSymbolIndex/helpers";
@@ -174,6 +181,47 @@ describe("rename provider", () => {
     expect(prepareRename(doc, pos(1, 0), schema, 4000)).toBeNull();
     expect(provideRenameEdits(doc, pos(1, 0), "api_v2", schema, 4000)).toBeNull();
     expect(prepareRename(doc, pos(1, "    use_backend ".length), schema, 1)).toBeNull();
+  });
+
+  it("refuses rename before the first workspace build completes", async () => {
+    vi.useFakeTimers();
+    resetRenameTestState();
+    setMockWorkspaceFile("file:///backends/api.cfg", "backend api");
+    setMockWorkspaceFile("file:///frontends/web.cfg", "frontend web\n    use_backend api");
+    const frontend = createDocument(
+      "frontend web\n    use_backend api",
+      "file:///frontends/web.cfg",
+    );
+    mockTextDocuments.push(frontend as never);
+
+    scheduleWorkspaceSymbolIndexRebuild(schema, defaultWorkspaceSymbolSettings(), 4000);
+    expect(() =>
+      provideRenameEdits(frontend, pos(1, "    use_backend ".length), "api_v2", schema, 4000),
+    ).toThrow("Workspace symbols are updating");
+
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+
+    const edit = provideRenameEdits(
+      frontend,
+      pos(1, "    use_backend ".length),
+      "api_v2",
+      schema,
+      4000,
+    );
+    expect(editRanges(edit as vscode.WorkspaceEdit)).toHaveLength(2);
+    expect(editUris(edit as vscode.WorkspaceEdit)).toEqual([
+      "file:///backends/api.cfg",
+      "file:///frontends/web.cfg",
+    ]);
+    clearWorkspaceSymbolIndex();
+    vi.useRealTimers();
+  });
+
+  it("returns local edits when the new name matches the current name", () => {
+    const doc = createDocument("frontend web\n    use_backend api\nbackend api");
+    const edit = provideRenameEdits(doc, pos(1, "    use_backend ".length), "api", schema, 4000);
+    expect(edit).not.toBeNull();
   });
 
   it("renames backend definitions and references across workspace files", async () => {
@@ -393,6 +441,181 @@ describe("rename provider", () => {
     vi.useRealTimers();
   });
 
+  it("blocks rename when one file profile fails to load", async () => {
+    vi.useFakeTimers();
+    resetRenameTestState();
+    setMockWorkspaceFile("file:///backends/api.cfg", "backend api");
+    setMockWorkspaceFile("file:///frontends/web.cfg", "frontend web\n    use_backend api");
+    const backend = createDocument("backend api", "file:///backends/api.cfg");
+    const frontend = createDocument(
+      "frontend web\n    use_backend api",
+      "file:///frontends/web.cfg",
+    );
+    mockTextDocuments.push(backend as never, frontend as never);
+    scheduleWorkspaceSymbolIndexRebuild(schema, defaultWorkspaceSymbolSettings(), 4000);
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+    const resolveSchema = (_folder: unknown, uri?: { toString(): string }) =>
+      uri?.toString().includes("web.cfg")
+        ? Promise.reject(new Error("schema unavailable"))
+        : Promise.resolve(schema);
+    scheduleWorkspaceSymbolIndexRebuild(resolveSchema, defaultWorkspaceSymbolSettings(), 4000, {
+      scope: "incremental",
+      document: backend,
+    });
+    scheduleWorkspaceSymbolIndexRebuild(resolveSchema, defaultWorkspaceSymbolSettings(), 4000, {
+      scope: "incremental",
+      document: frontend,
+    });
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+    expect(() =>
+      provideRenameEdits(backend, pos(0, "backend ".length), "api_v2", schema, 4000),
+    ).toThrow(/skipped eligible files/);
+    clearWorkspaceSymbolIndex();
+    vi.useRealTimers();
+  });
+
+  it("blocks rename when one file profile fails during the initial folder build", async () => {
+    vi.useFakeTimers();
+    resetRenameTestState();
+    setMockWorkspaceFile("file:///backends/api.cfg", "backend api");
+    setMockWorkspaceFile("file:///frontends/web.cfg", "frontend web\n    use_backend api");
+    const backend = createDocument("backend api", "file:///backends/api.cfg");
+    const frontend = createDocument(
+      "frontend web\n    use_backend api",
+      "file:///frontends/web.cfg",
+    );
+    mockTextDocuments.push(backend as never, frontend as never);
+    const resolveSchema = (_folder: unknown, uri?: { toString(): string }) =>
+      uri?.toString().includes("web.cfg")
+        ? Promise.reject(new Error("schema unavailable"))
+        : Promise.resolve(schema);
+    scheduleWorkspaceSymbolIndexRebuild(resolveSchema, defaultWorkspaceSymbolSettings(), 4000);
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+    expect(() =>
+      provideRenameEdits(backend, pos(0, "backend ".length), "api_v2", schema, 4000),
+    ).toThrow(/skipped eligible files/);
+    clearWorkspaceSymbolIndex();
+    vi.useRealTimers();
+  });
+
+  it("blocks rename when an eligible file was skipped for line limits", async () => {
+    vi.useFakeTimers();
+    resetRenameTestState();
+    const longFrontend = `frontend web\n${"    # pad\n".repeat(4000)}    use_backend api\n`;
+    setMockWorkspaceFile("file:///backends/api.cfg", "backend api");
+    setMockWorkspaceFile("file:///frontends/web.cfg", longFrontend);
+    const backend = createDocument("backend api", "file:///backends/api.cfg");
+    mockTextDocuments.push(backend as never);
+    scheduleWorkspaceSymbolIndexRebuild(schema, defaultWorkspaceSymbolSettings(), 4000);
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+    expect(() =>
+      provideRenameEdits(backend, pos(0, "backend ".length), "api_v2", schema, 4000),
+    ).toThrow(/skipped eligible files/);
+    clearWorkspaceSymbolIndex();
+    vi.useRealTimers();
+  });
+
+  it("falls back to the current file when the folder graph is capped or excluded", async () => {
+    vi.useFakeTimers();
+    resetRenameTestState();
+    setMockWorkspaceFile("file:///backends/api.cfg", "backend api");
+    setMockWorkspaceFile("file:///frontends/web.cfg", "frontend web\n    use_backend api");
+    const frontend = createDocument(
+      "frontend web\n    use_backend api",
+      "file:///frontends/web.cfg",
+    );
+    mockTextDocuments.push(frontend as never);
+    scheduleWorkspaceSymbolIndexRebuild(
+      schema,
+      defaultWorkspaceSymbolSettings({ maxFiles: 1 }),
+      4000,
+    );
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+    const capped = provideRenameEdits(
+      frontend,
+      pos(1, "    use_backend ".length),
+      "api_v2",
+      schema,
+      4000,
+    );
+    expect(editUris(capped as vscode.WorkspaceEdit)).toEqual(["file:///frontends/web.cfg"]);
+
+    resetRenameTestState();
+    setMockConfig("haproxy", "workspaceSymbols.enabled", false);
+    scheduleWorkspaceSymbolIndexRebuild(schema, defaultWorkspaceSymbolSettings(), 4000);
+    await vi.runAllTimersAsync();
+    const local = provideRenameEdits(
+      frontend,
+      pos(1, "    use_backend ".length),
+      "api_v2",
+      schema,
+      4000,
+    );
+    expect(local).not.toBeNull();
+    clearWorkspaceSymbolIndex();
+    vi.useRealTimers();
+  });
+
+  it("refuses rename when indexing is active but the document is missing from the graph", async () => {
+    vi.useFakeTimers();
+    resetRenameTestState();
+    setMockWorkspaceFile("file:///frontends/web.cfg", "frontend web\n    use_backend api");
+    const frontend = createDocument(
+      "frontend web\n    use_backend api",
+      "file:///frontends/web.cfg",
+    );
+    mockTextDocuments.push(frontend as never);
+    scheduleWorkspaceSymbolIndexRebuild(schema, defaultWorkspaceSymbolSettings(), 4000);
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+    const { getActiveWorkspaceIndexes } = await import("../../../src/symbolIndex/workspaceState");
+    getActiveWorkspaceIndexes().clear();
+    expect(() =>
+      provideRenameEdits(frontend, pos(1, "    use_backend ".length), "api_v2", schema, 4000),
+    ).toThrow("Workspace symbols are updating");
+
+    scheduleWorkspaceSymbolIndexRebuild(schema, defaultWorkspaceSymbolSettings(), 4000);
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+    const extra = createDocument(
+      "frontend extra\n    use_backend api",
+      "file:///frontends/extra.cfg",
+    );
+    expect(() =>
+      provideRenameEdits(extra, pos(1, "    use_backend ".length), "api_v2", schema, 4000),
+    ).toThrow("Workspace symbols are updating");
+    clearWorkspaceSymbolIndex();
+    vi.useRealTimers();
+  });
+
+  it("refuses rename when the folder graph failed to build", async () => {
+    vi.useFakeTimers();
+    resetRenameTestState();
+    setMockWorkspaceFile("file:///frontends/web.cfg", "frontend web\n    use_backend api");
+    const frontend = createDocument(
+      "frontend web\n    use_backend api",
+      "file:///frontends/web.cfg",
+    );
+    mockTextDocuments.push(frontend as never);
+    scheduleWorkspaceSymbolIndexRebuild(
+      () => Promise.reject(new Error("schema unavailable")),
+      defaultWorkspaceSymbolSettings(),
+      4000,
+    );
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+    expect(() =>
+      provideRenameEdits(frontend, pos(1, "    use_backend ".length), "api_v2", schema, 4000),
+    ).toThrow(/failed to build|updating/);
+    clearWorkspaceSymbolIndex();
+    vi.useRealTimers();
+  });
+
   it("does not rename prod and staging backends that share the same name", async () => {
     vi.useFakeTimers();
     resetRenameTestState();
@@ -413,6 +636,37 @@ describe("rename provider", () => {
     expect(() =>
       provideRenameEdits(prodFrontend, pos(1, "    use_backend ".length), "prod_api", schema, 4000),
     ).toThrow(/definitions exist/);
+
+    resetRenameTestState();
+    setMockWorkspaceFolders([
+      { uri: Uri.parse("file:///prod"), name: "prod" },
+      { uri: Uri.parse("file:///staging"), name: "staging" },
+    ]);
+    setMockWorkspaceFile("file:///prod/frontend.cfg", "frontend web\n    use_backend api");
+    setMockWorkspaceFile("file:///prod/backend.cfg", "backend api");
+    setMockWorkspaceFile("file:///staging/frontend.cfg", "frontend web\n    use_backend api");
+    setMockWorkspaceFile("file:///staging/backend.cfg", "backend api");
+    const isolatedProd = createDocument(
+      "frontend web\n    use_backend api",
+      "file:///prod/frontend.cfg",
+    );
+    mockTextDocuments.push(isolatedProd as never);
+    scheduleWorkspaceSymbolIndexRebuild(schema, defaultWorkspaceSymbolSettings(), 4000);
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+    const isolated = provideRenameEdits(
+      isolatedProd,
+      pos(1, "    use_backend ".length),
+      "prod_api",
+      schema,
+      4000,
+    );
+    expect(editUris(isolated as vscode.WorkspaceEdit).every((uri) => uri.includes("/prod/"))).toBe(
+      true,
+    );
+    expect(
+      editUris(isolated as vscode.WorkspaceEdit).some((uri) => uri.includes("/staging/")),
+    ).toBe(false);
     clearWorkspaceSymbolIndex();
     vi.useRealTimers();
   });

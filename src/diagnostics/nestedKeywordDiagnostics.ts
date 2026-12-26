@@ -3,6 +3,7 @@
 import * as vscode from "vscode";
 
 import { DiagnosticContext } from "./diagnosticContext";
+import { setDiagnosticFacts } from "./diagnosticFacts";
 import { diagRange, diagRangeForTokens, makeDiagnostic } from "./diagnosticUtils";
 import { conditionalStartIndex } from "../language/directiveUtils";
 import { nestedDiagnosticKeywordSet, statementRuleKeywordSet } from "./diagnosticKeywordSets";
@@ -86,11 +87,14 @@ function modeContextDiagnostic(
   if (!hasModeContext || modeSupported) {
     return null;
   }
-  return makeDiagnostic(
-    diagRange(line, tokenIndex),
-    wrongContextMessage(keyword, mode, contexts),
-    vscode.DiagnosticSeverity.Warning,
-    "wrong-context",
+  return setDiagnosticFacts(
+    makeDiagnostic(
+      diagRange(line, tokenIndex),
+      wrongContextMessage(keyword, mode, contexts),
+      vscode.DiagnosticSeverity.Warning,
+      "wrong-context",
+    ),
+    { kind: "wrong-context", keyword, mode, allowed: [...contexts] },
   );
 }
 

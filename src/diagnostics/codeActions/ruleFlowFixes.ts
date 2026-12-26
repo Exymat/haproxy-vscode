@@ -2,15 +2,35 @@
 
 import * as vscode from "vscode";
 
-import { MISPLACED_RULE_CODE, relatedRuleLine, UNREACHABLE_RULE_CODE } from "../ruleFlow";
+import {
+  classifyRuleForFlow,
+  MISPLACED_RULE_CODE,
+  relatedRuleLine,
+  UNREACHABLE_RULE_CODE,
+} from "../ruleFlow";
 import { parseDocument } from "../../parser";
 import {
   conditionalBranchInfoForDocument,
+  isConditionalBlockDirective,
   isInactiveConditionalBranch,
 } from "../../parser/conditionalDirectives";
 import { sectionHeaderSet } from "../../schema/layout";
+import type { HaproxySchema } from "../../schema/types";
 import type { CodeActionProvideContext } from "./types";
 import { deleteLineRange, haproxyDiagnosticCode, makeQuickFix, replaceRangeEdit } from "./helpers";
+
+interface ClassifiedLine {
+  line: number;
+  keyword: string;
+  stage: number;
+  dimension: "request" | "response";
+}
+
+interface RuleRun {
+  start: number;
+  end: number;
+  lines: ClassifiedLine[];
+}
 
 function keywordOf(document: vscode.TextDocument, line: number): string {
   const text = document.lineAt(line).text.trim();
@@ -24,63 +44,6 @@ function keywordOf(document: vscode.TextDocument, line: number): string {
     return text.split(/\s+/).slice(0, 2).join(" ").toLowerCase();
   }
   return first;
-}
-
-function requestStageOf(keyword: string): number | null {
-  switch (keyword) {
-    case "quic-initial":
-      return 1;
-    case "tcp-request connection":
-      return 2;
-    case "tcp-request session":
-      return 3;
-    case "tcp-request content":
-      return 4;
-    case "monitor fail":
-      return 5;
-    case "http-request":
-    case "stats http-request":
-      return 6;
-    case "redirect":
-      return 7;
-    case "use_backend":
-    case "default_backend":
-      return 8;
-    case "use-server":
-    case "force-persist":
-    case "ignore-persist":
-      return 9;
-    default:
-      return null;
-  }
-}
-
-function firstLaterRunningLine(
-  document: vscode.TextDocument,
-  lineNo: number,
-  headers: Set<string>,
-): number | null {
-  const stage = requestStageOf(keywordOf(document, lineNo));
-  if (stage === null) {
-    return null;
-  }
-  const bounds = sectionBounds(document, lineNo, headers);
-  const parsed = parseDocument(document, { sectionHeaders: headers });
-  const branches = conditionalBranchInfoForDocument(parsed);
-  for (let line = bounds.start + 1; line < lineNo; line += 1) {
-    const branchState = branches[line]?.branchState;
-    if (branchState && isInactiveConditionalBranch(branchState)) {
-      continue;
-    }
-    if ((branches[line]?.branchKey ?? bounds.branchKey) !== bounds.branchKey) {
-      continue;
-    }
-    const other = requestStageOf(keywordOf(document, line));
-    if (other !== null && other > stage) {
-      return line;
-    }
-  }
-  return null;
 }
 
 function sectionBounds(
@@ -113,15 +76,188 @@ function sectionBounds(
   return { start, end, branchKey: branches[lineNo]?.branchKey ?? "" };
 }
 
+function classifiedStage(
+  document: vscode.TextDocument,
+  line: number,
+  schema: HaproxySchema,
+  headers: Set<string>,
+): ClassifiedLine | null {
+  const parsed = parseDocument(document, { sectionHeaders: headers });
+  const parsedLine = parsed[line];
+  if (!parsedLine) {
+    return null;
+  }
+  const classified = classifyRuleForFlow(parsedLine, schema);
+  if (!classified) {
+    return null;
+  }
+  if (classified.requestStage !== null) {
+    return {
+      line,
+      keyword: classified.keyword,
+      stage: classified.requestStage,
+      dimension: "request",
+    };
+  }
+  if (classified.responseStage !== null) {
+    return {
+      line,
+      keyword: classified.keyword,
+      stage: classified.responseStage,
+      dimension: "response",
+    };
+  }
+  return null;
+}
+
+function isBarrierLine(
+  _document: vscode.TextDocument,
+  line: number,
+  parsed: ReturnType<typeof parseDocument>,
+  branches: ReturnType<typeof conditionalBranchInfoForDocument>,
+  branchKey: string,
+  _schema: HaproxySchema,
+): boolean {
+  const parsedLine = parsed[line];
+  if (!parsedLine) {
+    return true;
+  }
+  if (parsedLine.isSectionHeader) {
+    return true;
+  }
+  const token = parsedLine.tokens[0]?.text;
+  if (isConditionalBlockDirective(token)) {
+    return true;
+  }
+  if (isInactiveConditionalBranch(branches[line]?.branchState ?? "active")) {
+    return true;
+  }
+  if ((branches[line]?.branchKey ?? branchKey) !== branchKey) {
+    return true;
+  }
+  return parsedLine.tokens.length === 0;
+}
+
+function collectRuns(
+  document: vscode.TextDocument,
+  lineNo: number,
+  schema: HaproxySchema,
+  headers: Set<string>,
+): RuleRun[] {
+  const bounds = sectionBounds(document, lineNo, headers);
+  const parsed = parseDocument(document, { sectionHeaders: headers });
+  const branches = conditionalBranchInfoForDocument(parsed);
+  const runs: RuleRun[] = [];
+  let current: ClassifiedLine[] = [];
+
+  const flush = (): void => {
+    if (current.length === 0) {
+      return;
+    }
+    runs.push({ start: current[0].line, end: current[current.length - 1].line, lines: current });
+    current = [];
+  };
+
+  for (let line = bounds.start + 1; line <= bounds.end; line += 1) {
+    if (isBarrierLine(document, line, parsed, branches, bounds.branchKey, schema)) {
+      flush();
+      continue;
+    }
+    const classified = classifiedStage(document, line, schema, headers);
+    if (!classified) {
+      flush();
+      continue;
+    }
+    if (current.length > 0 && current[0]?.dimension !== classified.dimension) {
+      flush();
+    }
+    current.push(classified);
+  }
+  flush();
+  return runs;
+}
+
+function stableSortRun(run: RuleRun): ClassifiedLine[] {
+  return [...run.lines].sort((left, right) => left.stage - right.stage || left.line - right.line);
+}
+
+function runNeedsReorder(run: RuleRun): boolean {
+  const sorted = stableSortRun(run);
+  return sorted.some((entry, index) => entry.line !== run.lines[index]?.line);
+}
+
+function reorderRunEdit(document: vscode.TextDocument, run: RuleRun): vscode.WorkspaceEdit | null {
+  if (!runNeedsReorder(run)) {
+    return null;
+  }
+  const sorted = stableSortRun(run);
+  const next = sorted.map((entry) => document.lineAt(entry.line).text);
+  return replaceRangeEdit(
+    document,
+    new vscode.Range(run.start, 0, run.end, document.lineAt(run.end).text.length),
+    next.join("\n"),
+  );
+}
+
+function reorderArmEdit(
+  document: vscode.TextDocument,
+  lineNo: number,
+  schema: HaproxySchema,
+  headers: Set<string>,
+): vscode.WorkspaceEdit | null {
+  const runs = collectRuns(document, lineNo, schema, headers).filter(runNeedsReorder);
+  if (runs.length === 0) {
+    return null;
+  }
+  const edit = new vscode.WorkspaceEdit();
+  for (const run of runs) {
+    const sorted = stableSortRun(run);
+    edit.replace(
+      document.uri,
+      new vscode.Range(run.start, 0, run.end, document.lineAt(run.end).text.length),
+      sorted.map((entry) => document.lineAt(entry.line).text).join("\n"),
+    );
+  }
+  return edit;
+}
+
+function rangeCrossesBoundary(
+  document: vscode.TextDocument,
+  fromLine: number,
+  toLine: number,
+  headers: Set<string>,
+): boolean {
+  const parsed = parseDocument(document, { sectionHeaders: headers });
+  const branches = conditionalBranchInfoForDocument(parsed);
+  const start = Math.min(fromLine, toLine);
+  const end = Math.max(fromLine, toLine);
+  const branchKey = branches[fromLine]?.branchKey ?? "";
+  for (let line = start; line <= end; line += 1) {
+    const token = parsed[line]?.tokens[0]?.text;
+    if (isConditionalBlockDirective(token)) {
+      return true;
+    }
+    if (isInactiveConditionalBranch(branches[line]?.branchState ?? "active")) {
+      return true;
+    }
+    if ((branches[line]?.branchKey ?? branchKey) !== branchKey) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function lastSameKindLine(
   document: vscode.TextDocument,
   fromLine: number,
+  schema: HaproxySchema,
   headers: Set<string>,
 ): number {
   const bounds = sectionBounds(document, fromLine, headers);
   const parsed = parseDocument(document, { sectionHeaders: headers });
   const branches = conditionalBranchInfoForDocument(parsed);
-  const kind = keywordOf(document, fromLine);
+  const kind =
+    classifiedStage(document, fromLine, schema, headers)?.keyword ?? keywordOf(document, fromLine);
   let last = fromLine;
   for (let line = fromLine + 1; line <= bounds.end; line += 1) {
     if (isInactiveConditionalBranch(branches[line]?.branchState ?? "active")) {
@@ -130,51 +266,12 @@ function lastSameKindLine(
     if ((branches[line]?.branchKey ?? bounds.branchKey) !== bounds.branchKey) {
       continue;
     }
-    if (keywordOf(document, line) === kind) {
+    const other = classifiedStage(document, line, schema, headers);
+    if ((other?.keyword ?? keywordOf(document, line)) === kind) {
       last = line;
     }
   }
   return last;
-}
-
-function moveLaterRunningRulesToEnd(
-  document: vscode.TextDocument,
-  lineNo: number,
-  headers: Set<string>,
-): vscode.WorkspaceEdit | null {
-  const later = new Set(["redirect", "use_backend", "use-server", "default_backend"]);
-  const bounds = sectionBounds(document, lineNo, headers);
-  const parsed = parseDocument(document, { sectionHeaders: headers });
-  const branches = conditionalBranchInfoForDocument(parsed);
-  const kept: string[] = [];
-  const moved: string[] = [];
-  for (let line = bounds.start + 1; line <= bounds.end; line += 1) {
-    const text = document.lineAt(line).text;
-    const sameArm =
-      !isInactiveConditionalBranch(branches[line]?.branchState ?? "active") &&
-      (branches[line]?.branchKey ?? bounds.branchKey) === bounds.branchKey;
-    if (sameArm && later.has(keywordOf(document, line))) {
-      moved.push(text);
-    } else {
-      kept.push(text);
-    }
-  }
-  if (moved.length === 0) {
-    return null;
-  }
-  const next = [...kept, ...moved];
-  const current: string[] = [];
-  for (let line = bounds.start + 1; line <= bounds.end; line += 1) {
-    current.push(document.lineAt(line).text);
-  }
-  if (next.join("\n") === current.join("\n")) {
-    return null;
-  }
-  return replaceRangeEdit(
-    document,
-    new vscode.Range(bounds.start + 1, 0, bounds.end, document.lineAt(bounds.end).text.length),
-    next.join("\n"),
-  );
 }
 
 function moveLineAfter(
@@ -200,32 +297,6 @@ function moveLineAfter(
     new vscode.Range(start, 0, end, document.lineAt(end).text.length),
     texts.join("\n"),
   );
-}
-
-function moveLineBefore(
-  document: vscode.TextDocument,
-  fromLine: number,
-  beforeLine: number,
-): vscode.WorkspaceEdit | null {
-  if (fromLine === beforeLine || beforeLine < 0) {
-    return null;
-  }
-  if (beforeLine === 0) {
-    const start = 0;
-    const end = fromLine;
-    const texts: string[] = [];
-    for (let line = start; line <= end; line += 1) {
-      texts.push(document.lineAt(line).text);
-    }
-    const [moved] = texts.splice(fromLine, 1);
-    texts.unshift(moved);
-    return replaceRangeEdit(
-      document,
-      new vscode.Range(start, 0, end, document.lineAt(end).text.length),
-      texts.join("\n"),
-    );
-  }
-  return moveLineAfter(document, fromLine, beforeLine - 1);
 }
 
 function deleteLineEdit(document: vscode.TextDocument, line: number): vscode.WorkspaceEdit {
@@ -275,7 +346,10 @@ export function provideUnreachableRuleCodeActions(
       continue;
     }
 
-    const last = lastSameKindLine(ctx.document, related, headers);
+    const last = lastSameKindLine(ctx.document, related, schema, headers);
+    if (rangeCrossesBoundary(ctx.document, related, last, headers)) {
+      continue;
+    }
     const move = moveLineAfter(ctx.document, related, last);
     if (move) {
       actions.push(
@@ -283,7 +357,6 @@ export function provideUnreachableRuleCodeActions(
           `Move '${keywordOf(ctx.document, related)}' after later rules of the same kind`,
           diagnostic,
           move,
-          true,
         ),
       );
     }
@@ -310,8 +383,9 @@ export function provideMisplacedRuleCodeActions(
     if (related === null) {
       continue;
     }
-    const firstLater = firstLaterRunningLine(ctx.document, lineNo, headers) ?? related;
-    const moveUp = moveLineBefore(ctx.document, lineNo, firstLater);
+    const runs = collectRuns(ctx.document, lineNo, schema, headers);
+    const run = runs.find((candidate) => candidate.lines.some((entry) => entry.line === lineNo));
+    const moveUp = run ? reorderRunEdit(ctx.document, run) : null;
     if (moveUp) {
       actions.push(
         makeQuickFix(
@@ -322,7 +396,8 @@ export function provideMisplacedRuleCodeActions(
         ),
       );
     }
-    const moveLater = moveLaterRunningRulesToEnd(ctx.document, related, headers);
+    const moveLater =
+      run && runNeedsReorder(run) ? reorderArmEdit(ctx.document, related, schema, headers) : null;
     if (moveLater) {
       actions.push(
         makeQuickFix("Move later-running rules to the end of the section", diagnostic, moveLater),

@@ -17,21 +17,42 @@ const launchArgs = [
   "--disable-extensions",
   ...(process.env[USER_DATA_DIR_ENV] ? [`--user-data-dir=${process.env[USER_DATA_DIR_ENV]}`] : []),
 ];
+const extensionDevelopmentPath = process.env.HAPROXY_EXTENSION_DEVELOPMENT_PATH;
+const cliGrep = process.argv.includes("--grep") || process.argv.includes("-g");
+const integrationFiles = [
+  "out/test/integration/suite/activation-smoke.test.js",
+  "out/test/integration/suite/diagnostics-lifecycle.test.js",
+  "out/test/integration/suite/folder-scoped-version.test.js",
+  "out/test/integration/suite/perf.test.js",
+  "out/test/integration/suite/provider-command-smoke.test.js",
+  "out/test/integration/suite/symbol-settings.test.js",
+  "out/test/integration/suite/version-bundle-smoke.test.js",
+  "out/test/integration/suite/workspace-rename-e2e.test.js",
+  "out/test/integration/suite/workspace-symbols-e2e.test.js",
+];
 
 /** @type {import('@vscode/test-cli').TestConfiguration} */
 const config = {
   label: "integration",
-  files: "out/test/integration/**/*.test.js",
+  files: integrationFiles,
   workspaceFolder: integrationWorkspace || "./test/integration/fixtures",
+  ...(extensionDevelopmentPath ? { extensionDevelopmentPath } : {}),
   launchArgs,
   mocha: {
     ...mochaBase,
-    ...(integrationWorkspace ? {} : { grep: "Folder-scoped HAProxy version", invert: true }),
+    ...(!integrationWorkspace && !cliGrep
+      ? { grep: "Folder-scoped HAProxy version", invert: true }
+      : {}),
   },
 };
 
-module.exports = defineConfig([
-  {
-    ...config,
-  },
-]);
+const coldStartConfig = {
+  label: "cold-start-rename",
+  files: "out/test/integration/suite/workspace-rename-cold-start.test.js",
+  workspaceFolder: integrationWorkspace || "./test/integration/fixtures",
+  ...(extensionDevelopmentPath ? { extensionDevelopmentPath } : {}),
+  launchArgs,
+  mocha: mochaBase,
+};
+
+module.exports = defineConfig([coldStartConfig, config]);

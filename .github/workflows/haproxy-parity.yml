@@ -1,6 +1,13 @@
 name: HAProxy Parity
 
 on:
+  workflow_call:
+    inputs:
+      version:
+        description: "HAProxy version to test"
+        required: false
+        default: all
+        type: string
   workflow_dispatch:
     inputs:
       version:
@@ -25,34 +32,34 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.version == 'all' || inputs.version == matrix.version }}
+        if: ${{ (inputs.version || 'all') == 'all' || (inputs.version || 'all') == matrix.version }}
 
       - uses: actions/setup-node@v7
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.version == 'all' || inputs.version == matrix.version }}
+        if: ${{ (inputs.version || 'all') == 'all' || (inputs.version || 'all') == matrix.version }}
         with:
           node-version: 24
           cache: npm
 
       - name: Install dependencies
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.version == 'all' || inputs.version == matrix.version }}
+        if: ${{ (inputs.version || 'all') == 'all' || (inputs.version || 'all') == matrix.version }}
         run: npm ci
 
       - name: Compile extension
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.version == 'all' || inputs.version == matrix.version }}
+        if: ${{ (inputs.version || 'all') == 'all' || (inputs.version || 'all') == matrix.version }}
         run: npm run compile
 
       - name: Clone upstream HAProxy source (version repo)
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.version == 'all' || inputs.version == matrix.version }}
+        if: ${{ (inputs.version || 'all') == 'all' || (inputs.version || 'all') == matrix.version }}
         run: |
           mkdir -p haproxy_git
           git clone --depth 1 "http://git.haproxy.org/git/haproxy-${{ matrix.version }}.git" "haproxy_git/haproxy-${{ matrix.version }}"
 
       - name: Pull HAProxy Docker image
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.version == 'all' || inputs.version == matrix.version }}
+        if: ${{ (inputs.version || 'all') == 'all' || (inputs.version || 'all') == matrix.version }}
         run: docker pull "haproxy:${{ matrix.version }}-trixie"
 
       - name: Compare diagnostics with haproxy -c (tests/conf + examples)
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.version == 'all' || inputs.version == matrix.version }}
+        if: ${{ (inputs.version || 'all') == 'all' || (inputs.version || 'all') == matrix.version }}
         env:
           HAPROXY_DOCKER_CMD: docker
         run: |
@@ -63,7 +70,7 @@ jobs:
           exit $status
 
       - name: Upload parity reports
-        if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.version == 'all' || inputs.version == matrix.version) }}
+        if: ${{ always() && ((inputs.version || 'all') == 'all' || (inputs.version || 'all') == matrix.version) }}
         uses: actions/upload-artifact@v7
         with:
           name: haproxy-parity-${{ matrix.version }}

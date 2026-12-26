@@ -15,7 +15,7 @@ export function registerWorkspaceIndexStatusBar(context: vscode.ExtensionContext
   item.text = "$(warning) HAProxy index capped";
   item.tooltip =
     "Workspace symbol limits were exceeded; cross-file navigation and related features are disabled for this folder. Click to open settings.";
-  item.command = OPEN_WORKSPACE_SYMBOL_SETTINGS_COMMAND;
+  item.command = "haproxy.showWorkspaceIndexStatus";
   context.subscriptions.push(item);
 
   const refresh = (): void => {
