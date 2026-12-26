@@ -3,7 +3,8 @@
 import * as vscode from "vscode";
 
 import { makeDiagnostic, makeLineDiagnostic } from "./diagnosticUtils";
-import { versionAtLeast } from "./haproxyVersion";
+import { versionInRange } from "./haproxyVersion";
+import { supportsFeature, UNUSED_EXPERIMENTAL_FLAG_VERSIONS } from "./versioned/compatibility";
 import { DiagnosticContext, LineDiagnosticMemo } from "./diagnosticContext";
 import { ParsedLine } from "../parser";
 import { HaproxyLanguageData } from "../language/languageData";
@@ -101,7 +102,7 @@ function collectExperimentalIndex(
     }
   }
 
-  if (versionAtLeast(schema.version, 3, 2)) {
+  if (supportsFeature(schema.version, "experimental-acme")) {
     keywords.add("acme");
   }
 
@@ -148,12 +149,12 @@ function experimentalAddressPrefix(
   onServer: boolean,
 ): string | null {
   const lower = token.toLowerCase();
-  if (versionAtLeast(schema.version, 3, 0) && lower.startsWith("rhttp@")) {
+  if (supportsFeature(schema.version, "experimental-rhttp") && lower.startsWith("rhttp@")) {
     return "rhttp@";
   }
   if (
     onServer &&
-    versionAtLeast(schema.version, 3, 4) &&
+    supportsFeature(schema.version, "experimental-quic-server") &&
     (lower.startsWith("quic4@") || lower.startsWith("quic6@"))
   ) {
     return lower.startsWith("quic4@") ? "quic4@" : "quic6@";
@@ -230,9 +231,6 @@ export function lineUsesExperimental(
 
   if (line.isSectionHeader) {
     const section = line.tokens[0].text.toLowerCase();
-    if (section === "acme" && versionAtLeast(schema.version, 3, 2)) {
-      return { tokenIndex: 0, name: section };
-    }
     return index.keywords.has(section) ? { tokenIndex: 0, name: section } : null;
   }
 
@@ -293,7 +291,7 @@ export function unusedExperimentalFlagDiagnostics(
   schema: HaproxySchema,
   languageData?: HaproxyLanguageData,
 ): vscode.Diagnostic[] {
-  if (!versionAtLeast(schema.version, 3, 4)) {
+  if (!versionInRange(schema.version, UNUSED_EXPERIMENTAL_FLAG_VERSIONS)) {
     return [];
   }
   const branches = conditionalBranchInfoForDocument(parsed);

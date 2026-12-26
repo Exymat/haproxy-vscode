@@ -3,7 +3,8 @@
 import * as vscode from "vscode";
 
 import { makeLineDiagnostic } from "../diagnosticUtils";
-import { parseHaproxyVersion } from "../haproxyVersion";
+import { versionInRange } from "../haproxyVersion";
+import { legacyApplies } from "./compatibility";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
 import {
@@ -41,11 +42,10 @@ export function programSectionDiagnostics(
   if (!line.isSectionHeader || line.tokens[0]?.text.toLowerCase() !== "program") {
     return [];
   }
-  const parsedVersion = parseHaproxyVersion(schema.version);
-  if (!parsedVersion) {
+  if (!versionInRange(schema.version, programSectionRule.appliesTo)) {
     return [];
   }
-  if (parsedVersion.major > 3 || (parsedVersion.major === 3 && parsedVersion.minor >= 3)) {
+  if (!legacyApplies(schema.version, "program-section-expose-deprecated")) {
     return [
       makeLineDiagnostic(
         line,
@@ -55,9 +55,6 @@ export function programSectionDiagnostics(
         vscode.DiagnosticSeverity.Error,
       ),
     ];
-  }
-  if (!(parsedVersion.major === 3 && parsedVersion.minor === 2)) {
-    return [];
   }
   if (exposeDeprecatedBefore(parsed, line.line)) {
     return [];

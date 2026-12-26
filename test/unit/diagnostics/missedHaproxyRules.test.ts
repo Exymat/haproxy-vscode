@@ -191,6 +191,18 @@ describe("missed HAProxy parser rules", () => {
     );
   });
 
+  for (const [prior, introduced, config] of [
+    ["2.8", "3.0", "frontend web\n    bind rhttp@127.0.0.1:80"],
+    ["3.0", "3.2", "acme le"],
+    ["3.2", "3.4", "backend web\n    server app quic4@127.0.0.1:443"],
+  ] as const) {
+    it(`enables experimental detection between ${prior} and ${introduced}`, () => {
+      expect(codes(diagnosticsFor(prior, config))).not.toContain("experimental-keyword");
+      expect(codes(diagnosticsFor(introduced, config))).toContain("experimental-keyword");
+      expect(codes(diagnosticsFor(introduced + "r1", config))).toContain("experimental-keyword");
+    });
+  }
+
   it("covers remaining versioned parser-rule branches", () => {
     expect(parseHaproxyVersion("nope")).toBeNull();
     expect(versionAtLeast("nope", 3, 4)).toBe(false);

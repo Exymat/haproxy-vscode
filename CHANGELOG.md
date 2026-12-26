@@ -2,6 +2,14 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.25.2
+
+- **Unreachable rules** — a later `use-server` is reported only when persistence applies: `option persist` in the proxy or its `defaults`, or an unconditional `force-persist`. Without persistence the later rule stays live, because the first matching server can be down. The last persist option in the proxy wins even when it is written after the `use-server` lines, a `.if 0` override is ignored, and an earlier conditional `ignore-persist` keeps later `use-server` lines live if `force-persist` follows. `default_backend` is also reported when a later unconditional static `use_backend` always matches. A shadowed switch is reported once when a request-ending rule is declared last.
+- **Runtime backends** — `use_backend` with a sample expression such as `%[req.hdr(host)]`, or a variable such as `$backend`, no longer hides `default_backend` or listen servers, because the lookup can fail. On HAProxy 3.4 a later `use_backend` also stays live. On 3.2 and earlier, a matching `%` target still ends later `use_backend` switching. A static switch to a `disabled` or `be-unpublished` backend still does not stop later rules.
+- **Always-matching conditions** — `if TRUE` and `unless FALSE` match those built-in names case-sensitively. A declared ACL named `TRUE`, `FALSE`, `true`, or `True` is a normal ACL, so a rule that uses it is not treated as always matching.
+- **Numeric `.if` blocks** — `.if 1` is active and `.if 0` is inactive, including `.elif !0`. Inactive lines are skipped the same way as `.if FALSE`. An unknown arm such as `.if defined(EXTRA)` can inherit an earlier stop, but a stop inside that arm does not apply to a sibling, to lines after `.endif`, or to a proxy that inherits the `defaults` section.
+- **Rule-flow quick fixes** — when the reported misplaced pair cannot move across a comment, an unclassified line, or a resolved `.if` block, neither move is offered, even if another inversion in the section could be reordered. An unreachable line caused by a stop in `defaults` can be deleted; the move action no longer reorders that `defaults` section.
+
 ## 0.25.1
 
 - **Safer rule-flow edits** — misplaced-rule fixes reorder only contiguous classified rules in the same conditional arm and keep equal-stage order. Bulk moves no longer cross `.if` / `.else` / `.endif` boundaries, and the bulk action is omitted when the selected pair cannot move across a comment or other barrier. Terminating-rule moves stay available but are no longer preferred.

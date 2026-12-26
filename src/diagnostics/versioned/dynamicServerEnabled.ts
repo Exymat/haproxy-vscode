@@ -3,7 +3,8 @@
 import * as vscode from "vscode";
 
 import { makeLineDiagnostic } from "../diagnosticUtils";
-import { parseHaproxyVersion } from "../haproxyVersion";
+import { versionInRange } from "../haproxyVersion";
+import { legacyApplies } from "./compatibility";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
 import type { LineVersionedRule } from "./types";
@@ -33,14 +34,10 @@ export function dynamicServerEnabledDiagnostics(
     return [];
   }
 
-  const parsed = parseHaproxyVersion(schema.version);
-  if (!parsed) {
+  if (!versionInRange(schema.version, dynamicServerEnabledRule.appliesTo)) {
     return [];
   }
-  if (parsed.major < 2 || (parsed.major === 2 && parsed.minor < 8)) {
-    return [];
-  }
-  if (parsed.major === 2 && parsed.minor === 8) {
+  if (legacyApplies(schema.version, "dynamic-server-enabled-warning")) {
     return [
       makeLineDiagnostic(
         line,

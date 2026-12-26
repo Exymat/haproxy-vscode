@@ -5,6 +5,7 @@ import eslintConfigPrettier from "eslint-config-prettier";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 import vitest from "@vitest/eslint-plugin";
+import noHardcodedVersion from "./scripts/lib/no-hardcoded-haproxy-version.mjs";
 
 const srcFiles = ["src/**/*.ts"];
 const testFiles = ["test/**/*.ts"];
@@ -69,7 +70,9 @@ export default defineConfig(
   },
   {
     files: srcFiles,
+    plugins: { haproxy: { rules: { "no-hardcoded-version": noHardcodedVersion } } },
     rules: {
+      "haproxy/no-hardcoded-version": "error",
       complexity: ["error", 20],
     },
   },

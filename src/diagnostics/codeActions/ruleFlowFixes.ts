@@ -186,10 +186,7 @@ function runNeedsReorder(run: RuleRun): boolean {
   return sorted.some((entry, index) => entry.line !== run.lines[index]?.line);
 }
 
-function reorderRunEdit(document: vscode.TextDocument, run: RuleRun): vscode.WorkspaceEdit | null {
-  if (!runNeedsReorder(run)) {
-    return null;
-  }
+function reorderRunEdit(document: vscode.TextDocument, run: RuleRun): vscode.WorkspaceEdit {
   const sorted = stableSortRun(run);
   const next = sorted.map((entry) => document.lineAt(entry.line).text);
   return replaceRangeEdit(
@@ -199,18 +196,9 @@ function reorderRunEdit(document: vscode.TextDocument, run: RuleRun): vscode.Wor
   );
 }
 
-function reorderArmEdit(
-  document: vscode.TextDocument,
-  lineNo: number,
-  schema: HaproxySchema,
-  headers: Set<string>,
-): vscode.WorkspaceEdit | null {
-  const runs = collectRuns(document, lineNo, schema, headers).filter(runNeedsReorder);
-  if (runs.length === 0) {
-    return null;
-  }
+function reorderArmEdit(document: vscode.TextDocument, runs: RuleRun[]): vscode.WorkspaceEdit {
   const edit = new vscode.WorkspaceEdit();
-  for (const run of runs) {
+  for (const run of runs.filter(runNeedsReorder)) {
     const sorted = stableSortRun(run);
     edit.replace(
       document.uri,
@@ -278,23 +266,15 @@ function moveLineAfter(
   document: vscode.TextDocument,
   fromLine: number,
   afterLine: number,
-): vscode.WorkspaceEdit | null {
-  if (fromLine === afterLine || afterLine < 0) {
-    return null;
-  }
-  const start = Math.min(fromLine, afterLine);
-  const end = Math.max(fromLine, afterLine);
+): vscode.WorkspaceEdit {
   const texts: string[] = [];
-  for (let line = start; line <= end; line += 1) {
+  for (let line = fromLine + 1; line <= afterLine; line += 1) {
     texts.push(document.lineAt(line).text);
   }
-  const fromIdx = fromLine - start;
-  const [moved] = texts.splice(fromIdx, 1);
-  const insertAt = fromLine < afterLine ? afterLine - start : afterLine - start + 1;
-  texts.splice(insertAt, 0, moved);
+  texts.push(document.lineAt(fromLine).text);
   return replaceRangeEdit(
     document,
-    new vscode.Range(start, 0, end, document.lineAt(end).text.length),
+    new vscode.Range(fromLine, 0, afterLine, document.lineAt(afterLine).text.length),
     texts.join("\n"),
   );
 }
@@ -346,20 +326,20 @@ export function provideUnreachableRuleCodeActions(
       continue;
     }
 
-    const last = lastSameKindLine(ctx.document, related, schema, headers);
-    if (rangeCrossesBoundary(ctx.document, related, last, headers)) {
+    if (related >= lineNo || keywordOf(ctx.document, related) !== keyword) {
       continue;
     }
-    const move = moveLineAfter(ctx.document, related, last);
-    if (move) {
-      actions.push(
-        makeQuickFix(
-          `Move '${keywordOf(ctx.document, related)}' after later rules of the same kind`,
-          diagnostic,
-          move,
-        ),
-      );
+    const last = lastSameKindLine(ctx.document, related, schema, headers);
+    if (last < lineNo || rangeCrossesBoundary(ctx.document, related, last, headers)) {
+      continue;
     }
+    actions.push(
+      makeQuickFix(
+        `Move '${keyword}' after later rules of the same kind`,
+        diagnostic,
+        moveLineAfter(ctx.document, related, last),
+      ),
+    );
   }
   return actions;
 }
@@ -380,29 +360,28 @@ export function provideMisplacedRuleCodeActions(
     }
     const lineNo = diagnostic.range.start.line;
     const related = relatedRuleLine(diagnostic);
-    if (related === null) {
+    if (related === null || related >= lineNo) {
       continue;
     }
     const runs = collectRuns(ctx.document, lineNo, schema, headers);
-    const run = runs.find((candidate) => candidate.lines.some((entry) => entry.line === lineNo));
-    const moveUp = run ? reorderRunEdit(ctx.document, run) : null;
-    if (moveUp) {
-      actions.push(
-        makeQuickFix(
-          `Move '${keywordOf(ctx.document, lineNo)}' above '${keywordOf(ctx.document, related)}'`,
-          diagnostic,
-          moveUp,
-          true,
-        ),
-      );
+    // Both sides of the reported inversion must move within the same contiguous run.
+    const run = runs.find((candidate) => candidate.start <= related && lineNo <= candidate.end);
+    if (!run || run.lines[related - run.start].stage <= run.lines[lineNo - run.start].stage) {
+      continue;
     }
-    const moveLater =
-      run && runNeedsReorder(run) ? reorderArmEdit(ctx.document, related, schema, headers) : null;
-    if (moveLater) {
-      actions.push(
-        makeQuickFix("Move later-running rules to the end of the section", diagnostic, moveLater),
-      );
-    }
+    actions.push(
+      makeQuickFix(
+        `Move '${keywordOf(ctx.document, lineNo)}' above '${keywordOf(ctx.document, related)}'`,
+        diagnostic,
+        reorderRunEdit(ctx.document, run),
+        true,
+      ),
+      makeQuickFix(
+        "Move later-running rules to the end of the section",
+        diagnostic,
+        reorderArmEdit(ctx.document, runs),
+      ),
+    );
   }
   return actions;
 }

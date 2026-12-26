@@ -11,6 +11,7 @@ export type {
   DocumentVersionedRule,
   LineVersionedRule,
   LineVersionedScope,
+  RuleFlowVersionedRule,
   VersionedRule,
   VersionedRuleScope,
   WorkspaceVersionedRule,

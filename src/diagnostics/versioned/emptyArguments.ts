@@ -3,7 +3,8 @@
 import * as vscode from "vscode";
 
 import { makeDiagnostic } from "../diagnosticUtils";
-import { parseHaproxyVersion } from "../haproxyVersion";
+import { versionInRange } from "../haproxyVersion";
+import { legacyApplies } from "./compatibility";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
 import type { LineVersionedRule } from "./types";
@@ -26,11 +27,10 @@ function isEmptyArgumentToken(text: string): boolean {
 }
 
 export function emptyArgumentSeverity(version: string): vscode.DiagnosticSeverity | null {
-  const parsed = parseHaproxyVersion(version);
-  if (!parsed || parsed.major < 3 || (parsed.major === 3 && parsed.minor < 2)) {
+  if (!versionInRange(version, emptyArgumentsRule.appliesTo)) {
     return null;
   }
-  if (parsed.major === 3 && parsed.minor < 3) {
+  if (legacyApplies(version, "empty-argument-warning")) {
     return vscode.DiagnosticSeverity.Warning;
   }
   return vscode.DiagnosticSeverity.Error;

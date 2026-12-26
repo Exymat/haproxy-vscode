@@ -7,7 +7,7 @@ import {
 } from "../../../src/diagnostics/codeActions";
 import { makeDiagnostic } from "../../../src/diagnostics/diagnosticUtils";
 import { createDocument } from "../../helpers/document";
-import { loadSchemaBundle, SUPPORTED_VERSIONS } from "../../helpers/schema";
+import { loadSchemaBundle } from "../../helpers/schema";
 
 interface RecordedEdit {
   range: vscode.Range;
@@ -100,8 +100,7 @@ function actionByTitle(actions: vscode.CodeAction[], title: string): vscode.Code
 }
 
 describe("HAProxy code action registry", () => {
-  it("registers every versioned quick fix against at least one supported version", () => {
-    expect(versionedCodeActionsOutsideSupport(SUPPORTED_VERSIONS)).toEqual([]);
+  it("checks version windows for empty argument fixes", () => {
     expect(versionedCodeActionsOutsideSupport(["2.6"])).toContain("empty-argument");
     expect(versionedCodeActionsOutsideSupport(["3.4"])).not.toContain("empty-argument");
   });

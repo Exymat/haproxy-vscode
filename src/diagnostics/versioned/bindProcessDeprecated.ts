@@ -3,7 +3,7 @@
 import * as vscode from "vscode";
 
 import { makeLineDiagnostic } from "../diagnosticUtils";
-import { versionEquals } from "../haproxyVersion";
+import { versionInRange } from "../haproxyVersion";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
 import type { LineVersionedRule } from "./types";
@@ -19,7 +19,7 @@ export function bindProcessDeprecatedDiagnostics(
   }
   if (
     line.tokens[0].text.toLowerCase() !== "bind-process" ||
-    !versionEquals(schema.version, 2, 6)
+    !versionInRange(schema.version, bindProcessDeprecatedRule.appliesTo)
   ) {
     return [];
   }

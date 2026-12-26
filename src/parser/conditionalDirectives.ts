@@ -141,7 +141,9 @@ function evaluatePredicate(text: string): PredicateResult {
 
   let result: PredicateResult;
   const lower = expr.toLowerCase();
-  if (lower === "true") {
+  if (/^\d+$/.test(expr)) {
+    result = /[1-9]/.test(expr);
+  } else if (lower === "true") {
     result = true;
   } else if (lower === "false") {
     result = false;

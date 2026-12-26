@@ -3,7 +3,7 @@
 import * as vscode from "vscode";
 
 import { makeDiagnostic } from "../diagnosticUtils";
-import { parseHaproxyVersion } from "../haproxyVersion";
+import { legacyApplies } from "./compatibility";
 import { ParsedLine } from "../../parser";
 import { conditionalBranchInfoForDocument } from "../../parser/conditionalDirectives";
 import { HaproxySchema } from "../../schema/types";
@@ -73,18 +73,15 @@ function duplicateSeverity(
   left: ServerSite,
   right: ServerSite,
 ): vscode.DiagnosticSeverity | null {
-  const parsed = parseHaproxyVersion(version);
-  if (!parsed) {
+  if (!left.hasExplicitId && !right.hasExplicitId) {
     return vscode.DiagnosticSeverity.Error;
   }
-  if (parsed.major > 3 || (parsed.major === 3 && parsed.minor >= 3)) {
-    return vscode.DiagnosticSeverity.Error;
+  if (legacyApplies(version, "duplicate-server-explicit-id-allowed")) {
+    return null;
   }
-  const neitherHasId = !left.hasExplicitId && !right.hasExplicitId;
-  if (parsed.major < 3 || (parsed.major === 3 && parsed.minor < 2)) {
-    return neitherHasId ? vscode.DiagnosticSeverity.Error : null;
-  }
-  return neitherHasId ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning;
+  return legacyApplies(version, "duplicate-server-explicit-id-warning")
+    ? vscode.DiagnosticSeverity.Warning
+    : vscode.DiagnosticSeverity.Error;
 }
 
 export function duplicateServerDiagnostics(

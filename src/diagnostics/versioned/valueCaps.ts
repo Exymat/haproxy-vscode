@@ -3,7 +3,7 @@
 import * as vscode from "vscode";
 
 import { makeLineDiagnostic } from "../diagnosticUtils";
-import { versionAtLeast } from "../haproxyVersion";
+import { versionInRange } from "../haproxyVersion";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
 import type { LineVersionedRule } from "./types";
@@ -22,7 +22,7 @@ function integerArgument(line: ParsedLine): { value: number; index: number } | n
 }
 
 export function valueCapDiagnostics(line: ParsedLine, schema: HaproxySchema): vscode.Diagnostic[] {
-  if (!versionAtLeast(schema.version, 3, 4) || line.tokens.length === 0) {
+  if (!versionInRange(schema.version, valueCapsRule.appliesTo) || line.tokens.length === 0) {
     return [];
   }
   const keyword = line.tokens[0].text.toLowerCase();
