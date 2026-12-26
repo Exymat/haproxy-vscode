@@ -6,7 +6,10 @@ import { HaproxySchema } from "../schema/types";
 import { symbolStringSet } from "../schema/symbols";
 import { parseSectionHeader } from "../language/sectionUtils";
 import { DefaultsInheritance } from "./defaultsInheritance";
-import { conditionalBranchInfoForDocument } from "./conditionalDirectives";
+import {
+  conditionalBranchInfoForDocument,
+  isConditionalBlockDirective,
+} from "./conditionalDirectives";
 
 export type { RuntimeMode } from "../core/editorKinds";
 
@@ -61,17 +64,27 @@ export function runtimeModeForLine(
   return blockByLine.map((idx) => blockModes[idx] ?? null);
 }
 
+function affectsModes(line: ParsedLine): boolean {
+  const first = line.tokens[0]?.text;
+  return (
+    line.isSectionHeader || first?.toLowerCase() === "mode" || isConditionalBlockDirective(first)
+  );
+}
+
 function changedLinesCanReuseModes(parsed: ParsedLine[], reuse: ParsedDocumentReuse): boolean {
   if (reuse.previousVersion === null || reuse.prefixLines === parsed.length) {
     return true;
+  }
+  // A replaced directive belongs to neither the unchanged prefix nor the suffix.
+  // Check both sides so deleting a mode or a conditional also invalidates the cache.
+  if (reuse.replacedLine) {
+    return !affectsModes(reuse.replacedLine) && !affectsModes(parsed[reuse.prefixLines]);
   }
   if (reuse.prefixLines + reuse.suffixLines !== parsed.length) {
     return false;
   }
   for (let i = reuse.prefixLines; i < reuse.newSuffixStart; i += 1) {
-    const line = parsed[i];
-    const t0 = line.tokens[0]?.text.toLowerCase();
-    if (line.isSectionHeader || t0 === "mode") {
+    if (affectsModes(parsed[i])) {
       return false;
     }
   }

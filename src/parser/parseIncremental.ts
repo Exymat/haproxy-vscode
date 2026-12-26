@@ -13,6 +13,8 @@ import { applyEffectiveParseState } from "./effectiveParseState";
 import { isConditionalBlockDirective, reuseConditionalBranchInfo } from "./conditionalDirectives";
 
 export interface ParsedDocumentReuse {
+  /** Previous input for an in-place one-line edit with a reused suffix. */
+  replacedLine?: ParsedLine;
   previousVersion: number | null;
   prefixLines: number;
   suffixLines: number;
@@ -236,6 +238,10 @@ export function parseDocumentIncremental(
           suffixLines,
           oldSuffixStart,
           newSuffixStart,
+          replacedLine:
+            oldSuffixStart === newSuffixStart && newSuffixStart === prefixLines + 1
+              ? previous.parsed[prefixLines]
+              : undefined,
         },
       };
     }

@@ -120,6 +120,15 @@ const RULE_STARTS = new Set([
   "server-template",
 ]);
 
+// The settings pass reads proxy eligibility, persistence and ACL overrides
+// in addition to the directives handled by the rule classifier.
+const FLOW_INPUTS = new Set([...RULE_STARTS, "acl", "option", "no", "disabled", "be-unpublished"]);
+
+export function affectsRuleFlow(line: ParsedLine): boolean {
+  const keyword = line.tokens[0]?.text.toLowerCase() ?? "";
+  return line.isSectionHeader || keyword.startsWith(".") || FLOW_INPUTS.has(keyword);
+}
+
 const schemaKeywordCache = new WeakMap<HaproxySchema, Set<string>>();
 
 function schemaHasKeyword(schema: HaproxySchema, keyword: string): boolean {
@@ -584,7 +593,7 @@ function classifyRule(line: ParsedLine, schema: HaproxySchema): ClassifiedRule |
     return null;
   }
   const raw = line.tokens[0].text;
-  const first = raw === raw.toLowerCase() ? raw : raw.toLowerCase();
+  const first = raw.toLowerCase();
   if (!RULE_STARTS.has(first)) {
     return null;
   }
@@ -664,7 +673,7 @@ function collectProxySettings(
       firstPersistenceRule = true;
       declaredConstants.clear();
       const raw = line.tokens[0]?.text ?? "";
-      const type = raw === raw.toLowerCase() ? raw : raw.toLowerCase();
+      const type = raw.toLowerCase();
       currentName = type === "backend" || type === "listen" ? (line.tokens[1]?.text ?? null) : null;
       continue;
     }
@@ -784,7 +793,7 @@ interface InspectContext {
   disabled: Set<string>;
   listenShadow: RuleSite | null;
   collectingDefaults: DefaultsSeed | null;
-  lineByNumber: Map<number, ParsedLine>;
+  parsed: ParsedLine[];
   unreachable: vscode.Diagnostic[];
   misplaced: vscode.Diagnostic[];
   branchKey: string;
@@ -859,7 +868,7 @@ function reportDefaultBackend(ctx: InspectContext): {
     reportShadowedDefault(ctx, line, switchStop);
     flagged = true;
   } else if (arm.lastDefaultBackend) {
-    const previous = ctx.lineByNumber.get(arm.lastDefaultBackend.line);
+    const previous = ctx.parsed[arm.lastDefaultBackend.line];
     if (previous) {
       unreachable.push(
         unreachableDiagnostic(
@@ -899,7 +908,7 @@ function flagEarlierLaterStageRules(ctx: InspectContext, terminator: RuleSite): 
       terminator.requestStage !== null &&
       seen.requestStage > terminator.requestStage
     ) {
-      const seenLine = ctx.lineByNumber.get(seen.line);
+      const seenLine = ctx.parsed[seen.line];
       if (seenLine) {
         ctx.unreachable.push(
           unreachableDiagnostic(
@@ -974,7 +983,7 @@ function inspectRule(ctx: InspectContext): RuleSite | null {
       ctx.arm.selectedBackend = currentSite;
       // The default runs after all switches, regardless of declaration order.
       if (ctx.arm.lastDefaultBackend) {
-        const fallback = ctx.lineByNumber.get(ctx.arm.lastDefaultBackend.line);
+        const fallback = ctx.parsed[ctx.arm.lastDefaultBackend.line];
         if (fallback) {
           reportShadowedDefault(ctx, fallback, currentSite);
         }
@@ -1045,10 +1054,6 @@ export function ruleFlowDiagnostics(
     overrides: ruleFlowOverridesFor(schema.version),
   };
   const defaults = new DefaultsInheritance<DefaultsSeed | null>(schema);
-  const lineByNumber = new Map<number, ParsedLine>();
-  for (const line of parsed) {
-    lineByNumber.set(line.line, line);
-  }
 
   let sectionType: string | null = null;
   let collectingDefaults: DefaultsSeed | null = null;
@@ -1161,7 +1166,7 @@ export function ruleFlowDiagnostics(
         disabled,
         listenShadow,
         collectingDefaults: uncertain ? null : collectingDefaults,
-        lineByNumber,
+        parsed,
         unreachable,
         misplaced,
         branchKey: armBranch,

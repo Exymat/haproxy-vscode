@@ -2,6 +2,12 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.25.3
+
+- **Faster edits** — a one-line edit reuses unreachable and misplaced rule diagnostics when neither the old nor the new line is a section header, conditional, rule, ACL, persist option, `disabled`, or `be-unpublished`. Repairing `timeout client banana` to `30s` keeps the existing `default_backend` warning. Changing `use_backend`, `option persist`, or `.if 1` still rechecks those diagnostics.
+- **Inherited modes** — replacing or deleting `mode`, a section header, or a `.if` / `.elif` / `.else` / `.endif` line refreshes the runtime mode used by later diagnostics. Editing `timeout connect` still reuses the previous modes. After `mode http` is replaced with `retries 3`, a backend that inherited `http` is no longer treated as HTTP.
+- **Benchmark CI** — performance benchmarks and VS Code host budgets run from their own workflow on a weekly schedule and on manual dispatch. Every-commit Test checks generated fixtures and threshold files. Publication waits for the candidate Test run.
+
 ## 0.25.2
 
 - **Unreachable rules** — a later `use-server` is reported only when persistence applies: `option persist` in the proxy or its `defaults`, or an unconditional `force-persist`. Without persistence the later rule stays live, because the first matching server can be down. The last persist option in the proxy wins even when it is written after the `use-server` lines, a `.if 0` override is ignored, and an earlier conditional `ignore-persist` keeps later `use-server` lines live if `force-persist` follows. `default_backend` is also reported when a later unconditional static `use_backend` always matches. A shadowed switch is reported once when a request-ending rule is declared last.

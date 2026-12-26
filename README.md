@@ -288,6 +288,8 @@ The extension skips diagnostics and symbol indexing above **4,000 lines** by def
 
 Run `npm run bench:ci` to verify fixtures, measure the suite, and check p99.5 latency against [the per-workload limits](test/bench/thresholds.json). The report includes full recomputes and short fixture comparisons. Run `npm run bench:integration` for [VS Code host budgets](test/bench/perf-integration-thresholds.json) covering activation through first completion, hover, and opening a large file through publication of diagnostics.
 
+CI latency checks run from the [Benchmarks](https://github.com/Exymat/haproxy-vscode/actions/workflows/benchmarks.yml) workflow on a weekly schedule and on manual dispatch. Every-commit Test verifies generated fixtures and threshold files.
+
 ---
 
 ## Report issues

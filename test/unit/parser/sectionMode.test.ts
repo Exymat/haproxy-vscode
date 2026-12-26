@@ -20,6 +20,27 @@ const schema = loadSchema("3.4");
 const parseOptions = parseOptionsWithSchema("3.4");
 
 describe("sectionMode", () => {
+  it("reuses inherited modes for a timeout edit and invalidates them on mode removal and insertion", () => {
+    const base = ["defaults", "    mode http", "    timeout connect 5s", "backend web"].join("\n");
+    const doc = createDocument(base);
+    function readModes(previous?: ReturnType<typeof runtimeModeForDocument>) {
+      const entry = getParsedDocumentEntry(doc, parseOptions);
+      return runtimeModeForDocument(entry.parsed, doc.version, entry.reuse, previous, schema);
+    }
+
+    const first = readModes();
+    const edited = base.replace("5s", "10s");
+    updateDocument(doc, edited);
+    const second = readModes(first);
+    expect(second.modes).toBe(first.modes);
+    expect(second.modes[3]).toBe("http");
+    updateDocument(doc, edited.replace("mode http", "retries 3"));
+    const removed = readModes(second);
+    expect(removed.modes[3]).toBeNull();
+    updateDocument(doc, edited.replace("mode http", "mode tcp"));
+    expect(readModes(removed).modes[3]).toBe("tcp");
+  });
+
   it("ignores mode directives and section headers in inactive branches", () => {
     const parsed = parseDocument(
       createDocument(

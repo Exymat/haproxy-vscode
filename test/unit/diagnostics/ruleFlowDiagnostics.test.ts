@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createDocument } from "../../helpers/document";
+import { createDocument, updateDocument } from "../../helpers/document";
 import { expectNoDiagnosticCode, runDiagnostics, schemas } from "../../helpers/diagnostics";
 
 function codes(content: string, code: string) {
@@ -10,6 +10,63 @@ function codes(content: string, code: string) {
 }
 
 describe("unreachable and misplaced rule diagnostics", () => {
+  it("reuses flow for a timeout repair and invalidates it when switches change", () => {
+    const config = [
+      "frontend web",
+      "    timeout client banana",
+      "    use_backend primary",
+      "    default_backend fallback",
+      "backend primary",
+      "backend fallback",
+    ].join("\n");
+    const doc = createDocument(config);
+    const read = () => runDiagnostics(doc, schemas["3.4"], "3.4");
+    const unreachable = () => read().filter((d) => d.code === "unreachable-rule");
+    const warnings = unreachable();
+    expect(warnings).toHaveLength(1);
+    const fixed = config.replace("banana", "30s");
+    updateDocument(doc, fixed);
+    expect(unreachable()[0]).toBe(warnings[0]);
+    const snapshot = (document: typeof doc) =>
+      runDiagnostics(document, schemas["3.4"], "3.4").map(({ code, message, range, severity }) => ({
+        code,
+        message,
+        range,
+        severity,
+      }));
+    expect(snapshot(doc)).toEqual(snapshot(createDocument(fixed)));
+
+    updateDocument(doc, fixed.replace("use_backend primary", "timeout client 20s"));
+    expect(unreachable()).toEqual([]);
+    updateDocument(doc, fixed);
+    expect(unreachable()).toHaveLength(1);
+    updateDocument(doc, fixed.replace("use_backend primary", "use_backend primary if HTTP"));
+    expect(unreachable()).toEqual([]);
+  });
+
+  it("rechecks persistence options and conditional branches on incremental edits", () => {
+    const config = [
+      "backend pool",
+      "    use-server primary if TRUE",
+      "    use-server backup if TRUE",
+      ".if 1",
+      "    option persist",
+      ".endif",
+      "    server primary 127.0.0.1:8001 check",
+      "    server backup 127.0.0.1:8002 check",
+    ].join("\n");
+    const doc = createDocument(config);
+    const unreachable = () =>
+      runDiagnostics(doc, schemas["3.4"], "3.4").filter((d) => d.code === "unreachable-rule");
+    expect(unreachable()).toHaveLength(1);
+    updateDocument(doc, config.replace("option persist", "timeout connect 1s"));
+    expect(unreachable()).toEqual([]);
+    updateDocument(doc, config);
+    expect(unreachable()).toHaveLength(1);
+    updateDocument(doc, config.replace(".if 1", ".if 0"));
+    expect(unreachable()).toEqual([]);
+  });
+
   it("flags a later use_backend after an unconditional use_backend", () => {
     const diagnostics = codes(
       [
