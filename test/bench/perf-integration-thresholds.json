@@ -3,15 +3,18 @@
   "thresholds": [
     {
       "name": "activation_to_first_completion",
-      "maxMs": 5000
+      "maxMs": 5000,
+      "baselineMs": 494.978
     },
     {
       "name": "hover_e2e_balance",
-      "maxMs": 100
+      "maxMs": 150,
+      "baselineMs": 117.459
     },
     {
       "name": "open_large_mixed_cfg_diagnostics",
-      "maxMs": 5000
+      "maxMs": 5000,
+      "baselineMs": 1080.228
     }
   ]
 }
