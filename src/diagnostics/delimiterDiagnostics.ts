@@ -4,6 +4,7 @@ import * as vscode from "vscode";
 
 import { DIAG_SOURCE } from "./diagnosticUtils";
 import { findClosingBrace, findClosingSquareBracket } from "../parser/expressionParsing";
+import { sampleExpressionBracketAt } from "../language/sampleExpression";
 import { commentStartIndex } from "../parser";
 import { SampleDiagnostic } from "../parser/expressionTypes";
 import { ParsedLine } from "../parser";
@@ -74,16 +75,8 @@ function advancePastPercentBracketExpr(
     return { end: start + 1, unclosedBracketStart: -1 };
   }
 
-  let pos = start + 1;
-  if (lineText[pos] === "(") {
-    const close = lineText.indexOf(")", pos + 1);
-    pos = close >= 0 ? close + 1 : lineText.length;
-  }
-  if (pos < lineText.length && lineText[pos] === "{") {
-    const close = lineText.indexOf("}", pos + 1);
-    pos = close >= 0 ? close + 1 : lineText.length;
-  }
-  if (pos >= lineText.length || lineText[pos] !== "[") {
+  const pos = sampleExpressionBracketAt(lineText, start);
+  if (pos < 0) {
     return null;
   }
 

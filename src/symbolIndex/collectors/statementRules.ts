@@ -58,7 +58,7 @@ function isValidSymbolNameToken(kind: SymbolKind, tokenText: string): boolean {
     return isEnvironmentVariableName(tokenText);
   }
   const name = unquoteConfigToken(tokenText);
-  if (kind === "proxy-section") {
+  if (kind === "proxy-section" || kind === "acl") {
     return isProxySectionName(name);
   }
   return !isLikelyValue(name);

@@ -16,6 +16,30 @@ import { sampleExpressionNameSets } from "../../../src/schema/tokens";
 import { doc, pos, schema } from "./helpers";
 
 describe("symbolIndex acl references", () => {
+  it("resolves numeric and colon-separated names in chained ACL conditions", () => {
+    const condition = "    http-request deny if !404 route:api";
+    const document = doc(
+      ["frontend web", "    acl 404 path /missing", "    acl route:api path /api", condition].join(
+        "\n",
+      ),
+    );
+    const index = buildSymbolIndex(parseDocument(document), schema);
+    for (const name of ["404", "route:api"]) {
+      const start = condition.indexOf(name);
+      expect(findReferences(index, "acl", name, "frontend:web")).toEqual([
+        expect.objectContaining({ name, start, end: start + name.length }),
+      ]);
+      expect(resolveSymbolAtPosition(document, pos(3, start), schema)).toMatchObject({
+        kind: "acl",
+        name,
+      });
+      expect(findSiteAtPosition(index, pos(name === "404" ? 1 : 2, 9))).toMatchObject({
+        role: "definition",
+        name,
+      });
+    }
+  });
+
   it("tracks acl references introduced by unless and strips leading bang", () => {
     const parsed = parseDocument(
       doc("frontend web\n    acl blocked path_beg /admin\n    http-request deny unless !blocked"),
@@ -316,25 +340,25 @@ describe("symbolIndex acl references", () => {
       ),
     ).toBe(false);
 
-    const afterNumber = parseDocument(doc("frontend web\n    http-request deny if 80 acl1"))[1];
-    const aclAfterNumber = afterNumber.tokens.findIndex((token) => token.text === "acl1");
+    const afterPath = parseDocument(doc("frontend web\n    http-request deny if /health acl1"))[1];
+    const aclAfterPath = afterPath.tokens.findIndex((token) => token.text === "acl1");
     expect(
       aclReferenceExpectedAt(
         schema,
-        afterNumber,
-        aclAfterNumber,
+        afterPath,
+        aclAfterPath,
         aclOperators,
         fetchNames,
         aclCriteria,
       ),
     ).toBe(false);
 
-    const trailingNumber = parseDocument(doc("frontend web\n    http-request deny if 80"))[1];
+    const trailingPath = parseDocument(doc("frontend web\n    http-request deny if /health"))[1];
     expect(
       aclReferenceExpectedAt(
         schema,
-        trailingNumber,
-        trailingNumber.tokens.length,
+        trailingPath,
+        trailingPath.tokens.length,
         aclOperators,
         fetchNames,
         aclCriteria,

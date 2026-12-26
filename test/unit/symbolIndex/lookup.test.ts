@@ -4,6 +4,7 @@ import {
   findAllSites,
   findReferences,
   findSiteAtPosition,
+  resolveSymbolAtPosition,
 } from "../../../src/symbolIndex";
 import { effectiveScopeKeyForSchema } from "../../../src/symbolIndex/types";
 import { buildSitesByLine, ensureSitesByLine } from "../../../src/symbolIndex/utils";
@@ -14,6 +15,26 @@ describe("symbolIndex lookup", () => {
   it("uses schema metadata to decide scoped symbol kinds", () => {
     expect(effectiveScopeKeyForSchema(schema, "server", "backend:api")).toBe("backend:api");
     expect(effectiveScopeKeyForSchema(schema, "proxy-section", "frontend:web")).toBeNull();
+  });
+
+  it("uses the same names for quoted section definitions, defaults references and ACL scopes", () => {
+    const header = 'frontend "web" from "base"';
+    const document = doc(
+      [
+        "defaults base",
+        header,
+        "    acl missing path /missing",
+        "    http-request deny if missing",
+      ].join("\n"),
+    );
+    const index = buildSymbolIndex(parseDocument(document), schema);
+    expect(findAllSites(index, "defaults-profile", "base", null)).toHaveLength(2);
+    expect(resolveSymbolAtPosition(document, pos(1, header.indexOf("base")), schema)).toEqual({
+      kind: "defaults-profile",
+      name: "base",
+      scopeKey: null,
+    });
+    expect(findAllSites(index, "acl", "missing", "frontend:web")).toHaveLength(2);
   });
 
   it("findAllSites returns both definitions and references", () => {

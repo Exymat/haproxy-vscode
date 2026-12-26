@@ -239,6 +239,38 @@ describe("unreachable and misplaced rule diagnostics", () => {
     expect(codes(content, "unreachable-rule")).toHaveLength(1);
   });
 
+  it("respects quoted ACL names that shadow built-ins after an incremental edit", () => {
+    const config = [
+      "frontend web",
+      "    mode http",
+      '    acl "BLOCK" path /private',
+      "    http-request deny if TRUE",
+      "    http-request set-header X-Allowed yes",
+    ].join("\n");
+    const document = createDocument(config);
+    const unreachable = () =>
+      runDiagnostics(document, schemas["3.4"], "3.4").filter(
+        (diagnostic) => diagnostic.code === "unreachable-rule",
+      );
+    expect(unreachable()).toHaveLength(1);
+    updateDocument(document, config.replace("BLOCK", "TRUE"));
+    expect(unreachable()).toEqual([]);
+  });
+
+  it("respects quoted ACL overrides in the settings pass", () => {
+    const config = [
+      "frontend web",
+      "    acl 'TRUE' src 127.0.0.1",
+      "    force-be-switch if TRUE",
+      "    use_backend api",
+      "    use_backend other",
+      "backend api",
+      "    disabled",
+      "backend other",
+    ].join("\n");
+    expect(codes(config, "unreachable-rule")).toEqual([]);
+  });
+
   it.each(["true", "TRUE", "True", "FALSE"])("respects the declared ACL %s", (acl) => {
     const content = [
       "frontend web",
@@ -248,6 +280,21 @@ describe("unreachable and misplaced rule diagnostics", () => {
       "    http-request set-header X-Allowed yes",
     ].join("\n");
     expect(codes(content, "unreachable-rule")).toEqual([]);
+  });
+
+  it.each([
+    ['"api"', "api"],
+    ["api", "'api'"],
+  ])("resolves quoted switch %s against disabled backend %s", (target, name) => {
+    const config = [
+      "frontend web",
+      "    default_backend fallback",
+      `    use_backend ${target}`,
+      "    use_backend other if HTTP",
+      `backend ${name}`,
+      "    disabled",
+    ].join("\n");
+    expect(codes(config, "unreachable-rule")).toEqual([]);
   });
 
   it("flags a default declared before an unconditional static switch", () => {

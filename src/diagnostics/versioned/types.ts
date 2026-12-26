@@ -10,7 +10,7 @@ import { HaproxySchema } from "../../schema/types";
 import type { WorkspaceSymbolIndex } from "../../symbolIndex";
 
 export type LineVersionedScope = "line-early" | "line" | "section";
-export type VersionedRuleScope = LineVersionedScope | "document" | "workspace" | "rule-flow";
+export type VersionedRuleScope = LineVersionedScope | "document" | "workspace";
 
 interface VersionedRuleBase {
   id: string;
@@ -46,10 +46,4 @@ export interface WorkspaceVersionedRule extends VersionedRuleBase {
   ) => vscode.Diagnostic[];
 }
 
-export interface RuleFlowVersionedRule extends VersionedRuleBase {
-  scope: "rule-flow";
-  stopsRuleset: (rule: { ruleset: string; targetName: string | null }) => boolean;
-}
-
-export type VersionedRule =
-  LineVersionedRule | DocumentVersionedRule | WorkspaceVersionedRule | RuleFlowVersionedRule;
+export type VersionedRule = LineVersionedRule | DocumentVersionedRule | WorkspaceVersionedRule;

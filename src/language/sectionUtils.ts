@@ -1,5 +1,6 @@
 /** Parses and classifies HAProxy section headers and from-modifiers. */
 import { ParsedLine } from "../parser";
+import { unquoteConfigToken } from "../parser/tokenUtils";
 import { symbolStringSet } from "../schema/symbols";
 import { HaproxySchema } from "../schema/types";
 
@@ -50,18 +51,18 @@ export function parseSectionHeader(
 
   if (sectionType === defaultsSection && line.tokens[1].text.toLowerCase() === fromModifier) {
     fromIndex = 1;
-    profileName = line.tokens[2]?.text ?? null;
+    profileName = line.tokens[2] ? unquoteConfigToken(line.tokens[2].text) : null;
     return { sectionType, name, fromIndex, profileName };
   }
 
-  name = line.tokens[1].text;
+  name = unquoteConfigToken(line.tokens[1].text);
 
   if (
     sectionHeaderSupportsFromModifier(schema, sectionType) &&
     line.tokens[2]?.text.toLowerCase() === fromModifier
   ) {
     fromIndex = 2;
-    profileName = line.tokens[3]?.text ?? null;
+    profileName = line.tokens[3] ? unquoteConfigToken(line.tokens[3].text) : null;
   }
 
   return { sectionType, name, fromIndex, profileName };

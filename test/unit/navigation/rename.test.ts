@@ -256,6 +256,37 @@ describe("rename provider", () => {
     vi.useRealTimers();
   });
 
+  it("rejects workspace edits after a different buffer reopens at the same URI and version", async () => {
+    vi.useFakeTimers();
+    try {
+      resetRenameTestState();
+      const backend = createDocument("backend api", "file:///backends/api.cfg");
+      const frontend = createDocument(
+        "frontend web\n    use_backend api",
+        "file:///frontends/web.cfg",
+      );
+      for (const document of [backend, frontend]) {
+        setMockWorkspaceFile(document.uri.toString(), document.getText());
+        mockTextDocuments.push(document as never);
+      }
+      scheduleWorkspaceSymbolIndexRebuild(schema, defaultWorkspaceSymbolSettings(), 4000);
+      await vi.runAllTimersAsync();
+
+      const reopened = createDocument(
+        "frontend web\n    # shifted\n    use_backend api",
+        frontend.uri.toString(),
+      );
+      expect(reopened.version).toBe(frontend.version);
+      mockTextDocuments[1] = reopened as never;
+      expect(() => provideRenameEdits(backend, pos(0, 8), "renamed", schema, 4000)).toThrow(
+        "Workspace symbols are updating",
+      );
+    } finally {
+      clearWorkspaceSymbolIndex();
+      vi.useRealTimers();
+    }
+  });
+
   it("does not return edits at stale offsets in another open buffer", async () => {
     vi.useFakeTimers();
     try {

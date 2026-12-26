@@ -1,5 +1,6 @@
 /** Collects ACL name references from condition expressions on parsed lines. */
 import { ParsedLine } from "../parser";
+import { isProxySectionName as isPlainAclNameToken } from "../parser/tokenUtils";
 import { HaproxySchema } from "../schema/types";
 
 import { SymbolSite } from "./types";
@@ -11,10 +12,6 @@ function aclConditionIntroducer(text: string, aclOperators: Set<string>): boolea
 
 function withoutNegation(text: string): string {
   return text.replace(/^!+/, "");
-}
-
-function isPlainAclNameToken(text: string): boolean {
-  return /^[A-Za-z_][A-Za-z0-9_.-]*$/.test(text);
 }
 
 function braceDepthAt(

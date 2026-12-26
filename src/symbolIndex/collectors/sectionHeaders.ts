@@ -50,7 +50,7 @@ export function collectSectionHeaderSites(
     const refToken = line.tokens[header.fromIndex + 1];
     addSite(scopedSymbolKinds, definitions, references, {
       kind: "defaults-profile",
-      name: refToken.text,
+      name: header.profileName,
       line: line.line,
       start: refToken.start,
       end: refToken.end,

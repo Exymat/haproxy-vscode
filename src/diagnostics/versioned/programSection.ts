@@ -3,39 +3,17 @@
 import * as vscode from "vscode";
 
 import { makeLineDiagnostic } from "../diagnosticUtils";
+import { exposureLines } from "../deprecatedUtils";
 import { versionInRange } from "../haproxyVersion";
 import { legacyApplies } from "./compatibility";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
-import {
-  conditionalBranchInfoForDocument,
-  isInactiveConditionalBranch,
-} from "../../parser/conditionalDirectives";
 import type { LineVersionedRule } from "./types";
 
 export const PROGRAM_SECTION_CODE = "deprecated-program-section";
 
-const deprecatedFlagLineCache = new WeakMap<ParsedLine[], number>();
-
-function firstActiveDeprecatedFlagLine(parsed: ParsedLine[]): number {
-  const cached = deprecatedFlagLineCache.get(parsed);
-  if (cached !== undefined) {
-    return cached;
-  }
-  const branches = conditionalBranchInfoForDocument(parsed);
-  const flagLine = parsed.findIndex(
-    (line) =>
-      line.section === "global" &&
-      line.tokens.length > 0 &&
-      !isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active") &&
-      line.tokens[0].text.toLowerCase() === "expose-deprecated-directives",
-  );
-  deprecatedFlagLineCache.set(parsed, flagLine);
-  return flagLine;
-}
-
 function exposeDeprecatedBefore(parsed: ParsedLine[], lineNo: number): boolean {
-  const flagLine = firstActiveDeprecatedFlagLine(parsed);
+  const flagLine = exposureLines(parsed).deprecatedFlagLine;
   return flagLine >= 0 && flagLine < lineNo;
 }
 

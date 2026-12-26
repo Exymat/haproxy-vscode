@@ -5,6 +5,10 @@ import { getLineSemanticContext } from "../parser/lineSemanticContext";
 import { getDocumentAnalysis } from "../parser/documentAnalysis";
 import { HaproxyLanguageData } from "../language/languageData";
 import { HaproxySchema } from "../schema/types";
+import {
+  isUnparenthesizedRuntimeVariableKeyword,
+  tokenMayContainRuntimeVariables,
+} from "../core/runtimeVariables";
 import { findSiteAtPosition, getSymbolIndex } from "../symbolIndex";
 import { tryAclRefHover } from "./handlers/aclRefHover";
 import { tryActionHover } from "./handlers/actionHover";
@@ -45,7 +49,13 @@ export function provideHover(
     return null;
   }
 
-  const index = getSymbolIndex(document, schema, maxSymbolLines ?? document.lineCount);
+  let resolvedIndex: ReturnType<typeof getSymbolIndex> | undefined;
+  const ensureSymbolIndex = (): ReturnType<typeof getSymbolIndex> => {
+    if (resolvedIndex === undefined) {
+      resolvedIndex = getSymbolIndex(document, schema, maxSymbolLines ?? document.lineCount);
+    }
+    return resolvedIndex;
+  };
   const hc: HoverContext = {
     document,
     position,
@@ -58,24 +68,45 @@ export function provideHover(
     tokenLower: unquoteConfigToken(ctx.token.text).toLowerCase(),
     analyzed: semantic.analyzed,
     maxSymbolLines,
-    symbolIndex: index,
+    get symbolIndex() {
+      return ensureSymbolIndex();
+    },
   };
 
-  if (index) {
-    const site = findSiteAtPosition(index, position);
-    if (site?.kind === "variable") {
-      return trySymbolHover(hc);
+  if (hoverTokenMayBeVariable(ctx.token.text)) {
+    const index = ensureSymbolIndex();
+    if (index) {
+      const site = findSiteAtPosition(index, position);
+      if (site?.kind === "variable") {
+        return trySymbolHover(hc);
+      }
     }
   }
 
+  return hoverFromHandlers(
+    hc,
+    semantic.directive.matched && ctx.tokenIndex <= semantic.directive.end,
+  );
+}
+
+function hoverFromHandlers(hc: HoverContext, onDirectiveKeyword: boolean): vscode.Hover | null {
   return (
     tryOptionHover(hc) ??
     tryLineOptionHover(hc) ??
     tryLogFormatHover(hc) ??
     tryExpressionHover(hc) ??
-    trySymbolHover(hc) ??
+    (onDirectiveKeyword ? null : trySymbolHover(hc)) ??
     tryActionHover(hc) ??
     tryAclRefHover(hc) ??
-    tryDirectiveHover(hc)
+    tryDirectiveHover(hc) ??
+    (onDirectiveKeyword ? trySymbolHover(hc) : null)
+  );
+}
+
+function hoverTokenMayBeVariable(text: string): boolean {
+  return (
+    tokenMayContainRuntimeVariables(text) ||
+    isUnparenthesizedRuntimeVariableKeyword(text) ||
+    /^(?:proc|sess|txn|req|res|check)\./i.test(text)
   );
 }

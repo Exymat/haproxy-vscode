@@ -1,6 +1,17 @@
 /** Collects symbol references embedded in sample-fetch argument lists. */
+import {
+  extractExpressionSpans,
+  sampleExpressionBracketAt,
+  type ExpressionSpan,
+} from "../../language/sampleExpression";
 import { commentStartIndex, ParsedLine } from "../../parser";
-import { findExprEnd, isInsideQuotedString, skipSpace } from "../../parser/expressionParsing";
+import { unquoteConfigToken } from "../../parser/tokenUtils";
+import {
+  findClosingSquareBracket,
+  findExprEnd,
+  isInsideQuotedString,
+  skipSpace,
+} from "../../parser/expressionParsing";
 
 import { FetchReferenceRule } from "../context";
 import { pushReferenceRange } from "../referenceHelpers";
@@ -33,28 +44,20 @@ export function lineTextFromParsed(line: ParsedLine): string {
   return text;
 }
 
-function quotedSampleExpression(lineText: string, pos: number): boolean {
-  if (!isInsideQuotedString(lineText, pos)) {
-    return true;
-  }
-  let start = pos;
-  while (start > 0 && lineText[start] !== '"' && lineText[start] !== "'") {
-    start -= 1;
-  }
-  const quote = lineText[start];
-  let end = pos;
-  while (end < lineText.length && lineText[end] !== quote) {
-    end += lineText[end] === "\\" && quote === '"' ? 2 : 1;
-  }
-  return lineText.slice(start, end).includes("%[");
-}
-
 export function findSampleFetchCalls(lineText: string): SampleFetchCall[] {
   const comment = commentStartIndex(lineText);
   const source = comment < 0 ? lineText : lineText.slice(0, comment);
   const calls: SampleFetchCall[] = [];
+  let spans: ExpressionSpan[] | undefined;
   let index = 0;
   while (index < source.length) {
+    if (source[index] === "%" && source[index + 1] === "%") {
+      // A doubled percent introduces literal text, even in an unquoted format.
+      const bracket = sampleExpressionBracketAt(source, index + 1);
+      const close = bracket < 0 ? -1 : findClosingSquareBracket(source, bracket);
+      index = close < 0 ? index + 2 : close + 1;
+      continue;
+    }
     FETCH_NAME.lastIndex = index;
     const match = FETCH_NAME.exec(source);
     if (!match || match.index !== index) {
@@ -63,9 +66,16 @@ export function findSampleFetchCalls(lineText: string): SampleFetchCall[] {
     }
     const fetch = match[0];
     const afterName = skipSpace(source, index + fetch.length);
-    if (source[afterName] !== "(" || !quotedSampleExpression(source, index)) {
+    if (source[afterName] !== "(") {
       index += fetch.length;
       continue;
+    }
+    if (isInsideQuotedString(source, index)) {
+      spans ??= extractExpressionSpans(source, { parseQuoted: true });
+      if (!spans.some((span) => index >= span.start && index < span.start + span.text.length)) {
+        index += fetch.length;
+        continue;
+      }
     }
     const close = findExprEnd(source, afterName);
     const closed = close <= source.length && source[close - 1] === ")";
@@ -82,13 +92,13 @@ export function findSampleFetchCalls(lineText: string): SampleFetchCall[] {
   return calls;
 }
 
-function firstFetchArgument(
+function fetchArgument(
   call: SampleFetchCall,
   argumentIndex: number,
 ): { name: string; start: number; end: number } | null {
   const parts = call.args.split(",");
   const raw = parts[argumentIndex] ?? "";
-  const name = raw.trim();
+  const name = unquoteConfigToken(raw.trim());
   if (!name) {
     return null;
   }
@@ -115,7 +125,7 @@ export function collectSampleFetchReferences(
     if (!rule || !call.closed) {
       continue;
     }
-    const argument = firstFetchArgument(call, rule.argument_index ?? 0);
+    const argument = fetchArgument(call, rule.argument_index ?? 0);
     if (!argument) {
       continue;
     }

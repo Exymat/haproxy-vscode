@@ -19,7 +19,6 @@ import { leftoverRemovedKeywordsRule } from "./leftoverRemovedKeywords";
 import { mailersRule } from "./mailers";
 import { programSectionRule } from "./programSection";
 import { proxyNameCollisionsRule } from "./proxyNameCollisions";
-import { RULE_FLOW_OVERRIDES } from "./ruleFlow";
 import type {
   DocumentVersionedRule,
   LineVersionedRule,
@@ -34,7 +33,6 @@ export type {
   DocumentVersionedRule,
   LineVersionedRule,
   LineVersionedScope,
-  RuleFlowVersionedRule,
   VersionedRule,
   VersionedRuleScope,
   WorkspaceVersionedRule,
@@ -53,7 +51,6 @@ export const VERSIONED_RULES: readonly VersionedRule[] = [
   mailersRule,
   unusedExperimentalFlagRule,
   proxyNameCollisionsRule,
-  ...RULE_FLOW_OVERRIDES,
 ];
 
 function isLineRule(rule: VersionedRule): rule is LineVersionedRule {

@@ -477,9 +477,9 @@ async function rebuildWorkspaceIndexes(
       continue;
     }
     assertCurrentWorkspaceGeneration(generation);
+    const previousIndex = activeWorkspaceIndexes.get(folderKey);
     const previousDocuments =
-      activeWorkspaceIndexes.get(folderKey)?.documents ??
-      new Map<string, WorkspaceDocumentSymbols>();
+      previousIndex?.documents ?? new Map<string, WorkspaceDocumentSymbols>();
     const index = await buildFolderWorkspaceIndex(
       folder,
       folderKey,
@@ -491,6 +491,7 @@ async function rebuildWorkspaceIndexes(
       previousDocuments,
       scope,
       (uri) => resolveSchema(folder, uri),
+      previousIndex,
     );
     clearWorkspaceFolderFailure(folderKey);
     assertCurrentWorkspaceGeneration(generation);

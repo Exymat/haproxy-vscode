@@ -52,6 +52,8 @@ export function defaultWorkspaceIndexByteLimits(): WorkspaceIndexByteLimits {
 }
 
 const textEncoder = new TextEncoder();
+// VS Code can reuse a URI and version after closing and reopening a buffer.
+const indexedBuffers = new WeakMap<vscode.TextDocument, WorkspaceDocumentSymbols>();
 const workspaceEntrySchema = new WeakMap<WorkspaceDocumentSymbols, HaproxySchema>();
 const HAPROXY_PREAMBLE_DIRECTIVES = new Set([
   ".if",
@@ -100,6 +102,44 @@ export function sameLineTexts(left: string[], right: string[]): boolean {
     }
   }
   return true;
+}
+
+function matchesOpenBuffer(
+  indexed: WorkspaceDocumentSymbols,
+  document: vscode.TextDocument,
+): boolean {
+  return indexedBuffers.get(document) === indexed && indexed.version === document.version;
+}
+
+export function indexedOpenDocumentIsStale(
+  indexed: WorkspaceDocumentSymbols,
+  document: vscode.TextDocument,
+  lineTextsForDocument: (document: vscode.TextDocument) => string[],
+): boolean {
+  if (matchesOpenBuffer(indexed, document)) {
+    return false;
+  }
+  return !sameLineTexts(indexed.lineTexts, lineTextsForDocument(document));
+}
+
+export function workspaceIndexHasStaleOpenDocument(
+  workspaceIndex: WorkspaceSymbolIndex,
+  document: vscode.TextDocument,
+  lineTextsForDocument: (document: vscode.TextDocument) => string[],
+): boolean {
+  const seen = new Set<string>();
+  for (const open of [document, ...workspace.textDocuments]) {
+    const key = workspaceUriKey(open.uri);
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    const indexed = workspaceIndex.documents.get(key);
+    if (indexed && indexedOpenDocumentIsStale(indexed, open, lineTextsForDocument)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function firstTokensFromParsed(parsed: ParsedLine[]): string[] {
@@ -211,7 +251,11 @@ function entryHasSchemaIdentity(
 function entryForSchema(
   entry: WorkspaceDocumentSymbols,
   schema: HaproxySchema,
+  document?: vscode.TextDocument,
 ): WorkspaceDocumentSymbols {
+  if (document) {
+    indexedBuffers.set(document, entry);
+  }
   workspaceEntrySchema.set(entry, schema);
   return entry;
 }
@@ -233,6 +277,14 @@ export function createOpenDocumentEntry(
   if (document.lineCount > maxLines) {
     return skipEntry("too-many-lines");
   }
+  if (
+    entryHasSchemaIdentity(cached, schema) &&
+    matchesOpenBuffer(cached, document) &&
+    !exceedsLimit(cached.byteLength, limits.maxFileBytes) &&
+    !lineExceedsMaxBytes(cached.lineTexts, limits.maxLineBytes)
+  ) {
+    return { entry: cached };
+  }
   const parse = parseCache.getParsedDocumentEntry(document, {
     sectionHeaders: sectionHeaderSet(schema),
   });
@@ -249,11 +301,9 @@ export function createOpenDocumentEntry(
   if (exceedsLimit(byteLength, limits.maxFileBytes)) {
     return skipEntry("file-too-large");
   }
-  const fingerprint =
-    cached && sameLineTexts(cached.lineTexts, lines)
-      ? cached.fingerprint
-      : `open:${document.version}`;
-  if (entryHasSchemaIdentity(cached, schema) && sameLineTexts(cached.lineTexts, lines)) {
+  const unchanged = cached && sameLineTexts(cached.lineTexts, lines);
+  const fingerprint = unchanged ? cached.fingerprint : `open:${document.version}`;
+  if (unchanged && entryHasSchemaIdentity(cached, schema)) {
     return {
       entry: entryForSchema(
         {
@@ -266,6 +316,7 @@ export function createOpenDocumentEntry(
           byteLength,
         },
         schema,
+        document,
       ),
     };
   }
@@ -290,6 +341,7 @@ export function createOpenDocumentEntry(
         sectionRangesByStartLine: sectionRanges(parsed, lines),
       },
       schema,
+      document,
     ),
   };
 }

@@ -193,6 +193,7 @@ describe("validateHaproxyAddress", () => {
   it("accepts reverse-HTTP and family-prefixed addresses", () => {
     expect(validateHaproxyAddress("rhttp@app/s1", policies.bind)).toEqual({ valid: true });
     expect(validateHaproxyAddress("rhttp@127.0.0.1:80", policies.bind)).toEqual({ valid: true });
+    expect(validateHaproxyAddress("rhttp@RHTTP@app/s1", policies.bind).valid).toBe(false);
     expect(validateHaproxyAddress("rhttp@", policies.bind).valid).toBe(false);
     expect(validateHaproxyAddress("rhttp@not a host", policies.bind).valid).toBe(false);
     expect(validateHaproxyAddress("ipv4@127.0.0.1:80", policies.bind)).toEqual({ valid: true });

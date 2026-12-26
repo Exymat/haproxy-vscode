@@ -97,6 +97,16 @@ describe("detectHaproxyConfig", () => {
     expect(detectHaproxyConfig(["global", ...filler.slice(0, 39), "    maxconn 1"])).toBe(true);
   });
 
+  it("stops reading lines once the section and its witness establish the language", () => {
+    const lines = ["\uFEFFglobal", "\uFEFF    daemon"];
+    Object.defineProperty(lines, 2, {
+      get() {
+        throw new Error("read past witness");
+      },
+    });
+    expect(detectHaproxyConfig(lines)).toBe(true);
+  });
+
   it("detects cache, mailers, and BOM-prefixed configs", () => {
     expect(detectHaproxyConfig(["cache shared", "    total-max-size 4"])).toBe(true);
     expect(detectHaproxyConfig(["mailers m", "    mailer smtp 1.1.1.1:25"])).toBe(true);

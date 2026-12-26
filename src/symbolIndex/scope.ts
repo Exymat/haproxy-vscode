@@ -1,5 +1,6 @@
 /** Computes per-line proxy scope keys from section headers. */
 import { ParsedLine } from "../parser";
+import { unquoteConfigToken } from "../parser/tokenUtils";
 import {
   conditionalBranchInfoForDocument,
   isInactiveConditionalBranch,
@@ -57,7 +58,7 @@ export function updateScopeKeyForLine(
   if (isTopLevelSectionHeader(line) && line.tokens.length >= 2) {
     const sectionType = line.tokens[0].text.toLowerCase();
     state.currentScopeKey = proxySections.has(sectionType)
-      ? proxyScopeKey(sectionType, line.tokens[1].text)
+      ? proxyScopeKey(sectionType, unquoteConfigToken(line.tokens[1].text))
       : null;
   } else if (isTopLevelSectionHeader(line)) {
     state.currentScopeKey = null;

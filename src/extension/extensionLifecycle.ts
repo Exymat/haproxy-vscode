@@ -22,7 +22,7 @@ import {
 } from "./languagePromotion";
 import { logConfiguredVersion, logSupportSnapshot } from "./outputChannel";
 import { HaproxyExtensionSettings, onSettingsChanged } from "./settings";
-import { resolveWorkspaceRebuildScopeOnOpen } from "../symbolIndex";
+import { isDocumentWorkspaceIndexCapped, resolveWorkspaceRebuildScopeOnOpen } from "../symbolIndex";
 import { isWorkspaceSymbolUri } from "../symbolIndex/workspaceDiscovery";
 import {
   getConfiguredVersionForUri,
@@ -132,7 +132,10 @@ export function registerExtensionLifecycle(options: ExtensionLifecycleOptions): 
     vscode.workspace.onDidSaveTextDocument((document) => {
       scheduler.schedule(document);
       if (isHaproxyLanguageId(document.languageId)) {
-        void workspaceSymbols.schedule("content", document);
+        // A capped folder has no entries to update incrementally. A save is
+        // a chance to recover after the user trims a file below the limit.
+        const scope = isDocumentWorkspaceIndexCapped(document) ? "content" : "incremental";
+        void workspaceSymbols.schedule(scope, document);
       }
     }),
     vscode.workspace.onDidCloseTextDocument((document) => {

@@ -365,4 +365,18 @@ describe("symbol hover", () => {
     expect(hoverText(hover as never).toLowerCase()).toContain("set-var");
     expect(hoverText(hover as never)).not.toContain("Peek Definition");
   });
+
+  it("skips the symbol index when hovering a directive keyword", () => {
+    const document = createDocument("frontend web\n    http-request deny");
+    const bundle = bundles["3.4"];
+    const getSymbolIndex = vi.spyOn(symbolIndex, "getSymbolIndex");
+    const keywordHover = provideHover(
+      document,
+      { line: 1, character: "    ".length } as never,
+      bundle.languageData,
+      bundle.schema,
+    );
+    expect(hoverText(keywordHover as never).toLowerCase()).toContain("http-request");
+    expect(getSymbolIndex).not.toHaveBeenCalled();
+  });
 });

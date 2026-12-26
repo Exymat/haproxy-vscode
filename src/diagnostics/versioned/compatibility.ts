@@ -8,6 +8,7 @@ export const UNUSED_EXPERIMENTAL_FLAG_VERSIONS = { from: "3.4" };
 // Each ID is independently checked by versionedRulesOutsideSupport. Delete the
 // matching branch and this entry together when no supported artifact needs it.
 const exceptions = {
+  "dynamic-use-backend-stops-switching": { before: "3.4" },
   "duplicate-server-explicit-id-allowed": { before: "3.2" },
   "duplicate-server-explicit-id-warning": { from: "3.2", before: "3.3" },
   "dynamic-server-enabled-warning": { from: "2.8", until: "2.8" },
