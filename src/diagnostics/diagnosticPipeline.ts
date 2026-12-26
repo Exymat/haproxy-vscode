@@ -29,20 +29,34 @@ type LineDiagnosticPhase = (
   memo: ReturnType<DiagnosticContext["getLineMemo"]>,
 ) => vscode.Diagnostic[];
 
+function appendDiagnostics(target: vscode.Diagnostic[], produced: vscode.Diagnostic[]): void {
+  if (produced.length > 0) {
+    target.push(...produced);
+  }
+}
+
 const CORE_PHASES: LineDiagnosticPhase[] = [
   (ctx, line, memo) => {
     const topDiags = topLevelDiagnostics(ctx, line);
     const removed = runLineVersionedRules("line-early", ctx, line, memo);
     if (topDiags.length > 0) {
-      return [...topDiags, ...removed];
+      return removed.length > 0 ? [...topDiags, ...removed] : topDiags;
     }
-    return [
-      ...statementDiagnostics(line, ctx.schema, memo.statementRule),
-      ...contextDiagnostics(ctx, line),
-      ...unknownNestedDiagnostics(ctx, line),
-      ...argumentModelDiagnostics(line, ctx.schema, memo, ctx.noPrefix),
-      ...removed,
-    ];
+    const diagnostics: vscode.Diagnostic[] = [];
+    appendDiagnostics(
+      diagnostics,
+      statementDiagnostics(
+        line,
+        ctx.schema,
+        memo.statementRule,
+        memo.analyzed.statement.lineOptionStart,
+      ),
+    );
+    appendDiagnostics(diagnostics, contextDiagnostics(ctx, line));
+    appendDiagnostics(diagnostics, unknownNestedDiagnostics(ctx, line));
+    appendDiagnostics(diagnostics, argumentModelDiagnostics(line, ctx.schema, memo, ctx.noPrefix));
+    appendDiagnostics(diagnostics, removed);
+    return diagnostics;
   },
 ];
 
@@ -51,13 +65,19 @@ const TRAILING_PHASES: LineDiagnosticPhase[] = [
   (ctx, line) => {
     const lineText = ctx.lineText(line);
     const delimiterIssues = validateLineDelimiters(lineText);
-    return [
-      ...delimiterDiagnostics(line, delimiterIssues),
-      ...expressionDiagnostics(line, lineText, ctx.schema, delimiterIssues, {
+    const diagnostics: vscode.Diagnostic[] = [];
+    appendDiagnostics(diagnostics, delimiterDiagnostics(line, delimiterIssues));
+    appendDiagnostics(
+      diagnostics,
+      expressionDiagnostics(line, lineText, ctx.schema, delimiterIssues, {
         softUnknownSamples: ctx.hasLuaLoad,
       }),
-      ...logFormatDiagnostics(line, lineText, ctx.schema, ctx.getLogFormatMemo(line)),
-    ];
+    );
+    appendDiagnostics(
+      diagnostics,
+      logFormatDiagnostics(line, lineText, ctx.schema, ctx.getLogFormatMemo(line)),
+    );
+    return diagnostics;
   },
   (ctx, line, memo) =>
     ctx.deprecatedIndex
@@ -92,10 +112,10 @@ export function runLineDiagnosticPipeline(
   const memo = ctx.getLineMemo(effectiveLine);
   const diagnostics: vscode.Diagnostic[] = [];
   for (const phase of CORE_PHASES) {
-    diagnostics.push(...phase(ctx, effectiveLine, memo));
+    appendDiagnostics(diagnostics, phase(ctx, effectiveLine, memo));
   }
   for (const phase of TRAILING_PHASES) {
-    diagnostics.push(...phase(ctx, effectiveLine, memo));
+    appendDiagnostics(diagnostics, phase(ctx, effectiveLine, memo));
   }
   return diagnostics;
 }

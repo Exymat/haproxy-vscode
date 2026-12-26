@@ -13,7 +13,11 @@ import { HaproxyLanguageData } from "../language/languageData";
 import { ParsedDocumentEntry } from "../parser/parseIncremental";
 import { ParsedLine } from "../parser";
 import { HaproxySchema } from "../schema/types";
-import { LogFormatLineMemo, extractLogFormatRegions } from "../language/logFormat";
+import {
+  LogFormatLineMemo,
+  extractLogFormatRegions,
+  lineMayContainLogFormatRegions,
+} from "../language/logFormat";
 import { RuntimeMode } from "../parser/sectionMode";
 import { ConditionalBranchState, ConditionalLineInfo } from "../parser/conditionalDirectives";
 import { getDocumentDerivedState } from "../document/session";
@@ -53,6 +57,7 @@ export class DiagnosticContext {
   readonly hasLuaLoad: boolean;
 
   private readonly logFormatMemo = new Map<number, LogFormatLineMemo>();
+  private static readonly emptyLogFormatMemo: LogFormatLineMemo = { regions: [] };
 
   constructor(
     document: vscode.TextDocument,
@@ -107,6 +112,9 @@ export class DiagnosticContext {
   getLogFormatMemo(line: ParsedLine): LogFormatLineMemo {
     let memo = this.logFormatMemo.get(line.line);
     if (!memo) {
+      if (!lineMayContainLogFormatRegions(line.tokens, this.schema)) {
+        return DiagnosticContext.emptyLogFormatMemo;
+      }
       const lineText = this.lineText(line);
       memo = {
         regions: extractLogFormatRegions(lineText, line.tokens, this.schema),

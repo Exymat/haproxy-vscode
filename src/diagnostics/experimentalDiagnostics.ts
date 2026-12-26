@@ -127,23 +127,27 @@ export function buildExperimentalIndex(
   return index;
 }
 
-function exposeExperimentalBefore(parsed: ParsedLine[], lineNo: number): boolean {
-  const branches = conditionalBranchInfoForDocument(parsed);
-  for (const line of parsed) {
-    if (line.line >= lineNo) {
-      break;
-    }
-    if (isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active")) {
-      continue;
-    }
-    if (
-      line.section === "global" &&
-      line.tokens[0]?.text.toLowerCase() === "expose-experimental-directives"
-    ) {
-      return true;
-    }
+const experimentalFlagLineCache = new WeakMap<ParsedLine[], number>();
+
+function firstActiveExperimentalFlagLine(parsed: ParsedLine[]): number {
+  const cached = experimentalFlagLineCache.get(parsed);
+  if (cached !== undefined) {
+    return cached;
   }
-  return false;
+  const branches = conditionalBranchInfoForDocument(parsed);
+  const flagLine = parsed.findIndex(
+    (line) =>
+      !isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active") &&
+      line.section === "global" &&
+      line.tokens[0]?.text.toLowerCase() === "expose-experimental-directives",
+  );
+  experimentalFlagLineCache.set(parsed, flagLine);
+  return flagLine;
+}
+
+function exposeExperimentalBefore(parsed: ParsedLine[], lineNo: number): boolean {
+  const flagLine = firstActiveExperimentalFlagLine(parsed);
+  return flagLine >= 0 && flagLine < lineNo;
 }
 
 function experimentalAddressPrefix(
@@ -171,8 +175,9 @@ function experimentalActionUse(
   index: ExperimentalIndex,
 ): { tokenIndex: number; name: string } | null {
   const actionIdx = resolveActionTokenIndex(memo?.statementRule, line);
-  const indexes = actionIdx !== null ? [actionIdx] : line.tokens.map((_, i) => i).slice(1);
-  for (const i of indexes) {
+  const start = actionIdx ?? 1;
+  const end = actionIdx !== null ? actionIdx + 1 : line.tokens.length;
+  for (let i = start; i < end; i += 1) {
     const action = normalizeActionName(line.tokens[i].text);
     if (index.actions.has(action) || action === "normalize-uri") {
       return { tokenIndex: i, name: action };
@@ -298,12 +303,8 @@ export function unusedExperimentalFlagDiagnostics(
     return [];
   }
   const branches = conditionalBranchInfoForDocument(parsed);
-  const flagLine = parsed.find(
-    (line) =>
-      !isInactiveConditionalBranch(branches[line.line]?.branchState ?? "active") &&
-      line.section === "global" &&
-      line.tokens[0]?.text.toLowerCase() === "expose-experimental-directives",
-  );
+  const flagIndex = firstActiveExperimentalFlagLine(parsed);
+  const flagLine = flagIndex >= 0 ? parsed[flagIndex] : undefined;
   if (!flagLine) {
     return [];
   }

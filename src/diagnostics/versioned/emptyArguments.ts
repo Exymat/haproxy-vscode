@@ -26,6 +26,8 @@ function isEmptyArgumentToken(text: string): boolean {
   return unquotedTokenText(text).length === 0;
 }
 
+const emptyArgumentSeverityCache = new WeakMap<HaproxySchema, vscode.DiagnosticSeverity | null>();
+
 export function emptyArgumentSeverity(version: string): vscode.DiagnosticSeverity | null {
   if (!versionInRange(version, emptyArgumentsRule.appliesTo)) {
     return null;
@@ -36,11 +38,21 @@ export function emptyArgumentSeverity(version: string): vscode.DiagnosticSeverit
   return vscode.DiagnosticSeverity.Error;
 }
 
+function emptyArgumentSeverityForSchema(schema: HaproxySchema): vscode.DiagnosticSeverity | null {
+  const cached = emptyArgumentSeverityCache.get(schema);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const severity = emptyArgumentSeverity(schema.version);
+  emptyArgumentSeverityCache.set(schema, severity);
+  return severity;
+}
+
 export function emptyArgumentDiagnostics(
   line: ParsedLine,
   schema: HaproxySchema,
 ): vscode.Diagnostic[] {
-  const severity = emptyArgumentSeverity(schema.version);
+  const severity = emptyArgumentSeverityForSchema(schema);
   if (severity === null || line.tokens.length === 0) {
     return [];
   }

@@ -26,9 +26,14 @@ export function namedDefaultsDiagnostics(
     return [];
   }
 
-  const allowed = new Set([...namedDefaults]);
   const noPrefix = noPrefixKeywordSet(schema);
-  const match = resolveLongestDirectiveMatch(line, allowed, 4, noPrefix, modifierPrefixSet(schema));
+  const match = resolveLongestDirectiveMatch(
+    line,
+    namedDefaults,
+    4,
+    noPrefix,
+    modifierPrefixSet(schema),
+  );
   if (!match.matched || !namedDefaults.has(match.keyword.toLowerCase())) {
     return [];
   }

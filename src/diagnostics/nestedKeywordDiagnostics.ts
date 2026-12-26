@@ -7,7 +7,6 @@ import { setDiagnosticFacts } from "./diagnosticFacts";
 import { diagRange, diagRangeForTokens, makeDiagnostic } from "./diagnosticUtils";
 import { conditionalStartIndex } from "../language/directiveUtils";
 import { nestedDiagnosticKeywordSet, statementRuleKeywordSet } from "./diagnosticKeywordSets";
-import { resolveLineOptionStartIndex } from "../language/lineOptionSpan";
 import { isOptionLine, optionNameTokenIndex } from "../parser/optionLine";
 import { ParsedLine } from "../parser";
 import { HaproxySchema, StatementRule } from "../schema/types";
@@ -246,7 +245,7 @@ function collectNestedOptionModeDiagnostics(
     return;
   }
   const groupName = rule?.group;
-  const start = resolveLineOptionStartIndex(ctx.schema, line, rule);
+  const start = ctx.getLineMemo(line).analyzed.statement.lineOptionStart;
   if (!groupName || start < 0) {
     return;
   }

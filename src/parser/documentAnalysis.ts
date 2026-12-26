@@ -32,7 +32,7 @@ export class DocumentAnalysis {
   readonly entryPointSections: Set<string>;
   readonly bindDetectKeywords: Set<string>;
 
-  private readonly lineMemo = new Map<string, DocumentLineAnalysis>();
+  private readonly lineMemo = new Map<number, Map<string, DocumentLineAnalysis>>();
   private sectionsByStartLine: Map<number, SectionSymbolInfo> | undefined;
 
   constructor(
@@ -57,8 +57,13 @@ export class DocumentAnalysis {
   }
 
   getLineAnalysis(line: ParsedLine): DocumentLineAnalysis {
-    const memoKey = `${line.line}\0${line.section ?? ""}`;
-    let memo = this.lineMemo.get(memoKey);
+    const sectionKey = line.section ?? "";
+    let bySection = this.lineMemo.get(line.line);
+    if (!bySection) {
+      bySection = new Map();
+      this.lineMemo.set(line.line, bySection);
+    }
+    let memo = bySection.get(sectionKey);
     if (!memo) {
       const allowed = sectionKeywordSet(this.schema, line.section);
       const analyzed = analyzeLine(line, {
@@ -74,7 +79,7 @@ export class DocumentAnalysis {
         statementRule: analyzed.statement.rule,
         analyzed,
       };
-      this.lineMemo.set(memoKey, memo);
+      bySection.set(sectionKey, memo);
     }
     return memo;
   }

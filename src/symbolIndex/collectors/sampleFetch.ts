@@ -21,13 +21,16 @@ export function lineTextFromParsed(line: ParsedLine): string {
   if (!last) {
     return "";
   }
-  const chars = Array.from({ length: last.end }, () => " ");
+  let text = "";
+  let pos = 0;
   for (const token of line.tokens) {
-    for (let offset = 0; offset < token.text.length; offset += 1) {
-      chars[token.start + offset] = token.text[offset];
+    if (token.start > pos) {
+      text += " ".repeat(token.start - pos);
     }
+    text += token.text;
+    pos = token.end;
   }
-  return chars.join("");
+  return text;
 }
 
 function quotedSampleExpression(lineText: string, pos: number): boolean {

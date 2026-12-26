@@ -10,14 +10,24 @@ interface IndexedStatementRule {
 }
 
 const statementRuleIndexCache = new WeakMap<HaproxySchema, Map<string, IndexedStatementRule[]>>();
+const candidateRuleCache = new WeakMap<HaproxySchema, Map<string, StatementRule[]>>();
+const indexedByRule = new WeakMap<StatementRule, IndexedStatementRule>();
+const EMPTY_INDEXED_RULES: IndexedStatementRule[] = [];
+const EMPTY_RULES: StatementRule[] = [];
 
 function indexStatementRule(rule: StatementRule): IndexedStatementRule {
-  return {
+  const cached = indexedByRule.get(rule);
+  if (cached) {
+    return cached;
+  }
+  const indexed = {
     rule,
     matchTokensLower: rule.match_tokens?.map((token) => token.toLowerCase()),
     prefixPartsLower: rule.prefix?.split(/\s+/).map((part) => part.toLowerCase()),
     keywordLower: rule.keyword.toLowerCase(),
   };
+  indexedByRule.set(rule, indexed);
+  return indexed;
 }
 
 function ruleIndexKey(indexed: IndexedStatementRule): string {
@@ -36,14 +46,19 @@ function statementRulesByFirstToken(schema: HaproxySchema): Map<string, IndexedS
     return index;
   }
   index = new Map();
+  const candidates = new Map<string, StatementRule[]>();
   for (const rule of schema.statement_rules ?? []) {
     const indexed = indexStatementRule(rule);
     const key = ruleIndexKey(indexed);
     const list = index.get(key) ?? [];
     list.push(indexed);
     index.set(key, list);
+    const rules = candidates.get(key) ?? [];
+    rules.push(rule);
+    candidates.set(key, rules);
   }
   statementRuleIndexCache.set(schema, index);
+  candidateRuleCache.set(schema, candidates);
   return index;
 }
 
@@ -54,10 +69,10 @@ export function candidateRules(
   const tokens = Array.isArray(line) ? line : line.tokens;
   const t0 = tokens[0]?.text.toLowerCase();
   if (!t0) {
-    return [];
+    return EMPTY_RULES;
   }
-  const index = statementRulesByFirstToken(schema);
-  return (index.get(t0) ?? []).map((indexed) => indexed.rule);
+  statementRulesByFirstToken(schema);
+  return candidateRuleCache.get(schema)?.get(t0) ?? EMPTY_RULES;
 }
 
 function indexedRuleMatchesLine(indexed: IndexedStatementRule, tokens: ParsedToken[]): boolean {
@@ -105,7 +120,7 @@ export function findStatementRule(
   if (!t0) {
     return undefined;
   }
-  for (const indexed of statementRulesByFirstToken(schema).get(t0) ?? []) {
+  for (const indexed of statementRulesByFirstToken(schema).get(t0) ?? EMPTY_INDEXED_RULES) {
     if (indexedRuleMatchesLine(indexed, tokens)) {
       return indexed.rule;
     }

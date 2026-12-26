@@ -81,10 +81,24 @@ function shouldUseDocEnumHints(
   return lower.startsWith("<");
 }
 
+const slotEnumPartCache = new WeakMap<ArgumentSlot, string>();
+
+function slotEnumPart(slot: ArgumentSlot | undefined): string {
+  if (!slot) {
+    return "";
+  }
+  const cached = slotEnumPartCache.get(slot);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const enumPart = (slot.enum ?? []).join("\0");
+  slotEnumPartCache.set(slot, enumPart);
+  return enumPart;
+}
+
 function enumSlotCacheKey(slot: ArgumentSlot | undefined, position: number): string {
-  const enumPart = (slot?.enum ?? []).join("\0");
   const kindPart = slot?.value_kind ?? "";
-  return `${position}:${kindPart}:${enumPart}`;
+  return `${position}:${kindPart}:${slotEnumPart(slot)}`;
 }
 
 export function enumNamesForSlot(

@@ -34,6 +34,14 @@ export interface LogFormatDiagnostic {
 }
 
 const logformatSlotCache = new WeakMap<HaproxySchema, LogformatSlot[]>();
+const logformatSlotIndexCache = new WeakMap<HaproxySchema, LogFormatSlotIndex>();
+const EMPTY_LOG_FORMAT_REGIONS: LogFormatRegion[] = [];
+
+interface LogFormatSlotIndex {
+  lineTail: Set<string>;
+  prefixes: Set<string>;
+  setVarFmtPrefix: boolean;
+}
 
 function logformatSlots(schema: HaproxySchema): LogformatSlot[] {
   const cached = logformatSlotCache.get(schema);
@@ -49,8 +57,68 @@ function logformatSlots(schema: HaproxySchema): LogformatSlot[] {
   return slots;
 }
 
+function logformatSlotIndex(schema: HaproxySchema): LogFormatSlotIndex {
+  const cached = logformatSlotIndexCache.get(schema);
+  if (cached) {
+    return cached;
+  }
+  const lineTail = new Set<string>();
+  const prefixes = new Set<string>();
+  let setVarFmtPrefix = false;
+  for (const slot of logformatSlots(schema)) {
+    if (slot.kind === "line_tail" && slot.directive) {
+      lineTail.add(slot.directive.toLowerCase());
+    } else if (slot.kind === "prefix" && slot.prefix) {
+      const prefix = slot.prefix.toLowerCase();
+      prefixes.add(prefix);
+      if (prefix === "set-var-fmt") {
+        setVarFmtPrefix = true;
+      }
+    }
+  }
+  const index = { lineTail, prefixes, setVarFmtPrefix };
+  logformatSlotIndexCache.set(schema, index);
+  return index;
+}
+
+export function lineMayContainLogFormatRegions(
+  tokens: ParsedToken[],
+  schema: HaproxySchema,
+): boolean {
+  if (tokens.length === 0) {
+    return false;
+  }
+  const index = logformatSlotIndex(schema);
+  const first = tokenKey(tokens[0]);
+  if (index.lineTail.has(first)) {
+    return true;
+  }
+  for (const directive of index.lineTail) {
+    if (first.startsWith(`${directive}(`)) {
+      return true;
+    }
+  }
+  for (let i = 0; i < tokens.length; i += 1) {
+    const lower = tokenKey(tokens[i]);
+    if (index.prefixes.has(lower) || (index.setVarFmtPrefix && lower.startsWith("set-var-fmt"))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function tokenKey(token: ParsedToken): string {
-  return token.text.toLowerCase();
+  return lowerAscii(token.text);
+}
+
+function lowerAscii(text: string): string {
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code >= 65 && code <= 90) {
+      return text.toLowerCase();
+    }
+  }
+  return text;
 }
 
 function isStopToken(text: string, schema: HaproxySchema): boolean {
@@ -92,9 +160,6 @@ function lineTailRegion(
   skip: number,
   schema: HaproxySchema,
 ): LogFormatRegion | null {
-  if (tokens.length === 0) {
-    return null;
-  }
   const first = tokenKey(tokens[0]);
   const needle = directive.toLowerCase();
   if (first !== needle && !first.startsWith(`${needle}(`)) {
@@ -136,6 +201,11 @@ export function extractLogFormatRegions(
   tokens: ParsedToken[],
   schema: HaproxySchema,
 ): LogFormatRegion[] {
+  logformatSlots(schema);
+  if (!lineMayContainLogFormatRegions(tokens, schema)) {
+    return EMPTY_LOG_FORMAT_REGIONS;
+  }
+
   const regions: LogFormatRegion[] = [];
   const seen = new Set<string>();
 

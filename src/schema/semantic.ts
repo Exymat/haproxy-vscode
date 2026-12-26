@@ -59,8 +59,16 @@ export function hasStatementRuleKind(schema: HaproxySchema, kind: string): boole
   return (schema.statement_rules ?? []).some((rule) => rule.kind === kind);
 }
 
+const actionCompletionKindCache = new WeakMap<HaproxySchema, Set<string>>();
+
 export function actionCompletionKindSet(schema: HaproxySchema): Set<string> {
-  return new Set(Object.keys(semanticStringMap(schema, "completion_kind_to_action_group")));
+  const cached = actionCompletionKindCache.get(schema);
+  if (cached) {
+    return cached;
+  }
+  const kinds = new Set(Object.keys(semanticStringMap(schema, "completion_kind_to_action_group")));
+  actionCompletionKindCache.set(schema, kinds);
+  return kinds;
 }
 
 const DEFAULT_ACL_REF_GROUPS = [
