@@ -1,5 +1,23 @@
 const { defineConfig } = require("@vscode/test-cli");
 
+function vscodeTestVersion() {
+  const requested = process.env.HAPROXY_VSCODE_VERSION;
+  if (!requested) {
+    return undefined;
+  }
+  if (requested !== "minimum") {
+    return requested;
+  }
+  const engines = require("./package.json").engines.vscode;
+  const match = /(\d+\.\d+\.\d+)/.exec(engines);
+  if (!match) {
+    throw new Error(`Cannot parse minimum VS Code version from engines.vscode: ${engines}`);
+  }
+  return match[1];
+}
+
+const vscodeVersion = vscodeTestVersion();
+
 const FIXTURES_ENV = "HAPROXY_INTEGRATION_FIXTURES_DIR";
 const WORKSPACE_ENV = "HAPROXY_INTEGRATION_WORKSPACE";
 const FOLDER_SCOPED_WORKSPACE_ENV = "HAPROXY_INTEGRATION_FOLDER_SCOPED_WORKSPACE";
@@ -34,6 +52,7 @@ const integrationFiles = [
 /** @type {import('@vscode/test-cli').TestConfiguration} */
 const config = {
   label: "integration",
+  ...(vscodeVersion ? { version: vscodeVersion } : {}),
   files: integrationFiles,
   workspaceFolder: integrationWorkspace || "./test/integration/fixtures",
   ...(extensionDevelopmentPath ? { extensionDevelopmentPath } : {}),
@@ -48,6 +67,7 @@ const config = {
 
 const coldStartConfig = {
   label: "cold-start-rename",
+  ...(vscodeVersion ? { version: vscodeVersion } : {}),
   files: "out/test/integration/suite/workspace-rename-cold-start.test.js",
   workspaceFolder: integrationWorkspace || "./test/integration/fixtures",
   ...(extensionDevelopmentPath ? { extensionDevelopmentPath } : {}),

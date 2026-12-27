@@ -355,7 +355,7 @@ npm run format    # auto-fix formatting
 npm test
 ```
 
-Runs Vitest unit tests and VS Code Extension Development Host integration tests. Tests load bundled schemas and fixtures from `test/fixtures/` (including curated upstream snippets in `test/fixtures/golden/`). For coverage only:
+Runs Vitest unit tests and VS Code Extension Development Host integration tests. Tests load bundled schemas and fixtures from `test/fixtures/` (including curated upstream snippets in `test/fixtures/golden/`). Set `HAPROXY_VSCODE_VERSION=minimum` to run the integration suite on the `engines.vscode` floor. For coverage only:
 
 ```powershell
 npm run test:coverage

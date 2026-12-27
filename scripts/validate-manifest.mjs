@@ -114,6 +114,18 @@ if (isMainModule) {
     fail("missing engines.node");
   }
 
+  const engineMatch =
+    typeof pkg.engines.vscode === "string" ? /(\d+\.\d+\.\d+)/.exec(pkg.engines.vscode) : null;
+  const typesVersion = pkg.devDependencies?.["@types/vscode"];
+  if (!engineMatch) {
+    fail(`cannot parse engines.vscode: ${pkg.engines.vscode}`);
+  }
+  if (typesVersion !== engineMatch[1]) {
+    fail(
+      `@types/vscode must be pinned to engines.vscode ${engineMatch[1]}, found ${typesVersion ?? "missing"}`,
+    );
+  }
+
   /** @param {string} relativePath */
   function requireFile(relativePath) {
     const path = join(root, relativePath.replace(/^\.\//, ""));

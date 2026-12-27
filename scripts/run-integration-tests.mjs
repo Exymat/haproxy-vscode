@@ -13,6 +13,7 @@ import {
   cleanupStagedFixtures,
   stageIntegrationFixtures,
 } from "./lib/integration-fixtures.mjs";
+import { resolveVscodeTestVersion } from "./lib/vscode-test-version.mjs";
 
 const SHARD_GREP = {
   smoke:
@@ -92,7 +93,7 @@ function assertNoNewChanges(before, after) {
 const require = createRequire(import.meta.url);
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const vscodeTestCli = join(dirname(require.resolve("@vscode/test-cli")), "bin.mjs");
-const vscodeTestRunner = join(dirname(require.resolve("@vscode/test-cli")), "runner.cjs");
+const vscodeTestRunner = join(repoRoot, "scripts/legacy-mocha-runner.cjs");
 const coldStartTest = join(
   repoRoot,
   "out/test/integration/suite/workspace-rename-cold-start.test.js",
@@ -165,10 +166,51 @@ function launchInstalledTests({
   }
 }
 
+async function launchDevelopmentTests({
+  vscodeVersion,
+  workspace,
+  fixturesDir,
+  userDataDir,
+  grep,
+  shard,
+}) {
+  const { downloadAndUnzipVSCode } = await import("@vscode/test-electron");
+  const vscodeExecutablePath = await downloadAndUnzipVSCode(vscodeVersion);
+  const extensionsDir = join(userDataDir, "extensions");
+  const runColdStart = !shard || shard === "smoke";
+  if (runColdStart) {
+    launchInstalledTests({
+      vscodeExecutablePath,
+      files: [coldStartTest],
+      grep: grep ?? "Workspace rename cold start",
+      workspace,
+      fixturesDir,
+      userDataDir,
+      extensionsDir,
+      extensionDevelopmentPath: repoRoot,
+    });
+  }
+
+  const files = globSync("out/test/integration/**/*.test.js", { cwd: repoRoot })
+    .map((file) => join(repoRoot, file))
+    .filter((file) => file !== coldStartTest);
+  launchInstalledTests({
+    vscodeExecutablePath,
+    files,
+    grep,
+    workspace,
+    fixturesDir,
+    userDataDir,
+    extensionsDir,
+    extensionDevelopmentPath: repoRoot,
+  });
+}
+
 async function installAndLaunchVsix(vsixPath, userDataDir, workspace, fixturesDir, grep, shard) {
   const { downloadAndUnzipVSCode, resolveCliArgsFromVSCodeExecutablePath } =
     await import("@vscode/test-electron");
-  const vscodeExecutablePath = await downloadAndUnzipVSCode();
+  const vscodeVersion = resolveVscodeTestVersion(repoRoot);
+  const vscodeExecutablePath = await downloadAndUnzipVSCode(vscodeVersion);
   const extensionsDir = join(userDataDir, "extensions");
   const [cli, ...resolvedArgs] = resolveCliArgsFromVSCodeExecutablePath(vscodeExecutablePath);
   const cliArgs = resolvedArgs.filter(
@@ -238,23 +280,35 @@ try {
       shard,
     );
   } else {
-    const vscodeTestArgs = [vscodeTestCli, ...parsedArgs];
-    if (shard && shard !== "smoke") {
-      vscodeTestArgs.push("--label", "integration");
-    }
-    const tests = spawnSync(process.execPath, vscodeTestArgs, {
-      stdio: "inherit",
-      shell: false,
-      env: {
-        ...process.env,
-        [FIXTURES_ENV]: fixturesDir,
-        [WORKSPACE_ENV]: workspace,
-        [FOLDER_SCOPED_WORKSPACE_ENV]: workspace,
-        [USER_DATA_DIR_ENV]: userDataDir,
-      },
-    });
-    if (tests.status !== 0) {
-      process.exit(tests.status ?? 1);
+    const vscodeVersion = resolveVscodeTestVersion(repoRoot);
+    if (vscodeVersion) {
+      await launchDevelopmentTests({
+        vscodeVersion,
+        workspace,
+        fixturesDir,
+        userDataDir,
+        grep,
+        shard,
+      });
+    } else {
+      const vscodeTestArgs = [vscodeTestCli, ...parsedArgs];
+      if (shard && shard !== "smoke") {
+        vscodeTestArgs.push("--label", "integration");
+      }
+      const tests = spawnSync(process.execPath, vscodeTestArgs, {
+        stdio: "inherit",
+        shell: false,
+        env: {
+          ...process.env,
+          [FIXTURES_ENV]: fixturesDir,
+          [WORKSPACE_ENV]: workspace,
+          [FOLDER_SCOPED_WORKSPACE_ENV]: workspace,
+          [USER_DATA_DIR_ENV]: userDataDir,
+        },
+      });
+      if (tests.status !== 0) {
+        process.exit(tests.status ?? 1);
+      }
     }
   }
 

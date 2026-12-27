@@ -2,6 +2,10 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## Unreleased
+
+- **Minimum VS Code 1.85** — lowered the extension engine requirement from 1.128 so older editors and lagging VS Code forks can install the current release.
+
 ## 0.26.0
 
 - **Version packs** — an installed extension can add HAProxy releases outside the built-in LTS set. Their versions appear in the version picker, in `haproxy.version`, and in `files.associations`, and use the same completion, hover, diagnostics, and highlighting. **HAProxy Extra Versions** adds 2.4, 2.5, 2.7, 2.9, 3.1, 3.3, 3.5, and 3.6-dev. Without a pack, only the built-in versions are offered.
