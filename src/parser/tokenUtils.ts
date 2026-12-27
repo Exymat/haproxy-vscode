@@ -126,11 +126,7 @@ export interface DirectiveMatch {
 export function joinTokens(tokens: ParsedToken[], start: number, end: number): string {
   let result = "";
   for (let i = start; i <= end; i += 1) {
-    const token = tokens[i];
-    if (!token) {
-      continue;
-    }
-    result += `${i > start ? " " : ""}${token.text.toLowerCase()}`;
+    result += `${i > start ? " " : ""}${tokens[i].text.toLowerCase()}`;
   }
   return result;
 }
@@ -215,11 +211,8 @@ export function resolveAttemptedDirectiveSpan(
     end += 1;
   }
 
-  if (end === 0) {
-    end = 1;
-  } else {
-    end -= 1;
-  }
+  // `end` is inclusive: a first word that cannot be a directive, such as `{`, is a span of one.
+  end = Math.max(0, end - 1);
 
   return {
     start: 0,

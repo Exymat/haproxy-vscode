@@ -30,6 +30,7 @@ import {
   onVersionConfigurationChanged,
   VersionConfigurationChange,
 } from "./version";
+import { onVersionPacksChanged } from "./versionRegistry";
 
 interface ExtensionLifecycleOptions {
   context: vscode.ExtensionContext;
@@ -147,6 +148,8 @@ export function registerExtensionLifecycle(options: ExtensionLifecycleOptions): 
         void workspaceSymbols.scheduleForUri(document.uri, "incremental");
       }
     }),
+    // Drop every bundle, since a removed version no longer shows up in the reload that follows.
+    onVersionPacksChanged(() => bundle.invalidate()),
     onVersionConfigurationChanged((change) => {
       void reloadBundleForChange(change);
     }),

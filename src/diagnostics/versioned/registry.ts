@@ -12,10 +12,9 @@ import { bindProcessDeprecatedRule } from "./bindProcessDeprecated";
 import { bindProcessOptionRule } from "./bindProcessOption";
 import { COMPATIBILITY_WINDOWS } from "./compatibility";
 import { duplicateServersRule } from "./duplicateServers";
-import { dynamicServerEnabledRule } from "./dynamicServerEnabled";
 import { emptyArgumentsRule } from "./emptyArguments";
 import { experimentalKeywordsRule } from "./experimentalKeywords";
-import { leftoverRemovedKeywordsRule } from "./leftoverRemovedKeywords";
+import { leftoverRemovedKeywordsRule, removedTimeoutsRule } from "./leftoverRemovedKeywords";
 import { mailersRule } from "./mailers";
 import { programSectionRule } from "./programSection";
 import { proxyNameCollisionsRule } from "./proxyNameCollisions";
@@ -40,10 +39,10 @@ export type {
 
 export const VERSIONED_RULES: readonly VersionedRule[] = [
   leftoverRemovedKeywordsRule,
+  removedTimeoutsRule,
   bindProcessDeprecatedRule,
   bindProcessOptionRule,
   emptyArgumentsRule,
-  dynamicServerEnabledRule,
   valueCapsRule,
   experimentalKeywordsRule,
   programSectionRule,
@@ -65,7 +64,26 @@ function isWorkspaceRule(rule: VersionedRule): rule is WorkspaceVersionedRule {
   return "scope" in rule && rule.scope === "workspace";
 }
 
-const lineRuleCache = new WeakMap<HaproxySchema, Map<LineVersionedScope, LineVersionedRule[]>>();
+type LineRuleCache = WeakMap<HaproxySchema, Map<LineVersionedScope, LineVersionedRule[]>>;
+let lineRuleCache: LineRuleCache = new WeakMap();
+
+/** Rules contributed at runtime by version packs. */
+let packRules: readonly VersionedRule[] = [];
+
+function activeRules(): readonly VersionedRule[] {
+  return packRules.length === 0 ? VERSIONED_RULES : [...VERSIONED_RULES, ...packRules];
+}
+
+/** Adds rules from a version pack and returns a function that removes them. */
+export function registerPackVersionedRules(rules: readonly VersionedRule[]): () => void {
+  const added = new Set(rules);
+  packRules = [...packRules, ...added];
+  lineRuleCache = new WeakMap();
+  return () => {
+    packRules = packRules.filter((rule) => !added.has(rule));
+    lineRuleCache = new WeakMap();
+  };
+}
 
 function lineRulesFor(schema: HaproxySchema, scope: LineVersionedScope): LineVersionedRule[] {
   let perSchema = lineRuleCache.get(schema);
@@ -77,7 +95,7 @@ function lineRulesFor(schema: HaproxySchema, scope: LineVersionedScope): LineVer
   if (cached) {
     return cached;
   }
-  const rules = VERSIONED_RULES.filter(
+  const rules = activeRules().filter(
     (rule): rule is LineVersionedRule =>
       isLineRule(rule) &&
       rule.scopes.includes(scope) &&
@@ -110,7 +128,7 @@ export function runDocumentVersionedRules(
   languageData: HaproxyLanguageData | undefined,
 ): vscode.Diagnostic[] {
   const diagnostics: vscode.Diagnostic[] = [];
-  for (const rule of VERSIONED_RULES) {
+  for (const rule of activeRules()) {
     if (!isDocumentRule(rule) || !versionInRange(schema.version, rule.appliesTo)) {
       continue;
     }
@@ -125,7 +143,7 @@ export function runWorkspaceVersionedRules(
   schema: HaproxySchema,
 ): vscode.Diagnostic[] {
   const diagnostics: vscode.Diagnostic[] = [];
-  for (const rule of VERSIONED_RULES) {
+  for (const rule of activeRules()) {
     if (!isWorkspaceRule(rule) || !versionInRange(schema.version, rule.appliesTo)) {
       continue;
     }

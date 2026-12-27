@@ -4,6 +4,9 @@ import * as path from "path";
 
 import * as vscode from "vscode";
 
+import { compareVersions, parseArtifactLanguageId } from "./versionId";
+import { onVersionPacksChanged, packCommunityVersions, packHapeeVersions } from "./versionRegistry";
+
 export type HaproxyVersion = string;
 export type HaproxyEdition = "community" | "hapee";
 
@@ -16,16 +19,6 @@ const CONFIG_EDITION = "edition";
 export const DEFAULT_HAPROXY_EDITION: HaproxyEdition = "community";
 const FALLBACK_HAPEE_SCHEMA_VERSIONS = ["2.6", "2.8", "3.0", "3.2", "3.4"] as const;
 export type HapeeSchemaVersion = string;
-
-function compareVersions(a: string, b: string): number {
-  const [aMajor, aMinor = "0"] = a.split(".");
-  const [bMajor, bMinor = "0"] = b.split(".");
-  const majorDiff = Number(aMajor) - Number(bMajor);
-  if (majorDiff !== 0) {
-    return majorDiff;
-  }
-  return Number(aMinor) - Number(bMinor);
-}
 
 function discoverSupportedVersions(): readonly HaproxyVersion[] {
   const schemasDir = path.join(__dirname, "..", "schemas");
@@ -75,7 +68,9 @@ function discoverHapeeSchemaVersions(): readonly HapeeSchemaVersion[] {
   }
 }
 
+/** Built-in LTS releases. Use `availableVersions()` to include version packs. */
 export const SUPPORTED_HAPROXY_VERSIONS = discoverSupportedVersions();
+/** Built-in HAPEE releases. Use `availableHapeeVersions()` to include version packs. */
 export const HAPEE_SCHEMA_VERSIONS = discoverHapeeSchemaVersions();
 
 export const DEFAULT_HAPROXY_VERSION: HaproxyVersion =
@@ -83,16 +78,38 @@ export const DEFAULT_HAPROXY_VERSION: HaproxyVersion =
     ? "3.2"
     : SUPPORTED_HAPROXY_VERSIONS[SUPPORTED_HAPROXY_VERSIONS.length - 1]) ?? "3.2";
 
-function isHaproxyVersion(raw: string | undefined): raw is HaproxyVersion {
-  return SUPPORTED_HAPROXY_VERSIONS.includes(raw ?? "");
+/** Community releases usable now: the built-in LTS set plus installed version packs. */
+export function availableVersions(): readonly HaproxyVersion[] {
+  return [...SUPPORTED_HAPROXY_VERSIONS, ...packCommunityVersions()].sort(compareVersions);
+}
+
+/** Releases with a HAPEE artifact, built in or from an installed version pack. */
+export function availableHapeeVersions(): readonly HapeeSchemaVersion[] {
+  return [...HAPEE_SCHEMA_VERSIONS, ...packHapeeVersions()].sort(compareVersions);
+}
+
+export function isAvailableVersion(raw: string | undefined): raw is HaproxyVersion {
+  return (
+    raw !== undefined &&
+    (SUPPORTED_HAPROXY_VERSIONS.includes(raw) || packCommunityVersions().includes(raw))
+  );
 }
 
 function readConfiguredVersion(config: vscode.WorkspaceConfiguration): HaproxyVersion {
   const raw = config.get<string>(CONFIG_VERSION);
-  if (isHaproxyVersion(raw)) {
+  if (isAvailableVersion(raw)) {
     return raw;
   }
   return DEFAULT_HAPROXY_VERSION;
+}
+
+/** The configured version when no built-in or pack artifact supports it. */
+export function unavailableConfiguredVersion(resource?: vscode.Uri): string | undefined {
+  if (associatedProfile(resource)) {
+    return undefined;
+  }
+  const raw = workspace.getConfiguration(CONFIG_SECTION, resource).get<string>(CONFIG_VERSION);
+  return raw && !isAvailableVersion(raw) ? raw : undefined;
 }
 
 export function getConfiguredVersion(): HaproxyVersion {
@@ -197,11 +214,12 @@ function associatedProfile(
   for (const [pattern, value] of Object.entries(associations)) {
     if (associationMatchesUri(pattern, resource)) language = value;
   }
-  const match = /^haproxy-(\d+\.\d+)(r1)?$/.exec(language ?? "");
-  if (!match || !SUPPORTED_HAPROXY_VERSIONS.includes(match[1])) return undefined;
-  if (match[2] && !HAPEE_SCHEMA_VERSIONS.includes(match[1])) return undefined;
-  return { version: match[1], edition: match[2] ? "hapee" : "community" };
+  const artifact = parseArtifactLanguageId(language ?? "");
+  if (!artifact || !isAvailableVersion(artifact.version)) return undefined;
+  if (artifact.hapee && !hapeeSchemaAvailable(artifact.version)) return undefined;
+  return { version: artifact.version, edition: artifact.hapee ? "hapee" : "community" };
 }
+
 export function getConfiguredVersionForUri(resource?: vscode.Uri): HaproxyVersion {
   return (
     associatedProfile(resource)?.version ??
@@ -270,7 +288,7 @@ export async function setConfiguredProfile(
 }
 
 export function hapeeSchemaAvailable(version: string): boolean {
-  return HAPEE_SCHEMA_VERSIONS.includes(version);
+  return HAPEE_SCHEMA_VERSIONS.includes(version) || packHapeeVersions().includes(version);
 }
 
 export function schemaArtifactId(
@@ -372,8 +390,7 @@ export function onVersionConfigurationChanged(
   let pendingVersions = new Set<HaproxyVersion>();
   let pendingFolderUris = new Set<string | undefined>();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const subscription = workspace.onDidChangeConfiguration((event) => {
-    const change = collectVersionConfigurationChange(event);
+  const handleChange = (change: CollectedVersionChange | undefined): void => {
     if (change) {
       const currentProfiles = configuredFolderProfiles();
       const changedFolders = change.forceReload
@@ -407,6 +424,20 @@ export function onVersionConfigurationChanged(
         listener(merged);
       }, 0);
     }
+  };
+  const subscription = workspace.onDidChangeConfiguration((event) => {
+    handleChange(collectVersionConfigurationChange(event));
+  });
+  // A pack can make a configured version available or unavailable without any setting changing.
+  const packSubscription = onVersionPacksChanged(() => {
+    const folders = workspace.workspaceFolders ?? [];
+    handleChange({
+      affectedFolderUris:
+        folders.length > 0
+          ? [...new Set(folders.map((folder) => folder.uri.toString()))]
+          : [undefined],
+      forceReload: true,
+    });
   });
   return {
     dispose: () => {
@@ -414,6 +445,7 @@ export function onVersionConfigurationChanged(
         clearTimeout(timer);
       }
       subscription.dispose();
+      packSubscription.dispose();
     },
   };
 }

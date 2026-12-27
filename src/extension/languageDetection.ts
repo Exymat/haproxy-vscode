@@ -1,5 +1,6 @@
 /** Decides whether plaintext looks like a HAProxy config from section grammar. */
 import { ParsedToken, tokenizeLine } from "../parser";
+import { packSectionKeywords } from "./versionRegistry";
 
 const MAX_LEADING_LINES = 200;
 const MAX_WITNESS_LINES = 40;
@@ -15,7 +16,7 @@ const PREAMBLE_DIRECTIVES = new Set([
   ".alert",
 ]);
 
-/** Union of section headers across bundled community and HAPEE schemas. */
+/** Union of section headers across bundled schemas. Version packs add theirs at runtime. */
 const SECTION_KEYWORDS = new Set([
   "global",
   "defaults",
@@ -118,6 +119,10 @@ function namedArgumentsMatch(args: ParsedToken[]): boolean {
   return args.length === 3 && tokenText(args[0]) !== "from" && tokenText(args[1]) === "from";
 }
 
+function isSectionKeyword(keyword: string): boolean {
+  return SECTION_KEYWORDS.has(keyword) || packSectionKeywords().has(keyword);
+}
+
 function sectionArgumentsMatch(keyword: string, tokens: ParsedToken[]): boolean {
   const args = tokens.slice(1);
   if (keyword === "global") {
@@ -134,7 +139,7 @@ function matchSection(line: string, tokens: ParsedToken[]): SectionMatch | null 
     return null;
   }
   const keyword = tokenText(tokens[0]);
-  if (!SECTION_KEYWORDS.has(keyword) || !sectionArgumentsMatch(keyword, tokens)) {
+  if (!isSectionKeyword(keyword) || !sectionArgumentsMatch(keyword, tokens)) {
     return null;
   }
   return { distinctive: isDistinctiveKeyword(keyword) };

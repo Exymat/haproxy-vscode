@@ -273,13 +273,19 @@ type NestedKeywordHandler = (
   line: ParsedLine,
 ) => vscode.Diagnostic[] | null;
 
+/** The manual can document an option with its first argument, as in `pgsql-check user`. */
+function isKnownOption(schema: HaproxySchema, name: string): boolean {
+  const options = keywordGroupSet(schema, "options");
+  return options.has(name) || [...options].some((option) => option.startsWith(`${name} `));
+}
+
 function handleOptionLine(ctx: DiagnosticContext, line: ParsedLine): vscode.Diagnostic[] | null {
   if (!isOptionLine(line, ctx.schema)) {
     return null;
   }
   const idx = optionNameTokenIndex(line, ctx.schema);
   const value = lowerToken(line.tokens[idx]?.text ?? "");
-  if (value && !keywordGroupSet(ctx.schema, "options").has(value)) {
+  if (value && !isKnownOption(ctx.schema, value)) {
     return [
       makeDiagnostic(
         diagRange(line, idx),

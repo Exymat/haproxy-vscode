@@ -19,6 +19,16 @@ function defaultsSectionName(schema: HaproxySchema): string {
   return "defaults";
 }
 
+/** True for sections such as `http-hardening <name> [from <source>]`, whose signature says so. */
+function sectionSignatureAcceptsFrom(
+  schema: HaproxySchema,
+  section: string,
+  fromModifier: string,
+): boolean {
+  const slots = schema.keywords[section]?.argument_model?.slots ?? [];
+  return slots.some((slot) => slot.enum?.includes(fromModifier));
+}
+
 function makeSectionExtraArgumentDiagnostic(
   line: ParsedLine,
   tokenIndex: number,
@@ -105,7 +115,10 @@ export function sectionHeaderDiagnostics(
     }
   }
 
-  if (sectionHeaderSupportsFromModifier(ctx.schema, section)) {
+  if (
+    sectionHeaderSupportsFromModifier(ctx.schema, section) ||
+    sectionSignatureAcceptsFrom(ctx.schema, section, fromModifier)
+  ) {
     return diagnoseFromCapableSectionHeader(
       line,
       section,

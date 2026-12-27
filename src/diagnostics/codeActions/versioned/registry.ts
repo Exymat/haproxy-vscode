@@ -4,7 +4,6 @@ import { rangeMatchesAnyVersion } from "../../haproxyVersion";
 import type { CodeActionRule } from "../types";
 import { deprecatedFlagCodeActionRule, experimentalFlagCodeActionRule } from "./exposeFlags";
 import {
-  dynamicServerEnabledCodeActionRule,
   emptyArgumentCodeActionRule,
   unusedExperimentalFlagCodeActionRule,
 } from "./rejectedLeftovers";
@@ -14,7 +13,6 @@ export const VERSIONED_CODE_ACTION_RULES: readonly CodeActionRule[] = [
   removedKeywordCodeActionRule,
   experimentalFlagCodeActionRule,
   deprecatedFlagCodeActionRule,
-  dynamicServerEnabledCodeActionRule,
   emptyArgumentCodeActionRule,
   unusedExperimentalFlagCodeActionRule,
 ];

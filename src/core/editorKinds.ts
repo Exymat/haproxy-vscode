@@ -42,6 +42,7 @@ export const SCHEMA_SYMBOL_KINDS = [
   "filter",
   "healthcheck",
   "http-errors",
+  "http-hardening",
   "log-forward",
   "log-profile",
   "mailer",

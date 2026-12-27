@@ -10,7 +10,6 @@ import {
   versionEquals,
 } from "../../../src/diagnostics/haproxyVersion";
 import { duplicateServerDiagnostics } from "../../../src/diagnostics/versioned/duplicateServers";
-import { dynamicServerEnabledDiagnostics } from "../../../src/diagnostics/versioned/dynamicServerEnabled";
 import {
   emptyArgumentDiagnostics,
   emptyArgumentSeverity,
@@ -149,20 +148,15 @@ describe("missed HAProxy parser rules", () => {
     );
   });
 
-  it("warns on dynamic server enabled in 2.8 and rejects it from 3.0", () => {
-    const text = "backend web\n    server-template srv 1-3 127.0.0.1:80 enabled";
-    expect(codes(diagnosticsFor("2.6", text))).not.toContain("dynamic-server-enabled");
-
-    const warning = diagnosticsFor("2.8", text).filter(
-      (diagnostic) => formatDiagnosticCode(diagnostic.code) === "dynamic-server-enabled",
-    );
-    expect(warning[0]?.severity).toBe(vscode.DiagnosticSeverity.Warning);
-
-    const error = diagnosticsFor("3.0", text).filter(
-      (diagnostic) => formatDiagnosticCode(diagnostic.code) === "dynamic-server-enabled",
-    );
-    expect(error[0]?.severity).toBe(vscode.DiagnosticSeverity.Error);
-  });
+  // HAProxy only refuses `enabled` for servers added at runtime, never in a configuration.
+  for (const version of ["2.6", "2.8", "3.0", "3.2", "3.4"] as const) {
+    it(`accepts enabled on server-template in ${version}`, () => {
+      const text = "backend web\n    server-template srv 1-3 127.0.0.1:80 enabled";
+      expect(codes(diagnosticsFor(version, text))).toEqual(
+        codes(diagnosticsFor(version, text.replace(" enabled", ""))),
+      );
+    });
+  }
 
   it("requires expose-experimental-directives and enforces 3.4 caps", () => {
     const experimental = "frontend web\n    http-request normalize-uri path-merge-slashes";
@@ -228,27 +222,6 @@ describe("missed HAProxy parser rules", () => {
       ),
     ).toHaveLength(2);
 
-    const templateDoc = createDocument("backend web\n    server-template srv 1-3 127.0.0.1:80");
-    const templateLine = parseDocument(templateDoc, "3.4")[1];
-    expect(dynamicServerEnabledDiagnostics(templateLine, loadSchemaBundle("3.4").schema)).toEqual(
-      [],
-    );
-    const enabledDoc = createDocument(
-      "backend web\n    server-template srv 1-3 127.0.0.1:80 enabled",
-    );
-    expect(
-      dynamicServerEnabledDiagnostics(
-        parseDocument(enabledDoc, "3.4")[1],
-        schemaWithVersion("nope"),
-      ),
-    ).toEqual([]);
-    expect(
-      dynamicServerEnabledDiagnostics(
-        parseDocument(enabledDoc, "2.6")[1],
-        loadSchemaBundle("2.6").schema,
-      ),
-    ).toEqual([]);
-
     const programDoc = createDocument("global\n\nprogram checker\n    command /bin/true");
     const programParsed = parseDocument(programDoc, "3.2");
     expect(
@@ -296,6 +269,13 @@ describe("missed HAProxy parser rules", () => {
       ),
     ).toEqual([]);
     expect(valueCapDiagnostics(emptyLine, loadSchemaBundle("3.4").schema)).toEqual([]);
+    for (const argument of ["", " abc"]) {
+      const [, line] = parseDocument(
+        createDocument(`global\n    tune.stick-counters${argument}`),
+        "3.4",
+      );
+      expect(valueCapDiagnostics(line, loadSchemaBundle("3.4").schema)).toEqual([]);
+    }
     expect(
       unusedExperimentalFlagDiagnostics(
         parseDocument(createDocument("global\n    expose-experimental-directives"), "3.2"),

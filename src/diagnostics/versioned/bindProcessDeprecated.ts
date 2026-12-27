@@ -1,4 +1,4 @@
-/** Warns that `bind-process` is deprecated on HAProxy 2.6. */
+/** Warns that `bind-process` is deprecated on HAProxy 2.5 and 2.6. */
 
 import * as vscode from "vscode";
 
@@ -37,7 +37,7 @@ export function bindProcessDeprecatedDiagnostics(
 export const bindProcessDeprecatedRule: LineVersionedRule = {
   id: "bind-process-deprecated",
   codes: [DEPRECATED_BIND_PROCESS_CODE],
-  appliesTo: { from: "2.6", until: "2.6" },
+  appliesTo: { from: "2.5", until: "2.6" },
   scopes: ["line-early"],
   run: (ctx, line) => bindProcessDeprecatedDiagnostics(line, ctx.schema),
 };

@@ -169,27 +169,6 @@ describe("HAProxy code action registry", () => {
     );
   });
 
-  it("removes enabled from a server-template line", () => {
-    const content = "backend web\n    server-template srv 3 google.com:80 enabled";
-    const start = content.split("\n")[1]?.indexOf("enabled") ?? -1;
-    const { actions } = actionsFor(
-      content,
-      [
-        diagnostic(
-          1,
-          start,
-          start + "enabled".length,
-          "'enabled' option is not accepted for dynamic server",
-          "dynamic-server-enabled",
-        ),
-      ],
-      "3.0",
-    );
-    const fix = actionByTitle(actions, "Remove 'enabled' from dynamic server");
-    expect(actions.map((action) => action.title)).toContain("Remove 'enabled' from dynamic server");
-    expect(applyAction(content, fix)).toBe("backend web\n    server-template srv 3 google.com:80");
-  });
-
   it("inserts mode http for an HTTP-only directive", () => {
     const content = "frontend web\n    bind :80\n    http-request deny";
     const { actions } = actionsFor(content, [
