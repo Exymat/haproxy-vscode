@@ -1,10 +1,11 @@
 # HAProxy Language Support
 
-[![CI](https://github.com/Exymat/haproxy-vscode/actions/workflows/test.yml/badge.svg)](https://github.com/Exymat/haproxy-vscode/actions/workflows/test.yml)
+[![VS Code Marketplace](https://vsmarketplacebadges.dev/version/Exymat.haproxy-config.svg)](https://marketplace.visualstudio.com/items?itemName=Exymat.haproxy-config)
+[![Open VSX](https://img.shields.io/open-vsx/v/Exymat/haproxy-config)](https://open-vsx.org/extension/Exymat/haproxy-config)
+[![Open VSX downloads](https://img.shields.io/open-vsx/dt/Exymat/haproxy-config?label=open%20vsx%20downloads)](https://open-vsx.org/extension/Exymat/haproxy-config)
+[![CI](https://github.com/Exymat/haproxy-vscode/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Exymat/haproxy-vscode/actions/workflows/test.yml)
 [![Coverage](https://codecov.io/gh/Exymat/haproxy-vscode/branch/main/graph/badge.svg)](https://codecov.io/gh/Exymat/haproxy-vscode)
 [![License](https://img.shields.io/github/license/Exymat/haproxy-vscode)](LICENSE)
-[![Issues](https://img.shields.io/github/issues/Exymat/haproxy-vscode)](https://github.com/Exymat/haproxy-vscode/issues)
-[![Node 24+](https://img.shields.io/badge/node-24%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 
 **Schema-driven language support for HAProxy configuration files** in Visual Studio Code and compatible editors.
 
