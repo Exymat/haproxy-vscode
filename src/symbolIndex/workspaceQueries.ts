@@ -96,6 +96,9 @@ function localReferencesMissingInWorkspace(
 ): SymbolSite[] {
   const unresolved: SymbolSite[] = [];
   for (const reference of localIndex.references) {
+    if (reference.kind === "environment-variable") {
+      continue;
+    }
     const key = symbolKeyForScopedKinds(
       localIndex.scopedSymbolKinds,
       reference.kind,

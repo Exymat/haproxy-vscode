@@ -5,6 +5,7 @@ import {
   isUnparenthesizedRuntimeVariableKeyword,
   runtimeVariableArgumentExpectedAt,
   runtimeVariableNameExpectedAt,
+  tokenMayContainRuntimeVariables,
   unparenthesizedRuntimeVariableExpectedAt,
 } from "../../../src/core/runtimeVariables";
 import { parseDocument } from "../../helpers/parse";
@@ -29,6 +30,13 @@ describe("runtimeVariables", () => {
     expect(isUnparenthesizedRuntimeVariableKeyword("set-var")).toBe(true);
     expect(isUnparenthesizedRuntimeVariableKeyword("SET-VAR-FMT")).toBe(true);
     expect(isUnparenthesizedRuntimeVariableKeyword("set-variable")).toBe(false);
+  });
+
+  it("treats set-var-fmt tokens as runtime-variable hits", () => {
+    expect(tokenMayContainRuntimeVariables("set-var-fmt(txn.x)")).toBe(true);
+    expect(tokenMayContainRuntimeVariables("SET-VAR-FMT(txn.x)")).toBe(true);
+    expect(tokenMayContainRuntimeVariables("var(txn.x)")).toBe(true);
+    expect(tokenMayContainRuntimeVariables("plain-token")).toBe(false);
   });
 
   it("finds set-var, set-var-fmt, unset-var, and var names in a token", () => {

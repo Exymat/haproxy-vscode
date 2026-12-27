@@ -31,6 +31,7 @@ import {
 } from "./extension/versionPacks";
 import { clearVersionPacks } from "./extension/versionRegistry";
 import { clearDiagnosticsCache } from "./diagnostics";
+import { resetLanguagePromotionState } from "./extension/languagePromotion";
 
 let activeBundleService: ExtensionBundleService | undefined;
 let activeDiagnosticsService: ExtensionDiagnosticsService | undefined;
@@ -51,8 +52,8 @@ export function activate(context: vscode.ExtensionContext): HaproxyExtensionApi 
 
   const refreshWorkspaceIndexStatusBar = registerWorkspaceIndexStatusBar(context);
   registerWorkspaceIndexStatusCommand(context);
-  registerSymbolLinesStatusBar(context, getSettings);
-  registerDiagnosticsLinesStatusBar(context, getSettings);
+  const refreshSymbolLinesStatusBar = registerSymbolLinesStatusBar(context, getSettings);
+  const refreshDiagnosticsLinesStatusBar = registerDiagnosticsLinesStatusBar(context, getSettings);
   registerVersionStatusBar(context);
 
   const bundle = createExtensionBundleService(context);
@@ -88,6 +89,11 @@ export function activate(context: vscode.ExtensionContext): HaproxyExtensionApi 
     diagnostics,
     workspaceSymbols,
     notifySemanticTokensChanged: () => semanticTokensChanged.fire(),
+    refreshStatusBars: () => {
+      refreshSymbolLinesStatusBar();
+      refreshDiagnosticsLinesStatusBar();
+      refreshWorkspaceIndexStatusBar();
+    },
   });
 
   registerExtensionProviders(context, {
@@ -115,4 +121,5 @@ export function deactivate(): void {
   clearWorkspaceSymbolIndex();
   invalidateBundleLoad();
   clearVersionPacks();
+  resetLanguagePromotionState();
 }

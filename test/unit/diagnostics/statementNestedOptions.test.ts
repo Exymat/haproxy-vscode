@@ -286,7 +286,7 @@ describe("statementDiagnostics nested options", () => {
       createDocument("backend api\n    server s1 127.0.0.1:80 testvalueonly"),
     )[1];
     const diags = statementDiagnostics(line, schema);
-    expect(diags.filter((d) => d.code === "missing-argument")).toHaveLength(0);
+    expect(diags.filter((d) => d.code === "missing-argument")).toHaveLength(1);
     expect(diags.filter((d) => d.code === "unknown-parameter")).toHaveLength(0);
   });
 
@@ -318,7 +318,7 @@ describe("statementDiagnostics nested options", () => {
         nested_start_index: undefined,
       },
     ];
-    const line = parseDocument(createDocument("backend api\n    server s1 bad-address:80"))[1];
+    const line = parseDocument(createDocument("backend api\n    server s1 bad!address:80"))[1];
     expect(statementDiagnostics(line, schema).some((d) => d.code === "invalid-address")).toBe(true);
   });
 
@@ -426,7 +426,7 @@ describe("statementDiagnostics nested options", () => {
       }
     }
     const line = parseDocument(
-      createDocument("backend api\n    server s1 127.0.0.1:80 source bad"),
+      createDocument("backend api\n    server s1 127.0.0.1:80 source bad!addr"),
     )[1];
     const diags = statementDiagnostics(line, schema);
     expect(diags.some((d) => d.code === "invalid-address")).toBe(true);
@@ -549,5 +549,19 @@ describe("statementDiagnostics nested options", () => {
     ];
     const customLine = parseDocument(createDocument("backend api\n    custom foo"))[1];
     expect(statementDiagnostics(customLine, customRule)).toEqual([]);
+  });
+
+  it("reports nested option enum mismatches and trailing missing values", () => {
+    const enumLine = parseDocument(
+      createDocument("frontend web\n    bind :80 verify bogus"),
+    )[1];
+    expect(statementDiagnostics(enumLine, bundle.schema).some((d) => d.code === "unknown-value")).toBe(
+      true,
+    );
+
+    const trailing = parseDocument(createDocument("backend api\n    server s1 127.0.0.1:80 cookie"))[1];
+    expect(
+      statementDiagnostics(trailing, bundle.schema).some((d) => d.code === "missing-argument"),
+    ).toBe(true);
   });
 });

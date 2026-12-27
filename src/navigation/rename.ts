@@ -35,6 +35,39 @@ function siteRange(site: SymbolSite): vscode.Range {
   return new vscode.Range(site.line, site.start, site.line, site.end);
 }
 
+function renamePlaceholder(site: SymbolSite): string {
+  const rangeLength = site.end - site.start;
+  if (rangeLength > 0 && rangeLength < site.name.length && site.name.endsWith(site.name.slice(-rangeLength))) {
+    return site.name.slice(-rangeLength);
+  }
+  return site.name;
+}
+
+function renameReplacement(site: SymbolSite, oldName: string, newName: string): string {
+  const rangeLength = site.end - site.start;
+  if (rangeLength === site.name.length || rangeLength === newName.length) {
+    if (oldName.includes("/") && rangeLength < oldName.length) {
+      const oldId = oldName.slice(oldName.lastIndexOf("/") + 1);
+      const newId = newName.includes("/") ? newName.slice(newName.lastIndexOf("/") + 1) : newName;
+      if (rangeLength === oldId.length) {
+        return newId;
+      }
+    }
+    return newName;
+  }
+  if (oldName.includes("/") && rangeLength < oldName.length) {
+    const oldId = oldName.slice(oldName.lastIndexOf("/") + 1);
+    const newId = newName.includes("/") ? newName.slice(newName.lastIndexOf("/") + 1) : newName;
+    if (rangeLength === oldName.length) {
+      return `${oldName.slice(0, oldName.length - oldId.length)}${newId}`;
+    }
+    if (rangeLength === oldId.length) {
+      return newId;
+    }
+  }
+  return newName;
+}
+
 function resolveRenameSite(
   document: vscode.TextDocument,
   position: vscode.Position,
@@ -171,7 +204,7 @@ export function prepareRename(
   }
   return {
     range: siteRange(resolved.site),
-    placeholder: resolved.site.name,
+    placeholder: renamePlaceholder(resolved.site),
   };
 }
 
@@ -261,7 +294,7 @@ export function provideRenameEdits(
     }
     edited.add(key);
     const uri = "uri" in target ? target.uri : document.uri;
-    edit.replace(uri, siteRange(target), newName);
+    edit.replace(uri, siteRange(target), renameReplacement(target, oldName, newName));
   }
   return edit;
 }

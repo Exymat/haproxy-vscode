@@ -24,7 +24,7 @@ const schemaFixture = loadSchema("3.4");
 function haproxyDocument(content: string) {
   const lines = content.split(/\r?\n/);
   return {
-    uri: { toString: () => "file:///test.cfg" },
+    uri: { toString: () => "file:///test.cfg", fsPath: "file:///test.cfg", scheme: "file" },
     languageId: "haproxy",
     version: 1,
     lineCount: lines.length,
@@ -164,6 +164,7 @@ describe("extension providers", () => {
       "global\n    maxconn 100\ndefaults\n    mode http\nfrontend web\n    bind :80\nbackend api\n    server s1 127.0.0.1:8080\n    balance roundrobin",
     );
     mockTextDocuments.push(doc);
+    setMockConfig("haproxy", "workspaceSymbols.enabled", false);
 
     activate(mockExtensionContext() as never);
     await vi.runAllTimersAsync();

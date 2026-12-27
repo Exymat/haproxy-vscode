@@ -100,6 +100,18 @@ export function isRuntimeVariableName(name: string): boolean {
   return RUNTIME_VARIABLE_NAME.test(name);
 }
 
+function asciiEqualsAt(text: string, index: number, expected: string): boolean {
+  if (index + expected.length > text.length) {
+    return false;
+  }
+  for (let offset = 0; offset < expected.length; offset += 1) {
+    if ((text.charCodeAt(index + offset) | 32) !== expected.charCodeAt(offset)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function tokenMayContainRuntimeVariables(text: string): boolean {
   for (let index = 0; index <= text.length - 4; index += 1) {
     if ((text.charCodeAt(index) | 32) !== 118) {
@@ -112,6 +124,9 @@ export function tokenMayContainRuntimeVariables(text: string): boolean {
       continue;
     }
     if (text.charCodeAt(index + 3) === 40) {
+      return true;
+    }
+    if (asciiEqualsAt(text, index + 3, "-fmt(")) {
       return true;
     }
   }

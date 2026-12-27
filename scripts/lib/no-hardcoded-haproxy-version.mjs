@@ -1,6 +1,6 @@
 /** Keep release-specific behavior visible to the versioned rule support audit. */
 
-const release = /^v?[1-9]\d*\.(?:\d+(?:\.\d+)?(?:r\d+)?)?$/i;
+const release = /^v?[1-9]\d*\.(?:\d+(?:\.\d+)?(?:r\d+)?(?:-dev)?)?$/i;
 const message =
   "Register HAProxy compatibility checks in src/diagnostics/versioned/compatibility.ts or use a registered rule's appliesTo window so the EOL audit can find them.";
 

@@ -220,6 +220,13 @@ describe("completion core", () => {
     expect(
       await completionLabels("backend api\n    server s1 127.0.0.1:80 cookie app01 ins", 1),
     ).toEqual(expect.arrayContaining(["insert"]));
+    expect(
+      await completionLabels(
+        "frontend web\n    bind :80 ssl cr",
+        1,
+        "    bind :80 ssl cr".indexOf("cr") + 2,
+      ),
+    ).toEqual(expect.arrayContaining(["crt"]));
   });
 
   it("covers directive-kind and schema-missing fallback paths", async () => {

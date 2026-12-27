@@ -210,8 +210,18 @@ describe("validateLineDelimiters", () => {
     ]);
   });
 
-  it("ignores inner delimiters inside acl and sample expression regions", () => {
-    expect(validateLineDelimiters("    http-request deny if { req.hdr( }")).toEqual([]);
+  it("reports unclosed parentheses inside balanced ACL braces", () => {
+    expect(validateLineDelimiters("    http-request deny if { req.hdr( }")).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: "delimiter-unclosed",
+          message: "missing closing ')'",
+        }),
+      ]),
+    );
+  });
+
+  it("ignores inner delimiters inside sample expression regions", () => {
     expect(validateLineDelimiters("    http-request add-header name %[req.hdr(]")).toEqual([]);
     expect(validateLineDelimiters("    http-request add-header name %[hdr(arg))]")).toEqual([]);
     expect(validateLineDelimiters("    http-request add-header name %[hdr(arg),ipmask(2]")).toEqual(

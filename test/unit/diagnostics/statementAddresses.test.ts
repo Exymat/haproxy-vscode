@@ -7,7 +7,7 @@ import { lineDiag, bundle } from "./statementHelpers";
 
 describe("statementDiagnostics addresses", () => {
   it("validates log target addresses", () => {
-    const diags = lineDiag("global\n    log not-an-address local0", 1);
+    const diags = lineDiag("global\n    log bad!addr local0", 1);
     expect(diags.some((d) => d.code === "invalid-address")).toBe(true);
   });
 
@@ -19,14 +19,14 @@ describe("statementDiagnostics addresses", () => {
   });
 
   it("validates source addresses", () => {
-    const diags = lineDiag("defaults\n    source not-an-address", 1);
+    const diags = lineDiag("defaults\n    source bad!addr", 1);
     expect(diags.some((d) => d.code === "invalid-address")).toBe(true);
   });
 
   it("validates tcp-check and http-check addr parameters", () => {
-    const tcp = lineDiag("backend api\n    tcp-check connect addr bad", 1);
+    const tcp = lineDiag("backend api\n    tcp-check connect addr bad!addr", 1);
     expect(tcp.some((d) => d.code === "invalid-address")).toBe(true);
-    const http = lineDiag("backend api\n    http-check connect addr bad", 1);
+    const http = lineDiag("backend api\n    http-check connect addr bad!addr", 1);
     expect(http.some((d) => d.code === "invalid-address")).toBe(true);
   });
 
@@ -48,7 +48,7 @@ describe("statementDiagnostics addresses", () => {
   });
 
   it("validates server option address values", () => {
-    const diags = lineDiag("backend api\n    server s1 127.0.0.1:80 source bad", 1);
+    const diags = lineDiag("backend api\n    server s1 127.0.0.1:80 source bad!addr", 1);
     expect(diags.some((d) => d.code === "invalid-address")).toBe(true);
   });
 
@@ -77,7 +77,7 @@ describe("statementDiagnostics addresses", () => {
   });
 
   it("validates the argument that follows a pending enum keyword with an address policy", () => {
-    const diags = lineDiag("backend b6\n\t server s1 : source 0.0.0.0 usesrc bad", 1);
+    const diags = lineDiag("backend b6\n\t server s1 : source 0.0.0.0 usesrc bad!addr", 1);
     expect(diags.some((d) => d.code === "invalid-address")).toBe(true);
     expect(diags.filter((d) => d.code === "missing-argument")).toHaveLength(0);
   });
@@ -96,7 +96,7 @@ describe("statementDiagnostics addresses", () => {
   });
 
   it("validates bind addresses and unix sockets", () => {
-    const bad = lineDiag("frontend web\n    bind bad-address:80", 1);
+    const bad = lineDiag("frontend web\n    bind bad!address:80", 1);
     expect(bad.some((d) => d.code === "invalid-address")).toBe(true);
     const unix = lineDiag("frontend web\n    bind /tmp/haproxy.sock", 1);
     expect(unix.filter((d) => d.code === "invalid-address")).toHaveLength(0);
@@ -170,7 +170,7 @@ describe("statementDiagnostics addresses", () => {
     if (addressSlot) {
       delete addressSlot.address_policy;
     }
-    const line = parseDocument(createDocument("backend api\n    server s1 bad-address:80"))[1];
+    const line = parseDocument(createDocument("backend api\n    server s1 bad!address:80"))[1];
     const diags = statementDiagnostics(line, schema);
     expect(diags.some((d) => d.code === "invalid-address")).toBe(true);
   });
@@ -183,7 +183,7 @@ describe("statementDiagnostics addresses", () => {
         delete slot.address_policy;
       }
     }
-    const line = parseDocument(createDocument("frontend web\n    bind bad-address:80"))[1];
+    const line = parseDocument(createDocument("frontend web\n    bind bad!address:80"))[1];
     const diags = statementDiagnostics(line, schema);
     expect(diags.some((d) => d.code === "invalid-address")).toBe(true);
 

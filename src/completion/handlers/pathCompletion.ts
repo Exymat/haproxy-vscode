@@ -128,9 +128,9 @@ function cachedWorkspaceFiles(
     ),
   ).then(
     (found) => found,
-    (error: unknown) => {
+    () => {
       pathSearchCache.delete(key);
-      throw error;
+      return [];
     },
   );
   pathSearchCache.delete(key);
@@ -171,16 +171,19 @@ export async function tryPathCompletion(
     token?.text.slice(0, cc.position.character - token.start) ?? cc.partial,
   );
   if (isCancelled(cancellation)) {
-    return null;
+    return [];
   }
   const uris = await cachedWorkspaceFiles(folder, pathSearchPattern(prefix));
   if (isCancelled(cancellation)) {
-    return null;
+    return [];
   }
   const items: vscode.CompletionItem[] = [];
   for (const uri of uris) {
     const name = fileName(uri);
-    if (!pathMatchesPrefix(name, prefix) && !pathMatchesPrefix(uri.fsPath, prefix)) {
+    if (
+      !pathMatchesPrefix(name, prefix) &&
+      !pathMatchesPrefix(uri.fsPath.replace(/\\/g, "/"), prefix)
+    ) {
       continue;
     }
     const relative = (folder ? vscode.workspace.asRelativePath(uri, false) : uri.fsPath).replace(

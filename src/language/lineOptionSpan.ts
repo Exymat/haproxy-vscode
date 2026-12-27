@@ -283,6 +283,18 @@ function consumeLineOptionSlots(
   return state.pos;
 }
 
+function tokenPrefixesAllowedOption(token: string, allowed: Set<string>): boolean {
+  if (!token) {
+    return false;
+  }
+  for (const option of allowed) {
+    if (option.startsWith(token)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function tokenInActiveOptionSpan(
   ctx: LineOptionSpanContext,
   optionIndex: number,
@@ -296,7 +308,13 @@ function tokenInActiveOptionSpan(
     return true;
   }
   const token = ctx.line.tokens[ctx.tokenIndex]?.text.toLowerCase().replace(/\*$/, "");
-  return !token || !allowed.has(token);
+  if (!token) {
+    return true;
+  }
+  if (allowed.has(token) || tokenPrefixesAllowedOption(token, allowed)) {
+    return false;
+  }
+  return true;
 }
 
 export function resolveNestedLineOptionSpan(

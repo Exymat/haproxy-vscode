@@ -11,14 +11,20 @@ function missingClosers(lineText: string): string {
   const issues = validateLineDelimiters(lineText).filter(
     (issue) => issue.code === "delimiter-unclosed",
   );
-  const closers: string[] = [];
+  const quoteClosers: string[] = [];
+  const delimiterClosers: string[] = [];
   for (const issue of issues) {
     const match = /^missing closing '(.)'$/.exec(issue.message);
-    if (match?.[1]) {
-      closers.push(match[1]);
+    if (!match?.[1]) {
+      continue;
+    }
+    if (match[1] === '"' || match[1] === "'") {
+      quoteClosers.push(match[1]);
+    } else {
+      delimiterClosers.push(match[1]);
     }
   }
-  return closers.reverse().join("");
+  return [...quoteClosers, ...delimiterClosers.reverse()].join("");
 }
 
 export function provideCloseDelimiterCodeActions(

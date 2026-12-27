@@ -62,12 +62,14 @@ export function provideMissingAclStubCodeActions(
       continue;
     }
     const name = aclNameFromMissing(diagnostic);
-    if (!name || seen.has(name.toLowerCase())) {
+    const lineNo = diagnostic.range.start.line;
+    const parsedForSection = parseDocument(ctx.document, { sectionHeaders: headers });
+    const sectionLine = parsedForSection[lineNo]?.section ?? "";
+    const dedupeKey = `${sectionLine}:${name?.toLowerCase() ?? ""}`;
+    if (!name || seen.has(dedupeKey)) {
       continue;
     }
-    seen.add(name.toLowerCase());
-
-    const lineNo = diagnostic.range.start.line;
+    seen.add(dedupeKey);
     const endLine = sectionEndLine(ctx.document, lineNo, headers);
     const indent = leadingIndent(ctx.document.lineAt(lineNo).text) || "    ";
     const endText = ctx.document.lineAt(endLine).text;

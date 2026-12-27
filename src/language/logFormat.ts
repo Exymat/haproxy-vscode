@@ -122,9 +122,21 @@ function lowerAscii(text: string): string {
   return text;
 }
 
+const stopTokenCache = new WeakMap<HaproxySchema, Set<string>>();
+
+function cachedLogformatStopTokenSet(schema: HaproxySchema): Set<string> {
+  const cached = stopTokenCache.get(schema);
+  if (cached) {
+    return cached;
+  }
+  const tokens = logformatStopTokenSet(schema);
+  stopTokenCache.set(schema, tokens);
+  return tokens;
+}
+
 function isStopToken(text: string, schema: HaproxySchema): boolean {
   const lower = text.toLowerCase();
-  if (logformatStopTokenSet(schema).has(lower)) {
+  if (cachedLogformatStopTokenSet(schema).has(lower)) {
     return true;
   }
   return lower.startsWith("set-var-fmt");

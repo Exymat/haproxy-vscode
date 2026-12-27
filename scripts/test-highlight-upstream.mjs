@@ -10,11 +10,17 @@ const extensionRoot = join(__dirname, "..");
 const haproxyGitRoot = resolve(extensionRoot, "..", "haproxy_git");
 const defaultConfDir = resolve(haproxyGitRoot, "haproxy-3.2", "tests", "conf");
 
+function versionFromConfDir(confDir) {
+  const match = /haproxy-(\d+\.\d+(?:-dev)?)/.exec(confDir.replaceAll("\\", "/"));
+  return match?.[1] ?? "3.2";
+}
+
 async function testConfDirectory(confDir) {
   const files = collectCfgFiles(confDir);
+  const version = versionFromConfDir(confDir);
   const results = [];
   for (const file of files) {
-    const { lineResults } = await analyzeDocument(readFileSync(file, "utf-8"));
+    const { lineResults } = await analyzeDocument(readFileSync(file, "utf-8"), version);
     results.push({ file, lineResults });
   }
   return { summary: summarizeResults(results), results, files };

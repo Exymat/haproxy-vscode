@@ -411,7 +411,7 @@
           }
         },
         {
-          "match": "^[ \\t]*(?:(?:no|default)\\s+)?\\b(mode)\\s+((?:health|http|tcp))\\b",
+          "match": "^[ \\t]*(?:(?:no|default)\\s+)?\\b(mode)\\s+((?:haterm|http|spop|log|tcp))\\b",
           "captures": {
             "1": {
               "name": "keyword.other.directive.haproxy"
@@ -810,7 +810,25 @@
           }
         },
         {
-          "match": "^[ \\t]*\\b(tcp\\-request)\\s+((?:inspect\\-delay|connection|content|session))\\s+((?:expect\\-netscaler\\-cip\\ layer4|expect\\-netscaler\\-cip|expect\\-proxy\\ layer4|set\\-bandwidth\\-limit|set\\-priority\\-offset|set\\-priority\\-class|send\\-spoe\\-group|inspect\\-delay|set\\-log\\-level|expect\\-proxy|set\\-dst\\-port|set\\-src\\-port|sc\\-inc\\-gpc0|sc\\-inc\\-gpc1|sc\\-set\\-gpt0|set\\-bc\\-mark|set\\-fc\\-mark|set\\-retries|set\\-var\\-fmt|silent\\-drop|switch\\-mode|use\\-service|attach\\-srv|do\\-resolve|sc\\-add\\-gpc|sc\\-inc\\-gpc|sc\\-set\\-gpt|set\\-bc\\-tos|set\\-fc\\-tos|track\\-sc0|track\\-sc1|track\\-sc2|unset\\-var|ot\\-group|set\\-mark|set\\-nice|capture|set\\-dst|set\\-src|set\\-tos|set\\-var|accept|do\\-log|reject))\\b(?:\\s+(.*))?$",
+          "match": "^[ \\t]*\\b(quic-initial)\\s+((?:dgram\\-drop|send\\-retry|accept|do\\-log|reject))\\b(?:\\s+(.*))?$",
+          "captures": {
+            "1": {
+              "name": "keyword.other.directive.haproxy"
+            },
+            "2": {
+              "name": "keyword.other.directive.haproxy"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#rule-arguments"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*\\b(tcp\\-request)\\s+((?:inspect\\-delay|connection|content|session))\\s+((?:expect\\-netscaler\\-cip\\ layer4|expect\\-netscaler\\-cip|expect\\-proxy\\ layer4|set\\-bandwidth\\-limit|set\\-priority\\-offset|set\\-priority\\-class|switch\\-mode\\ http|send\\-spoe\\-group|inspect\\-delay|set\\-log\\-level|expect\\-proxy|set\\-dst\\-port|set\\-src\\-port|sc\\-inc\\-gpc0|sc\\-inc\\-gpc1|sc\\-set\\-gpt0|set\\-bc\\-mark|set\\-fc\\-mark|set\\-retries|set\\-var\\-fmt|silent\\-drop|switch\\-mode|use\\-service|attach\\-srv|do\\-resolve|sc\\-add\\-gpc|sc\\-inc\\-gpc|sc\\-set\\-gpt|set\\-bc\\-tos|set\\-fc\\-tos|track\\-sc0|track\\-sc1|track\\-sc2|unset\\-var|ot\\-group|set\\-mark|set\\-nice|capture|set\\-dst|set\\-src|set\\-tos|set\\-var|accept|do\\-log|reject))\\b(?:\\s+(.*))?$",
           "captures": {
             "1": {
               "name": "keyword.other.directive.haproxy"
@@ -1568,7 +1586,7 @@
       "patterns": [
         {
           "name": "storage.type",
-          "match": "(?<![\\w./:@$-])\\b(?:accept\\-unsafe\\-violations\\-in\\-http\\-response|accept\\-unsafe\\-violations\\-in\\-http\\-request|accept\\-invalid\\-http\\-response|accept\\-invalid\\-http\\-request|h1\\-case\\-adjust\\-bogus\\-client|h1\\-case\\-adjust\\-bogus\\-server|http\\-drop\\-response\\-trailers|http\\-restrict\\-req\\-hdr\\-names|http\\-drop\\-request\\-trailers|http\\-pretend\\-keepalive|idle\\-close\\-on\\-response|http\\-use\\-proxy\\-header|http\\-buffer\\-request|independent\\-streams|log\\-separate\\-errors|assume\\-rfc6587\\-ntf|disable\\-h2\\-upgrade|http\\-ignore\\-probes|prefer\\-last\\-server|unique\\-id\\-counters|http\\-server\\-close|log\\-health\\-checks|tcp\\-smart\\-connect|use\\-small\\-buffers|proxy\\-v2\\-options|tcp\\-smart\\-accept|http\\-keep\\-alive|splice\\-response|dont\\-parse\\-log|dontlog\\-normal|external\\-check|splice\\-request|http\\-no\\-delay|send\\-proxy\\-v2|ssl\\-hello\\-chk|abortonclose|accept\\-proxy|clear\\-cookie|http\\-version|socket\\-stats|unique\\-id\\-id|dontlognull|mysql\\-check|redis\\-check|splice\\-auto|transparent|allbackups|checkcache|drop\\-query|forwardfor|get\\-values|ldap\\-check|mpxs\\-conns|originalto|redispatch|roundrobin|send\\-proxy|set\\-cookie|spop\\-check|contstats|forwarded|httpclose|keep\\-conn|leastconn|static\\-rr|tcp\\-check|url_param|clitcpka|httpslog|location|max\\-reqs|nolinger|srvtcpka|comment|httpchk|httplog|logasap|lstring|persist|rstring|smtpchk|warning|binary|cookie|header|health|local0|local1|local2|local3|local4|local5|local6|local7|method|notice|prefix|random|scheme|source|status|string|tcplog|v4only|v6only|alert|bytes|debug|emerg|first|proto|tcpka|alpn|body|code|crit|date|hash|host|http|info|proc|rand|sess|uuid|dst|env|err|hdr|npn|src|ssl|tcp|uri|var|be|fe)(?!-)\\b(?![\\w./:@-])"
+          "match": "(?<![\\w./:@$-])\\b(?:accept\\-unsafe\\-violations\\-in\\-http\\-response|accept\\-unsafe\\-violations\\-in\\-http\\-request|accept\\-invalid\\-http\\-response|accept\\-invalid\\-http\\-request|h1\\-case\\-adjust\\-bogus\\-client|h1\\-case\\-adjust\\-bogus\\-server|http\\-drop\\-response\\-trailers|http\\-restrict\\-req\\-hdr\\-names|http\\-drop\\-request\\-trailers|http\\-pretend\\-keepalive|idle\\-close\\-on\\-response|http\\-use\\-proxy\\-header|http\\-buffer\\-request|independent\\-streams|log\\-separate\\-errors|assume\\-rfc6587\\-ntf|disable\\-h2\\-upgrade|http\\-ignore\\-probes|prefer\\-last\\-server|unique\\-id\\-counters|http\\-server\\-close|log\\-health\\-checks|tcp\\-smart\\-connect|use\\-small\\-buffers|proxy\\-v2\\-options|tcp\\-smart\\-accept|http\\-keep\\-alive|splice\\-response|dont\\-parse\\-log|dontlog\\-normal|external\\-check|splice\\-request|http\\-no\\-delay|send\\-proxy\\-v2|ssl\\-hello\\-chk|abortonclose|accept\\-proxy|clear\\-cookie|http\\-version|socket\\-stats|unique\\-id\\-id|dontlognull|mysql\\-check|redis\\-check|splice\\-auto|transparent|allbackups|checkcache|drop\\-query|forwardfor|get\\-values|ldap\\-check|mpxs\\-conns|originalto|redispatch|roundrobin|send\\-proxy|set\\-cookie|spop\\-check|contstats|forwarded|httpclose|keep\\-conn|leastconn|static\\-rr|tcp\\-check|url_param|clitcpka|httpslog|location|max\\-reqs|nolinger|srvtcpka|comment|httpchk|httplog|logasap|lstring|persist|rstring|smtpchk|warning|binary|cookie|haterm|header|local0|local1|local2|local3|local4|local5|local6|local7|method|notice|prefix|random|scheme|source|status|string|tcplog|v4only|v6only|alert|bytes|debug|emerg|first|proto|tcpka|alpn|body|code|crit|date|hash|host|http|info|proc|rand|sess|spop|uuid|dst|env|err|hdr|log|npn|src|ssl|tcp|uri|var|be|fe)(?!-)\\b(?![\\w./:@-])"
         }
       ]
     },

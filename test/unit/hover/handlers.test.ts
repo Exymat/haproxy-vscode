@@ -231,7 +231,7 @@ describe("hover handlers", () => {
       if (closeHover === null) {
         throw new Error("expected hover");
       }
-      expect(hoverText(closeHover)).not.toContain("**Rulesets:**");
+      expect(hoverText(closeHover)).toContain("**Rulesets:**");
     });
 
     it("tryActionHover scans later action groups and rejects unknown actions", () => {

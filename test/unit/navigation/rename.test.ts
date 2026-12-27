@@ -52,7 +52,7 @@ function editUris(edit: vscode.WorkspaceEdit): string[] {
       (
         (edit as unknown as { edits: Array<{ uri?: { fsPath?: string; toString: () => string } }> })
           .edits ?? []
-      ).map((entry) => entry.uri?.fsPath ?? String(entry.uri)),
+      ).map((entry) => entry.uri?.toString() ?? String(entry.uri)),
     ),
   ].sort();
 }
@@ -94,6 +94,20 @@ describe("rename provider", () => {
       { line: 1, start: "    acl ".length, end: "    acl is_api".length, text: "is_admin" },
       { line: 2, start: col, end: col + "is_api".length, text: "is_admin" },
     ]);
+  });
+
+  it("renames a filter-config instance id without advertising class/id", () => {
+    const doc = createDocument(
+      "listen orders\n    filter-config trace id T1 enabled\n    filter-sequence response trace/T1:before(trace/T1)",
+    );
+    const col = "    filter-config trace id T1 enabled".indexOf("T1");
+    const prepared = prepareRename(doc, pos(1, col), schema, 4000);
+    expect(prepared?.placeholder).toBe("T1");
+    const edit = provideRenameEdits(doc, pos(1, col), "T9", schema, 4000);
+    expect(editRanges(edit as vscode.WorkspaceEdit).every((entry) => entry.text === "T9" || entry.text === "trace/T9")).toBe(
+      true,
+    );
+    expect(editRanges(edit as vscode.WorkspaceEdit).some((entry) => entry.text === "T9")).toBe(true);
   });
 
   it("renames only the selected filter in split filter-sequence references", () => {
@@ -693,11 +707,15 @@ describe("rename provider", () => {
       schema,
       4000,
     );
-    expect(editUris(isolated as vscode.WorkspaceEdit).every((uri) => uri.includes("/prod/"))).toBe(
-      true,
-    );
     expect(
-      editUris(isolated as vscode.WorkspaceEdit).some((uri) => uri.includes("/staging/")),
+      editUris(isolated as vscode.WorkspaceEdit).every((uri) =>
+        uri.replace(/\\/g, "/").includes("/prod/"),
+      ),
+    ).toBe(true);
+    expect(
+      editUris(isolated as vscode.WorkspaceEdit).some((uri) =>
+        uri.replace(/\\/g, "/").includes("/staging/"),
+      ),
     ).toBe(false);
     clearWorkspaceSymbolIndex();
     vi.useRealTimers();

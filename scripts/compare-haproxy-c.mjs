@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 import { parseVersionArgs } from "./lib/cli.mjs";
-import { collectCfgFiles, schemaPath } from "./lib/fs-utils.mjs";
+import { collectCfgFiles, languageDataPath, schemaPath } from "./lib/fs-utils.mjs";
 import { SUPPORTED_VERSIONS } from "./lib/versions.mjs";
 import {
   createDocument,
@@ -23,7 +23,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 
 if (argv.includes("--matrix")) {
-  const { runtime } = parseVersionArgs(argv);
+  const { runtime, schemaRoot } = parseVersionArgs(argv);
   const targets = [
     { name: "tests-conf", parts: ["tests", "conf"] },
     { name: "examples", parts: ["examples"] },
@@ -46,7 +46,16 @@ if (argv.includes("--matrix")) {
       console.log(`\n=== Comparing HAProxy ${version} (${target.name}) ===`);
       const result = spawnSync(
         process.execPath,
-        [compareScript, confDir, reportPath, "--version", version, "--runtime", runtime],
+        [
+          compareScript,
+          confDir,
+          reportPath,
+          "--version",
+          version,
+          "--runtime",
+          runtime,
+          ...(schemaRoot ? ["--schema-root", schemaRoot] : []),
+        ],
         { stdio: "inherit", env: process.env },
       );
       if (result.status !== 0) {
@@ -80,9 +89,12 @@ const defaultConfDir = resolve(
 
 const { computeDiagnostics } = loadCompiledModule("diagnostics.js");
 const DiagnosticSeverity = loadDiagnosticSeverity();
-const schema = JSON.parse(
-  readFileSync(schemaPath(schemaRoot ? resolve(schemaRoot) : extensionRoot, version), "utf-8"),
-);
+const resolvedSchemaRoot = schemaRoot ? resolve(schemaRoot) : extensionRoot;
+const schema = JSON.parse(readFileSync(schemaPath(resolvedSchemaRoot, version), "utf-8"));
+const languageDataFile = languageDataPath(resolvedSchemaRoot, version);
+const languageData = existsSync(languageDataFile)
+  ? JSON.parse(readFileSync(languageDataFile, "utf-8"))
+  : undefined;
 
 function isErrorSeverity(severity) {
   return severity === DiagnosticSeverity.Error;
@@ -156,7 +168,7 @@ function normalizeProcessOutput(raw) {
 function comparableExtensionDiagnostics(filePath, content, { errorsOnly = false } = {}) {
   const doc = createDocument(content, `file://${filePath}`);
   const severityFilter = errorsOnly ? isErrorSeverity : isExtensionSeverity;
-  return computeDiagnostics(doc, schema)
+  return computeDiagnostics(doc, schema, { languageData })
     .filter((d) => severityFilter(d.severity))
     .filter((d) => !isExcludedExtensionDiagnostic(d));
 }

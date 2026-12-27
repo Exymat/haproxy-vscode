@@ -156,6 +156,12 @@ describe("validateHaproxyAddress", () => {
     expect(validateHaproxyAddress("*:8080", policies.bind)).toEqual({ valid: true });
   });
 
+  it("accepts single-label hostnames", () => {
+    expect(validateHaproxyAddress("host:80", policies.server)).toEqual({ valid: true });
+    expect(validateHaproxyAddress("myhost:80", policies.bind)).toEqual({ valid: true });
+    expect(validateHaproxyAddress("localhost:80", policies.bind)).toEqual({ valid: true });
+  });
+
   it("rejects invalid hostname labels", () => {
     expect(validateHaproxyAddress("bad..host:80", policies.bind).code).toBe("invalid-address");
     expect(validateHaproxyAddress("bad!host:80", policies.bind).code).toBe("invalid-address");

@@ -22,7 +22,7 @@ export function tryInheritedSettingsHover(
 
   const first = line.tokens[0];
   const last = header.name ? line.tokens[1] : first;
-  if (position.character < first.start || position.character >= last.end) {
+  if (position.character < first.start || position.character > last.end) {
     return null;
   }
   const settings = inheritedSettingsForSection(

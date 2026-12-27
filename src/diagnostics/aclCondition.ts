@@ -124,6 +124,16 @@ export function validateAclConditions(lineText: string, schema: HaproxySchema): 
       }
       if (body[pos] === "(" && !isInsideQuotedString(body, pos)) {
         const end = findExprEnd(body, pos);
+        if (end === body.length && body[end - 1] !== ")") {
+          issues.push(
+            sampleIssue(
+              span.start + pos,
+              span.start + pos + 1,
+              "missing closing ')'",
+              "sample-syntax",
+            ),
+          );
+        }
         issues.push(
           ...validateExpressionBody(
             body.slice(pos, end),
@@ -149,6 +159,16 @@ export function validateAclConditions(lineText: string, schema: HaproxySchema): 
       const after = skipSpace(body, id.end);
       if (after < body.length && body[after] === "(") {
         const end = findExprEnd(body, after);
+        if (end >= body.length && !body.slice(after, end).includes(")")) {
+          issues.push(
+            sampleIssue(
+              span.start + after,
+              span.start + after + 1,
+              "missing closing ')'",
+              "sample-syntax",
+            ),
+          );
+        }
         if (!aclOnly) {
           issues.push(
             ...validateExpressionBody(

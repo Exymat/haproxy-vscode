@@ -32,10 +32,11 @@ describe("inherited settings hover", () => {
     if (!link) {
       throw new Error("Missing source link");
     }
-    expect(JSON.parse(decodeURIComponent(link))).toEqual([
-      expect.objectContaining({ fsPath: defaultsUri }),
-      { selection: { start: { line: 1, character: 4 }, end: { line: 1, character: 4 } } },
-    ]);
+    const opened = JSON.parse(decodeURIComponent(link)) as Array<{ fsPath?: string }>;
+    expect(opened[0]?.fsPath?.replace(/\\/g, "/")).toContain("/repo/haproxy.d/defaults.cfg");
+    expect(opened[1]).toEqual({
+      selection: { start: { line: 1, character: 4 }, end: { line: 1, character: 4 } },
+    });
   });
 
   it("follows named defaults chains across indexed extensionless files and refreshes on edits", async () => {

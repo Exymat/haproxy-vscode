@@ -34,10 +34,7 @@ function allowsMissingArgs(
   if (signatures.length > 1) {
     return true;
   }
-  if (model.slots.some((slot) => slot.optional)) {
-    return true;
-  }
-  return false;
+  return model.min_args <= 0;
 }
 
 function unknownAlgorithmDiagnostics(

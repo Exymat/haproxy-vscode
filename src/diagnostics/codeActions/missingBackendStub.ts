@@ -43,9 +43,22 @@ function stubInsertionRange(document: vscode.TextDocument): vscode.Range {
   return new vscode.Range(lastLine + 1, 0, lastLine + 1, 0);
 }
 
-function backendStubText(name: string, document: vscode.TextDocument): string {
+function backendStubText(name: string, document: vscode.TextDocument, mode: string): string {
   const prefix = document.getText().endsWith("\n") ? "" : "\n";
-  return `${prefix}\nbackend ${name}\n    mode http\n    server s1 127.0.0.1:8080 check\n`;
+  return `${prefix}\nbackend ${name}\n    mode ${mode}\n    server s1 127.0.0.1:8080 check\n`;
+}
+
+function referencingSectionMode(document: vscode.TextDocument, lineNo: number): string {
+  for (let line = lineNo; line >= 0; line -= 1) {
+    const tokens = tokenizeLine(document.lineAt(line).text);
+    if (tokens[0]?.text.toLowerCase() === "mode" && tokens[1]) {
+      return tokens[1].text.toLowerCase();
+    }
+    if (line !== lineNo && tokens[0] && !document.lineAt(line).text.startsWith(" ") && !document.lineAt(line).text.startsWith("\t")) {
+      break;
+    }
+  }
+  return "http";
 }
 
 export function provideMissingBackendStubCodeActions(
@@ -79,7 +92,11 @@ export function provideMissingBackendStubCodeActions(
     action.edit.insert(
       document.uri,
       stubInsertionRange(document).start,
-      backendStubText(backendName, document),
+      backendStubText(
+        backendName,
+        document,
+        referencingSectionMode(document, diagnostic.range.start.line),
+      ),
     );
     actions.push(action);
   }

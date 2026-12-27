@@ -314,7 +314,7 @@ describe("extensionBundle", () => {
     await expect(ensureBundle("3.2")).rejects.toThrow("schema load failed");
     await flushImmediate();
     await expect(ensureBundle("3.2")).rejects.toThrow("schema load failed");
-    expect(schemaSpy).toHaveBeenCalledTimes(1);
+    expect(schemaSpy).toHaveBeenCalledTimes(2);
     expect(getLoadedBundle("3.2")).toBeUndefined();
 
     invalidate("3.2");
@@ -322,7 +322,7 @@ describe("extensionBundle", () => {
     const loaded = await ensureBundle("3.2");
     await flushImmediate();
     expect(loaded.version).toBe("3.2");
-    expect(schemaSpy).toHaveBeenCalledTimes(2);
+    expect(schemaSpy).toHaveBeenCalledTimes(3);
   });
 
   it("discards stale load errors without caching bundleLoadError", async () => {

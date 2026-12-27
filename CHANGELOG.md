@@ -2,6 +2,21 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.26.2
+
+- **Addresses and names** — single-label hostnames such as `server s1 host:80` and `bind myhost:80` are accepted. `cache` and `resolvers` names are checked, including HAPEE module sections.
+- **Predefined ACLs** — conditions such as `HTTP_1.0`, `HTTP_1.1`, `HTTP_2.0` and `HTTP_3.0` resolve without a local `acl` line.
+- **Bind and server options** — completion and hover follow the option being typed, so `bind :80 ssl cr` offers `crt`. Nested option values are checked, and a trailing option that needs a value is reported when the value is missing.
+- **Arguments** — `lua-load` and `stick on` report a missing required argument. `mode /tmp/haproxy.sock` is reported as an unknown mode. Converter argument errors keep their converter diagnostic codes.
+- **Runtime variables** — `set-var-fmt(txn.x)` is treated as a variable definition for completion, hover and unused-variable checks.
+- **ACL expressions** — an unclosed `(` inside `{ ... }` is reported. Unknown criteria stay quieter when the file loads Lua.
+- **Completion and hover** — log-format aliases are offered on prefix slots such as `set-var-fmt`, and not in plain format text that has no `%`. Signature help picks the matching signature. Inherited settings hover includes the end of the section name.
+- **Rename** — a `filter-config` instance rename edits the id, such as `T1`, and quoted definition names resolve to the same symbol.
+- **Quick fixes** — mixed quote and delimiter closers are applied in order. Missing-ACL stubs are unique per section. A bare `mode` line can be rewritten to `mode http`. A missing backend stub copies the referencing section mode.
+- **Workspace index** — duplicate-section and proxy-name collisions are reported even when unused-reference checks are off. Cap status follows the active index. Startup continues after one schema bundle failure.
+- **Schemas** — Community profiles no longer offer Enterprise-only `wurfl-*` keywords. HAPEE hover text keeps prose such as “section 5”, and TCP actions include rulesets such as `accept`. Grammar `mode` values follow the schema, including `quic-initial` actions.
+- **Extra Versions** — pack language IDs use the same editor defaults as the built-in languages. `http-hardening` follows the same indent rules as other sections.
+
 ## 0.26.1
 
 - **Log format variables** — restored completion, hover descriptions, highlighting and validation for aliases such as `%ci`, `%ST` and `%tsc` in HAProxy 2.6, 2.8 and their Enterprise editions. This also covers `log-format-sd`, `error-log-format` and `unique-id-format`.

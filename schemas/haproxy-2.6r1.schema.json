@@ -421,7 +421,6 @@
       "nolinger",
       "originalto",
       "persist",
-      "pgsql-check",
       "pgsql-check user",
       "prefer-last-server",
       "redis-check",
@@ -2450,7 +2449,6 @@
         "log-forward"
       ],
       "signatures": [
-        "backlog",
         "backlog <conns>"
       ],
       "sources": [
@@ -2510,24 +2508,6 @@
           ],
           "signatures": [
             "backlog <conns>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "backlog"
           ]
         },
         {
@@ -2698,7 +2678,6 @@
         "listen"
       ],
       "signatures": [
-        "balance",
         "balance <algorithm> [ <arguments> ]"
       ],
       "sources": [
@@ -2810,20 +2789,6 @@
           ],
           "signatures": [
             "balance <algorithm> [ <arguments> ]"
-          ]
-        },
-        {
-          "argument_model": null,
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "balance"
           ]
         }
       ]
@@ -3097,7 +3062,6 @@
         "peers"
       ],
       "signatures": [
-        "bind",
         "bind /<path> [, ...] [param*]",
         "bind /<path> [param*]",
         "bind <addr> [param*]",
@@ -3232,23 +3196,6 @@
           "signatures": [
             "bind /<path> [, ...] [param*]",
             "bind [<address>]:<port_range> [, ...] [param*]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "bind"
           ]
         }
       ]
@@ -3942,7 +3889,6 @@
         "listen"
       ],
       "signatures": [
-        "capture cookie",
         "capture cookie <name> len <length>"
       ],
       "sources": [
@@ -3997,23 +3943,6 @@
           "signatures": [
             "capture cookie <name> len <length>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "capture cookie"
-          ]
         }
       ]
     },
@@ -4064,7 +3993,6 @@
         "listen"
       ],
       "signatures": [
-        "capture request header",
         "capture request header <name> len <length>"
       ],
       "sources": [
@@ -4119,23 +4047,6 @@
           "signatures": [
             "capture request header <name> len <length>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "capture request header"
-          ]
         }
       ]
     },
@@ -4186,7 +4097,6 @@
         "listen"
       ],
       "signatures": [
-        "capture response header",
         "capture response header <name> len <length>"
       ],
       "sources": [
@@ -4241,163 +4151,6 @@
           "signatures": [
             "capture response header <name> len <length>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "capture response header"
-          ]
-        }
-      ]
-    },
-    "capture-req": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "capture-req",
-      "sections": [],
-      "signatures": [
-        "capture-req"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "capture-req"
-          ]
-        }
-      ]
-    },
-    "capture-res": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "capture-res",
-      "sections": [],
-      "signatures": [
-        "capture-res"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "capture-res"
-          ]
-        }
-      ]
-    },
-    "capture.req.hdr": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "capture.req.hdr",
-      "sections": [],
-      "signatures": [
-        "capture.req.hdr"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "capture.req.hdr"
-          ]
-        }
-      ]
-    },
-    "capture.res.hdr": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "capture.res.hdr",
-      "sections": [],
-      "signatures": [
-        "capture.res.hdr"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "capture.res.hdr"
-          ]
         }
       ]
     },
@@ -4419,28 +4172,12 @@
       ],
       "name": "check",
       "sections": [],
-      "signatures": [
-        "check"
-      ],
+      "signatures": [],
       "sources": [
         "dkall",
         "doc"
       ],
       "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "check"
-          ]
-        },
         {
           "argument_model": {
             "max_args": 0,
@@ -4677,28 +4414,12 @@
       ],
       "name": "check-ssl",
       "sections": [],
-      "signatures": [
-        "check-ssl"
-      ],
+      "signatures": [],
       "sources": [
         "dkall",
         "doc"
       ],
       "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "check-ssl"
-          ]
-        },
         {
           "argument_model": {
             "max_args": 0,
@@ -5070,7 +4791,6 @@
         "listen"
       ],
       "signatures": [
-        "clitcpka-cnt",
         "clitcpka-cnt <count>"
       ],
       "sources": [
@@ -5108,24 +4828,6 @@
           "signatures": [
             "clitcpka-cnt <count>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "clitcpka-cnt"
-          ]
         }
       ]
     },
@@ -5158,7 +4860,6 @@
         "listen"
       ],
       "signatures": [
-        "clitcpka-idle",
         "clitcpka-idle <timeout>"
       ],
       "sources": [
@@ -5196,24 +4897,6 @@
           "signatures": [
             "clitcpka-idle <timeout>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "clitcpka-idle"
-          ]
         }
       ]
     },
@@ -5246,7 +4929,6 @@
         "listen"
       ],
       "signatures": [
-        "clitcpka-intvl",
         "clitcpka-intvl <timeout>"
       ],
       "sources": [
@@ -5283,24 +4965,6 @@
           ],
           "signatures": [
             "clitcpka-intvl <timeout>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "clitcpka-intvl"
           ]
         }
       ]
@@ -5605,7 +5269,6 @@
         "listen"
       ],
       "signatures": [
-        "compression algo",
         "compression algo <algorithm> ..."
       ],
       "sources": [
@@ -5697,20 +5360,6 @@
           ],
           "signatures": [
             "compression algo <algorithm> ..."
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "compression algo"
           ]
         }
       ]
@@ -5842,7 +5491,6 @@
         "listen"
       ],
       "signatures": [
-        "compression type",
         "compression type <mime type> ..."
       ],
       "sources": [
@@ -5934,20 +5582,6 @@
           ],
           "signatures": [
             "compression type <mime type> ..."
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "compression type"
           ]
         }
       ]
@@ -6175,7 +5809,6 @@
         "listen"
       ],
       "signatures": [
-        "cookie",
         "cookie <name> [ rewrite | insert | prefix ] [ indirect ] [ nocache ] [ postonly ] [ preserve ] [ httponly ] [ secure ] [ domain <domain> ]* [ maxidle <idle> ] [ maxlife <life> ] [ dynamic ] [ attr <value> ]*"
       ],
       "sources": [
@@ -6388,24 +6021,6 @@
         },
         {
           "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "cookie"
-          ]
-        },
-        {
-          "argument_model": {
             "max_args": 1,
             "min_args": 1,
             "slots": [
@@ -6604,9 +6219,16 @@
     },
     "crt": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -6625,33 +6247,13 @@
         }
       ],
       "name": "crt",
-      "sections": [
-        "global"
-      ],
-      "signatures": [
-        "crt"
-      ],
+      "sections": [],
+      "signatures": [],
       "sources": [
         "dkall",
         "doc"
       ],
       "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "3.1",
-          "contexts": [],
-          "sections": [
-            "global"
-          ],
-          "signatures": [
-            "crt"
-          ]
-        },
         {
           "argument_model": {
             "max_args": 1,
@@ -7230,7 +6832,6 @@
         "peers"
       ],
       "signatures": [
-        "default-server",
         "default-server [param*]"
       ],
       "sources": [
@@ -7296,24 +6897,6 @@
           "signatures": [
             "default-server [param*]"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "default-server"
-          ]
         }
       ]
     },
@@ -7346,7 +6929,6 @@
         "listen"
       ],
       "signatures": [
-        "default_backend",
         "default_backend <backend>"
       ],
       "sources": [
@@ -7382,24 +6964,6 @@
           ],
           "signatures": [
             "default_backend <backend>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "default_backend"
           ]
         }
       ]
@@ -7469,7 +7033,6 @@
         "ring"
       ],
       "signatures": [
-        "description",
         "description <string>",
         "description <text>"
       ],
@@ -7546,24 +7109,6 @@
           ],
           "signatures": [
             "description <string>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "description"
           ]
         }
       ]
@@ -7956,7 +7501,6 @@
         "listen"
       ],
       "signatures": [
-        "dispatch",
         "dispatch <address>:<port>"
       ],
       "sources": [
@@ -7996,23 +7540,6 @@
           ],
           "signatures": [
             "dispatch <address>:<port>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "listen"
-          ],
-          "signatures": [
-            "dispatch"
           ]
         }
       ]
@@ -8065,76 +7592,6 @@
           ],
           "signatures": [
             "docroot <path>"
-          ]
-        }
-      ]
-    },
-    "dontlog-normal": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "dontlog-normal",
-      "sections": [],
-      "signatures": [
-        "dontlog-normal"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "dontlog-normal"
-          ]
-        }
-      ]
-    },
-    "dontlognull": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "dontlognull",
-      "sections": [],
-      "signatures": [
-        "dontlognull"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "dontlognull"
           ]
         }
       ]
@@ -8335,7 +7792,6 @@
         "listen"
       ],
       "signatures": [
-        "email-alert from",
         "email-alert from <emailaddr>"
       ],
       "sources": [
@@ -8373,25 +7829,6 @@
           "signatures": [
             "email-alert from <emailaddr>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "email-alert from"
-          ]
         }
       ]
     },
@@ -8425,7 +7862,6 @@
         "listen"
       ],
       "signatures": [
-        "email-alert level",
         "email-alert level <level>"
       ],
       "sources": [
@@ -8463,25 +7899,6 @@
           "signatures": [
             "email-alert level <level>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "email-alert level"
-          ]
         }
       ]
     },
@@ -8515,7 +7932,6 @@
         "listen"
       ],
       "signatures": [
-        "email-alert mailers",
         "email-alert mailers <mailersect>"
       ],
       "sources": [
@@ -8553,25 +7969,6 @@
           "signatures": [
             "email-alert mailers <mailersect>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "email-alert mailers"
-          ]
         }
       ]
     },
@@ -8605,7 +8002,6 @@
         "listen"
       ],
       "signatures": [
-        "email-alert myhostname",
         "email-alert myhostname <hostname>"
       ],
       "sources": [
@@ -8643,25 +8039,6 @@
           "signatures": [
             "email-alert myhostname <hostname>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "email-alert myhostname"
-          ]
         }
       ]
     },
@@ -8695,7 +8072,6 @@
         "listen"
       ],
       "signatures": [
-        "email-alert to",
         "email-alert to <emailaddr>"
       ],
       "sources": [
@@ -8732,25 +8108,6 @@
           ],
           "signatures": [
             "email-alert to <emailaddr>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "email-alert to"
           ]
         }
       ]
@@ -8990,7 +8347,6 @@
         "listen"
       ],
       "signatures": [
-        "errorfile",
         "errorfile <code> <file>"
       ],
       "sources": [
@@ -9080,25 +8436,6 @@
           "signatures": [
             "errorfile <code> <file>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "errorfile"
-          ]
         }
       ]
     },
@@ -9143,7 +8480,6 @@
         "listen"
       ],
       "signatures": [
-        "errorfiles",
         "errorfiles <name> [<code> ...]"
       ],
       "sources": [
@@ -9193,25 +8529,6 @@
           "signatures": [
             "errorfiles <name> [<code> ...]"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "errorfiles"
-          ]
         }
       ]
     },
@@ -9256,7 +8573,6 @@
         "listen"
       ],
       "signatures": [
-        "errorloc",
         "errorloc <code> <url>"
       ],
       "sources": [
@@ -9306,25 +8622,6 @@
           "signatures": [
             "errorloc <code> <url>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "errorloc"
-          ]
         }
       ]
     },
@@ -9369,7 +8666,6 @@
         "listen"
       ],
       "signatures": [
-        "errorloc302",
         "errorloc302 <code> <url>"
       ],
       "sources": [
@@ -9419,25 +8715,6 @@
           "signatures": [
             "errorloc302 <code> <url>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "errorloc302"
-          ]
         }
       ]
     },
@@ -9482,7 +8759,6 @@
         "listen"
       ],
       "signatures": [
-        "errorloc303",
         "errorloc303 <code> <url>"
       ],
       "sources": [
@@ -9531,25 +8807,6 @@
           ],
           "signatures": [
             "errorloc303 <code> <url>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "errorloc303"
           ]
         }
       ]
@@ -9683,7 +8940,20 @@
       ]
     },
     "external-check": {
-      "argument_model": null,
+      "argument_model": {
+        "max_args": 1,
+        "min_args": 0,
+        "slots": [
+          {
+            "enum": [
+              "preserve-env"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          }
+        ]
+      },
       "arguments": [],
       "contexts": [],
       "line_option_semantics": [],
@@ -9693,7 +8963,6 @@
         "listen"
       ],
       "signatures": [
-        "external-check",
         "external-check [preserve-env]"
       ],
       "sources": [
@@ -9724,16 +8993,6 @@
           ],
           "signatures": [
             "external-check [preserve-env]"
-          ]
-        },
-        {
-          "argument_model": null,
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "external-check"
           ]
         }
       ]
@@ -9897,7 +9156,6 @@
         "listen"
       ],
       "signatures": [
-        "external-check command",
         "external-check command <command>"
       ],
       "sources": [
@@ -10064,24 +9322,6 @@
           "signatures": [
             "external-check command <command>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "external-check command"
-          ]
         }
       ]
     },
@@ -10114,7 +9354,6 @@
         "listen"
       ],
       "signatures": [
-        "external-check path",
         "external-check path <path>"
       ],
       "sources": [
@@ -10150,24 +9389,6 @@
           ],
           "signatures": [
             "external-check path <path>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "external-check path"
           ]
         }
       ]
@@ -10384,41 +9605,6 @@
         }
       ]
     },
-    "fe_sess_rate": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "fe_sess_rate",
-      "sections": [],
-      "signatures": [
-        "fe_sess_rate"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "fe_sess_rate"
-          ]
-        }
-      ]
-    },
     "filter": {
       "argument_model": {
         "max_args": null,
@@ -10582,7 +9768,38 @@
           }
         ]
       },
-      "arguments": [],
+      "arguments": [
+        {
+          "description": "is the filter name that will be used by 'set-bandwidth-limit' actions to reference a specific bandwidth limitation filter.",
+          "parameter": "<name>",
+          "values": []
+        },
+        {
+          "description": "is max number of bytes that can be forwarded over the period. The value must be specified for per-stream and shared bandwidth limitation filters. It follows the HAProxy size format and is expressed in bytes.",
+          "parameter": "<size>",
+          "values": []
+        },
+        {
+          "description": "is a sample expression rule as described in",
+          "parameter": "<pattern>",
+          "values": []
+        },
+        {
+          "description": "is an optional table to be used instead of the default one, which is the stick-table declared in the current proxy. It can be specified for shared bandwidth limitation filters only.",
+          "parameter": "<table>",
+          "values": []
+        },
+        {
+          "description": "is the default time period used to evaluate the bandwidth limitation rate. It can be speficied for per-stream bandwidth limitation filters only. It follows the HAProxy time format and is expressed in milliseconds.",
+          "parameter": "<time>",
+          "values": []
+        },
+        {
+          "description": "is the optional minimum number of bytes forwarded at a time by a stream excluding the last packet that may be smaller. This value can be specified for per-stream and shared bandwidth limitation filters. It follows the HAProxy size format and is expressed in bytes.",
+          "parameter": "<min-size>",
+          "values": []
+        }
+      ],
       "contexts": [],
       "line_option_semantics": [],
       "name": "filter bwlim-in",
@@ -10672,7 +9889,38 @@
               }
             ]
           },
-          "arguments": [],
+          "arguments": [
+            {
+              "description": "is the filter name that will be used by 'set-bandwidth-limit' actions to reference a specific bandwidth limitation filter.",
+              "parameter": "<name>",
+              "values": []
+            },
+            {
+              "description": "is max number of bytes that can be forwarded over the period. The value must be specified for per-stream and shared bandwidth limitation filters. It follows the HAProxy size format and is expressed in bytes.",
+              "parameter": "<size>",
+              "values": []
+            },
+            {
+              "description": "is a sample expression rule as described in",
+              "parameter": "<pattern>",
+              "values": []
+            },
+            {
+              "description": "is an optional table to be used instead of the default one, which is the stick-table declared in the current proxy. It can be specified for shared bandwidth limitation filters only.",
+              "parameter": "<table>",
+              "values": []
+            },
+            {
+              "description": "is the default time period used to evaluate the bandwidth limitation rate. It can be speficied for per-stream bandwidth limitation filters only. It follows the HAProxy time format and is expressed in milliseconds.",
+              "parameter": "<time>",
+              "values": []
+            },
+            {
+              "description": "is the optional minimum number of bytes forwarded at a time by a stream excluding the last packet that may be smaller. This value can be specified for per-stream and shared bandwidth limitation filters. It follows the HAProxy size format and is expressed in bytes.",
+              "parameter": "<min-size>",
+              "values": []
+            }
+          ],
           "chapter": "9",
           "contexts": [],
           "sections": [
@@ -10759,7 +10007,38 @@
           }
         ]
       },
-      "arguments": [],
+      "arguments": [
+        {
+          "description": "is the filter name that will be used by 'set-bandwidth-limit' actions to reference a specific bandwidth limitation filter.",
+          "parameter": "<name>",
+          "values": []
+        },
+        {
+          "description": "is max number of bytes that can be forwarded over the period. The value must be specified for per-stream and shared bandwidth limitation filters. It follows the HAProxy size format and is expressed in bytes.",
+          "parameter": "<size>",
+          "values": []
+        },
+        {
+          "description": "is a sample expression rule as described in",
+          "parameter": "<pattern>",
+          "values": []
+        },
+        {
+          "description": "is an optional table to be used instead of the default one, which is the stick-table declared in the current proxy. It can be specified for shared bandwidth limitation filters only.",
+          "parameter": "<table>",
+          "values": []
+        },
+        {
+          "description": "is the default time period used to evaluate the bandwidth limitation rate. It can be speficied for per-stream bandwidth limitation filters only. It follows the HAProxy time format and is expressed in milliseconds.",
+          "parameter": "<time>",
+          "values": []
+        },
+        {
+          "description": "is the optional minimum number of bytes forwarded at a time by a stream excluding the last packet that may be smaller. This value can be specified for per-stream and shared bandwidth limitation filters. It follows the HAProxy size format and is expressed in bytes.",
+          "parameter": "<min-size>",
+          "values": []
+        }
+      ],
       "contexts": [],
       "line_option_semantics": [],
       "name": "filter bwlim-out",
@@ -10849,7 +10128,38 @@
               }
             ]
           },
-          "arguments": [],
+          "arguments": [
+            {
+              "description": "is the filter name that will be used by 'set-bandwidth-limit' actions to reference a specific bandwidth limitation filter.",
+              "parameter": "<name>",
+              "values": []
+            },
+            {
+              "description": "is max number of bytes that can be forwarded over the period. The value must be specified for per-stream and shared bandwidth limitation filters. It follows the HAProxy size format and is expressed in bytes.",
+              "parameter": "<size>",
+              "values": []
+            },
+            {
+              "description": "is a sample expression rule as described in",
+              "parameter": "<pattern>",
+              "values": []
+            },
+            {
+              "description": "is an optional table to be used instead of the default one, which is the stick-table declared in the current proxy. It can be specified for shared bandwidth limitation filters only.",
+              "parameter": "<table>",
+              "values": []
+            },
+            {
+              "description": "is the default time period used to evaluate the bandwidth limitation rate. It can be speficied for per-stream bandwidth limitation filters only. It follows the HAProxy time format and is expressed in milliseconds.",
+              "parameter": "<time>",
+              "values": []
+            },
+            {
+              "description": "is the optional minimum number of bytes forwarded at a time by a stream excluding the last packet that may be smaller. This value can be specified for per-stream and shared bandwidth limitation filters. It follows the HAProxy size format and is expressed in bytes.",
+              "parameter": "<min-size>",
+              "values": []
+            }
+          ],
           "chapter": "9",
           "contexts": [],
           "sections": [
@@ -11463,7 +10773,6 @@
         "listen"
       ],
       "signatures": [
-        "force-persist",
         "force-persist { if | unless } <condition>"
       ],
       "sources": [
@@ -11501,23 +10810,6 @@
           ],
           "signatures": [
             "force-persist { if | unless } <condition>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "listen"
-          ],
-          "signatures": [
-            "force-persist"
           ]
         }
       ]
@@ -11973,7 +11265,6 @@
         "listen"
       ],
       "signatures": [
-        "fullconn",
         "fullconn <conns>"
       ],
       "sources": [
@@ -12009,24 +11300,6 @@
           ],
           "signatures": [
             "fullconn <conns>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "fullconn"
           ]
         }
       ]
@@ -12179,7 +11452,6 @@
         "global"
       ],
       "signatures": [
-        "grace",
         "grace <time>"
       ],
       "sources": [
@@ -12214,22 +11486,6 @@
           ],
           "signatures": [
             "grace <time>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "3.1",
-          "contexts": [],
-          "sections": [
-            "global"
-          ],
-          "signatures": [
-            "grace"
           ]
         }
       ]
@@ -12433,9 +11689,22 @@
     },
     "h1-case-adjust": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 2,
+        "min_args": 2,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -12445,7 +11714,6 @@
         "global"
       ],
       "signatures": [
-        "h1-case-adjust",
         "h1-case-adjust <from> <to>"
       ],
       "sources": [
@@ -12481,28 +11749,21 @@
           "signatures": [
             "h1-case-adjust <from> <to>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "h1-case-adjust"
-          ]
         }
       ]
     },
     "h1-case-adjust-file": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "path",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -12512,7 +11773,6 @@
         "global"
       ],
       "signatures": [
-        "h1-case-adjust-file",
         "h1-case-adjust-file <hdrs-file>"
       ],
       "sources": [
@@ -12541,20 +11801,6 @@
           ],
           "signatures": [
             "h1-case-adjust-file <hdrs-file>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "h1-case-adjust-file"
           ]
         }
       ]
@@ -12638,11 +11884,24 @@
     },
     "hard-stop-after": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
-      "arguments": [],
+      "arguments": [
+        {
+          "description": "is the maximum time (by default in milliseconds) for which the instance will remain alive when a soft-stop is received via the SIGUSR1 signal.",
+          "parameter": "<time>",
+          "values": []
+        }
+      ],
       "contexts": [],
       "line_option_semantics": [],
       "name": "hard-stop-after",
@@ -12650,7 +11909,6 @@
         "global"
       ],
       "signatures": [
-        "hard-stop-after",
         "hard-stop-after <time>"
       ],
       "sources": [
@@ -12685,20 +11943,6 @@
           ],
           "signatures": [
             "hard-stop-after <time>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "hard-stop-after"
           ]
         }
       ]
@@ -12849,7 +12093,6 @@
         "defaults"
       ],
       "signatures": [
-        "hash-balance-factor",
         "hash-balance-factor <factor>"
       ],
       "sources": [
@@ -12884,20 +12127,6 @@
           ],
           "signatures": [
             "hash-balance-factor <factor>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "hash-balance-factor"
           ]
         }
       ]
@@ -12962,7 +12191,6 @@
         "listen"
       ],
       "signatures": [
-        "hash-type",
         "hash-type <method> <function> <modifier>"
       ],
       "sources": [
@@ -13029,24 +12257,6 @@
           ],
           "signatures": [
             "hash-type <method> <function> <modifier>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "hash-type"
           ]
         }
       ]
@@ -13282,26 +12492,11 @@
       "sections": [
         "listen"
       ],
-      "signatures": [
-        "http-check"
-      ],
+      "signatures": [],
       "sources": [
-        "dkall",
-        "doc",
-        "hapee"
+        "dkall"
       ],
-      "variants": [
-        {
-          "argument_model": null,
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "http-check"
-          ]
-        }
-      ]
+      "variants": []
     },
     "http-check comment": {
       "argument_model": {
@@ -13484,7 +12679,6 @@
         "listen"
       ],
       "signatures": [
-        "http-check connect",
         "http-check connect [default] [port <expr>] [addr <ip>] [send-proxy] [via-socks4] [ssl] [sni <sni>] [alpn <alpn>] [linger]",
         "http-check connect [default] [port <expr>] [addr <ip>] [send-proxy] [via-socks4] [ssl] [sni <sni>] [alpn <alpn>] [linger] [proto <name>] [comment <msg>]"
       ],
@@ -13605,24 +12799,6 @@
           ],
           "signatures": [
             "http-check connect [default] [port <expr>] [addr <ip>] [send-proxy] [via-socks4] [ssl] [sni <sni>] [alpn <alpn>] [linger]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "http-check connect"
           ]
         },
         {
@@ -14052,7 +13228,6 @@
         "listen"
       ],
       "signatures": [
-        "http-check expect",
         "http-check expect [min-recv <int>] [comment <msg>] [ok-status <st>] [error-status <st>] [tout-status <st>] [on-success <fmt>] [on-error <fmt>] [status-code <expr>] [!] <match> <pattern>"
       ],
       "sources": [
@@ -14300,24 +13475,6 @@
           "signatures": [
             "http-check expect [min-recv <int>] [comment <msg>] [ok-status <st>] [error-status <st>] [tout-status <st>] [on-success <fmt>] [on-error <fmt>] [status-code <expr>] [!] <match> <pattern>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "http-check expect"
-          ]
         }
       ]
     },
@@ -14519,7 +13676,6 @@
         "listen"
       ],
       "signatures": [
-        "http-check send",
         "http-check send [meth <method>] [{ uri <uri> | uri-lf <fmt> }>] [ver <version>] [hdr <name> <fmt>]* [{ body <string> | body-lf <fmt> }] [comment <msg>]"
       ],
       "sources": [
@@ -14724,24 +13880,6 @@
           ],
           "signatures": [
             "http-check send [meth <method>] [{ uri <uri> | uri-lf <fmt> }>] [ver <version>] [hdr <name> <fmt>]* [{ body <string> | body-lf <fmt> }] [comment <msg>]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "http-check send"
           ]
         }
       ]
@@ -15107,36 +14245,13 @@
       "line_option_semantics": [],
       "name": "http-error",
       "sections": [
-        "backend",
-        "defaults",
-        "frontend",
         "listen"
       ],
-      "signatures": [
-        "http-error"
-      ],
+      "signatures": [],
       "sources": [
-        "dkall",
-        "doc",
-        "hapee"
+        "dkall"
       ],
-      "variants": [
-        {
-          "argument_model": null,
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "http-error"
-          ]
-        }
-      ]
+      "variants": []
     },
     "http-error status": {
       "argument_model": {
@@ -15534,41 +14649,6 @@
         }
       ]
     },
-    "http-ignore-probes": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "http-ignore-probes",
-      "sections": [],
-      "signatures": [
-        "http-ignore-probes"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "http-ignore-probes"
-          ]
-        }
-      ]
-    },
     "http-request": {
       "argument_model": {
         "max_args": 2,
@@ -15601,7 +14681,6 @@
         "listen"
       ],
       "signatures": [
-        "http-request",
         "http-request <action> [options...] [ { if | unless } <condition> ]"
       ],
       "sources": [
@@ -15641,25 +14720,6 @@
           ],
           "signatures": [
             "http-request <action> [options...] [ { if | unless } <condition> ]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "http-request"
           ]
         }
       ]
@@ -15830,7 +14890,6 @@
         "listen"
       ],
       "signatures": [
-        "http-send-name-header",
         "http-send-name-header [<header>]"
       ],
       "sources": [
@@ -15866,24 +14925,6 @@
           ],
           "signatures": [
             "http-send-name-header [<header>]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "http-send-name-header"
           ]
         }
       ]
@@ -16344,7 +15385,6 @@
         "listen"
       ],
       "signatures": [
-        "ignore-persist",
         "ignore-persist { if | unless } <condition>"
       ],
       "sources": [
@@ -16382,23 +15422,6 @@
           ],
           "signatures": [
             "ignore-persist { if | unless } <condition>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "listen"
-          ],
-          "signatures": [
-            "ignore-persist"
           ]
         }
       ]
@@ -16607,9 +15630,16 @@
     },
     "inter": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -16623,28 +15653,12 @@
       ],
       "name": "inter",
       "sections": [],
-      "signatures": [
-        "inter"
-      ],
+      "signatures": [],
       "sources": [
         "dkall",
         "doc"
       ],
       "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "inter"
-          ]
-        },
         {
           "argument_model": {
             "max_args": 1,
@@ -16887,7 +15901,6 @@
         "listen"
       ],
       "signatures": [
-        "load-server-state-from-file",
         "load-server-state-from-file { global | local | none }"
       ],
       "sources": [
@@ -16952,24 +15965,6 @@
           ],
           "signatures": [
             "load-server-state-from-file { global | local | none }"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "load-server-state-from-file"
           ]
         }
       ]
@@ -17241,7 +16236,6 @@
         "peers"
       ],
       "signatures": [
-        "log",
         "log <address> [len <length>] [format <format>] [sample <ranges>:<sample_size>] <facility> [<level> [<minlevel>]]",
         "log <address> [len <length>] [format <format>] [sample <ranges>:<sample_size>] <facility> [max level [min level]]"
       ],
@@ -17852,16 +16846,6 @@
           "signatures": [
             "log <address> [len <length>] [format <format>] [sample <ranges>:<sample_size>] <facility> [<level> [<minlevel>]]"
           ]
-        },
-        {
-          "argument_model": null,
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "log"
-          ]
         }
       ]
     },
@@ -18107,7 +17091,6 @@
         "listen"
       ],
       "signatures": [
-        "log-format",
         "log-format <string>"
       ],
       "sources": [
@@ -18137,24 +17120,6 @@
           ],
           "signatures": [
             "log-format <string>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "log-format"
           ]
         }
       ]
@@ -18369,41 +17334,6 @@
           ],
           "signatures": [
             "log-send-hostname [<string>]"
-          ]
-        }
-      ]
-    },
-    "log-separate-errors": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "log-separate-errors",
-      "sections": [],
-      "signatures": [
-        "log-separate-errors"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "log-separate-errors"
           ]
         }
       ]
@@ -19575,7 +18505,6 @@
         "log-forward"
       ],
       "signatures": [
-        "maxconn",
         "maxconn <conns>",
         "maxconn <number>"
       ],
@@ -19659,24 +18588,6 @@
           ],
           "signatures": [
             "maxconn <conns>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "maxconn"
           ]
         },
         {
@@ -19829,9 +18740,16 @@
     },
     "maxpipes": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -19841,7 +18759,6 @@
         "global"
       ],
       "signatures": [
-        "maxpipes",
         "maxpipes <number>"
       ],
       "sources": [
@@ -19870,28 +18787,21 @@
           "signatures": [
             "maxpipes <number>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "maxpipes"
-          ]
         }
       ]
     },
     "maxqueue": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -19905,28 +18815,12 @@
       ],
       "name": "maxqueue",
       "sections": [],
-      "signatures": [
-        "maxqueue"
-      ],
+      "signatures": [],
       "sources": [
         "dkall",
         "doc"
       ],
       "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "maxqueue"
-          ]
-        },
         {
           "argument_model": {
             "max_args": 1,
@@ -20496,7 +19390,6 @@
         "listen"
       ],
       "signatures": [
-        "monitor fail",
         "monitor fail { if | unless } <condition>"
       ],
       "sources": [
@@ -20546,23 +19439,6 @@
           "signatures": [
             "monitor fail { if | unless } <condition>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "monitor fail"
-          ]
         }
       ]
     },
@@ -20595,7 +19471,6 @@
         "listen"
       ],
       "signatures": [
-        "monitor-uri",
         "monitor-uri <uri>"
       ],
       "sources": [
@@ -20631,24 +19506,6 @@
           ],
           "signatures": [
             "monitor-uri <uri>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "monitor-uri"
           ]
         }
       ]
@@ -23911,9 +22768,16 @@
     },
     "node": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "name",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -23923,7 +22787,6 @@
         "global"
       ],
       "signatures": [
-        "node",
         "node <name>"
       ],
       "sources": [
@@ -23951,20 +22814,6 @@
           ],
           "signatures": [
             "node <name>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "node"
           ]
         }
       ]
@@ -24269,20 +23118,6 @@
           "sections": [
             "global"
           ],
-          "signatures": [
-            "nosplice"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
           "signatures": [
             "nosplice"
           ]
@@ -24654,7 +23489,6 @@
       "sections": [
         "backend",
         "defaults",
-        "frontend",
         "listen"
       ],
       "signatures": [
@@ -24681,25 +23515,6 @@
           "signatures": [
             "option abortonclose"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option abortonclose"
-          ]
         }
       ]
     },
@@ -24714,7 +23529,6 @@
       "line_option_semantics": [],
       "name": "option accept-invalid-http-request",
       "sections": [
-        "backend",
         "defaults",
         "frontend",
         "listen"
@@ -24743,25 +23557,6 @@
           "signatures": [
             "option accept-invalid-http-request"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option accept-invalid-http-request"
-          ]
         }
       ]
     },
@@ -24778,7 +23573,6 @@
       "sections": [
         "backend",
         "defaults",
-        "frontend",
         "listen"
       ],
       "signatures": [
@@ -24805,25 +23599,6 @@
           "signatures": [
             "option accept-invalid-http-response"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option accept-invalid-http-response"
-          ]
         }
       ]
     },
@@ -24840,7 +23615,6 @@
       "sections": [
         "backend",
         "defaults",
-        "frontend",
         "listen"
       ],
       "signatures": [
@@ -24867,25 +23641,6 @@
           "signatures": [
             "option allbackups"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option allbackups"
-          ]
         }
       ]
     },
@@ -24902,7 +23657,6 @@
       "sections": [
         "backend",
         "defaults",
-        "frontend",
         "listen"
       ],
       "signatures": [
@@ -24929,25 +23683,6 @@
           "signatures": [
             "option checkcache"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option checkcache"
-          ]
         }
       ]
     },
@@ -24962,7 +23697,6 @@
       "line_option_semantics": [],
       "name": "option clitcpka",
       "sections": [
-        "backend",
         "defaults",
         "frontend",
         "listen"
@@ -24991,25 +23725,6 @@
           "signatures": [
             "option clitcpka"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option clitcpka"
-          ]
         }
       ]
     },
@@ -25024,7 +23739,6 @@
       "line_option_semantics": [],
       "name": "option contstats",
       "sections": [
-        "backend",
         "defaults",
         "frontend",
         "listen"
@@ -25053,25 +23767,6 @@
           "signatures": [
             "option contstats"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option contstats"
-          ]
         }
       ]
     },
@@ -25086,7 +23781,6 @@
       "line_option_semantics": [],
       "name": "option disable-h2-upgrade",
       "sections": [
-        "backend",
         "defaults",
         "frontend",
         "listen"
@@ -25115,25 +23809,6 @@
           "signatures": [
             "option disable-h2-upgrade"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option disable-h2-upgrade"
-          ]
         }
       ]
     },
@@ -25148,7 +23823,6 @@
       "line_option_semantics": [],
       "name": "option dontlog-normal",
       "sections": [
-        "backend",
         "defaults",
         "frontend",
         "listen"
@@ -25177,25 +23851,6 @@
           "signatures": [
             "option dontlog-normal"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option dontlog-normal"
-          ]
         }
       ]
     },
@@ -25210,7 +23865,6 @@
       "line_option_semantics": [],
       "name": "option dontlognull",
       "sections": [
-        "backend",
         "defaults",
         "frontend",
         "listen"
@@ -25232,25 +23886,6 @@
           "chapter": "4.2",
           "contexts": [],
           "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option dontlognull"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
             "defaults",
             "frontend",
             "listen"
@@ -25368,7 +24003,6 @@
         "listen"
       ],
       "signatures": [
-        "option forwardfor",
         "option forwardfor [ except <network> ] [ header <name> ] [ if-none ]"
       ],
       "sources": [
@@ -25440,25 +24074,6 @@
           ],
           "signatures": [
             "option forwardfor [ except <network> ] [ header <name> ] [ if-none ]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option forwardfor"
           ]
         }
       ]
@@ -26210,24 +24825,6 @@
         },
         {
           "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "option httpchk"
-          ]
-        },
-        {
-          "argument_model": {
             "max_args": 4,
             "min_args": 0,
             "slots": [
@@ -26355,7 +24952,6 @@
         "listen"
       ],
       "signatures": [
-        "option httplog",
         "option httplog [ clf ]"
       ],
       "sources": [
@@ -26398,24 +24994,6 @@
           ],
           "signatures": [
             "option httplog [ clf ]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option httplog"
           ]
         }
       ]
@@ -26990,7 +25568,6 @@
         "listen"
       ],
       "signatures": [
-        "option mysql-check",
         "option mysql-check [ user <username> [ { post-41 | pre-41 } ] ]"
       ],
       "sources": [
@@ -27063,24 +25640,6 @@
           ],
           "signatures": [
             "option mysql-check [ user <username> [ { post-41 | pre-41 } ] ]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "option mysql-check"
           ]
         }
       ]
@@ -27311,41 +25870,6 @@
           ],
           "signatures": [
             "option persist"
-          ]
-        }
-      ]
-    },
-    "option pgsql-check": {
-      "argument_model": null,
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "option pgsql-check",
-      "sections": [
-        "backend",
-        "defaults",
-        "listen"
-      ],
-      "signatures": [
-        "option pgsql-check"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": null,
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "option pgsql-check"
           ]
         }
       ]
@@ -27620,25 +26144,6 @@
         },
         {
           "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "option redispatch"
-          ]
-        },
-        {
-          "argument_model": {
             "max_args": 1,
             "min_args": 0,
             "slots": [
@@ -27754,24 +26259,6 @@
           "signatures": [
             "option smtpchk",
             "option smtpchk <hello> <domain>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "option smtpchk"
           ]
         }
       ]
@@ -28756,33 +27243,6 @@
         }
       ]
     },
-    "persist": {
-      "argument_model": null,
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "persist",
-      "sections": [],
-      "signatures": [
-        "persist"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": null,
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "persist"
-          ]
-        }
-      ]
-    },
     "persist rdp-cookie": {
       "argument_model": {
         "max_args": 1,
@@ -29069,9 +27529,16 @@
     },
     "port": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -29085,28 +27552,12 @@
       ],
       "name": "port",
       "sections": [],
-      "signatures": [
-        "port"
-      ],
+      "signatures": [],
       "sources": [
         "dkall",
         "doc"
       ],
       "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "port"
-          ]
-        },
         {
           "argument_model": {
             "max_args": 1,
@@ -29314,9 +27765,22 @@
     },
     "process": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 2,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "name",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -29330,28 +27794,12 @@
       ],
       "name": "process",
       "sections": [],
-      "signatures": [
-        "process"
-      ],
+      "signatures": [],
       "sources": [
         "dkall",
         "doc"
       ],
       "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "process"
-          ]
-        },
         {
           "argument_model": {
             "max_args": 2,
@@ -30538,41 +28986,6 @@
         }
       ]
     },
-    "req.rdp_cookie": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "req.rdp_cookie",
-      "sections": [],
-      "signatures": [
-        "req.rdp_cookie"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "req.rdp_cookie"
-          ]
-        }
-      ]
-    },
     "resetenv": {
       "argument_model": {
         "max_args": 1,
@@ -30977,7 +29390,6 @@
         "listen"
       ],
       "signatures": [
-        "retries",
         "retries <value>"
       ],
       "sources": [
@@ -31013,24 +29425,6 @@
           ],
           "signatures": [
             "retries <value>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "retries"
           ]
         }
       ]
@@ -31276,164 +29670,6 @@
         }
       ]
     },
-    "section 5": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "section 5",
-      "sections": [
-        "peers"
-      ],
-      "signatures": [
-        "section 5"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "3.5",
-          "contexts": [],
-          "sections": [
-            "peers"
-          ],
-          "signatures": [
-            "section 5"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "section 5"
-          ]
-        }
-      ]
-    },
-    "section 7": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "section 7",
-      "sections": [],
-      "signatures": [
-        "section 7"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "section 7"
-          ]
-        }
-      ]
-    },
-    "section 8": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "section 8",
-      "sections": [],
-      "signatures": [
-        "section 8"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "section 8"
-          ]
-        }
-      ]
-    },
-    "section 9": {
-      "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
-      },
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "section 9",
-      "sections": [],
-      "signatures": [
-        "section 9"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "section 9"
-          ]
-        }
-      ]
-    },
     "send-proxy": {
       "argument_model": {
         "max_args": 0,
@@ -31651,7 +29887,6 @@
         "ring"
       ],
       "signatures": [
-        "server",
         "server <name> <address> [param*]",
         "server <name> <address>[:[port]] [param*]",
         "server <peername> [/<path>] [param*]",
@@ -31702,22 +29937,6 @@
           "signatures": [
             "server <peername> [/<path>] [param*]",
             "server <peername> [<address>:<port>] [param*]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "3.5",
-          "contexts": [],
-          "sections": [
-            "peers"
-          ],
-          "signatures": [
-            "server"
           ]
         },
         {
@@ -31811,31 +30030,21 @@
           "signatures": [
             "server <name> <address>[:[port]] [param*]"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "listen"
-          ],
-          "signatures": [
-            "server"
-          ]
         }
       ]
     },
     "server-state-base": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -31845,7 +30054,6 @@
         "global"
       ],
       "signatures": [
-        "server-state-base",
         "server-state-base <directory>"
       ],
       "sources": [
@@ -31874,28 +30082,21 @@
           "signatures": [
             "server-state-base <directory>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "server-state-base"
-          ]
         }
       ]
     },
     "server-state-file": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "path",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -31905,7 +30106,6 @@
         "global"
       ],
       "signatures": [
-        "server-state-file",
         "server-state-file <file>"
       ],
       "sources": [
@@ -31933,20 +30133,6 @@
           ],
           "signatures": [
             "server-state-file <file>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "server-state-file"
           ]
         }
       ]
@@ -31976,7 +30162,6 @@
         "listen"
       ],
       "signatures": [
-        "server-state-file-name",
         "server-state-file-name [ { use-backend-name | <file> } ]"
       ],
       "sources": [
@@ -32008,24 +30193,6 @@
           ],
           "signatures": [
             "server-state-file-name [ { use-backend-name | <file> } ]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "server-state-file-name"
           ]
         }
       ]
@@ -32993,7 +31160,6 @@
         "listen"
       ],
       "signatures": [
-        "source",
         "source <addr>[:<port>] [interface <name>]",
         "source <addr>[:<port>] [usesrc { <addr2>[:<port2>] | client | clientip } ]",
         "source <addr>[:<port>] [usesrc { <addr2>[:<port2>] | hdr_ip(<hdr>[,<occ>]) } ]"
@@ -33089,24 +31255,6 @@
             "source <addr>[:<port>] [interface <name>]",
             "source <addr>[:<port>] [usesrc { <addr2>[:<port2>] | client | clientip } ]",
             "source <addr>[:<port>] [usesrc { <addr2>[:<port2>] | hdr_ip(<hdr>[,<occ>]) } ]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "source"
           ]
         },
         {
@@ -33256,7 +31404,6 @@
         "listen"
       ],
       "signatures": [
-        "srvtcpka-cnt",
         "srvtcpka-cnt <count>"
       ],
       "sources": [
@@ -33294,24 +31441,6 @@
           "signatures": [
             "srvtcpka-cnt <count>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "srvtcpka-cnt"
-          ]
         }
       ]
     },
@@ -33344,7 +31473,6 @@
         "listen"
       ],
       "signatures": [
-        "srvtcpka-idle",
         "srvtcpka-idle <timeout>"
       ],
       "sources": [
@@ -33382,24 +31510,6 @@
           "signatures": [
             "srvtcpka-idle <timeout>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "srvtcpka-idle"
-          ]
         }
       ]
     },
@@ -33432,7 +31542,6 @@
         "listen"
       ],
       "signatures": [
-        "srvtcpka-intvl",
         "srvtcpka-intvl <timeout>"
       ],
       "sources": [
@@ -33469,24 +31578,6 @@
           ],
           "signatures": [
             "srvtcpka-intvl <timeout>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "srvtcpka-intvl"
           ]
         }
       ]
@@ -35027,7 +33118,6 @@
         "listen"
       ],
       "signatures": [
-        "stats admin",
         "stats admin { if | unless } <cond>"
       ],
       "sources": [
@@ -35066,24 +33156,6 @@
           ],
           "signatures": [
             "stats admin { if | unless } <cond>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "stats admin"
           ]
         }
       ]
@@ -35129,7 +33201,6 @@
         "listen"
       ],
       "signatures": [
-        "stats auth",
         "stats auth <user>:<passwd>"
       ],
       "sources": [
@@ -35177,25 +33248,6 @@
           ],
           "signatures": [
             "stats auth <user>:<passwd>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "stats auth"
           ]
         }
       ]
@@ -35494,7 +33546,6 @@
         "listen"
       ],
       "signatures": [
-        "stats http-request",
         "stats http-request { allow | deny | auth [realm <realm>] } [ { if | unless } <condition> ]"
       ],
       "sources": [
@@ -35527,24 +33578,6 @@
           ],
           "signatures": [
             "stats http-request { allow | deny | auth [realm <realm>] } [ { if | unless } <condition> ]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "stats http-request"
           ]
         }
       ]
@@ -35631,7 +33664,6 @@
         "listen"
       ],
       "signatures": [
-        "stats realm",
         "stats realm <realm>"
       ],
       "sources": [
@@ -35668,25 +33700,6 @@
           ],
           "signatures": [
             "stats realm <realm>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "stats realm"
           ]
         }
       ]
@@ -35793,7 +33806,6 @@
         "listen"
       ],
       "signatures": [
-        "stats scope",
         "stats scope { <name> | \".\" }"
       ],
       "sources": [
@@ -35832,25 +33844,6 @@
           ],
           "signatures": [
             "stats scope { <name> | \".\" }"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "stats scope"
           ]
         }
       ]
@@ -36263,7 +34256,6 @@
         "listen"
       ],
       "signatures": [
-        "stats uri",
         "stats uri <prefix>"
       ],
       "sources": [
@@ -36300,25 +34292,6 @@
           ],
           "signatures": [
             "stats uri <prefix>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "stats uri"
           ]
         }
       ]
@@ -36407,7 +34380,6 @@
         "listen"
       ],
       "signatures": [
-        "stick match",
         "stick match <pattern> [table <table>] [{if | unless} <cond>]"
       ],
       "sources": [
@@ -36467,23 +34439,6 @@
           "signatures": [
             "stick match <pattern> [table <table>] [{if | unless} <cond>]"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "listen"
-          ],
-          "signatures": [
-            "stick match"
-          ]
         }
       ]
     },
@@ -36523,7 +34478,6 @@
         "listen"
       ],
       "signatures": [
-        "stick on",
         "stick on <pattern> [table <table>] [{if | unless} <condition>]"
       ],
       "sources": [
@@ -36566,23 +34520,6 @@
           ],
           "signatures": [
             "stick on <pattern> [table <table>] [{if | unless} <condition>]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "listen"
-          ],
-          "signatures": [
-            "stick on"
           ]
         }
       ]
@@ -36639,7 +34576,6 @@
         "listen"
       ],
       "signatures": [
-        "stick store-request",
         "stick store-request <pattern> [table <table>] [{if | unless} <condition>]"
       ],
       "sources": [
@@ -36698,23 +34634,6 @@
           ],
           "signatures": [
             "stick store-request <pattern> [table <table>] [{if | unless} <condition>]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "listen"
-          ],
-          "signatures": [
-            "stick store-request"
           ]
         }
       ]
@@ -36829,41 +34748,6 @@
           ],
           "signatures": [
             "stick store-response <pattern> [table <table>] [{if | unless} <condition>]"
-          ]
-        }
-      ]
-    },
-    "stick-table": {
-      "argument_model": null,
-      "arguments": [],
-      "contexts": [],
-      "line_option_semantics": [],
-      "name": "stick-table",
-      "sections": [
-        "backend",
-        "frontend",
-        "listen"
-      ],
-      "signatures": [
-        "stick-table"
-      ],
-      "sources": [
-        "doc",
-        "hapee"
-      ],
-      "variants": [
-        {
-          "argument_model": null,
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "stick-table"
           ]
         }
       ]
@@ -37827,7 +35711,6 @@
         "listen"
       ],
       "signatures": [
-        "tcp-check connect",
         "tcp-check connect [default] [port <expr>] [addr <ip>] [send-proxy] [via-socks4] [ssl] [sni <sni>] [alpn <alpn>] [linger] [proto <name>] [comment <msg>]"
       ],
       "sources": [
@@ -38077,24 +35960,6 @@
           "signatures": [
             "tcp-check connect [default] [port <expr>] [addr <ip>] [send-proxy] [via-socks4] [ssl] [sni <sni>] [alpn <alpn>] [linger] [proto <name>] [comment <msg>]"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "tcp-check connect"
-          ]
         }
       ]
     },
@@ -38328,7 +36193,6 @@
         "listen"
       ],
       "signatures": [
-        "tcp-check expect",
         "tcp-check expect [min-recv <int>] [comment <msg>] [ok-status <st>] [error-status <st>] [tout-status <st>] [on-success <fmt>] [on-error <fmt>] [status-code <expr>] [!] <match> <pattern>"
       ],
       "sources": [
@@ -38566,24 +36430,6 @@
           "signatures": [
             "tcp-check expect [min-recv <int>] [comment <msg>] [ok-status <st>] [error-status <st>] [tout-status <st>] [on-success <fmt>] [on-error <fmt>] [status-code <expr>] [!] <match> <pattern>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "tcp-check expect"
-          ]
         }
       ]
     },
@@ -38645,7 +36491,6 @@
         "listen"
       ],
       "signatures": [
-        "tcp-check send",
         "tcp-check send <data> [comment <msg>]"
       ],
       "sources": [
@@ -38711,24 +36556,6 @@
           "signatures": [
             "tcp-check send <data> [comment <msg>]"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "tcp-check send"
-          ]
         }
       ]
     },
@@ -38790,7 +36617,6 @@
         "listen"
       ],
       "signatures": [
-        "tcp-check send-binary",
         "tcp-check send-binary <hexstring> [comment <msg>]"
       ],
       "sources": [
@@ -38855,24 +36681,6 @@
           ],
           "signatures": [
             "tcp-check send-binary <hexstring> [comment <msg>]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "tcp-check send-binary"
           ]
         }
       ]
@@ -39450,26 +37258,11 @@
       "sections": [
         "listen"
       ],
-      "signatures": [
-        "tcp-request"
-      ],
+      "signatures": [],
       "sources": [
-        "dkall",
-        "doc",
-        "hapee"
+        "dkall"
       ],
-      "variants": [
-        {
-          "argument_model": null,
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "tcp-request"
-          ]
-        }
-      ]
+      "variants": []
     },
     "tcp-request connection": {
       "argument_model": {
@@ -39511,7 +37304,6 @@
         "listen"
       ],
       "signatures": [
-        "tcp-request connection",
         "tcp-request connection <action> <options...> [ { if | unless } <condition> ]"
       ],
       "sources": [
@@ -39559,24 +37351,6 @@
           "signatures": [
             "tcp-request connection <action> <options...> [ { if | unless } <condition> ]"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "tcp-request connection"
-          ]
         }
       ]
     },
@@ -39615,7 +37389,6 @@
         "listen"
       ],
       "signatures": [
-        "tcp-request content",
         "tcp-request content <action> [{if | unless} <condition>]"
       ],
       "sources": [
@@ -39658,25 +37431,6 @@
           "signatures": [
             "tcp-request content <action> [{if | unless} <condition>]"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "tcp-request content"
-          ]
         }
       ]
     },
@@ -39710,7 +37464,6 @@
         "listen"
       ],
       "signatures": [
-        "tcp-request inspect-delay",
         "tcp-request inspect-delay <timeout>"
       ],
       "sources": [
@@ -39747,25 +37500,6 @@
           ],
           "signatures": [
             "tcp-request inspect-delay <timeout>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "tcp-request inspect-delay"
           ]
         }
       ]
@@ -39804,7 +37538,6 @@
         "listen"
       ],
       "signatures": [
-        "tcp-request session",
         "tcp-request session <action> [{if | unless} <condition>]"
       ],
       "sources": [
@@ -39845,24 +37578,6 @@
           ],
           "signatures": [
             "tcp-request session <action> [{if | unless} <condition>]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "tcp-request session"
           ]
         }
       ]
@@ -39916,7 +37631,6 @@
         "listen"
       ],
       "signatures": [
-        "tcp-response content",
         "tcp-response content <action> [{if | unless} <condition>]"
       ],
       "sources": [
@@ -39958,24 +37672,6 @@
           "signatures": [
             "tcp-response content <action> [{if | unless} <condition>]"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "tcp-response content"
-          ]
         }
       ]
     },
@@ -40008,7 +37704,6 @@
         "listen"
       ],
       "signatures": [
-        "tcp-response inspect-delay",
         "tcp-response inspect-delay <timeout>"
       ],
       "sources": [
@@ -40044,24 +37739,6 @@
           ],
           "signatures": [
             "tcp-response inspect-delay <timeout>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "tcp-response inspect-delay"
           ]
         }
       ]
@@ -40128,9 +37805,16 @@
     },
     "tcp-ut": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -40150,28 +37834,12 @@
       ],
       "name": "tcp-ut",
       "sections": [],
-      "signatures": [
-        "tcp-ut"
-      ],
+      "signatures": [],
       "sources": [
         "dkall",
         "doc"
       ],
       "variants": [
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "tcp-ut"
-          ]
-        },
         {
           "argument_model": {
             "max_args": 1,
@@ -40409,9 +38077,16 @@
     },
     "thread-groups": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -40421,7 +38096,6 @@
         "global"
       ],
       "signatures": [
-        "thread-groups",
         "thread-groups <number>"
       ],
       "sources": [
@@ -40450,20 +38124,6 @@
           ],
           "signatures": [
             "thread-groups <number>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "thread-groups"
           ]
         }
       ]
@@ -40563,7 +38223,6 @@
         "listen"
       ],
       "signatures": [
-        "timeout check",
         "timeout check <timeout>"
       ],
       "sources": [
@@ -40600,24 +38259,6 @@
           "signatures": [
             "timeout check <timeout>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "timeout check"
-          ]
         }
       ]
     },
@@ -40651,7 +38292,6 @@
         "log-forward"
       ],
       "signatures": [
-        "timeout client",
         "timeout client <timeout>"
       ],
       "sources": [
@@ -40711,24 +38351,6 @@
           "signatures": [
             "timeout client <timeout>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "timeout client"
-          ]
         }
       ]
     },
@@ -40761,7 +38383,6 @@
         "listen"
       ],
       "signatures": [
-        "timeout client-fin",
         "timeout client-fin <timeout>"
       ],
       "sources": [
@@ -40798,24 +38419,6 @@
           "signatures": [
             "timeout client-fin <timeout>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "timeout client-fin"
-          ]
         }
       ]
     },
@@ -40849,7 +38452,6 @@
         "ring"
       ],
       "signatures": [
-        "timeout connect",
         "timeout connect <timeout>"
       ],
       "sources": [
@@ -40915,24 +38517,6 @@
           "signatures": [
             "timeout connect <timeout>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "timeout connect"
-          ]
         }
       ]
     },
@@ -40966,7 +38550,6 @@
         "listen"
       ],
       "signatures": [
-        "timeout http-keep-alive",
         "timeout http-keep-alive <timeout>"
       ],
       "sources": [
@@ -41004,25 +38587,6 @@
           "signatures": [
             "timeout http-keep-alive <timeout>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "timeout http-keep-alive"
-          ]
         }
       ]
     },
@@ -41056,7 +38620,6 @@
         "listen"
       ],
       "signatures": [
-        "timeout http-request",
         "timeout http-request <timeout>"
       ],
       "sources": [
@@ -41093,25 +38656,6 @@
           ],
           "signatures": [
             "timeout http-request <timeout>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "timeout http-request"
           ]
         }
       ]
@@ -41197,7 +38741,6 @@
         "listen"
       ],
       "signatures": [
-        "timeout queue",
         "timeout queue <timeout>"
       ],
       "sources": [
@@ -41234,24 +38777,6 @@
           "signatures": [
             "timeout queue <timeout>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "timeout queue"
-          ]
         }
       ]
     },
@@ -41285,7 +38810,6 @@
         "ring"
       ],
       "signatures": [
-        "timeout server",
         "timeout server <timeout>"
       ],
       "sources": [
@@ -41351,24 +38875,6 @@
           "signatures": [
             "timeout server <timeout>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "timeout server"
-          ]
         }
       ]
     },
@@ -41401,7 +38907,6 @@
         "listen"
       ],
       "signatures": [
-        "timeout server-fin",
         "timeout server-fin <timeout>"
       ],
       "sources": [
@@ -41438,24 +38943,6 @@
           "signatures": [
             "timeout server-fin <timeout>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "timeout server-fin"
-          ]
         }
       ]
     },
@@ -41489,7 +38976,6 @@
         "listen"
       ],
       "signatures": [
-        "timeout tarpit",
         "timeout tarpit <timeout>"
       ],
       "sources": [
@@ -41527,25 +39013,6 @@
           "signatures": [
             "timeout tarpit <timeout>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "timeout tarpit"
-          ]
         }
       ]
     },
@@ -41578,7 +39045,6 @@
         "listen"
       ],
       "signatures": [
-        "timeout tunnel",
         "timeout tunnel <timeout>"
       ],
       "sources": [
@@ -41614,24 +39080,6 @@
           ],
           "signatures": [
             "timeout tunnel <timeout>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "backend",
-            "defaults",
-            "listen"
-          ],
-          "signatures": [
-            "timeout tunnel"
           ]
         }
       ]
@@ -41872,7 +39320,6 @@
         "listen"
       ],
       "signatures": [
-        "transparent",
         "transparent (deprecated)"
       ],
       "sources": [
@@ -41897,20 +39344,6 @@
           ],
           "signatures": [
             "transparent (deprecated)"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "transparent"
           ]
         },
         {
@@ -42035,9 +39468,16 @@
     },
     "tune.bufsize": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -42047,7 +39487,6 @@
         "global"
       ],
       "signatures": [
-        "tune.bufsize",
         "tune.bufsize <number>"
       ],
       "sources": [
@@ -42075,20 +39514,6 @@
           ],
           "signatures": [
             "tune.bufsize <number>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "tune.bufsize"
           ]
         }
       ]
@@ -43393,9 +40818,16 @@
     },
     "tune.pool-high-fd-ratio": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -43405,7 +40837,6 @@
         "global"
       ],
       "signatures": [
-        "tune.pool-high-fd-ratio",
         "tune.pool-high-fd-ratio <number>"
       ],
       "sources": [
@@ -43435,28 +40866,21 @@
           "signatures": [
             "tune.pool-high-fd-ratio <number>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "tune.pool-high-fd-ratio"
-          ]
         }
       ]
     },
     "tune.pool-low-fd-ratio": {
       "argument_model": {
-        "max_args": 0,
-        "min_args": 0,
-        "slots": []
+        "max_args": 1,
+        "min_args": 1,
+        "slots": [
+          {
+            "enum": [],
+            "optional": false,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -43466,7 +40890,6 @@
         "global"
       ],
       "signatures": [
-        "tune.pool-low-fd-ratio",
         "tune.pool-low-fd-ratio <number>"
       ],
       "sources": [
@@ -43495,20 +40918,6 @@
           ],
           "signatures": [
             "tune.pool-low-fd-ratio <number>"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "tune.pool-low-fd-ratio"
           ]
         }
       ]
@@ -45392,7 +42801,6 @@
         "listen"
       ],
       "signatures": [
-        "unique-id-header",
         "unique-id-header <name>"
       ],
       "sources": [
@@ -45429,32 +42837,99 @@
           "signatures": [
             "unique-id-header <name>"
           ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "defaults",
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "unique-id-header"
-          ]
         }
       ]
     },
     "unix-bind": {
       "argument_model": {
-        "max_args": 0,
+        "max_args": 12,
         "min_args": 0,
-        "slots": []
+        "slots": [
+          {
+            "enum": [
+              "prefix"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "mode"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "user"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "uid"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "group"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          },
+          {
+            "enum": [
+              "gid"
+            ],
+            "optional": true,
+            "value_kind": "enum",
+            "variadic": false
+          },
+          {
+            "enum": [],
+            "optional": true,
+            "value_kind": "generic",
+            "variadic": false
+          }
+        ]
       },
       "arguments": [],
       "contexts": [],
@@ -45464,7 +42939,6 @@
         "global"
       ],
       "signatures": [
-        "unix-bind",
         "unix-bind [ prefix <prefix> ] [ mode <mode> ] [ user <user> ] [ uid <uid> ] [ group <group> ] [ gid <gid> ]"
       ],
       "sources": [
@@ -45570,20 +43044,6 @@
           ],
           "signatures": [
             "unix-bind [ prefix <prefix> ] [ mode <mode> ] [ user <user> ] [ uid <uid> ] [ group <group> ] [ gid <gid> ]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [],
-          "signatures": [
-            "unix-bind"
           ]
         }
       ]
@@ -45907,7 +43367,6 @@
         "listen"
       ],
       "signatures": [
-        "use_backend",
         "use_backend <backend> [{if | unless} <condition>]"
       ],
       "sources": [
@@ -45947,23 +43406,6 @@
           ],
           "signatures": [
             "use_backend <backend> [{if | unless} <condition>]"
-          ]
-        },
-        {
-          "argument_model": {
-            "max_args": 0,
-            "min_args": 0,
-            "slots": []
-          },
-          "arguments": [],
-          "chapter": "4.2",
-          "contexts": [],
-          "sections": [
-            "frontend",
-            "listen"
-          ],
-          "signatures": [
-            "use_backend"
           ]
         }
       ]
@@ -48654,7 +46096,7 @@
       "chapter": "7.3.1",
       "contexts": [],
       "deprecated": false,
-      "description": "",
+      "description": "Search the input value from <map_file> using the <match_type> matching method, and return the associated value converted to the type <output_type>. If the input value cannot be found in the <map_file>, the converter returns the <default_value>. If the <default_value> is not set, the converter fails and acts as if no input value could be fetched. If the <match_type> is not set, it defaults to \"str\". Likewise, if the <output_type> is not set, it defaults to \"str\". For convenience, the \"map\" keyword is an alias for \"map_str\" and maps a string to another string.\n\nIt is important to avoid overlapping between the keys : IP addresses and strings are stored in trees, so the first of the finest match will be used. Other keys are stored in lists, so the first matching occurrence will be used.\n\nThe following array contains the list of all map functions available sorted by input type, match type and output type.\n\ninput type | match method | output type str | output type int | output type ip -----------+--------------+-----------------+-----------------+--------------- str      | str          | map_str         | map_str_int     | map_str_ip -----------+--------------+-----------------+-----------------+--------------- str      | beg          | map_beg         | map_beg_int     | map_end_ip -----------+--------------+-----------------+-----------------+--------------- str      | sub          | map_sub         | map_sub_int     | map_sub_ip -----------+--------------+-----------------+-----------------+--------------- str      | dir          | map_dir         | map_dir_int     | map_dir_ip -----------+--------------+-----------------+-----------------+--------------- str      | dom          | map_dom         | map_dom_int     | map_dom_ip -----------+--------------+-----------------+-----------------+--------------- str      | end          | map_end         | map_end_int     | map_end_ip -----------+--------------+-----------------+-----------------+--------------- str      | reg          | map_reg         | map_reg_int     | map_reg_ip -----------+--------------+-----------------+-----------------+--------------- str      | reg          | map_regm        | map_reg_int     | map_reg_ip -----------+--------------+-----------------+-----------------+--------------- int      | int          | map_int         | map_int_int     | map_int_ip -----------+--------------+-----------------+-----------------+--------------- ip       | ip           | map_ip          | map_ip_int      | map_ip_ip -----------+--------------+-----------------+-----------------+---------------\n\nThe special map called \"map_regm\" expect matching zone in the regular expression and modify the output replacing back reference (like \"\\1\") by the corresponding match text.\n\nThe file contains one key + value per line. Lines which start with '#' are ignored, just like empty lines. Leading tabs and spaces are stripped. The key is then the first \"word\" (series of non-space/tabs characters), and the value is what follows this series of space/tab till the end of the line excluding trailing spaces/tabs.",
       "in_type": "str",
       "max_args": 2,
       "min_args": null,
@@ -67031,7 +64473,6 @@
         "http-check set-var",
         "http-check set-var-fmt",
         "http-check unset-var",
-        "http-error",
         "http-error status",
         "http-request",
         "http-response",
@@ -67070,15 +64511,9 @@
         "no option tcp-smart-connect",
         "no option transparent",
         "option abortonclose",
-        "option accept-invalid-http-request",
         "option accept-invalid-http-response",
         "option allbackups",
         "option checkcache",
-        "option clitcpka",
-        "option contstats",
-        "option disable-h2-upgrade",
-        "option dontlog-normal",
-        "option dontlognull",
         "option external-check",
         "option forwardfor",
         "option h1-case-adjust-bogus-client",
@@ -67103,7 +64538,6 @@
         "option nolinger",
         "option originalto",
         "option persist",
-        "option pgsql-check",
         "option pgsql-check user",
         "option prefer-last-server",
         "option redis-check",
@@ -67151,7 +64585,6 @@
         "stick on",
         "stick store-request",
         "stick store-response",
-        "stick-table",
         "stick-table type",
         "tcp-check comment",
         "tcp-check connect",
@@ -67256,7 +64689,6 @@
         "http-check set-var",
         "http-check set-var-fmt",
         "http-check unset-var",
-        "http-error",
         "http-error status",
         "http-request",
         "http-response",
@@ -67346,7 +64778,6 @@
         "option nolinger",
         "option originalto",
         "option persist",
-        "option pgsql-check",
         "option pgsql-check user",
         "option prefer-last-server",
         "option redis-check",
@@ -67481,7 +64912,6 @@
         "filter trace",
         "htmldom",
         "http-after-response",
-        "http-error",
         "http-error status",
         "http-request",
         "http-response",
@@ -67520,11 +64950,7 @@
         "no option splice-request",
         "no option splice-response",
         "no option tcp-smart-accept",
-        "option abortonclose",
         "option accept-invalid-http-request",
-        "option accept-invalid-http-response",
-        "option allbackups",
-        "option checkcache",
         "option clitcpka",
         "option contstats",
         "option disable-h2-upgrade",
@@ -67582,7 +65008,6 @@
         "stats show-modules",
         "stats show-node",
         "stats uri",
-        "stick-table",
         "stick-table type",
         "tcp-request connection",
         "tcp-request content",
@@ -67613,7 +65038,6 @@
         "close-spread-time",
         "cluster-secret",
         "cpu-map",
-        "crt",
         "crt-base",
         "daemon",
         "default-path",
@@ -67967,7 +65391,6 @@
         "option nolinger",
         "option originalto",
         "option persist",
-        "option pgsql-check",
         "option pgsql-check user",
         "option prefer-last-server",
         "option redis-check",
@@ -68019,7 +65442,6 @@
         "stick on",
         "stick store-request",
         "stick store-response",
-        "stick-table",
         "stick-table type",
         "tcp-check",
         "tcp-check comment",
@@ -68092,7 +65514,6 @@
         "log",
         "peer",
         "peers",
-        "section 5",
         "server",
         "table"
       ],
@@ -68824,8 +66245,10 @@
       "backend",
       "listen",
       "defaults",
+      "cache",
       "peers",
       "userlist",
+      "resolvers",
       "mailers",
       "http-errors",
       "ring",
@@ -68984,6 +66407,9 @@
     "acl_predefined": [
       "FALSE",
       "HTTP",
+      "HTTP_1.0",
+      "HTTP_1.1",
+      "HTTP_2.0",
       "HTTP_CONTENT",
       "HTTP_URL_ABS",
       "HTTP_URL_SLASH",

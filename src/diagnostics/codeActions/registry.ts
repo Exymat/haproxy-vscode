@@ -99,7 +99,11 @@ export function provideHaproxyCodeActions(ctx: CodeActionProvideContext): vscode
     if (!ruleMatchesDiagnostic(rule, codes)) {
       continue;
     }
-    actions.push(...rule.provide(ctx));
+    try {
+      actions.push(...rule.provide(ctx));
+    } catch {
+      continue;
+    }
   }
   return actions;
 }

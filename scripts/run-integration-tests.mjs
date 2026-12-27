@@ -189,7 +189,7 @@ async function installAndLaunchVsix(vsixPath, userDataDir, workspace, fixturesDi
     console.error(installed.error);
   }
   if (installed.status !== 0) {
-    process.exit(installed.status ?? 1);
+    throw new Error(`VSIX install failed with status ${installed.status ?? 1}`);
   }
 
   const extensionDevelopmentPath = installedExtensionPath(extensionsDir);
@@ -254,7 +254,8 @@ try {
       },
     });
     if (tests.status !== 0) {
-      process.exit(tests.status ?? 1);
+      process.exitCode = tests.status ?? 1;
+      return;
     }
   }
 

@@ -3,7 +3,7 @@
 import * as vscode from "vscode";
 
 import { DIAG_SOURCE } from "./diagnosticUtils";
-import { findClosingBrace, findClosingSquareBracket } from "../parser/expressionParsing";
+import { findClosingSquareBracket } from "../parser/expressionParsing";
 import { sampleExpressionBracketAt } from "../language/sampleExpression";
 import { commentStartIndex } from "../parser";
 import { SampleDiagnostic } from "../parser/expressionTypes";
@@ -142,10 +142,6 @@ function applyBareDelimiter(
   issues: DelimiterDiagnostic[],
 ): number | null {
   if (ch === "{") {
-    const close = findClosingBrace(lineText, i);
-    if (close >= 0) {
-      return close;
-    }
     state.stack.push({ kind: ch, start: i });
     return i;
   }

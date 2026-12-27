@@ -683,8 +683,8 @@ describe("ACL, delimiter, mode, and spelling branches", () => {
           ],
           "3.4",
         ),
-      ),
-    ).toEqual([]);
+      ).map((action) => action.title),
+    ).toEqual(["Change mode to http"]);
 
     expect(
       provideModeHttpCodeActions(

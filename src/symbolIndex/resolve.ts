@@ -116,7 +116,7 @@ function resolveRuleDefinition(
     }
     return {
       kind: rule.definition_kind,
-      name: token.text,
+      name: unquoteConfigToken(token.text),
       scopeKey,
     };
   }

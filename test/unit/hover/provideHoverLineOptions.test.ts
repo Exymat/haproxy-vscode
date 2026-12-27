@@ -14,6 +14,17 @@ describe("provideHover nested line options", () => {
     vi.restoreAllMocks();
   });
 
+  it("hovers the next bind option while a partial name is typed", () => {
+    expect(
+      hoverMarkdown(
+        "frontend web\n    bind :80 ssl crt",
+        1,
+        "    bind :80 ssl crt".indexOf("crt") + 1,
+        "3.4",
+      ).toLowerCase(),
+    ).toContain("crt");
+  });
+
   it("documents nested source and server options", () => {
     expect(
       hoverMarkdown(
