@@ -2,7 +2,7 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
-## 0.26.2
+## 0.26.3
 
 - **Addresses and names** — single-label hostnames such as `server s1 host:80` and `bind myhost:80` are accepted. `cache` and `resolvers` names are checked, including HAPEE module sections.
 - **Predefined ACLs** — conditions such as `HTTP_1.0`, `HTTP_1.1`, `HTTP_2.0` and `HTTP_3.0` resolve without a local `acl` line.
