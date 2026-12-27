@@ -184,6 +184,8 @@ Reference resolution is **schema-driven** via reference patterns in the bundled 
 
 ## Getting started
 
+Requires VS Code 1.85 or later.
+
 1. **Install** the extension from the Marketplace (or load a `.vsix` locally).
 2. **Open** a HAProxy config. The language is selected from the file contents. A column-0 `frontend` or `backend` line, or a hyphenated section such as `http-errors`, is enough. `global`, `defaults`, `listen`, and `peers` count when a later line is a HAProxy directive (`daemon`, `mode http`, `bind`, `peer`, and similar). Comment lines and `.if` preambles before that section are ignored. `#` line comments, bracket matching, and auto-closing pairs are enabled. To force every `.cfg` file, set `"*.cfg": "haproxy"` in `files.associations`. For cross-file navigation and workspace symbol diagnostics, open a **workspace folder** containing your `.cfg` files.
 3. **Choose your HAProxy version and edition** so completion, hover, diagnostics, formatting, and highlighting match your deployment (see below).

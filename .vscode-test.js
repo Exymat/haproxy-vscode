@@ -1,22 +1,7 @@
 const { defineConfig } = require("@vscode/test-cli");
 
-function vscodeTestVersion() {
-  const requested = process.env.HAPROXY_VSCODE_VERSION;
-  if (!requested) {
-    return undefined;
-  }
-  if (requested !== "minimum") {
-    return requested;
-  }
-  const engines = require("./package.json").engines.vscode;
-  const match = /(\d+\.\d+\.\d+)/.exec(engines);
-  if (!match) {
-    throw new Error(`Cannot parse minimum VS Code version from engines.vscode: ${engines}`);
-  }
-  return match[1];
-}
-
-const vscodeVersion = vscodeTestVersion();
+const { resolveVscodeTestVersion } = require("./scripts/lib/vscode-test-version.mjs");
+const vscodeVersion = resolveVscodeTestVersion(__dirname);
 
 const FIXTURES_ENV = "HAPROXY_INTEGRATION_FIXTURES_DIR";
 const WORKSPACE_ENV = "HAPROXY_INTEGRATION_WORKSPACE";

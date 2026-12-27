@@ -12,10 +12,11 @@ async function run() {
     color: colorDefault,
     ...mochaOpts,
   });
-  const required = [...preload, ...(mochaOpts.require ?? [])].map((file) => require(file));
-  delete mochaOpts.require;
-  for (const { mochaGlobalSetup } of required) {
-    await mochaGlobalSetup?.();
+  for (const file of preload) {
+    const { mochaHooks } = require(file);
+    if (mochaHooks) {
+      mocha.rootHooks(mochaHooks);
+    }
   }
   for (const file of files) {
     mocha.addFile(file);
@@ -27,9 +28,6 @@ async function run() {
         : resolve(),
     ),
   );
-  for (const { mochaGlobalTeardown } of required) {
-    await mochaGlobalTeardown?.();
-  }
 }
 
 exports.run = run;
