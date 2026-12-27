@@ -10,7 +10,9 @@ import {
   resetMockVscode,
   setMockConfigForUri,
   setMockWorkspaceFolders,
+  setMockConfig,
   triggerMockCloseTextDocument,
+  triggerMockConfigurationChange,
   triggerMockFolderConfigurationChange,
   triggerMockOpenTextDocument,
   triggerMockTextDocumentChange,
@@ -87,6 +89,65 @@ describe("extension lifecycle", () => {
     const uri = firstCall?.[2] as { toString: () => string } | undefined;
     expect(uri?.toString()).toBe("file:///folder-a");
   });
+
+  it("reports a rejected version reload", async () => {
+    const reportBundleError = await expectRejectedReload(new Error("bundle failed"));
+    expect(reportBundleError).toHaveBeenCalledWith("bundle failed");
+  });
+
+  it("reports a non-error version reload failure", async () => {
+    const reportBundleError = await expectRejectedReload("bundle failed");
+    expect(reportBundleError).toHaveBeenCalledWith("bundle failed");
+  });
+
+  async function expectRejectedReload(reason: Error | string): Promise<ReturnType<typeof vi.fn>> {
+    vi.spyOn(grammar, "syncAllOpenDocumentGrammarLanguages").mockResolvedValue();
+    const reportBundleError = vi.fn();
+    registerExtensionLifecycle({
+      context: mockExtensionContext() as never,
+      extensionVersion: "test",
+      getSettings: getExtensionSettings,
+      refreshSettings: vi.fn(),
+      diagnostics: {
+        scheduler: {
+          schedule: vi.fn(),
+          runNow: vi.fn(),
+          disposeDocument: vi.fn(),
+          clearPending: vi.fn(),
+        },
+        refreshAllDocuments: vi.fn(),
+        refreshDocumentsInWorkspaceFolders: vi.fn(),
+        dispose: vi.fn(),
+      },
+      bundle: {
+        ensureBundleResilient: vi.fn(() => Promise.resolve(bundle)),
+        // String rejection covers the non-Error catch path in reloadBundleForChange.
+        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- non-Error reload failure
+        safeEnsureBundle: vi.fn(() => Promise.reject(reason)),
+        resolveWorkspaceSchema: vi.fn(() => Promise.resolve(bundle.schema)),
+        invalidate: vi.fn(),
+        reportBundleError,
+        resetErrorReporting: vi.fn(),
+        dispose: vi.fn(),
+      },
+      workspaceSymbols: {
+        settings: () => defaultWorkspaceSymbolSettings(),
+        scheduleForUri: vi.fn(),
+        schedule: vi.fn(() => Promise.resolve()),
+        scheduleRebuildWithReadyBundle: vi.fn(),
+        configureWatchers: vi.fn(),
+        handleWorkspaceFoldersChanged: vi.fn(),
+      } as never,
+    });
+
+    setMockConfig("haproxy", "version", "3.4");
+    triggerMockConfigurationChange("haproxy.version");
+    await vi.runAllTimersAsync();
+    await vi.waitFor(() => {
+      expect(reportBundleError).toHaveBeenCalled();
+    });
+    return reportBundleError;
+  }
 
   it("indexes the workspace on activation when folders exist and no HAProxy document is open", async () => {
     setMockWorkspaceFolders([workspaceFolder("file:///folder-a")]);

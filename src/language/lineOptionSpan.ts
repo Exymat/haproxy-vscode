@@ -284,9 +284,6 @@ function consumeLineOptionSlots(
 }
 
 function tokenPrefixesAllowedOption(token: string, allowed: Set<string>): boolean {
-  if (!token) {
-    return false;
-  }
   for (const option of allowed) {
     if (option.startsWith(token)) {
       return true;

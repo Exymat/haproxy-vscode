@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as vscode from "vscode";
 
 import {
+  CODE_ACTION_RULES,
   provideHaproxyCodeActions,
   versionedCodeActionsOutsideSupport,
 } from "../../../src/diagnostics/codeActions";
@@ -103,6 +104,25 @@ describe("HAProxy code action registry", () => {
   it("checks version windows for empty argument fixes", () => {
     expect(versionedCodeActionsOutsideSupport(["2.6"])).toContain("empty-argument");
     expect(versionedCodeActionsOutsideSupport(["3.4"])).not.toContain("empty-argument");
+  });
+
+  it("skips a code-action rule that throws", () => {
+    const rule = CODE_ACTION_RULES.find((entry) => entry.id === "close-delimiters");
+    if (!rule) {
+      throw new Error("expected close-delimiters rule");
+    }
+    const original = rule.provide;
+    rule.provide = () => {
+      throw new Error("boom");
+    };
+    try {
+      const { actions } = actionsFor("frontend web\n    acl host hdr(host", [
+        diagnostic(1, 18, 19, "missing closing ')'", "delimiter-unclosed"),
+      ]);
+      expect(actions.some((action) => action.title.startsWith("Insert missing"))).toBe(false);
+    } finally {
+      rule.provide = original;
+    }
   });
 
   it("suggests use_backend for the unknown keyword use-backend", () => {

@@ -481,6 +481,16 @@ describe("symbolIndex build", () => {
     expect(buildScopeKeyByLine(parsed, schema)).toEqual(["frontend:web", null, null]);
   });
 
+  it("buildScopeKeyByLine keeps the current scope on inactive conditional lines", () => {
+    const parsed = parseDocument(doc("frontend web\n.if FALSE\nbackend hidden\n.endif"));
+    expect(buildScopeKeyByLine(parsed, schema)).toEqual([
+      "frontend:web",
+      "frontend:web",
+      "frontend:web",
+      "frontend:web",
+    ]);
+  });
+
   it("scopeKeyAtLine matches buildScopeKeyByLine without scanning the whole file", () => {
     const parsed = parseDocument(
       doc(

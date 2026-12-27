@@ -93,6 +93,12 @@ describe("section header parsing", () => {
       fromIndex: 1,
       profileName: "base",
     });
+    expect(parseSectionHeader(headerLine("defaults", "from"), schema)).toEqual({
+      sectionType: "defaults",
+      name: null,
+      fromIndex: 1,
+      profileName: null,
+    });
   });
 });
 

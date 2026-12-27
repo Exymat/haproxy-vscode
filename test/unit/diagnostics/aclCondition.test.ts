@@ -102,6 +102,11 @@ describe("validateAclConditions", () => {
     expect(issues.some((i) => i.code === "sample-fetch-args")).toBe(true);
   });
 
+  it("reports an unclosed parenthesis inside ACL braces", () => {
+    const issues = validateAclConditions("deny if { (src }", schema);
+    expect(issues.some((issue) => issue.message === "missing closing ')'")).toBe(true);
+  });
+
   it("parses fetch calls with quoted arguments", () => {
     const issues = validateAclConditions('deny if { req.hdr("host") }', schema);
     expect(issues).toEqual([]);

@@ -451,6 +451,12 @@ describe("loadSchema", () => {
     }
   });
 
+  it("rejects a schema that is missing logformat_slots", () => {
+    expectMalformedGeneratedMetadata("logformat_slots", (data) => {
+      data.logformat_slots = [];
+    });
+  });
+
   it("keeps absent keyword_group_contexts default behavior", () => {
     const data = structuredClone(validGeneratedSchemaFixture());
     delete data.keyword_group_contexts;

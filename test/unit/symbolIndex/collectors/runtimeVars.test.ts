@@ -39,10 +39,7 @@ describe("runtimeVars collector", () => {
   });
 
   it("collects set-var-fmt definitions", () => {
-    const { definitions } = collect(
-      "frontend web\n    http-request set-var-fmt(txn.x) %ci",
-      1,
-    );
+    const { definitions } = collect("frontend web\n    http-request set-var-fmt(txn.x) %ci", 1);
     expect([...definitions.values()].flat().map((site) => site.name)).toEqual(["txn.x"]);
   });
 

@@ -552,14 +552,14 @@ describe("statementDiagnostics nested options", () => {
   });
 
   it("reports nested option enum mismatches and trailing missing values", () => {
-    const enumLine = parseDocument(
-      createDocument("frontend web\n    bind :80 verify bogus"),
-    )[1];
-    expect(statementDiagnostics(enumLine, bundle.schema).some((d) => d.code === "unknown-value")).toBe(
-      true,
-    );
+    const enumLine = parseDocument(createDocument("frontend web\n    bind :80 verify bogus"))[1];
+    expect(
+      statementDiagnostics(enumLine, bundle.schema).some((d) => d.code === "unknown-value"),
+    ).toBe(true);
 
-    const trailing = parseDocument(createDocument("backend api\n    server s1 127.0.0.1:80 cookie"))[1];
+    const trailing = parseDocument(
+      createDocument("backend api\n    server s1 127.0.0.1:80 cookie"),
+    )[1];
     expect(
       statementDiagnostics(trailing, bundle.schema).some((d) => d.code === "missing-argument"),
     ).toBe(true);
