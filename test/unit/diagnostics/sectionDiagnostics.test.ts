@@ -53,6 +53,30 @@ describe("sectionHeaderDiagnostics", () => {
     expect(headerDiagnosticCodes("listen stats 127.0.0.1:8888")).toContain("extra-argument");
   });
 
+  it("accepts from on a section whose signature documents it", () => {
+    const keyword = {
+      ...schema.keywords.peers,
+      argument_model: {
+        min_args: 1,
+        max_args: 3,
+        slots: [
+          { value_kind: "name", enum: [], optional: false, variadic: false },
+          { value_kind: "enum", enum: ["from"], optional: true, variadic: false },
+          { value_kind: "generic", enum: [], optional: true, variadic: false },
+        ],
+      },
+    };
+    const withFrom = { ...schema, keywords: { ...schema.keywords, peers: keyword } } as never;
+    const codes = (content: string, target = withFrom): unknown[] =>
+      sectionHeaderDiagnostics(parseDocument(createDocument(content))[0], {
+        ...sectionCtx,
+        schema: target,
+      }).map((diagnostic) => diagnostic.code);
+    expect(codes("peers a from b")).toEqual([]);
+    expect(codes("peers a from b c")).toEqual(["extra-argument"]);
+    expect(codes("peers a from b", schema as never)).toHaveLength(2);
+  });
+
   it("flags extra tokens on proxy section headers", () => {
     expect(headerDiagnosticCodes("frontend web extra")).toContain("extra-argument");
     expect(headerDiagnosticCodes("backend api extra from base")).toContain("extra-argument");

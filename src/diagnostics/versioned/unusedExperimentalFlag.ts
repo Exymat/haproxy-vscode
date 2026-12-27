@@ -1,4 +1,4 @@
-/** Warns when expose-experimental-directives is set but unused on HAProxy 3.4. */
+/** Warns when expose-experimental-directives is set but unused from HAProxy 3.3 onward. */
 
 import {
   UNUSED_EXPERIMENTAL_FLAG_CODE,

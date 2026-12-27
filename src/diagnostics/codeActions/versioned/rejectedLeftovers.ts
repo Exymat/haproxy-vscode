@@ -7,10 +7,6 @@ import type { CodeActionProvideContext, CodeActionRule } from "../types";
 import { tokenizeLine } from "../../../parser";
 import { UNUSED_EXPERIMENTAL_FLAG_VERSIONS } from "../../versioned/compatibility";
 import { UNUSED_EXPERIMENTAL_FLAG_CODE } from "../../experimentalDiagnostics";
-import {
-  dynamicServerEnabledRule,
-  DYNAMIC_SERVER_ENABLED_CODE,
-} from "../../versioned/dynamicServerEnabled";
 import { emptyArgumentsRule, EMPTY_ARGUMENT_CODE } from "../../versioned/emptyArguments";
 
 function deleteTokenRange(
@@ -28,35 +24,6 @@ function deleteTokenRange(
     to += 1;
   }
   return new vscode.Range(lineNo, from, lineNo, to);
-}
-
-export function provideDynamicServerEnabledCodeActions(
-  ctx: CodeActionProvideContext,
-): vscode.CodeAction[] {
-  const actions: vscode.CodeAction[] = [];
-  for (const diagnostic of ctx.context.diagnostics) {
-    if (haproxyDiagnosticCode(diagnostic) !== DYNAMIC_SERVER_ENABLED_CODE) {
-      continue;
-    }
-    actions.push(
-      makeQuickFix(
-        "Remove 'enabled' from dynamic server",
-        diagnostic,
-        replaceRangeEdit(
-          ctx.document,
-          deleteTokenRange(
-            ctx.document,
-            diagnostic.range.start.line,
-            diagnostic.range.start.character,
-            diagnostic.range.end.character,
-          ),
-          "",
-        ),
-        true,
-      ),
-    );
-  }
-  return actions;
 }
 
 export function provideEmptyArgumentCodeActions(
@@ -112,14 +79,6 @@ export function provideUnusedExperimentalFlagCodeActions(
   }
   return actions;
 }
-
-export const dynamicServerEnabledCodeActionRule: CodeActionRule = {
-  id: "dynamic-server-enabled",
-  codes: [DYNAMIC_SERVER_ENABLED_CODE],
-  appliesTo: dynamicServerEnabledRule.appliesTo,
-  needsSchema: false,
-  provide: provideDynamicServerEnabledCodeActions,
-};
 
 export const emptyArgumentCodeActionRule: CodeActionRule = {
   id: "empty-argument",

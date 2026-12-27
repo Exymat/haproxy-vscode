@@ -126,6 +126,18 @@ describe("topLevelDiagnostics", () => {
     expect(diags.some((d) => d.code === "unknown-keyword")).toBe(true);
   });
 
+  it.each(["{", "}", '""', "%{+Q}r", "123", "{ foo", '"" foo'])(
+    "reports a line starting with %s on its first word",
+    (text) => {
+      const { ctx, line } = lineAt(`listen l\n    ${text}`);
+      const [diag, ...rest] = topLevelDiagnostics(ctx, line);
+      expect(rest).toEqual([]);
+      expect(diag.code).toBe("unknown-keyword");
+      expect(diag.range.start.character).toBe(line.tokens[0].start);
+      expect(diag.range.end.character).toBe(line.tokens[0].end);
+    },
+  );
+
   it("reports wrong-section for known keywords outside any active section", () => {
     const { ctx, line } = lineAt("    daemon", 0);
     expect(topLevelDiagnostics(ctx, line).some((d) => d.code === "wrong-section")).toBe(true);
@@ -220,6 +232,15 @@ describe("contextDiagnostics", () => {
 });
 
 describe("unknownNestedDiagnostics", () => {
+  it("knows an option that the manual documents with its first argument", () => {
+    const known = lineAt("backend b\n    option pgsql-check user haproxy");
+    expect(unknownNestedDiagnostics(known.ctx, known.line)).toEqual([]);
+    const unknown = lineAt("backend b\n    option pgsql user haproxy");
+    expect(unknownNestedDiagnostics(unknown.ctx, unknown.line).map((d) => d.code)).toEqual([
+      "unknown-option",
+    ]);
+  });
+
   it("returns no diagnostics for keywords outside the nested set", () => {
     const { ctx, line } = lineAt("defaults\n    timeout connect 5s");
     expect(unknownNestedDiagnostics(ctx, line)).toEqual([]);

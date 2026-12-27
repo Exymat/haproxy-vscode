@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 
 import { clearLanguageDataIndexCache } from "./languageDataIndexes";
 import { DEFAULT_HAPROXY_VERSION, HaproxyVersion } from "../extension/version";
+import { artifactRoot } from "../extension/versionRegistry";
 
 export interface LanguageExample {
   title: string;
@@ -92,6 +93,14 @@ export function clearLanguageDataCache(): void {
   clearLanguageDataIndexCache();
 }
 
+function languageFilePath(context: vscode.ExtensionContext, version: HaproxyVersion): string {
+  return path.join(
+    artifactRoot(context.extensionPath, version),
+    "schemas",
+    `haproxy-${version}.language.json`,
+  );
+}
+
 export function loadLanguageData(
   context: vscode.ExtensionContext,
   version: HaproxyVersion = DEFAULT_HAPROXY_VERSION,
@@ -100,7 +109,7 @@ export function loadLanguageData(
   if (cached) {
     return cached;
   }
-  const filePath = path.join(context.extensionPath, "schemas", `haproxy-${version}.language.json`);
+  const filePath = languageFilePath(context, version);
   try {
     const raw = fs.readFileSync(filePath, "utf-8");
     const data = normalizeLanguageData(JSON.parse(raw) as HaproxyLanguageData);
@@ -124,7 +133,7 @@ export async function loadLanguageDataAsync(
   if (cached) {
     return cached;
   }
-  const filePath = path.join(context.extensionPath, "schemas", `haproxy-${version}.language.json`);
+  const filePath = languageFilePath(context, version);
   try {
     const raw = await fs.promises.readFile(filePath, "utf-8");
     const data =

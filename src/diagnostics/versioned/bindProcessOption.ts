@@ -49,7 +49,7 @@ export function bindProcessOptionDiagnostics(
 export const bindProcessOptionRule: LineVersionedRule = {
   id: "bind-process-option",
   codes: [REMOVED_KEYWORD_CODE],
-  appliesTo: { from: "2.8" },
+  appliesTo: { from: "2.7" },
   scopes: ["line-early"],
   run: (ctx, line) => bindProcessOptionDiagnostics(line, ctx.schema),
 };

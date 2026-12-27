@@ -1,4 +1,4 @@
-/** Rejects or deprecates `program` sections from HAProxy 3.2 onward. */
+/** Rejects or deprecates `program` sections from HAProxy 3.1 onward. */
 
 import * as vscode from "vscode";
 
@@ -56,7 +56,7 @@ export function programSectionDiagnostics(
 export const programSectionRule: LineVersionedRule = {
   id: "program-section",
   codes: [PROGRAM_SECTION_CODE],
-  appliesTo: { from: "3.2" },
+  appliesTo: { from: "3.1" },
   scopes: ["section"],
   run: (ctx, line) => programSectionDiagnostics(line, ctx.parsed, ctx.schema),
 };

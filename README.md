@@ -10,6 +10,8 @@
 
 Open a HAProxy configuration and get syntax highlighting, context-aware completion, inline documentation, log-format intelligence, schema-based diagnostics, **rename symbol**, **symbol hover on references**, **go to definition** and **find all references** (including cross-file navigation and rename when the workspace graph is active), document formatting, and section outline — all tuned to the HAProxy release you run in production. Community LTS **2.6**, **2.8**, **3.0**, **3.2**, and **3.4** are supported, plus HAProxy Enterprise (HAPEE) LTS **2.6r1**, **2.8r1**, **3.0r1**, **3.2r1**, and **3.4r1**.
 
+Need another release? The optional **HAProxy Extra Versions** extension (`Exymat.haproxy-extra-versions`) adds the odd-numbered releases since 2.5, the end-of-life 2.4 LTS, and the 3.6 development branch. They appear in the same version picker and use the features described here.
+
 ---
 
 ## Features
@@ -93,7 +95,7 @@ When a file exceeds `haproxy.diagnostics.maxLines` (default 4,000), diagnostics 
 
 Suppress a specific same-line diagnostic with `# haproxy: ignore=<code>`, for example `# haproxy: ignore=unknown-action` or `# haproxy: ignore=unknown-action,unknown-keyword`. This is useful for third-party or runtime module keywords that the selected community or HAPEE schema does not include, and diagnostics offer a Quick Fix to add or extend the ignore comment automatically.
 
-Diagnostics also offer Quick Fixes where the edit is mechanical: replace an unknown name with a close match, rewrite a removed keyword to the replacement named by the diagnostic, close an unclosed delimiter, insert `mode http` or an `expose-*` flag, remove a rejected leftover such as `enabled` or an empty argument, stub a missing backend or ACL, rename a duplicate server, and delete an unused ACL. Version-specific fixes follow the selected HAProxy schema and can be removed when that release is no longer supported.
+Diagnostics also offer Quick Fixes where the edit is mechanical: replace an unknown name with a close match, rewrite a removed keyword to the replacement named by the diagnostic, close an unclosed delimiter, insert `mode http` or an `expose-*` flag, remove an empty argument or an unused `expose-experimental-directives`, stub a missing backend or ACL, rename a duplicate server, and delete an unused ACL. Version-specific fixes follow the selected HAProxy schema and can be removed when that release is no longer supported.
 
 **Missing-reference warnings** (on by default via `haproxy.diagnostics.missingReferences`) flag named references with no matching definition — ACLs, backends, cache, userlist, resolvers, peers, named defaults profiles, and runtime variables (`var(...)` / `unset-var(...)`). When the workspace symbol graph is active, definitions in other indexed `.cfg` files satisfy the reference; environment variables are never flagged (external `$VAR` names without a `setenv` in the graph simply have no jump target).
 

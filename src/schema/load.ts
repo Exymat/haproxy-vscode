@@ -4,6 +4,7 @@ import * as path from "path";
 import * as vscode from "vscode";
 
 import { DEFAULT_HAPROXY_VERSION, HaproxyVersion } from "../extension/version";
+import { artifactRoot } from "../extension/versionRegistry";
 import { normalizeSchemaData } from "./contract";
 import type { HaproxySchema } from "./types";
 
@@ -11,6 +12,14 @@ let schemaCache = new Map<HaproxyVersion, HaproxySchema>();
 
 export function clearSchemaCache(): void {
   schemaCache = new Map();
+}
+
+function schemaFilePath(context: vscode.ExtensionContext, version: HaproxyVersion): string {
+  return path.join(
+    artifactRoot(context.extensionPath, version),
+    "schemas",
+    `haproxy-${version}.schema.json`,
+  );
 }
 
 export function loadSchema(
@@ -21,7 +30,7 @@ export function loadSchema(
   if (cached) {
     return cached;
   }
-  const schemaPath = path.join(context.extensionPath, "schemas", `haproxy-${version}.schema.json`);
+  const schemaPath = schemaFilePath(context, version);
   try {
     const raw = fs.readFileSync(schemaPath, "utf-8");
     const data = normalizeSchemaData(JSON.parse(raw) as unknown);
@@ -44,7 +53,7 @@ export async function loadSchemaAsync(
   if (cached) {
     return cached;
   }
-  const schemaPath = path.join(context.extensionPath, "schemas", `haproxy-${version}.schema.json`);
+  const schemaPath = schemaFilePath(context, version);
   try {
     const raw = await fs.promises.readFile(schemaPath, "utf-8");
     const data = cache.get(version) ?? normalizeSchemaData(JSON.parse(raw) as unknown);

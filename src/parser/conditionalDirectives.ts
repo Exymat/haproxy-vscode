@@ -4,6 +4,7 @@ import { HaproxyLanguageData } from "../language/languageData";
 import { HaproxySchema } from "../schema/types";
 import { macroTokenSet } from "../schema/tokens";
 import type { HaproxyVersion } from "../extension/version";
+import { docsVersionSegment } from "../extension/versionId";
 
 export interface ConditionalDirectiveInfo {
   name: string;
@@ -46,7 +47,7 @@ export function conditionalBlocksDocsUrl(
   version: HaproxyVersion,
 ): string {
   const chapter = data.conditionalDirectives?.[0]?.docsChapter ?? "2.4";
-  return `https://docs.haproxy.org/${version}/configuration.html#${chapter}`;
+  return `https://docs.haproxy.org/${docsVersionSegment(version)}/configuration.html#${chapter}`;
 }
 
 export function isConditionalOrStatusDirective(

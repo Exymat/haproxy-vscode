@@ -1,67 +1,57 @@
-/** Enforces HAProxy 3.4 numeric caps that older schemas do not encode. */
+/** Enforces numeric limits that HAProxy checks but the schemas do not encode. */
 
 import * as vscode from "vscode";
 
-import { makeLineDiagnostic } from "../diagnosticUtils";
+import { makeError } from "../diagnosticUtils";
 import { versionInRange } from "../haproxyVersion";
+import { legacyApplies, supportsFeature } from "./compatibility";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
 import type { LineVersionedRule } from "./types";
 
 export const VALUE_CAP_CODE = "invalid-value";
 
-function integerArgument(line: ParsedLine): { value: number; index: number } | null {
-  if (line.tokens.length < 2) {
-    return null;
+function stickCountersMessage(value: number, version: string): string | null {
+  if (!supportsFeature(version, "stick-counters-cap")) {
+    return value < 0 ? `'tune.stick-counters' may not be negative (was ${value}).` : null;
   }
-  const raw = line.tokens[1].text;
-  if (!/^-?\d+$/.test(raw)) {
-    return null;
-  }
-  return { value: Number(raw), index: 1 };
+  // HAProxy's own message says 1 to 100, but it accepts 0, which disables the counters.
+  return value < 0 || value > 100
+    ? `'tune.stick-counters' must be between 0 and 100 (was ${value}).`
+    : null;
 }
+
+function maxPollEventsMessage(value: number, version: string): string | null {
+  const capped =
+    supportsFeature(version, "maxpollevents-cap") ||
+    legacyApplies(version, "maxpollevents-cap-backport");
+  return capped && value > 1000000
+    ? "'tune.maxpollevents' expects an integer value lower than or equal to 1000000."
+    : null;
+}
+
+const VALUE_CHECKS: ReadonlyMap<string, (value: number, version: string) => string | null> =
+  new Map([
+    ["tune.stick-counters", stickCountersMessage],
+    ["tune.maxpollevents", maxPollEventsMessage],
+  ]);
 
 export function valueCapDiagnostics(line: ParsedLine, schema: HaproxySchema): vscode.Diagnostic[] {
   if (!versionInRange(schema.version, valueCapsRule.appliesTo) || line.tokens.length === 0) {
     return [];
   }
-  const keyword = line.tokens[0].text.toLowerCase();
-  const argument = integerArgument(line);
-  if (!argument) {
+  const check = VALUE_CHECKS.get(line.tokens[0].text.toLowerCase());
+  if (!check || line.tokens.length < 2 || !/^-?\d+$/.test(line.tokens[1].text)) {
     return [];
   }
-
-  if (keyword === "tune.stick-counters" && (argument.value < 1 || argument.value > 100)) {
-    return [
-      makeLineDiagnostic(
-        line,
-        argument.index,
-        `'tune.stick-counters' must be between 1 and 100 (was ${argument.value}).`,
-        VALUE_CAP_CODE,
-        vscode.DiagnosticSeverity.Error,
-      ),
-    ];
-  }
-
-  if (keyword === "tune.maxpollevents" && argument.value > 1000000) {
-    return [
-      makeLineDiagnostic(
-        line,
-        argument.index,
-        "'tune.maxpollevents' expects an integer value lower than or equal to 1000000.",
-        VALUE_CAP_CODE,
-        vscode.DiagnosticSeverity.Error,
-      ),
-    ];
-  }
-
-  return [];
+  const message = check(Number(line.tokens[1].text), schema.version);
+  return message ? [makeError(line, 1, message, VALUE_CAP_CODE)] : [];
 }
 
 export const valueCapsRule: LineVersionedRule = {
   id: "value-caps",
   codes: [VALUE_CAP_CODE],
-  appliesTo: { from: "3.4" },
+  appliesTo: { from: "2.8" },
   scopes: ["line"],
   run: (ctx, line) => valueCapDiagnostics(line, ctx.schema),
 };

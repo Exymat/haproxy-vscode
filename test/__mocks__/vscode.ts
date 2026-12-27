@@ -1,5 +1,57 @@
 import { vi } from "vitest";
 
+export class Disposable {
+  constructor(private readonly callOnDispose: () => unknown) {}
+
+  static from(...disposables: Array<{ dispose: () => unknown }>): Disposable {
+    return new Disposable(() => disposables.forEach((entry) => entry.dispose()));
+  }
+
+  dispose(): void {
+    this.callOnDispose();
+  }
+}
+
+export interface MockExtension {
+  id: string;
+  extensionPath: string;
+  packageJSON: unknown;
+}
+
+let mockExtensions: MockExtension[] = [];
+const extensionChangeListeners: Array<() => void> = [];
+
+/** Replaces the enabled extensions without notifying listeners. */
+export function setMockExtensions(installed: MockExtension[]): void {
+  mockExtensions = installed;
+}
+
+export function triggerMockExtensionsChange(): void {
+  for (const listener of [...extensionChangeListeners]) {
+    listener();
+  }
+}
+
+export const extensions = {
+  get all() {
+    return mockExtensions;
+  },
+  getExtension(id: string) {
+    return mockExtensions.find((entry) => entry.id.toLowerCase() === id.toLowerCase());
+  },
+  onDidChange(listener: () => void) {
+    extensionChangeListeners.push(listener);
+    return {
+      dispose: () => {
+        const index = extensionChangeListeners.indexOf(listener);
+        if (index >= 0) {
+          extensionChangeListeners.splice(index, 1);
+        }
+      },
+    };
+  },
+};
+
 export class Position {
   constructor(
     public line: number,
@@ -406,6 +458,8 @@ export function resetVscodeMock(): void {
   mockWorkspaceFileStats.clear();
   mockWorkspaceReadFailures.clear();
   configListeners.length = 0;
+  mockExtensions = [];
+  extensionChangeListeners.length = 0;
   workspaceFolderChangeListeners.length = 0;
   activeEditorListeners.length = 0;
   textDocumentChangeListeners.length = 0;
@@ -931,6 +985,7 @@ export const languages = {
     const collection = {
       set: vi.fn(),
       delete: vi.fn(),
+      dispose: vi.fn(),
     };
     diagnosticCollections.push(collection);
     return collection;

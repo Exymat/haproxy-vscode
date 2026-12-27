@@ -20,7 +20,6 @@ import {
   provideExperimentalFlagCodeActions,
 } from "../../../src/diagnostics/codeActions/versioned/exposeFlags";
 import {
-  provideDynamicServerEnabledCodeActions,
   provideEmptyArgumentCodeActions,
   provideUnusedExperimentalFlagCodeActions,
 } from "../../../src/diagnostics/codeActions/versioned/rejectedLeftovers";
@@ -366,33 +365,18 @@ describe("expose flag quick fixes", () => {
 });
 
 describe("rejected leftover quick fixes", () => {
-  it("deletes enabled and empty arguments with surrounding spaces", () => {
-    const leading = "enabled srv";
-    const leadingStart = 0;
-    const leadingActions = provideDynamicServerEnabledCodeActions(
-      contextFor(leading, [
-        diagnostic(0, leadingStart, 7, "enabled rejected", "dynamic-server-enabled"),
-      ]),
-    );
-    expect(applyAction(leading, leadingActions[0])).toBe("srv");
-
-    const bare = "enabled";
-    const bareActions = provideDynamicServerEnabledCodeActions(
-      contextFor(bare, [diagnostic(0, 0, 7, "enabled rejected", "dynamic-server-enabled")]),
-    );
-    expect(applyAction(bare, bareActions[0])).toBe("");
-
-    expect(
-      provideDynamicServerEnabledCodeActions(
-        contextFor(bare, [diagnostic(0, 0, 7, "other", "unknown-keyword")]),
-      ),
-    ).toEqual([]);
-
+  it("deletes empty arguments with surrounding spaces", () => {
     const emptyLeading = '"" path';
     const emptyActions = provideEmptyArgumentCodeActions(
       contextFor(emptyLeading, [diagnostic(0, 0, 2, "empty", "empty-argument")]),
     );
     expect(applyAction(emptyLeading, emptyActions[0])).toBe("path");
+
+    const emptyTrailing = 'acl ok path ""';
+    const emptyTrailingActions = provideEmptyArgumentCodeActions(
+      contextFor(emptyTrailing, [diagnostic(0, 12, 14, "empty", "empty-argument")]),
+    );
+    expect(applyAction(emptyTrailing, emptyTrailingActions[0])).toBe("acl ok path");
 
     const emptyBare = 'path""';
     const emptyBareActions = provideEmptyArgumentCodeActions(

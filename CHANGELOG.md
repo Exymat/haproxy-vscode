@@ -2,6 +2,23 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.26.0
+
+- **Version packs** — an installed extension can add HAProxy releases outside the built-in LTS set. Their versions appear in the version picker, in `haproxy.version`, and in `files.associations`, and use the same completion, hover, diagnostics, and highlighting. **HAProxy Extra Versions** adds 2.4, 2.5, 2.7, 2.9, 3.1, 3.3, 3.5, and 3.6-dev. Without a pack, only the built-in versions are offered.
+- **Unavailable versions** — when `haproxy.version` names a release that no installed extension provides, the status bar says so and names the version used instead.
+- **Rules between LTS releases** — version-specific diagnostics start at the release that introduced the behaviour, such as 3.1 for the `program` deprecation.
+- **PostgreSQL checks** — `option pgsql-check user <username>` is no longer reported as an unknown option.
+- **Diagnostics while typing** — a line inside a section that contains only `{`, `""`, or another word that cannot be a directive no longer stops diagnostics for the file. It is reported as an unknown keyword.
+- **`enabled` on `server-template`** — no longer reported. HAProxy refuses it only for servers added at runtime, not in a configuration file.
+- **Tuning limits** — `tune.stick-counters 0` is accepted, and a negative value is reported from 2.8. `tune.maxpollevents` above 1000000 is now also reported on 2.8, 3.0, and 3.2.
+- **Unreachable rules** — on HAProxy 3.4, a `use_backend` with a sample expression such as `%[req.hdr(host)]` again ends later `use_backend` switching when it matches, unless the file has a disabled backend it could select. `default_backend` still stays live. Listen servers shadowed by an inherited `default_backend` are reported, `disabled` and `enabled` are inherited from `defaults`, and `force-be-switch` can select a disabled backend. A rule reported as unreachable is no longer also reported as misplaced.
+- **Quoted values** — quoted backend, `defaults`, and ACL names resolve to the same symbol as unquoted ones, with completion and hover. Sample expressions inside quoted action and `log-format` arguments are checked, and literal text in quotes is not.
+- **Names and addresses** — proxy names that contain a colon, such as `api:v1`, are no longer reported as missing or unused. `rhttp@` addresses and bracketed IPv6 addresses with a family prefix, such as `ipv6@[::1]:8080`, are accepted.
+- **Conditional blocks** — duplicate `server` names are reported when two `.if` blocks can both be active. Changing which `expose-*` flag is active refreshes the diagnostics that depend on it, and the flag counts only in `global`.
+- **Completion** — `tcp-request` and `tcp-response` offer their phases, and a finished option, filter, or action no longer offers unrelated keywords.
+- **Detection and profiles** — files that start with `userlist`, `program`, `resolvers`, `cache`, or `mailers`, or with a byte order mark, are recognized as HAProxy. A change to `files.associations` that selects another version applies without reopening the file.
+- **Workspace symbols** — backends are not reported as unused while the workspace index is incomplete, and go to definition ignores a target that has moved in an open file. Renaming a frontend leaves a `stats scope` that refers to a backend of the same name.
+
 ## 0.25.3
 
 - **Faster edits** — a one-line edit reuses unreachable and misplaced rule diagnostics when neither the old nor the new line is a section header, conditional, rule, ACL, persist option, `disabled`, or `be-unpublished`. Repairing `timeout client banana` to `30s` keeps the existing `default_backend` warning. Changing `use_backend`, `option persist`, or `.if 1` still rechecks those diagnostics.

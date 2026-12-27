@@ -8,6 +8,7 @@ import { provideDocumentSymbols } from "../navigation/documentSymbols";
 import { ExtensionBundle } from "./extensionBundle";
 import { formatConfig, formatConfigRange } from "../formatting";
 import { haproxyDocumentSelector } from "./grammar";
+import { onVersionPacksChanged } from "./versionRegistry";
 import { provideHover } from "../hover";
 import { provideDefinition, provideReferences } from "../navigation";
 import { prepareRename, provideRenameEdits } from "../navigation/rename";
@@ -29,9 +30,15 @@ export function registerExtensionProviders(
   context: vscode.ExtensionContext,
   options: ExtensionProviderOptions,
 ): void {
-  const selector = haproxyDocumentSelector();
-
+  let documentProviders = registerDocumentProviders(options);
   context.subscriptions.push(
+    onVersionPacksChanged(() => {
+      vscode.Disposable.from(...documentProviders).dispose();
+      documentProviders = registerDocumentProviders(options);
+    }),
+    new vscode.Disposable(() => {
+      vscode.Disposable.from(...documentProviders).dispose();
+    }),
     vscode.commands.registerCommand(
       "haproxy.peekDefinitionAtPosition",
       async (uriString: string, line: number, character: number) => {
@@ -53,6 +60,21 @@ export function registerExtensionProviders(
         await vscode.commands.executeCommand("editor.action.peekDefinition");
       },
     ),
+    vscode.languages.registerWorkspaceSymbolProvider({
+      provideWorkspaceSymbols(query) {
+        if (!options.getSettings().workspaceSymbolsEnabled) {
+          return [];
+        }
+        return provideWorkspaceSymbols(query);
+      },
+    }),
+  );
+}
+
+/** Registers providers for the languages available now, including version packs. */
+function registerDocumentProviders(options: ExtensionProviderOptions): vscode.Disposable[] {
+  const selector = haproxyDocumentSelector();
+  return [
     vscode.languages.registerCompletionItemProvider(
       selector,
       {
@@ -225,14 +247,6 @@ export function registerExtensionProviders(
       },
       backendReferenceLegend,
     ),
-    vscode.languages.registerWorkspaceSymbolProvider({
-      provideWorkspaceSymbols(query) {
-        if (!options.getSettings().workspaceSymbolsEnabled) {
-          return [];
-        }
-        return provideWorkspaceSymbols(query);
-      },
-    }),
     vscode.languages.registerDefinitionProvider(selector, {
       async provideDefinition(document, position) {
         const b = await options.safeEnsureBundle(document.uri);
@@ -284,5 +298,5 @@ export function registerExtensionProviders(
         );
       },
     }),
-  );
+  ];
 }

@@ -2,7 +2,7 @@
   "name": "haproxy-config",
   "displayName": "HAProxy Language Support",
   "description": "HAProxy config support: syntax highlighting, completion, hovers, diagnostics, formatting, rename, cross-file navigation, and workspace symbol graph — community LTS 2.6-3.4 and HAProxy Enterprise (HAPEE) 2.6r1-3.4r1.",
-  "version": "0.25.3",
+  "version": "0.26.0",
   "publisher": "Exymat",
   "icon": "icon.png",
   "license": "MIT",
@@ -77,15 +77,32 @@
         "haproxy.version": {
           "type": "string",
           "scope": "resource",
-          "enum": [
-            "2.6",
-            "2.8",
-            "3.0",
-            "3.2",
-            "3.4"
+          "pattern": "^\\d+\\.\\d+(-dev)?$",
+          "patternErrorMessage": "Use a HAProxy release such as 3.4, or 3.6-dev when a version pack provides it.",
+          "defaultSnippets": [
+            {
+              "label": "2.6",
+              "body": "2.6"
+            },
+            {
+              "label": "2.8",
+              "body": "2.8"
+            },
+            {
+              "label": "3.0",
+              "body": "3.0"
+            },
+            {
+              "label": "3.2",
+              "body": "3.2"
+            },
+            {
+              "label": "3.4",
+              "body": "3.4"
+            }
           ],
           "default": "3.2",
-          "description": "HAProxy release used for completion, diagnostics, hover, and syntax highlighting. Pair with haproxy.edition to load HAProxy Enterprise (HAPEE) artifacts for 2.6-3.4."
+          "markdownDescription": "HAProxy release used for completion, diagnostics, hover, and syntax highlighting. Built in: `2.6`, `2.8`, `3.0`, `3.2`, `3.4`. The optional [HAProxy Extra Versions](https://marketplace.visualstudio.com/items?itemName=Exymat.haproxy-extra-versions) extension adds other releases, such as `3.5` or `3.6-dev`. A release that is not installed falls back to `3.2`. Pair with `#haproxy.edition#` to load HAProxy Enterprise (HAPEE) artifacts."
         },
         "haproxy.edition": {
           "type": "string",

@@ -2,6 +2,7 @@
 /**
  * Run `haproxy -c` on each .cfg and compare first error line with extension diagnostics.
  * Also flags extension errors on files haproxy accepts, and haproxy errors with no extension match.
+ * `--schema-root <dir>` checks versions shipped by a version pack instead of this extension.
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, resolve, basename, dirname } from "node:path";
@@ -67,7 +68,7 @@ if (argv.includes("--matrix")) {
   process.exit(0);
 }
 
-const { version, runtime, positional } = parseVersionArgs(argv);
+const { version, runtime, schemaRoot, positional } = parseVersionArgs(argv);
 const defaultConfDir = resolve(
   extensionRoot,
   "..",
@@ -79,7 +80,9 @@ const defaultConfDir = resolve(
 
 const { computeDiagnostics } = loadCompiledModule("diagnostics.js");
 const DiagnosticSeverity = loadDiagnosticSeverity();
-const schema = JSON.parse(readFileSync(schemaPath(extensionRoot, version), "utf-8"));
+const schema = JSON.parse(
+  readFileSync(schemaPath(schemaRoot ? resolve(schemaRoot) : extensionRoot, version), "utf-8"),
+);
 
 function isErrorSeverity(severity) {
   return severity === DiagnosticSeverity.Error;

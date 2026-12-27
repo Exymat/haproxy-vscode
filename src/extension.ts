@@ -24,15 +24,24 @@ import { registerSymbolLinesStatusBar } from "./extension/symbolLinesStatusBar";
 import { clearWorkspaceSymbolIndex, setWorkspaceSymbolIndexChangeListener } from "./symbolIndex";
 import { registerWorkspaceIndexStatusBar } from "./extension/workspaceIndexStatusBar";
 import { registerWorkspaceIndexStatusCommand } from "./extension/workspaceIndexStatus";
+import {
+  createExtensionApi,
+  HaproxyExtensionApi,
+  registerVersionPackDiscovery,
+} from "./extension/versionPacks";
+import { clearVersionPacks } from "./extension/versionRegistry";
+import { clearDiagnosticsCache } from "./diagnostics";
 
 let activeBundleService: ExtensionBundleService | undefined;
 let activeDiagnosticsService: ExtensionDiagnosticsService | undefined;
 let activeWorkspaceSymbolService: ExtensionWorkspaceSymbolService | undefined;
 
-export function activate(context: vscode.ExtensionContext): void {
+export function activate(context: vscode.ExtensionContext): HaproxyExtensionApi {
   const extensionVersion = (context.extension.packageJSON as { version: string }).version;
   registerHaproxyOutputChannel(context);
   logExtensionActivated(extensionVersion);
+  // Before anything reads the configured version, so pack versions resolve from the start.
+  registerVersionPackDiscovery(context);
 
   let cachedSettings: HaproxyExtensionSettings = getExtensionSettings();
   const getSettings = (): HaproxyExtensionSettings => cachedSettings;
@@ -86,6 +95,13 @@ export function activate(context: vscode.ExtensionContext): void {
     safeEnsureBundle: bundle.safeEnsureBundle,
     onDidChangeSemanticTokens: semanticTokensChanged.event,
   });
+
+  return createExtensionApi({
+    onRulesChanged: () => {
+      clearDiagnosticsCache();
+      diagnostics.refreshAllDocuments();
+    },
+  });
 }
 
 export function deactivate(): void {
@@ -98,4 +114,5 @@ export function deactivate(): void {
   setWorkspaceSymbolIndexChangeListener(undefined);
   clearWorkspaceSymbolIndex();
   invalidateBundleLoad();
+  clearVersionPacks();
 }

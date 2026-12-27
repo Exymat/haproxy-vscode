@@ -112,6 +112,14 @@ export function logExtensionActivated(extensionVersion: string): void {
   );
 }
 
+export function logVersionPackRegistered(id: string, artifacts: readonly string[]): void {
+  writeln(`Version pack ${id} adds: ${artifacts.join(", ") || "nothing new"}`);
+}
+
+export function logVersionPackRejected(message: string): void {
+  writeln(message);
+}
+
 function editionLabel(edition?: HaproxyEdition): string {
   return edition === "hapee" ? " HAPEE" : "";
 }

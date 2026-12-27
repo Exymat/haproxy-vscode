@@ -3,15 +3,19 @@ import * as path from "path";
 import * as vscode from "vscode";
 
 import {
+  availableHapeeVersions,
+  availableVersions,
   DEFAULT_HAPROXY_EDITION,
   getConfiguredEditionForUri,
   getConfiguredVersionForUri,
-  HAPEE_SCHEMA_VERSIONS,
   HaproxyEdition,
+  hapeeSchemaAvailable,
   HaproxyVersion,
+  isAvailableVersion,
   schemaArtifactId,
-  SUPPORTED_HAPROXY_VERSIONS,
 } from "./version";
+import { parseArtifactLanguageId } from "./versionId";
+import { artifactRoot } from "./versionRegistry";
 
 export const HAPROXY_LANGUAGE_BASE = "haproxy";
 
@@ -20,10 +24,11 @@ export function grammarPathForVersion(
   version: HaproxyVersion,
   edition: HaproxyEdition = DEFAULT_HAPROXY_EDITION,
 ): string {
+  const artifactId = schemaArtifactId(version, edition);
   return path.join(
-    extensionPath,
+    artifactRoot(extensionPath, artifactId),
     "syntaxes",
-    `haproxy-${schemaArtifactId(version, edition)}.tmLanguage.json`,
+    `haproxy-${artifactId}.tmLanguage.json`,
   );
 }
 
@@ -35,28 +40,28 @@ export function languageIdForVersion(
 }
 
 export function versionForLanguageId(languageId: string): HaproxyVersion | undefined {
-  const match = /^haproxy-(\d+\.\d+)(r1)?$/.exec(languageId);
-  if (!match) {
+  const artifact = parseArtifactLanguageId(languageId);
+  if (!artifact) {
     return undefined;
   }
-  const version = match[1];
-  if (match[2]) {
-    return HAPEE_SCHEMA_VERSIONS.includes(version) ? version : undefined;
-  }
-  return SUPPORTED_HAPROXY_VERSIONS.includes(version) ? version : undefined;
+  const available = artifact.hapee
+    ? hapeeSchemaAvailable(artifact.version)
+    : isAvailableVersion(artifact.version);
+  return available ? artifact.version : undefined;
 }
 
 export function isHaproxyLanguageId(languageId: string): boolean {
   return languageId === HAPROXY_LANGUAGE_BASE || versionForLanguageId(languageId) !== undefined;
 }
 
+/** Languages known now. Register providers again when version packs change. */
 export function haproxyDocumentSelector(): vscode.DocumentSelector {
   return [
     { language: HAPROXY_LANGUAGE_BASE },
-    ...SUPPORTED_HAPROXY_VERSIONS.map((version) => ({
+    ...availableVersions().map((version) => ({
       language: languageIdForVersion(version),
     })),
-    ...HAPEE_SCHEMA_VERSIONS.map((version) => ({
+    ...availableHapeeVersions().map((version) => ({
       language: languageIdForVersion(version, "hapee"),
     })),
   ];
@@ -64,7 +69,8 @@ export function haproxyDocumentSelector(): vscode.DocumentSelector {
 
 /** Assign the TextMate grammar language for a document from its workspace folder version. */
 export async function syncDocumentGrammarLanguage(document: vscode.TextDocument): Promise<boolean> {
-  if (!isHaproxyLanguageId(document.languageId)) {
+  // A document can still carry the language of a version pack that was just removed.
+  if (!isHaproxyLanguageId(document.languageId) && !parseArtifactLanguageId(document.languageId)) {
     return false;
   }
   const targetLanguageId = languageIdForVersion(

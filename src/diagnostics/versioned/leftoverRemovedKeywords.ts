@@ -56,7 +56,13 @@ export function leftoverRemovedKeywordDiagnostics(line: ParsedLine): vscode.Diag
     );
   }
 
-  if (REMOVED_TIMEOUTS.has(keyword)) {
+  return diagnostics;
+}
+
+export function removedTimeoutDiagnostics(line: ParsedLine): vscode.Diagnostic[] {
+  const keyword = line.tokens[0]?.text.toLowerCase();
+  const diagnostics: vscode.Diagnostic[] = [];
+  if (keyword && REMOVED_TIMEOUTS.has(keyword)) {
     const replacement =
       keyword === "clitimeout"
         ? "timeout client"
@@ -80,7 +86,15 @@ export function leftoverRemovedKeywordDiagnostics(line: ParsedLine): vscode.Diag
 export const leftoverRemovedKeywordsRule: LineVersionedRule = {
   id: "leftover-removed-keywords",
   codes: [REMOVED_KEYWORD_CODE],
-  appliesTo: {},
+  appliesTo: { from: "2.5" },
   scopes: ["line-early"],
   run: (_ctx, line) => leftoverRemovedKeywordDiagnostics(line),
+};
+
+export const removedTimeoutsRule: LineVersionedRule = {
+  id: "removed-timeouts",
+  codes: [REMOVED_KEYWORD_CODE],
+  appliesTo: {},
+  scopes: ["line-early"],
+  run: (_ctx, line) => removedTimeoutDiagnostics(line),
 };

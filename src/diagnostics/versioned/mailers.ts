@@ -1,4 +1,4 @@
-/** Warns on native mailers use from HAProxy 3.2 onward. */
+/** Warns on native mailers use from HAProxy 3.1 onward. */
 
 import * as vscode from "vscode";
 
@@ -92,7 +92,7 @@ export function mailersDiagnostics(
 export const mailersRule: DocumentVersionedRule = {
   id: "mailers",
   codes: [MAILERS_CODE],
-  appliesTo: { from: "3.2" },
+  appliesTo: { from: "3.1" },
   scope: "document",
   run: (_document, parsed, schema) => mailersDiagnostics(parsed, schema),
 };

@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 
 import { isHaproxyLanguageId } from "./grammar";
 import {
+  availableVersions,
   getConfiguredEditionForUri,
   getConfiguredVersionForUri,
   HaproxyEdition,
@@ -10,7 +11,7 @@ import {
   HaproxyVersion,
   onVersionConfigurationChanged,
   setConfiguredProfile,
-  SUPPORTED_HAPROXY_VERSIONS,
+  unavailableConfiguredVersion,
 } from "./version";
 
 const SELECT_VERSION_COMMAND = "haproxy.selectVersion";
@@ -31,14 +32,23 @@ function statusBarText(version: HaproxyVersion, edition: HaproxyEdition): string
   return `$(versions) HAProxy ${version}`;
 }
 
+function statusBarTooltip(version: HaproxyVersion, unavailable: string | undefined): string {
+  const hint =
+    "Click to change the version and edition for completion, diagnostics, and highlighting";
+  return unavailable
+    ? `HAProxy ${unavailable} is not available, using ${version}. The HAProxy Extra Versions extension adds non-LTS and development releases.\n${hint}`
+    : hint;
+}
+
 function versionPickItems(): VersionPickItem[] {
-  const community = [...SUPPORTED_HAPROXY_VERSIONS].map((version) => ({
+  const versions = availableVersions();
+  const community = versions.map((version) => ({
     label: version,
     description: "Community",
     version,
     edition: "community" as const,
   }));
-  const hapee = [...SUPPORTED_HAPROXY_VERSIONS]
+  const hapee = versions
     .filter((version) => hapeeSchemaAvailable(version))
     .map((version) => ({
       label: `${version} HAPEE`,
@@ -59,8 +69,7 @@ export function registerVersionStatusBar(context: vscode.ExtensionContext): void
     const version = getConfiguredVersionForUri(editor?.document.uri);
     const edition = getConfiguredEditionForUri(editor?.document.uri);
     item.text = statusBarText(version, edition);
-    item.tooltip =
-      "Click to change the version and edition for completion, diagnostics, and highlighting";
+    item.tooltip = statusBarTooltip(version, unavailableConfiguredVersion(editor?.document.uri));
     if (isHaproxyEditor(vscode.window.activeTextEditor)) {
       item.show();
     } else {
