@@ -92,6 +92,7 @@ describe("argumentEnumUtils", () => {
     expect(
       enumNamesForSlot({ enum: ["roundrobin"] }, schemaKw, 0).map((n) => n.toLowerCase()),
     ).toContain("roundrobin");
+    expect(enumNamesForSlot({ value_kind: "enum" }, schemaKw, 1)).toEqual([]);
   });
 
   it("enumNamesForSlotLower lowercases without schema keyword cache", () => {

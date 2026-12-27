@@ -2,6 +2,7 @@ import {
   getDiscoveredUris,
   getDiscoveryResult,
   GLOBAL_WORKSPACE_FOLDER_KEY,
+  isUriIncludedInWorkspaceSymbols,
 } from "../../../src/symbolIndex/workspaceDiscovery";
 import { getWorkspaceSymbolIndex, hasCappedWorkspaceFolders } from "../../../src/symbolIndex";
 import {
@@ -235,6 +236,25 @@ describe("workspace symbol discovery bounds", () => {
     );
 
     expect(uris.map((uri) => uri.toString())).toEqual(["file:///a.cfg"]);
+  });
+
+  it("evicts the oldest compiled glob after the cache fills", () => {
+    const folder = workspaceFolder("file:///repo");
+    const uri = Uri.file("file:///repo/keep.cfg");
+    for (let index = 0; index < 257; index += 1) {
+      isUriIncludedInWorkspaceSymbols(
+        uri as never,
+        defaultWorkspaceSymbolSettings({ include: [`file-${index}.cfg`] }),
+        folder as never,
+      );
+    }
+    expect(
+      isUriIncludedInWorkspaceSymbols(
+        uri as never,
+        defaultWorkspaceSymbolSettings({ include: ["keep.cfg"] }),
+        folder as never,
+      ),
+    ).toBe(true);
   });
 
   it("handles nested and unmatched brace exclude patterns", async () => {

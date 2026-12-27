@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as vscode from "vscode";
 
 import { CODE_ACTION_RULES, provideHaproxyCodeActions } from "../../../src/diagnostics/codeActions";
@@ -7,6 +7,7 @@ import {
   provideUnusedAclCodeActions,
 } from "../../../src/diagnostics/codeActions/aclFixes";
 import { provideCloseDelimiterCodeActions } from "../../../src/diagnostics/codeActions/closeDelimiters";
+import * as delimiterDiagnostics from "../../../src/diagnostics/delimiterDiagnostics";
 import { closestNames, editDistance } from "../../../src/diagnostics/codeActions/editDistance";
 import {
   deleteLineRange,
@@ -500,6 +501,30 @@ describe("ACL, delimiter, mode, and spelling branches", () => {
         ]),
       ),
     ).toEqual([]);
+
+    const quoted = 'frontend web\n    log "stdout';
+    const quoteActions = provideCloseDelimiterCodeActions(
+      contextFor(quoted, [diagnostic(1, 8, 9, "missing closing '\"'", "delimiter-unclosed")]),
+    );
+    expect(applyAction(quoted, quoteActions[0])).toBe('frontend web\n    log "stdout"');
+
+    const scan = vi.spyOn(delimiterDiagnostics, "validateLineDelimiters").mockReturnValue([
+      {
+        start: 18,
+        end: 19,
+        message: "unclosed delimiter",
+        code: "delimiter-unclosed",
+        source: "haproxy",
+      },
+    ]);
+    expect(
+      provideCloseDelimiterCodeActions(
+        contextFor("frontend web\n    acl host hdr(host", [
+          diagnostic(1, 18, 19, "unclosed delimiter", "delimiter-unclosed"),
+        ]),
+      ),
+    ).toEqual([]);
+    scan.mockRestore();
   });
 
   it("changes the active mode line instead of an inactive one", () => {

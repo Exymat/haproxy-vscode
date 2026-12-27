@@ -1118,7 +1118,9 @@ export const Uri = {
     };
   },
   file(value: string) {
-    const fsPath = value.replace(/^file:\/\//, "").replace(/\//g, process.platform === "win32" ? "\\" : "/");
+    const fsPath = value
+      .replace(/^file:\/\//, "")
+      .replace(/\//g, process.platform === "win32" ? "\\" : "/");
     const normalized = value.startsWith("file://") ? value : `file://${value.replace(/\\/g, "/")}`;
     return {
       toString: () => normalized,

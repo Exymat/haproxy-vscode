@@ -37,7 +37,11 @@ function siteRange(site: SymbolSite): vscode.Range {
 
 function renamePlaceholder(site: SymbolSite): string {
   const rangeLength = site.end - site.start;
-  if (rangeLength > 0 && rangeLength < site.name.length && site.name.endsWith(site.name.slice(-rangeLength))) {
+  if (
+    rangeLength > 0 &&
+    rangeLength < site.name.length &&
+    site.name.endsWith(site.name.slice(-rangeLength))
+  ) {
     return site.name.slice(-rangeLength);
   }
   return site.name;
@@ -58,9 +62,6 @@ function renameReplacement(site: SymbolSite, oldName: string, newName: string): 
   if (oldName.includes("/") && rangeLength < oldName.length) {
     const oldId = oldName.slice(oldName.lastIndexOf("/") + 1);
     const newId = newName.includes("/") ? newName.slice(newName.lastIndexOf("/") + 1) : newName;
-    if (rangeLength === oldName.length) {
-      return `${oldName.slice(0, oldName.length - oldId.length)}${newId}`;
-    }
     if (rangeLength === oldId.length) {
       return newId;
     }

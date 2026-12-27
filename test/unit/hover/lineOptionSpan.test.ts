@@ -201,4 +201,20 @@ describe("line option span helpers", () => {
     const start = resolveLineOptionStartIndex(schema, ctx.line, bindRule);
     expect(resolveNestedLineOptionSpan(schema, ctx, "bind_options", start)).toBeNull();
   });
+
+  it("keeps an unknown token after a completed option inside that option span", () => {
+    const schema = bundles["3.4"].schema;
+    const line = "    bind :80 ssl leftover";
+    const ctx = getDocumentContext(
+      createDocument(`frontend web\n${line}`),
+      { line: 1, character: line.indexOf("leftover") + 2 } as never,
+      schema,
+    );
+    if (!ctx) {
+      throw new Error("expected document context");
+    }
+    const bindRule = schema.statement_rules.find((rule) => rule.kind === "bind");
+    const start = resolveLineOptionStartIndex(schema, ctx.line, bindRule);
+    expect(resolveNestedLineOptionSpan(schema, ctx, "bind_options", start)?.keyword).toBe("ssl");
+  });
 });

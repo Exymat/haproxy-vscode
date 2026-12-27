@@ -228,6 +228,7 @@ const { shard, args: parsedArgs } = parseArgs(process.argv.slice(2));
 const grep = parsedArgs[0] === "--grep" ? parsedArgs[1] : undefined;
 
 try {
+  let testsFailed = false;
   if (process.env.HAPROXY_SMOKE_VSIX) {
     await installAndLaunchVsix(
       process.env.HAPROXY_SMOKE_VSIX,
@@ -255,11 +256,13 @@ try {
     });
     if (tests.status !== 0) {
       process.exitCode = tests.status ?? 1;
-      return;
+      testsFailed = true;
     }
   }
 
-  assertNoNewChanges(statusBefore, gitPorcelain());
+  if (!testsFailed) {
+    assertNoNewChanges(statusBefore, gitPorcelain());
+  }
 } finally {
   cleanupStagedFixtures(tempDir);
 }

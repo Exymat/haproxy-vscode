@@ -63,7 +63,10 @@ function assertLfJson(relativePath) {
 }
 
 const schemaDir = join(root, "schemas");
-if (!existsSync(schemaDir) || readdirSync(schemaDir).filter((name) => name.endsWith(".schema.json")).length === 0) {
+if (
+  !existsSync(schemaDir) ||
+  readdirSync(schemaDir).filter((name) => name.endsWith(".schema.json")).length === 0
+) {
   fail("schemas/*.schema.json is missing");
 }
 if (readdirSync(schemaDir).filter((name) => name.endsWith(".language.json")).length === 0) {

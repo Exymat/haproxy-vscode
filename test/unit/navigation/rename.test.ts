@@ -104,10 +104,27 @@ describe("rename provider", () => {
     const prepared = prepareRename(doc, pos(1, col), schema, 4000);
     expect(prepared?.placeholder).toBe("T1");
     const edit = provideRenameEdits(doc, pos(1, col), "T9", schema, 4000);
-    expect(editRanges(edit as vscode.WorkspaceEdit).every((entry) => entry.text === "T9" || entry.text === "trace/T9")).toBe(
+    expect(
+      editRanges(edit as vscode.WorkspaceEdit).every(
+        (entry) => entry.text === "T9" || entry.text === "trace/T9",
+      ),
+    ).toBe(true);
+    expect(editRanges(edit as vscode.WorkspaceEdit).some((entry) => entry.text === "T9")).toBe(
       true,
     );
-    expect(editRanges(edit as vscode.WorkspaceEdit).some((entry) => entry.text === "T9")).toBe(true);
+
+    const longerRename = provideRenameEdits(doc, pos(1, col), "T99", schema, 4000);
+    expect(
+      editRanges(longerRename as vscode.WorkspaceEdit).some((entry) => entry.text === "T99"),
+    ).toBe(true);
+  });
+
+  it("renames a quoted section name without keeping the original quotes in the replacement", () => {
+    const doc = createDocument('backend "api"\nfrontend web\n    use_backend api');
+    const edit = provideRenameEdits(doc, pos(0, 'backend "'.length), "api_v2", schema, 4000);
+    expect(editRanges(edit as vscode.WorkspaceEdit).some((entry) => entry.text === "api_v2")).toBe(
+      true,
+    );
   });
 
   it("renames only the selected filter in split filter-sequence references", () => {
@@ -603,6 +620,35 @@ describe("rename provider", () => {
       4000,
     );
     expect(local).not.toBeNull();
+    clearWorkspaceSymbolIndex();
+    vi.useRealTimers();
+  });
+
+  it("falls back to the current file when the document is excluded from workspace symbols", async () => {
+    vi.useFakeTimers();
+    resetRenameTestState();
+    setMockWorkspaceFile("file:///frontends/web.cfg", "frontend web\n    use_backend api");
+    const frontend = createDocument(
+      "frontend web\n    use_backend api",
+      "file:///frontends/web.cfg",
+    );
+    mockTextDocuments.push(frontend as never);
+    setMockConfig("haproxy", "workspaceSymbols.include", ["**/other.cfg"]);
+    scheduleWorkspaceSymbolIndexRebuild(
+      schema,
+      defaultWorkspaceSymbolSettings({ include: ["**/other.cfg"] }),
+      4000,
+    );
+    await vi.runAllTimersAsync();
+    await Promise.resolve();
+    const local = provideRenameEdits(
+      frontend,
+      pos(1, "    use_backend ".length),
+      "api_v2",
+      schema,
+      4000,
+    );
+    expect(editUris(local as vscode.WorkspaceEdit)).toEqual(["file:///frontends/web.cfg"]);
     clearWorkspaceSymbolIndex();
     vi.useRealTimers();
   });

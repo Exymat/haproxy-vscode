@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as vscode from "vscode";
 
-import { deleteLineRange } from "../../../src/diagnostics/codeActions/helpers";
+import { clampedLineAt, deleteLineRange } from "../../../src/diagnostics/codeActions/helpers";
 import { createDocument } from "../../helpers/document";
 
 function throwingDocument(content: string) {
@@ -36,5 +36,13 @@ describe("deleteLineRange", () => {
     const range = deleteLineRange(document, 0);
 
     expect(range).toEqual(new vscode.Range(0, 0, 0, "server s1 127.0.0.1:80".length));
+  });
+});
+
+describe("clampedLineAt", () => {
+  it("clamps out-of-range line numbers to the document bounds", () => {
+    const document = throwingDocument("one\ntwo");
+    expect(clampedLineAt(document, -4).text).toBe("one");
+    expect(clampedLineAt(document, 9).text).toBe("two");
   });
 });

@@ -423,6 +423,21 @@ describe("extension API", () => {
     expect(availableVersions()).toEqual(LTS);
   });
 
+  it("keeps a discovered pack registered after its registration is disposed", () => {
+    const fixture = pack();
+    installVersionPack(fixture);
+    const api = activateCore();
+    const registration = api.registerVersionPack({
+      extensionUri: mock.Uri.file(fixture.root) as never,
+      versions: ["2.4", "3.3", "3.3r1", "3.5", "3.6-dev"],
+      sections: ["fixture-section"],
+      apiVersion: 1,
+    });
+    registration.dispose();
+    expect(availableVersions()).toContain("3.5");
+    expect(registeredVersionPacks()).toHaveLength(1);
+  });
+
   it("treats a pack that was already discovered as unchanged", () => {
     const fixture = pack();
     installVersionPack(fixture);

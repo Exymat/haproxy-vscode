@@ -54,7 +54,12 @@ function referencingSectionMode(document: vscode.TextDocument, lineNo: number): 
     if (tokens[0]?.text.toLowerCase() === "mode" && tokens[1]) {
       return tokens[1].text.toLowerCase();
     }
-    if (line !== lineNo && tokens[0] && !document.lineAt(line).text.startsWith(" ") && !document.lineAt(line).text.startsWith("\t")) {
+    if (
+      line !== lineNo &&
+      tokens[0] &&
+      !document.lineAt(line).text.startsWith(" ") &&
+      !document.lineAt(line).text.startsWith("\t")
+    ) {
       break;
     }
   }

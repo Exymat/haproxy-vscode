@@ -63,6 +63,18 @@ describe("argumentDiagnostics", () => {
     expect(diags.some((d) => d.code === "unknown-value")).toBe(true);
   });
 
+  it("does not flag quoted or sample-expression enum values as unknown", () => {
+    expect(
+      argDiags('defaults\n    mode "http"', 1).filter((d) => d.code === "unknown-value"),
+    ).toHaveLength(0);
+    expect(
+      argDiags("defaults\n    mode %[req.hdr(host)]", 1).filter((d) => d.code === "unknown-value"),
+    ).toHaveLength(0);
+    expect(
+      argDiags("defaults\n    mode <http>", 1).filter((d) => d.code === "unknown-value"),
+    ).toHaveLength(0);
+  });
+
   it("reports missing cookie name", () => {
     const diags = argDiags("defaults\n    cookie", 1);
     expect(
@@ -253,7 +265,9 @@ describe("argumentDiagnostics", () => {
   });
 
   it("reports missing required arguments when later slots are optional", () => {
-    expect(argDiags("global\n    lua-load", 1).some((d) => d.code === "missing-argument")).toBe(true);
+    expect(argDiags("global\n    lua-load", 1).some((d) => d.code === "missing-argument")).toBe(
+      true,
+    );
     expect(
       argDiags("backend api\n    stick on", 1).some((d) => d.code === "missing-argument"),
     ).toBe(true);
