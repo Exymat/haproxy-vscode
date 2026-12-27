@@ -203,7 +203,7 @@ function associationMatchesUri(pattern: string, resource: vscode.Uri): boolean {
 }
 
 /** Resolve explicit versioned file associations before extension defaults. */
-function associatedProfile(
+export function associatedProfile(
   resource?: vscode.Uri,
 ): { version: string; edition: HaproxyEdition } | undefined {
   if (!resource) return undefined;
@@ -211,8 +211,13 @@ function associatedProfile(
     .getConfiguration("files", resource)
     .get<Record<string, string>>("associations", {});
   let language: string | undefined;
+  // VS Code prefers the longest matching pattern, then the last registration.
+  let longest = 0;
   for (const [pattern, value] of Object.entries(associations)) {
-    if (associationMatchesUri(pattern, resource)) language = value;
+    if (pattern.length >= longest && associationMatchesUri(pattern, resource)) {
+      language = value;
+      longest = pattern.length;
+    }
   }
   const artifact = parseArtifactLanguageId(language ?? "");
   if (!artifact || !isAvailableVersion(artifact.version)) return undefined;

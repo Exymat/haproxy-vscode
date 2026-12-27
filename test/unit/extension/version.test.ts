@@ -27,6 +27,22 @@ import {
 } from "../../helpers/vscode";
 
 describe("version", () => {
+  it("uses the longest association in either order and the latest equal-length match", () => {
+    resetMockVscode();
+    const uri = Uri.parse("file:///repo/legacy/site.cfg") as never;
+    const specific = { "**/legacy/*.cfg": "haproxy-2.6" };
+    const general = { "*.cfg": "haproxy-3.4" };
+    for (const associations of [
+      { ...specific, ...general },
+      { ...general, ...specific },
+    ]) {
+      setMockConfig("files", "associations", associations);
+      expect(getConfiguredVersionForUri(uri)).toBe("2.6");
+    }
+    setMockConfig("files", "associations", { "s*.cfg": "haproxy-3.2", "*e.cfg": "haproxy-2.8" });
+    expect(getConfiguredVersionForUri(uri)).toBe("2.8");
+  });
+
   it("resolves matching explicit versioned file associations", () => {
     const uri = Uri.parse("file:///test.cfg") as never;
     mockTextDocuments.push({ uri, languageId: "haproxy", getText: () => "" } as never);

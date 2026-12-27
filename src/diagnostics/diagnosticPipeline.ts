@@ -9,6 +9,7 @@ import { deprecatedDiagnostics } from "./deprecatedDiagnostics";
 import { expressionDiagnostics } from "./expressionDiagnostics";
 import { logFormatDiagnostics } from "./logFormatDiagnostics";
 import { namedDefaultsDiagnostics } from "./namedDefaultsDiagnostics";
+import { REMOVED_KEYWORD_CODE } from "./versioned/leftoverRemovedKeywords";
 import { runLineVersionedRules } from "./versionedRules";
 import {
   contextDiagnostics,
@@ -40,6 +41,16 @@ const CORE_PHASES: LineDiagnosticPhase[] = [
     const topDiags = topLevelDiagnostics(ctx, line);
     const removed = runLineVersionedRules("line-early", ctx, line, memo);
     if (topDiags.length > 0) {
+      if (
+        removed.length > 0 &&
+        topDiags.every(
+          (diagnostic) =>
+            diagnostic.code === "unknown-keyword" || diagnostic.code === "wrong-section",
+        ) &&
+        removed.some((diagnostic) => diagnostic.code === REMOVED_KEYWORD_CODE)
+      ) {
+        return removed;
+      }
       return removed.length > 0 ? [...topDiags, ...removed] : topDiags;
     }
     const diagnostics: vscode.Diagnostic[] = [];

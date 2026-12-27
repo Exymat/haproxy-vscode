@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 
 import { isHaproxyLanguageId } from "./grammar";
 import {
+  associatedProfile,
   availableVersions,
   getConfiguredEditionForUri,
   getConfiguredVersionForUri,
@@ -29,7 +30,7 @@ function statusBarText(version: HaproxyVersion, edition: HaproxyEdition): string
   if (edition === "hapee" && hapeeSchemaAvailable(version)) {
     return `$(versions) HAProxy ${version} HAPEE`;
   }
-  return `$(versions) HAProxy ${version}`;
+  return `$(versions) HAProxy ${version}${edition === "hapee" ? " Community" : ""}`;
 }
 
 function statusBarTooltip(version: HaproxyVersion, unavailable: string | undefined): string {
@@ -69,7 +70,19 @@ export function registerVersionStatusBar(context: vscode.ExtensionContext): void
     const version = getConfiguredVersionForUri(editor?.document.uri);
     const edition = getConfiguredEditionForUri(editor?.document.uri);
     item.text = statusBarText(version, edition);
-    item.tooltip = statusBarTooltip(version, unavailableConfiguredVersion(editor?.document.uri));
+    const pinned = associatedProfile(editor?.document.uri);
+    const unavailable = unavailableConfiguredVersion(editor?.document.uri);
+    const hints = pinned
+      ? [
+          "This file's version is set by files.associations. Edit the matching rule to change the release.",
+        ]
+      : [statusBarTooltip(version, unavailable)];
+    if (edition === "hapee" && !hapeeSchemaAvailable(version)) {
+      hints.unshift(
+        `HAProxy Enterprise is unavailable for ${version}. Using Community ${version}.`,
+      );
+    }
+    item.tooltip = hints.join("\n");
     if (isHaproxyEditor(vscode.window.activeTextEditor)) {
       item.show();
     } else {
@@ -85,6 +98,12 @@ export function registerVersionStatusBar(context: vscode.ExtensionContext): void
   context.subscriptions.push(
     vscode.commands.registerCommand(SELECT_VERSION_COMMAND, async () => {
       const editor = vscode.window.activeTextEditor;
+      if (associatedProfile(editor?.document.uri)) {
+        await vscode.window.showInformationMessage(
+          "This file's HAProxy version and edition are pinned by files.associations. Edit the matching association to change them.",
+        );
+        return;
+      }
       const currentVersion = getConfiguredVersionForUri(editor?.document.uri);
       const currentEdition = getConfiguredEditionForUri(editor?.document.uri);
       const picked = await vscode.window.showQuickPick(versionPickItems(), {

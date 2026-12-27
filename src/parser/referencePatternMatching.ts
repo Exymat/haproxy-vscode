@@ -55,11 +55,49 @@ function adjustedTargetToken(
   };
 }
 
+/** A trace source named peers is not a stick-table replication option. */
+export function patternAppliesToDirective(
+  tokens: ParsedToken[],
+  pattern: ReferencePattern,
+): boolean {
+  return pattern.reference_kind !== "peers" || tokens[0]?.text.toLowerCase() === "stick-table";
+}
+
+/** Parse each filter instance and its ordering target, retaining their individual edit ranges. */
+function filterOrderMatches(tokens: ParsedToken[]): ReferencePatternMatch[] {
+  const hits: ReferencePatternMatch[] = [];
+  for (let i = 2; i < tokens.length; i++) {
+    const token = tokens[i];
+    const order = /^([^:]+):(?:before|after)\(([^()]+)\)$/.exec(token.text);
+    if (!order) continue;
+    for (const [name, offset] of [
+      [order[1], 0],
+      [order[2], token.text.length - order[2].length - 1],
+    ] as const) {
+      const start = token.start + offset;
+      hits.push({
+        start: 0,
+        targetIndex: i,
+        targetToken: { text: name, start, end: start + name.length },
+      });
+    }
+  }
+  return hits;
+}
+
 /** All sliding-window matches for a reference pattern on a token line. */
 export function findReferencePatternMatches(
   tokens: ParsedToken[],
   pattern: ReferencePattern,
 ): ReferencePatternMatch[] {
+  if (!patternAppliesToDirective(tokens, pattern)) return [];
+  if (
+    pattern.match_tokens[0] === "filter-sequence" &&
+    tokens[0]?.text.toLowerCase() === "filter-sequence" &&
+    tokens[2]?.text.includes(":")
+  ) {
+    return filterOrderMatches(tokens);
+  }
   const matchLength = pattern.match_tokens.length;
   if (matchLength === 0 || tokens.length <= pattern.target_token_index) {
     return [];
@@ -91,9 +129,14 @@ export function findReferencePatternAtToken(
   tokens: ParsedToken[],
   pattern: ReferencePattern,
   tokenIndex: number,
+  character?: number,
 ): ReferencePatternMatch | null {
   for (const hit of findReferencePatternMatches(tokens, pattern)) {
-    if (hit.targetIndex === tokenIndex) {
+    if (
+      hit.targetIndex === tokenIndex &&
+      (character === undefined ||
+        (character >= hit.targetToken.start && character <= hit.targetToken.end))
+    ) {
       return hit;
     }
   }

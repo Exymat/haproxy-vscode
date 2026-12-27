@@ -21,6 +21,27 @@ function codes(text: string): string[] {
 }
 
 describe("duplicateServers", () => {
+  it.each([
+    ["web 1-3", "server-template web 4-6", false],
+    ["web 1-3", "server-template web 3-5", true],
+    ["web 3", "server web2", true],
+    ["web 3", "server web", false],
+    ["web 0-2", "server web0", true],
+    ["web 2", "server web02", false],
+    ["web 10-19", "server-template web1 2-5", true],
+    ["web 1-2147483647", "server web2147483647", true],
+    ["web invalid", "server web1", false],
+    ["web", "server web1", false],
+    ["web 5-2", "server web2", false],
+    ["web 2", "server-template api 1-3", false],
+    ["web 1-100", "server-template web02 1-3", false],
+    ["web 0-0", "server-template web 0-0", true],
+    ["web 1-99", "server-template webx 1-2", false],
+  ] as const)("checks generated names for %s and %s", (template, other, collision) => {
+    const content = `backend b\n  server-template ${template} 127.0.0.1:80\n  ${other} 127.0.0.1:81`;
+    expect(codes(content).includes("duplicate-server")).toBe(collision);
+  });
+
   it("reports duplicate servers that can coexist across conditional branches", () => {
     expect(
       codes(

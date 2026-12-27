@@ -92578,6 +92578,8 @@
     ],
     "runtime_mode_context_values": [
       "http",
+      "log",
+      "spop",
       "tcp"
     ],
     "runtime_modes": [

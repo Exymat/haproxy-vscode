@@ -219,6 +219,22 @@ describe("duplicate server quick fix", () => {
     );
   });
 
+  it("skips generated names when renaming a conflicting explicit server", () => {
+    const content =
+      "backend web\n    server-template srv 1-2147483647 127.0.0.1:80\n    server srv2 127.0.0.1:81";
+    const document = createDocument(content);
+    const actions = actionsFor(document, [diagnosticFor(document, 1)]);
+    expect(applyEdits(content, recordedEdits(actions[0]))).toContain("server srv2_2 127.0.0.1:81");
+  });
+
+  it("skips a suffix that would generate a collision under the replacement prefix", () => {
+    const content =
+      "backend web\n    server-template srv 3 127.0.0.1:80\n    server-template srv 2 127.0.0.1:81\n    server-template srv_2 1-3 127.0.0.1:82";
+    const document = createDocument(content);
+    const actions = actionsFor(document, [diagnosticFor(document, 2)]);
+    expect(applyEdits(content, recordedEdits(actions[0]))).toContain("server-template srv_3 2");
+  });
+
   it("renames a later server-template prefix", () => {
     const content = [
       "backend web",

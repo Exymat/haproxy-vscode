@@ -64,6 +64,39 @@ function isValidSymbolNameToken(kind: SymbolKind, tokenText: string): boolean {
   return !isLikelyValue(name);
 }
 
+function collectFilterConfigSites(
+  line: ParsedLine,
+  schema: HaproxySchema,
+  scopeKey: string | null,
+  definitions: Map<string, SymbolSite[]>,
+  references: SymbolSite[],
+  context: SymbolBuildContext,
+): void {
+  // A filter can be referenced by class or by its class/id instance name.
+  if (
+    line.tokens[0].text.toLowerCase() === "filter-config" &&
+    schema.keywords["filter-config"] &&
+    line.tokens[1]
+  ) {
+    const name = line.tokens[1].text;
+    addSite(
+      context.scopedSymbolKinds,
+      definitions,
+      references,
+      siteFromToken("filter", name, line, 1, scopeKey, "definition"),
+    );
+    if (line.tokens[2]?.text.toLowerCase() === "id" && line.tokens[3]) {
+      const instance = name + "/" + line.tokens[3].text;
+      addSite(
+        context.scopedSymbolKinds,
+        definitions,
+        references,
+        siteFromToken("filter", instance, line, 3, scopeKey, "definition"),
+      );
+    }
+  }
+}
+
 export function collectStatementRuleSites(
   line: ParsedLine,
   schema: HaproxySchema,
@@ -75,6 +108,8 @@ export function collectStatementRuleSites(
   if (line.isSectionHeader || line.tokens.length === 0) {
     return;
   }
+
+  collectFilterConfigSites(line, schema, scopeKey, definitions, references, context);
 
   for (const rule of candidateRules(schema, line)) {
     if (!ruleMatchesLine(rule, line.tokens)) {

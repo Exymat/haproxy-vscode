@@ -75538,6 +75538,7 @@
     ],
     "runtime_mode_context_values": [
       "http",
+      "log",
       "tcp"
     ],
     "runtime_modes": [

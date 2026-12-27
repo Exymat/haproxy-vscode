@@ -1,6 +1,8 @@
+import { setVersionPack, clearVersionPacks } from "../../../src/extension/versionRegistry";
 import { registerVersionStatusBar } from "../../../src/extension/statusBar";
 import { getConfiguredEdition, getConfiguredVersion } from "../../../src/extension/version";
 import {
+  Uri,
   getRegisteredCommand,
   resetMockVscode,
   setMockActiveTextEditor,
@@ -103,6 +105,38 @@ describe("statusBar", () => {
     triggerMockConfigurationChange("haproxy.version");
 
     await vi.waitFor(() => expect(items[0]?.text).toBe("$(versions) HAProxy 3.4"));
+  });
+
+  it("keeps the workspace defaults when a file association pins the editor", async () => {
+    const doc = { ...haproxyDocument("global"), uri: Uri.parse("file:///legacy/test.cfg") };
+    setMockActiveTextEditor({ document: doc as never });
+    setMockConfig("files", "associations", { "**/legacy/*.cfg": "haproxy-2.6" });
+    const message = vi.spyOn(window, "showInformationMessage");
+    registerVersionStatusBar(mockExtensionContext() as never);
+    setMockQuickPickResult({ label: "2.8", version: "2.8", edition: "community" });
+    await getRegisteredCommand("haproxy.selectVersion")?.();
+    expect(message).toHaveBeenCalledWith(expect.stringContaining("files.associations"));
+    expect(getConfiguredVersion()).toBe("3.2");
+    message.mockRestore();
+  });
+
+  it("explains an unavailable Enterprise fallback", () => {
+    setVersionPack({ id: "test", rootPath: ".", artifacts: ["3.5"], sections: [] });
+    setMockConfig("haproxy", "version", "3.5");
+    setMockConfig("haproxy", "edition", "hapee");
+    const items: StatusBarItem[] = [];
+    vi.spyOn(window, "createStatusBarItem").mockImplementation(() => {
+      const item = new StatusBarItem();
+      items.push(item);
+      return item;
+    });
+    registerVersionStatusBar(mockExtensionContext() as never);
+    try {
+      expect(items[0].text).toContain("3.5 Community");
+      expect(items[0].tooltip).toContain("Enterprise is unavailable");
+    } finally {
+      clearVersionPacks();
+    }
   });
 
   it("command sets version from quick pick", async () => {

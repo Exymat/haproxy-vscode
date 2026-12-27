@@ -113,7 +113,11 @@ function placeArgumentToken(args: {
             slotIdx = skipOptionalSlotGroup(model, slotIdx);
             continue;
           }
-          if (matchesLaterEnumSlotInModel(model, slotIdx, lower, schemaKw)) {
+          // A variadic parameter tail can start immediately after an omitted flag.
+          if (
+            (keyword === "filter-config" && model.slots[slotIdx + 1]?.variadic) ||
+            matchesLaterEnumSlotInModel(model, slotIdx, lower, schemaKw)
+          ) {
             slotIdx += 1;
             continue;
           }
