@@ -163,6 +163,7 @@ function resolveRuleReference(
 function resolveAclOrPatternSymbol(
   line: ParsedLine,
   tokenIndex: number,
+  character: number,
   schema: HaproxySchema,
   scopeKey: string | null,
 ): ResolvedSymbol | null {
@@ -177,7 +178,7 @@ function resolveAclOrPatternSymbol(
   }
 
   for (const pattern of schema.reference_patterns ?? []) {
-    const hit = findReferencePatternAtToken(line.tokens, pattern, tokenIndex);
+    const hit = findReferencePatternAtToken(line.tokens, pattern, tokenIndex, character);
     if (hit) {
       return {
         kind: pattern.reference_kind,
@@ -224,7 +225,7 @@ function resolveStatementRuleSymbol(
     }
   }
 
-  return resolveAclOrPatternSymbol(line, tokenIndex, schema, scopeKey);
+  return resolveAclOrPatternSymbol(line, tokenIndex, positionCharacter, schema, scopeKey);
 }
 
 function resolveRuntimeVariableSymbol(

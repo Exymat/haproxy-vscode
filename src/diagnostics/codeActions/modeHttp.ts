@@ -16,16 +16,17 @@ import {
 function allowsHttp(diagnostic: vscode.Diagnostic): boolean {
   const facts = wrongContextFacts(diagnostic);
   if (facts) {
-    return facts.allowed.some((part) => part.trim().toLowerCase() === "http");
+    return (
+      facts.mode === "tcp" &&
+      facts.allowed.length === 1 &&
+      facts.allowed[0].toLowerCase() === "http"
+    );
   }
   const match = /allowed in: ([^)]+)\)/.exec(diagnostic.message);
   if (!match?.[1]) {
     return false;
   }
-  return match[1]
-    .split(",")
-    .map((part) => part.trim().toLowerCase())
-    .includes("http");
+  return match[1].trim().toLowerCase() === "http" && /mode 'tcp'/i.test(diagnostic.message);
 }
 
 function sectionHeaderLine(

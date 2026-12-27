@@ -31,6 +31,7 @@ const featureSince = {
   "experimental-rhttp": "2.9",
   "experimental-acme": "3.2",
   "experimental-quic-server": "3.3",
+  "experimental-qmux": "3.4",
   "maxpollevents-cap": "3.0",
   "stick-counters-cap": "3.3",
 };

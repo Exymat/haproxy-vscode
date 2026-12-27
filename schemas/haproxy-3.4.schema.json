@@ -88514,7 +88514,10 @@
       "listen"
     ],
     "runtime_mode_context_values": [
+      "haterm",
       "http",
+      "log",
+      "spop",
       "tcp"
     ],
     "runtime_modes": [

@@ -91,6 +91,10 @@ function collectExperimentalIndex(
     }
     for (const [groupName, items] of Object.entries(languageData.groups)) {
       for (const item of items ?? []) {
+        // These manuals discuss experimental values alongside stable protocols.
+        if (/bind|server/.test(groupName) && /^(?:proto|alpn)$/.test(item.name)) {
+          continue;
+        }
         const texts = [item.signature, item.description];
         if (groupName.includes("bind")) {
           addIfExperimental(bindOptions, item.name, texts);
@@ -169,6 +173,14 @@ function experimentalActionUse(
   return null;
 }
 
+function usesExperimentalMux(line: ParsedLine, i: number, schema: HaproxySchema): boolean {
+  return (
+    line.tokens[i].text.toLowerCase() === "proto" &&
+    line.tokens[i + 1]?.text === "qmux" &&
+    supportsFeature(schema.version, "experimental-qmux")
+  );
+}
+
 function experimentalBindUse(
   line: ParsedLine,
   schema: HaproxySchema,
@@ -180,7 +192,7 @@ function experimentalBindUse(
   }
   for (let i = 2; i < line.tokens.length; i += 1) {
     const option = line.tokens[i].text.toLowerCase();
-    if (index.bindOptions.has(option)) {
+    if (usesExperimentalMux(line, i, schema) || index.bindOptions.has(option)) {
       return { tokenIndex: i, name: option };
     }
   }
@@ -203,7 +215,7 @@ function experimentalServerUse(
   const optionStart = rawKeyword === "server-template" ? 4 : rawKeyword === "server" ? 3 : 1;
   for (let i = optionStart; i < line.tokens.length; i += 1) {
     const option = line.tokens[i].text.toLowerCase();
-    if (index.serverOptions.has(option)) {
+    if (usesExperimentalMux(line, i, schema) || index.serverOptions.has(option)) {
       return { tokenIndex: i, name: option };
     }
   }

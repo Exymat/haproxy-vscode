@@ -576,6 +576,18 @@ describe("ACL, delimiter, mode, and spelling branches", () => {
     expect(actions.some((action) => action.title.includes("'bind'"))).toBe(true);
   });
 
+  it("does not replace mode log for a server that permits logging", () => {
+    const content = "backend logs\n    mode log\n    server s1 tcp@127.0.0.1:1514";
+    const warning = diagnostic(
+      2,
+      4,
+      10,
+      "'server' is not supported in mode 'log' (allowed in: http, log, tcp)",
+      "wrong-context",
+    );
+    expect(provideModeHttpCodeActions(contextFor(content, [warning], "3.4"))).toEqual([]);
+  });
+
   it("rewrites or skips mode http fixes for remaining branches", () => {
     expect(
       provideModeHttpCodeActions(
