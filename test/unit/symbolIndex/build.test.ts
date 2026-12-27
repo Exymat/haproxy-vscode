@@ -502,6 +502,33 @@ describe("symbolIndex build", () => {
     );
   });
 
+  it("indexes both sides of each filter order expression using the identifier ranges", () => {
+    const profile = structuredClone(schema);
+    profile.keywords["filter-config"] = { ...profile.keywords.filter, name: "filter-config" };
+    const content = [
+      "listen orders",
+      "  filter-config trace id T1 enabled",
+      "  filter-config trace id T2 enabled",
+      "  filter-config cache-store",
+      "  filter-config",
+      "  filter-config trace id",
+      "  filter-sequence response trace/T2:before(trace/T1) cache-store:after(trace/T2) bad:order",
+    ].join("\n");
+    const document = createDocument(content);
+    const index = getSymbolIndex(document, profile, 4000);
+    expect(index).not.toBeNull();
+    if (!index) return;
+    const defs = [...index.definitions.values()].flat().map((site) => site.name);
+    expect(defs).toEqual(expect.arrayContaining(["trace/T1", "trace/T2", "cache-store"]));
+    const order = document.lineAt(6).text;
+    for (const name of ["trace/T1", "trace/T2", "cache-store"]) {
+      expect(
+        resolveSymbolAtPosition(document, pos(6, order.indexOf(name) + 1), profile)?.name,
+      ).toBe(name);
+    }
+    expect(resolveSymbolAtPosition(document, pos(6, order.indexOf("before")), profile)).toBeNull();
+  });
+
   it("indexes mailers, http-errors, fcgi-app, peers, and server-template symbols", () => {
     const content = [
       "ring events",

@@ -957,7 +957,7 @@
         },
         {
           "name": "variable.other.logformat.haproxy",
-          "match": "%(?:(?:tsc|o))\\b"
+          "match": "%(?:(?:sslc|sslv|HPO|hrl|hsl|pid|trg|trl|tsc|CC|CS|HM|HP|HQ|HU|HV|ID|ST|TR|Ta|Tc|Td|Th|Ti|Tl|Tq|Tr|Ts|Tt|Tu|Tw|ac|bc|bi|bp|bq|ci|cp|fc|fi|fp|ft|hr|hs|lc|ms|rc|rt|sc|si|sp|sq|tr|ts|B|H|T|U|b|f|o|r|s|t))\\b"
         },
         {
           "name": "constant.character.escape.haproxy",

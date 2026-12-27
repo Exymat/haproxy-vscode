@@ -131,6 +131,11 @@ export function joinTokens(tokens: ParsedToken[], start: number, end: number): s
   return result;
 }
 
+function directivePartName(text: string, prefix: string): string {
+  // A variable in set-var(check.port) belongs to the action, not its name.
+  return /^(http|tcp)-check$/.test(prefix) ? normalizeActionName(text) : text.toLowerCase();
+}
+
 export function resolveLongestDirectiveMatch(
   line: ParsedLine,
   allowed: ReadonlySet<string>,
@@ -170,7 +175,7 @@ export function resolveLongestDirectiveMatch(
   let spaceCandidate = "";
   let hyphenCandidate = "";
   for (let i = 0; i < limit; i += 1) {
-    const lower = tokens[i].text.toLowerCase();
+    const lower = directivePartName(tokens[i].text, spaceCandidate);
     spaceCandidate = i === 0 ? lower : `${spaceCandidate} ${lower}`;
     spaceCandidates.push(spaceCandidate);
     if (i <= 1) {

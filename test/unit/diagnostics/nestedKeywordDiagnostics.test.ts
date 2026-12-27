@@ -167,7 +167,7 @@ describe("contextDiagnostics", () => {
       sections: ["frontend"],
       signatures: ["customctx"],
       sources: [],
-      contexts: ["spop"],
+      contexts: ["non-mode-context"],
     };
     const doc = createDocument("frontend x\n    mode http\n    customctx");
     const ctx = new DiagnosticContext(doc, schema, { languageData: bundle.languageData });

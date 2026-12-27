@@ -3,7 +3,10 @@ import * as vscode from "vscode";
 
 import { getParsedDocument } from "../parser/parseCache";
 import { ParsedLine } from "../parser";
-import { findReferencePatternMatches as findReferencePatternMatchesImpl } from "../parser/referencePatternMatching";
+import {
+  patternAppliesToDirective,
+  findReferencePatternMatches as findReferencePatternMatchesImpl,
+} from "../parser/referencePatternMatching";
 import { ReferencePattern } from "../schema/types";
 import { ParsedToken } from "../parser";
 import { isTopLevelSectionHeader, parseSectionHeader } from "../language/sectionUtils";
@@ -69,6 +72,7 @@ function referencePatternPrefixMatches(
   pattern: ReferencePattern,
   tokenIndex: number,
 ): boolean {
+  if (!patternAppliesToDirective(tokens, pattern)) return false;
   const start = tokenIndex - pattern.target_token_index;
   if (start < 0) {
     return false;

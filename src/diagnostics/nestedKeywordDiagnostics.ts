@@ -72,18 +72,12 @@ function modeContextDiagnostic(
 ): vscode.Diagnostic | null {
   const runtimeModes = runtimeModeContextValues(schema);
   let hasModeContext = false;
-  let modeSupported = false;
   for (const context of contexts) {
     const normalized = lowerToken(context);
-    if (runtimeModes.has(normalized)) {
-      hasModeContext = true;
-      if (normalized === mode) {
-        modeSupported = true;
-        break;
-      }
-    }
+    if (normalized === mode) return null;
+    if (runtimeModes.has(normalized)) hasModeContext = true;
   }
-  if (!hasModeContext || modeSupported) {
+  if (!hasModeContext) {
     return null;
   }
   return setDiagnosticFacts(

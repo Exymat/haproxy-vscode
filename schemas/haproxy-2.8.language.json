@@ -3243,6 +3243,374 @@
     ],
     "logformat_aliases": [
       {
+        "description": "bytes_read           (from server to client) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-B",
+        "examples": [],
+        "name": "%B",
+        "rulesets": [],
+        "signature": "%B"
+      },
+      {
+        "description": "captured_request_cookie \u2014 Type: string \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-CC",
+        "examples": [],
+        "name": "%CC",
+        "rulesets": [],
+        "signature": "%CC"
+      },
+      {
+        "description": "captured_response_cookie \u2014 Type: string \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-CS",
+        "examples": [],
+        "name": "%CS",
+        "rulesets": [],
+        "signature": "%CS"
+      },
+      {
+        "description": "hostname \u2014 Type: string",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-H",
+        "examples": [],
+        "name": "%H",
+        "rulesets": [],
+        "signature": "%H"
+      },
+      {
+        "description": "HTTP method (ex: POST) \u2014 Type: string \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-HM",
+        "examples": [],
+        "name": "%HM",
+        "rulesets": [],
+        "signature": "%HM"
+      },
+      {
+        "description": "HTTP request URI without query string \u2014 Type: string \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-HP",
+        "examples": [],
+        "name": "%HP",
+        "rulesets": [],
+        "signature": "%HP"
+      },
+      {
+        "description": "HTTP path only (without host nor query string) \u2014 Type: string \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-HPO",
+        "examples": [],
+        "name": "%HPO",
+        "rulesets": [],
+        "signature": "%HPO"
+      },
+      {
+        "description": "HTTP request URI query string (ex: ?bar=baz) \u2014 Type: string \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-HQ",
+        "examples": [],
+        "name": "%HQ",
+        "rulesets": [],
+        "signature": "%HQ"
+      },
+      {
+        "description": "HTTP request URI (ex: /foo?bar=baz) \u2014 Type: string \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-HU",
+        "examples": [],
+        "name": "%HU",
+        "rulesets": [],
+        "signature": "%HU"
+      },
+      {
+        "description": "HTTP version (ex: HTTP/1.0) \u2014 Type: string \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-HV",
+        "examples": [],
+        "name": "%HV",
+        "rulesets": [],
+        "signature": "%HV"
+      },
+      {
+        "description": "unique-id \u2014 Type: string",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-ID",
+        "examples": [],
+        "name": "%ID",
+        "rulesets": [],
+        "signature": "%ID"
+      },
+      {
+        "description": "status_code \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-ST",
+        "examples": [],
+        "name": "%ST",
+        "rulesets": [],
+        "signature": "%ST"
+      },
+      {
+        "description": "gmt_date_time \u2014 Type: date",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-T",
+        "examples": [],
+        "name": "%T",
+        "rulesets": [],
+        "signature": "%T"
+      },
+      {
+        "description": "time to receive the full request from 1st byte \u2014 Type: numeric \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-TR",
+        "examples": [],
+        "name": "%TR",
+        "rulesets": [],
+        "signature": "%TR"
+      },
+      {
+        "description": "Active time of the request (from TR to end) \u2014 Type: numeric \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-Ta",
+        "examples": [],
+        "name": "%Ta",
+        "rulesets": [],
+        "signature": "%Ta"
+      },
+      {
+        "description": "Tc \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-Tc",
+        "examples": [],
+        "name": "%Tc",
+        "rulesets": [],
+        "signature": "%Tc"
+      },
+      {
+        "description": "Td = Tt - (Tq + Tw + Tc + Tr) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-Td",
+        "examples": [],
+        "name": "%Td",
+        "rulesets": [],
+        "signature": "%Td"
+      },
+      {
+        "description": "connection handshake time (SSL, PROXY proto) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-Th",
+        "examples": [],
+        "name": "%Th",
+        "rulesets": [],
+        "signature": "%Th"
+      },
+      {
+        "description": "idle time before the HTTP request \u2014 Type: numeric \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-Ti",
+        "examples": [],
+        "name": "%Ti",
+        "rulesets": [],
+        "signature": "%Ti"
+      },
+      {
+        "description": "local_date_time \u2014 Type: date",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-Tl",
+        "examples": [],
+        "name": "%Tl",
+        "rulesets": [],
+        "signature": "%Tl"
+      },
+      {
+        "description": "Th + Ti + TR \u2014 Type: numeric \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-Tq",
+        "examples": [],
+        "name": "%Tq",
+        "rulesets": [],
+        "signature": "%Tq"
+      },
+      {
+        "description": "Tr (response time) \u2014 Type: numeric \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-Tr",
+        "examples": [],
+        "name": "%Tr",
+        "rulesets": [],
+        "signature": "%Tr"
+      },
+      {
+        "description": "timestamp \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-Ts",
+        "examples": [],
+        "name": "%Ts",
+        "rulesets": [],
+        "signature": "%Ts"
+      },
+      {
+        "description": "Tt \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-Tt",
+        "examples": [],
+        "name": "%Tt",
+        "rulesets": [],
+        "signature": "%Tt"
+      },
+      {
+        "description": "Tu \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-Tu",
+        "examples": [],
+        "name": "%Tu",
+        "rulesets": [],
+        "signature": "%Tu"
+      },
+      {
+        "description": "Tw \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-Tw",
+        "examples": [],
+        "name": "%Tw",
+        "rulesets": [],
+        "signature": "%Tw"
+      },
+      {
+        "description": "bytes_uploaded       (from client to server) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-U",
+        "examples": [],
+        "name": "%U",
+        "rulesets": [],
+        "signature": "%U"
+      },
+      {
+        "description": "actconn \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-ac",
+        "examples": [],
+        "name": "%ac",
+        "rulesets": [],
+        "signature": "%ac"
+      },
+      {
+        "description": "backend_name \u2014 Type: string",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-b",
+        "examples": [],
+        "name": "%b",
+        "rulesets": [],
+        "signature": "%b"
+      },
+      {
+        "description": "beconn      (backend concurrent connections) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-bc",
+        "examples": [],
+        "name": "%bc",
+        "rulesets": [],
+        "signature": "%bc"
+      },
+      {
+        "description": "backend_source_ip       (connecting address) \u2014 Type: IP",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-bi",
+        "examples": [],
+        "name": "%bi",
+        "rulesets": [],
+        "signature": "%bi"
+      },
+      {
+        "description": "backend_source_port     (connecting address) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-bp",
+        "examples": [],
+        "name": "%bp",
+        "rulesets": [],
+        "signature": "%bp"
+      },
+      {
+        "description": "backend_queue \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-bq",
+        "examples": [],
+        "name": "%bq",
+        "rulesets": [],
+        "signature": "%bq"
+      },
+      {
+        "description": "client_ip                 (accepted address) \u2014 Type: IP",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-ci",
+        "examples": [],
+        "name": "%ci",
+        "rulesets": [],
+        "signature": "%ci"
+      },
+      {
+        "description": "client_port               (accepted address) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-cp",
+        "examples": [],
+        "name": "%cp",
+        "rulesets": [],
+        "signature": "%cp"
+      },
+      {
+        "description": "frontend_name \u2014 Type: string",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-f",
+        "examples": [],
+        "name": "%f",
+        "rulesets": [],
+        "signature": "%f"
+      },
+      {
+        "description": "feconn     (frontend concurrent connections) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-fc",
+        "examples": [],
+        "name": "%fc",
+        "rulesets": [],
+        "signature": "%fc"
+      },
+      {
+        "description": "frontend_ip              (accepting address) \u2014 Type: IP",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-fi",
+        "examples": [],
+        "name": "%fi",
+        "rulesets": [],
+        "signature": "%fi"
+      },
+      {
+        "description": "frontend_port            (accepting address) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-fp",
+        "examples": [],
+        "name": "%fp",
+        "rulesets": [],
+        "signature": "%fp"
+      },
+      {
+        "description": "frontend_name_transport ('~' suffix for SSL) \u2014 Type: string",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-ft",
+        "examples": [],
+        "name": "%ft",
+        "rulesets": [],
+        "signature": "%ft"
+      },
+      {
+        "description": "captured_request_headers default style \u2014 Type: string",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-hr",
+        "examples": [],
+        "name": "%hr",
+        "rulesets": [],
+        "signature": "%hr"
+      },
+      {
+        "description": "captured_request_headers CLF style \u2014 Type: string list",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-hrl",
+        "examples": [],
+        "name": "%hrl",
+        "rulesets": [],
+        "signature": "%hrl"
+      },
+      {
+        "description": "captured_response_headers default style \u2014 Type: string",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-hs",
+        "examples": [],
+        "name": "%hs",
+        "rulesets": [],
+        "signature": "%hs"
+      },
+      {
+        "description": "captured_response_headers CLF style \u2014 Type: string list",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-hsl",
+        "examples": [],
+        "name": "%hsl",
+        "rulesets": [],
+        "signature": "%hsl"
+      },
+      {
+        "description": "frontend_log_counter \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-lc",
+        "examples": [],
+        "name": "%lc",
+        "rulesets": [],
+        "signature": "%lc"
+      },
+      {
+        "description": "accept date milliseconds (left-padded with 0) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-ms",
+        "examples": [],
+        "name": "%ms",
+        "rulesets": [],
+        "signature": "%ms"
+      },
+      {
         "description": "special variable, apply flags on all next var",
         "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-o",
         "examples": [],
@@ -3251,7 +3619,135 @@
         "signature": "%o"
       },
       {
-        "description": "bytes_read           (from server to client) captured_request_cookie captured_response_cookie hostname HTTP method (ex: POST) HTTP request URI without query string HTTP path only (without host nor query string) HTTP request URI query string (ex: ?bar=baz) HTTP request URI (ex: /foo?bar=baz) HTTP version (ex: HTTP/1.0) unique-id status_code gmt_date_time Active time of the request (from TR to end) Tc Td = Tt - (Tq + Tw + Tc + Tr) local_date_time connection handshake time (SSL, PROXY proto) idle time before the HTTP request Th + Ti + TR time to receive the full request from 1st byte Tr (response time) timestamp Tt Tu Tw bytes_uploaded       (from client to server) actconn backend_name beconn      (backend concurrent connections) backend_source_ip       (connecting address) backend_source_port     (connecting address) backend_queue client_ip                 (accepted address) client_port               (accepted address) frontend_name feconn     (frontend concurrent connections) frontend_ip              (accepting address) frontend_port            (accepting address) frontend_name_transport ('~' suffix for SSL) frontend_log_counter captured_request_headers default style captured_request_headers CLF style captured_response_headers default style captured_response_headers CLF style accept date milliseconds (left-padded with 0) PID http_request retries request_counter (HTTP req or TCP session) server_name srv_conn     (server concurrent connections) server_IP                   (target address) server_port                 (target address) srv_queue ssl_ciphers (ex: AES-SHA) ssl_version (ex: TLSv1) date_time      (with millisecond resolution) date_time of HTTP request gmt_date_time of start of HTTP request local_date_time of start of HTTP request termination_state termination_state with cookie status \u2014 Type: string \u2014 Restrictions: H",
+        "description": "PID \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-pid",
+        "examples": [],
+        "name": "%pid",
+        "rulesets": [],
+        "signature": "%pid"
+      },
+      {
+        "description": "http_request \u2014 Type: string \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-r",
+        "examples": [],
+        "name": "%r",
+        "rulesets": [],
+        "signature": "%r"
+      },
+      {
+        "description": "retries \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-rc",
+        "examples": [],
+        "name": "%rc",
+        "rulesets": [],
+        "signature": "%rc"
+      },
+      {
+        "description": "request_counter (HTTP req or TCP session) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-rt",
+        "examples": [],
+        "name": "%rt",
+        "rulesets": [],
+        "signature": "%rt"
+      },
+      {
+        "description": "server_name \u2014 Type: string",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-s",
+        "examples": [],
+        "name": "%s",
+        "rulesets": [],
+        "signature": "%s"
+      },
+      {
+        "description": "srv_conn     (server concurrent connections) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-sc",
+        "examples": [],
+        "name": "%sc",
+        "rulesets": [],
+        "signature": "%sc"
+      },
+      {
+        "description": "server_IP                   (target address) \u2014 Type: IP",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-si",
+        "examples": [],
+        "name": "%si",
+        "rulesets": [],
+        "signature": "%si"
+      },
+      {
+        "description": "server_port                 (target address) \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-sp",
+        "examples": [],
+        "name": "%sp",
+        "rulesets": [],
+        "signature": "%sp"
+      },
+      {
+        "description": "srv_queue \u2014 Type: numeric",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-sq",
+        "examples": [],
+        "name": "%sq",
+        "rulesets": [],
+        "signature": "%sq"
+      },
+      {
+        "description": "ssl_ciphers (ex: AES-SHA) \u2014 Type: string \u2014 Restrictions: S",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-sslc",
+        "examples": [],
+        "name": "%sslc",
+        "rulesets": [],
+        "signature": "%sslc"
+      },
+      {
+        "description": "ssl_version (ex: TLSv1) \u2014 Type: string \u2014 Restrictions: S",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-sslv",
+        "examples": [],
+        "name": "%sslv",
+        "rulesets": [],
+        "signature": "%sslv"
+      },
+      {
+        "description": "date_time      (with millisecond resolution) \u2014 Type: date",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-t",
+        "examples": [],
+        "name": "%t",
+        "rulesets": [],
+        "signature": "%t"
+      },
+      {
+        "description": "date_time of HTTP request \u2014 Type: date \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-tr",
+        "examples": [],
+        "name": "%tr",
+        "rulesets": [],
+        "signature": "%tr"
+      },
+      {
+        "description": "gmt_date_time of start of HTTP request \u2014 Type: date \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-trg",
+        "examples": [],
+        "name": "%trg",
+        "rulesets": [],
+        "signature": "%trg"
+      },
+      {
+        "description": "local_date_time of start of HTTP request \u2014 Type: date \u2014 Restrictions: H",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-trl",
+        "examples": [],
+        "name": "%trl",
+        "rulesets": [],
+        "signature": "%trl"
+      },
+      {
+        "description": "termination_state \u2014 Type: string",
+        "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-ts",
+        "examples": [],
+        "name": "%ts",
+        "rulesets": [],
+        "signature": "%ts"
+      },
+      {
+        "description": "termination_state with cookie status \u2014 Type: string \u2014 Restrictions: H",
         "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#8.2.6-tsc",
         "examples": [],
         "name": "%tsc",

@@ -7,6 +7,7 @@ import { diagnosticCodeText } from "../diagnosticSuppressions";
 import {
   branchKeysCanCoexist,
   collectServers,
+  sharedServerName,
   DUPLICATE_SERVER_CODE,
   type ServerSite,
 } from "../versioned/duplicateServers";
@@ -41,6 +42,7 @@ interface DuplicateGroup {
   name: string;
   sites: ServerSite[];
   taken: Set<string>;
+  inSection: ServerSite[];
 }
 
 function isDuplicateServerDiagnostic(diagnostic: vscode.Diagnostic): boolean {
@@ -68,7 +70,8 @@ function groupForSite(servers: ServerSite[], site: ServerSite): DuplicateGroup |
   const inSection = servers.filter((candidate) => candidate.sectionKey === site.sectionKey);
   const sites = inSection.filter(
     (candidate) =>
-      candidate.name === site.name && branchKeysCanCoexist(candidate.branchKey, site.branchKey),
+      sharedServerName(candidate, site) !== undefined &&
+      branchKeysCanCoexist(candidate.branchKey, site.branchKey),
   );
   if (sites.length < 2) {
     return null;
@@ -77,19 +80,26 @@ function groupForSite(servers: ServerSite[], site: ServerSite): DuplicateGroup |
     name: site.name,
     sites,
     taken: new Set(inSection.map((candidate) => candidate.name)),
+    inSection,
   };
 }
 
-function nextFreeServerName(name: string, taken: ReadonlySet<string>): string {
+function nextFreeServerName(site: ServerSite, group: DuplicateGroup): string {
+  const name = site.name;
+  const templates = group.inSection.filter((other) => other.range);
+  const isTaken = (candidate: string): boolean =>
+    group.taken.has(candidate) ||
+    templates.some((other) => sharedServerName({ ...site, name: candidate }, other) !== undefined);
   const match = /^(.*?)(\d+)$/.exec(name);
-  if (match) {
+  // Avoid walking through a large reserved interval one suffix at a time.
+  if (match && !templates.some((server) => name.startsWith(server.name))) {
     const prefix = match[1] ?? "";
     const digits = match[2] ?? "";
     let value = BigInt(digits);
     for (;;) {
       value += 1n;
       const candidate = `${prefix}${String(value).padStart(digits.length, "0")}`;
-      if (!taken.has(candidate)) {
+      if (!isTaken(candidate)) {
         return candidate;
       }
     }
@@ -97,7 +107,7 @@ function nextFreeServerName(name: string, taken: ReadonlySet<string>): string {
   let suffix = 2;
   for (;;) {
     const candidate = `${name}_${suffix}`;
-    if (!taken.has(candidate)) {
+    if (!isTaken(candidate)) {
       return candidate;
     }
     suffix += 1;
@@ -152,7 +162,7 @@ function renameLaterActions(
   const currentIsLater = site.line !== first.line;
   const target = currentIsLater ? site : later[0];
 
-  const newName = nextFreeServerName(group.name, group.taken);
+  const newName = nextFreeServerName(target, group);
   const identical = currentIsLater && lineTokensMatch(document, first.line, site.line);
   const renameTitle = currentIsLater
     ? `Rename server '${group.name}' to '${newName}'`
@@ -161,11 +171,11 @@ function renameLaterActions(
     makeAction(renameTitle, diagnostic, renameEdit(document, target, newName), !identical),
   );
 
-  if (later.length >= 2) {
+  if (later.length >= 2 && group.sites.every((server) => !server.range)) {
     const taken = new Set(group.taken);
     const edit = new vscode.WorkspaceEdit();
     for (const laterSite of later) {
-      const assigned = nextFreeServerName(group.name, taken);
+      const assigned = nextFreeServerName(laterSite, { ...group, taken });
       taken.add(assigned);
       edit.replace(
         document.uri,

@@ -37,7 +37,12 @@ import {
 } from "../schema/validation";
 import { keywordGroupSet, lineOptionSet, optionsWithValueSet } from "../schema/keywords";
 import { findStatementRule } from "../schema/statementLayout";
-import { lowerToken, normalizedOptionToken } from "../parser/tokenUtils";
+import {
+  lowerToken,
+  normalizeActionName,
+  normalizedOptionToken,
+  unquoteConfigToken,
+} from "../parser/tokenUtils";
 
 type StmtDiagCode =
   | "invalid-address"
@@ -120,8 +125,11 @@ function validateFixedSlots(
       break;
     }
 
-    const token = line.tokens[tokenIdx].text;
     const spec = slots[slotIdx];
+    const token =
+      spec.role === "address"
+        ? unquoteConfigToken(line.tokens[tokenIdx].text)
+        : line.tokens[tokenIdx].text;
 
     if (spec.role === "name") {
       const lower = token.toLowerCase();
@@ -198,7 +206,7 @@ function consumeUnmodeledOptionValue(
     pushAddressResult(
       line,
       optionIndex + 1,
-      validateHaproxyAddress(line.tokens[optionIndex + 1].text, addrPolicy),
+      validateHaproxyAddress(unquoteConfigToken(line.tokens[optionIndex + 1].text), addrPolicy),
       diagnostics,
     );
     return optionIndex + 2;
@@ -384,7 +392,12 @@ function stepOptionSlot(args: {
   if (slot.value_kind === "address" && state.slotIdx === 0) {
     const addrPolicy = optionValuePolicy(schema, rule, option, valueOptions);
     if (addrPolicy) {
-      pushAddressResult(line, state.pos, validateHaproxyAddress(token, addrPolicy), diagnostics);
+      pushAddressResult(
+        line,
+        state.pos,
+        validateHaproxyAddress(unquoteConfigToken(token), addrPolicy),
+        diagnostics,
+      );
     }
   }
 
@@ -421,6 +434,11 @@ function finishPendingOptionValue(
   return null;
 }
 
+function nestedOptionName(text: string): string {
+  const name = normalizeActionName(text);
+  return name === "set-proxy-v2-tlv-fmt" ? name : normalizedOptionToken(text);
+}
+
 function consumeOptionArguments(
   line: ParsedLine,
   optionIndex: number,
@@ -431,7 +449,7 @@ function consumeOptionArguments(
   valueOptions: Set<string> | null,
   diagnostics: vscode.Diagnostic[],
 ): number {
-  const option = normalizedOptionToken(line.tokens[optionIndex].text);
+  const option = nestedOptionName(line.tokens[optionIndex].text);
   const schemaKw = resolveNestedOptionKeyword(schema, line.section, rule.kind, option);
   const model = schemaKw?.argument_model;
 
@@ -450,10 +468,23 @@ function consumeOptionArguments(
   }
 
   const maxArgs = model.max_args === null ? Number.POSITIVE_INFINITY : model.max_args;
+  // The TLV id is embedded in the option. Only the format consumes a new word.
+  const tlv = option === "set-proxy-v2-tlv-fmt";
+  if (tlv && !/\([^()]+\)$/.test(line.tokens[optionIndex].text)) {
+    diagnostics.push(
+      makeStmtDiagnostic(
+        line,
+        optionIndex,
+        "Expected set-proxy-v2-tlv-fmt(<id>) before the format",
+        "missing-argument",
+      ),
+    );
+    return optionIndex + 1;
+  }
   const state: OptionConsumeState = {
     pos: optionIndex + 1,
-    slotIdx: 0,
-    consumed: 0,
+    slotIdx: tlv ? 1 : 0,
+    consumed: tlv ? 1 : 0,
     pendingValueKeyword: null,
   };
 
@@ -521,7 +552,7 @@ function scanNestedOptions(
 
   while (i < condStart) {
     const raw = line.tokens[i].text;
-    const opt = normalizedOptionToken(raw);
+    const opt = nestedOptionName(raw);
 
     if (allowed.has(opt)) {
       i = consumeOptionArguments(

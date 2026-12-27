@@ -16,6 +16,13 @@ import {
   logFormatHoverContext,
   optionHoverContext,
 } from "./helpers";
+import {
+  loadSchemaBundle,
+  SUPPORTED_VERSIONS,
+  HAPEE_SCHEMA_VERSIONS,
+  hapeeArtifactId,
+} from "../../helpers/schema";
+import { logFormatCompletionItems } from "../../../src/completion/helpers";
 import { createDocument } from "../../helpers/document";
 import { Range } from "../../helpers/vscode";
 
@@ -44,6 +51,35 @@ function ruleActionHoverContext(lineText: string, character: number): HoverConte
 }
 
 describe("hover handlers", () => {
+  it.each([...SUPPORTED_VERSIONS, ...HAPEE_SCHEMA_VERSIONS.map(hapeeArtifactId)])(
+    "documents individual log-format variables in %s",
+    (id) => {
+      const { schema, languageData: data } = loadSchemaBundle(id);
+      const aliases = data.groups.logformat_aliases;
+      expect(aliases.map((entry) => entry.name).sort()).toEqual(
+        Object.keys(schema.logformat_aliases ?? {}).sort(),
+      );
+      const items = logFormatCompletionItems(data, schema, "%", 1);
+      const line = '    log-format "%ci:%cp %ST %tsc"';
+      for (const [name, field] of [
+        ["%ci", "client_ip"],
+        ["%ST", "status_code"],
+        ["%tsc", "termination_state"],
+      ]) {
+        const hover = tryLogFormatHover({
+          ...logFormatHoverContext(line, line.indexOf(name) + 1),
+          schema,
+          data,
+        });
+        if (!hover) throw new Error(`Missing hover for ${name} in ${id}`);
+        expect(hoverText(hover)).toContain(field);
+        const item = items.find((entry) => entry.detail === name);
+        expect(item?.documentation).toHaveProperty("value", expect.stringContaining(field));
+      }
+      expect(aliases.find((item) => item.name === "%tsc")?.description).not.toContain("client_ip");
+    },
+  );
+
   describe("option and action hover handlers", () => {
     afterEach(() => {
       vi.restoreAllMocks();
