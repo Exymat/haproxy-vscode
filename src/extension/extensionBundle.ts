@@ -122,7 +122,7 @@ export function createBundleLoader(context: vscode.ExtensionContext): {
       return Promise.resolve(entry.bundle);
     }
     if (entry.loadError) {
-      return Promise.reject(entry.loadError);
+      entry.loadError = undefined;
     }
     if (!entry.loadPromise) {
       const isStale = (): boolean => bundlesByKey.get(key) !== entry;

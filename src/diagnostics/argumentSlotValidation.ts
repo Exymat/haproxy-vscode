@@ -95,5 +95,8 @@ export function hasArgumentModelValidation(
   if (model.max_args !== null && model.max_args !== undefined) {
     return true;
   }
+  if (model.min_args > 0) {
+    return true;
+  }
   return model.slots.some((slot) => (slot.enum?.length ?? 0) > 0);
 }

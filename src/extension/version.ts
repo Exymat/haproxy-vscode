@@ -61,7 +61,7 @@ function discoverHapeeSchemaVersions(): readonly HapeeSchemaVersion[] {
           grammarFiles.has(`haproxy-${version}r1.tmLanguage.json`),
       )
       .sort(compareVersions);
-    return versions;
+    return versions.length > 0 ? versions : FALLBACK_HAPEE_SCHEMA_VERSIONS;
   } catch {
     // Fall back when schemas are unavailable (e.g. isolated unit tests).
     return FALLBACK_HAPEE_SCHEMA_VERSIONS;

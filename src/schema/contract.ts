@@ -217,6 +217,9 @@ function assertSchemaContract(value: unknown): asserts value is HaproxySchema {
   if (!isRecord(data.tokens)) {
     throw new Error("HAProxy schema is missing tokens");
   }
+  if (!Array.isArray(data.logformat_slots) || data.logformat_slots.length === 0) {
+    throw new Error("HAProxy schema is missing required generated metadata: logformat_slots");
+  }
   assertAddressPoliciesContract(data.address_policies);
   assertBooleanMatrixValue(data.sample_casts, "sample_casts");
   assertStringArrayRecord(data.keyword_groups, "keyword_groups");

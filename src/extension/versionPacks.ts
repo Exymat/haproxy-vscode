@@ -186,7 +186,9 @@ export function createExtensionApi(options: { onRulesChanged: () => void }): Hap
         sections: [...(registration.sections ?? [])],
       });
       return new vscode.Disposable(() => {
-        discoveredPackIds.delete(id);
+        if (discoveredPackIds.has(id)) {
+          return;
+        }
         removeVersionPack(id);
       });
     },

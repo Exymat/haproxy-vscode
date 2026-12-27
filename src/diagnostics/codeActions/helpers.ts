@@ -42,6 +42,11 @@ export function replaceRangeEdit(
   return edit;
 }
 
+export function clampedLineAt(document: vscode.TextDocument, line: number): vscode.TextLine {
+  const last = Math.max(0, document.lineCount - 1);
+  return document.lineAt(Math.min(Math.max(line, 0), last));
+}
+
 export function deleteLineRange(document: vscode.TextDocument, line: number): vscode.Range {
   if (line < document.lineCount - 1) {
     return new vscode.Range(line, 0, line + 1, 0);

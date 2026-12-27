@@ -19,7 +19,12 @@ export function buildScopeKeyByLine(
   const scopeKeyByLine: (string | null)[] = Array.from({ length: parsed.length }, () => null);
   const proxySections = proxySectionSet(schema);
   const state = { currentScopeKey: null as string | null };
+  const branchInfoByLine = conditionalBranchInfoForDocument(parsed);
   for (const line of parsed) {
+    if (isInactiveConditionalBranch(branchInfoByLine[line.line]?.branchState ?? "active")) {
+      scopeKeyByLine[line.line] = state.currentScopeKey;
+      continue;
+    }
     scopeKeyByLine[line.line] = updateScopeKeyForLine(line, proxySections, state);
   }
   return scopeKeyByLine;

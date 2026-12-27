@@ -24,7 +24,7 @@ export function refreshDocumentsInFolders(
     }
     const folder = getWorkspaceFolder(document.uri);
     const folderUri = folder?.uri.toString();
-    if (folderUri && folderUriSet.has(folderUri)) {
+    if (!folderUri || folderUriSet.has(folderUri)) {
       schedule(document);
     }
   }

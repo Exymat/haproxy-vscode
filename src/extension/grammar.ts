@@ -51,7 +51,10 @@ export function versionForLanguageId(languageId: string): HaproxyVersion | undef
 }
 
 export function isHaproxyLanguageId(languageId: string): boolean {
-  return languageId === HAPROXY_LANGUAGE_BASE || versionForLanguageId(languageId) !== undefined;
+  return (
+    typeof languageId === "string" &&
+    (languageId === HAPROXY_LANGUAGE_BASE || versionForLanguageId(languageId) !== undefined)
+  );
 }
 
 /** Languages known now. Register providers again when version packs change. */

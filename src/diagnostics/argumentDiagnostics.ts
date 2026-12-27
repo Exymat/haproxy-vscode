@@ -68,7 +68,13 @@ function pushUnknownValue(
   lower: string,
   getConditionals: () => Set<string>,
 ): void {
-  if (isLikelyValue(lower, getConditionals())) {
+  if (getConditionals().has(lower) || (lower.startsWith("<") && lower.endsWith(">"))) {
+    return;
+  }
+  if (lower.startsWith('"') || lower.startsWith("'") || lower.startsWith("%[")) {
+    return;
+  }
+  if (isLikelyValue(value, getConditionals()) && !value.includes("/") && !value.includes("\\")) {
     return;
   }
   diagnostics.push(

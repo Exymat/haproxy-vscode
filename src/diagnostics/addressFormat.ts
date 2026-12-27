@@ -122,7 +122,7 @@ function isValidBareHost(host: string): boolean {
   if (!/^[A-Za-z0-9*._-]+$/.test(host)) {
     return false;
   }
-  return host === "localhost";
+  return host === "localhost" || isValidHostname(host);
 }
 
 function validateHostShape(host: string): AddressValidationResult {

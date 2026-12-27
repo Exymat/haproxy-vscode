@@ -89,8 +89,16 @@ export function createDocument(content: string, uri = "file:///test.cfg"): MockT
       if (!range) {
         return state.content;
       }
-      const line = state.lines[range.start.line] ?? "";
-      return line.slice(range.start.character, range.end.character);
+      if (range.start.line === range.end.line) {
+        const line = state.lines[range.start.line] ?? "";
+        return line.slice(range.start.character, range.end.character);
+      }
+      const parts = [
+        (state.lines[range.start.line] ?? "").slice(range.start.character),
+        ...state.lines.slice(range.start.line + 1, range.end.line),
+        (state.lines[range.end.line] ?? "").slice(0, range.end.character),
+      ];
+      return parts.join("\n");
     },
     getWordRangeAtPosition(position: Position, _pattern?: RegExp) {
       const line = state.lines[position.line] ?? "";

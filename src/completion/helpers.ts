@@ -49,6 +49,10 @@ export function logFormatCompletionItems(
     });
   }
 
+  if (!before.includes("%")) {
+    return [];
+  }
+
   const aliases = groupItems(data, logFormatGroups.aliases);
   return aliases
     .filter((alias) => {

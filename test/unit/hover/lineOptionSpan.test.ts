@@ -185,4 +185,20 @@ describe("line option span helpers", () => {
       "nextopt",
     );
   });
+
+  it("does not keep a partial next bind option inside the previous option", () => {
+    const schema = bundles["3.4"].schema;
+    const line = "    bind :80 ssl cr";
+    const ctx = getDocumentContext(
+      createDocument(`frontend web\n${line}`),
+      { line: 1, character: line.indexOf("cr") + 2 } as never,
+      schema,
+    );
+    if (!ctx) {
+      throw new Error("expected document context");
+    }
+    const bindRule = schema.statement_rules.find((rule) => rule.kind === "bind");
+    const start = resolveLineOptionStartIndex(schema, ctx.line, bindRule);
+    expect(resolveNestedLineOptionSpan(schema, ctx, "bind_options", start)).toBeNull();
+  });
 });

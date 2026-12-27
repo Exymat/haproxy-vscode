@@ -4,6 +4,8 @@ import {
 } from "../../../src/diagnostics";
 import { exposureLines } from "../../../src/diagnostics/deprecatedUtils";
 import { DiagnosticContext } from "../../../src/diagnostics/diagnosticContext";
+import { buildWorkspaceSymbolIndexFromOpenDocuments } from "../../../src/symbolIndex";
+import { setActiveWorkspaceIndexes } from "../../../src/symbolIndex/workspaceState";
 import { createDocument, updateDocument } from "../../helpers/document";
 import { loadSchemaBundle } from "../../helpers/schema";
 
@@ -450,5 +452,41 @@ describe("diagnostics core branches", () => {
         missingReferences: true,
       }).some((diagnostic) => diagnostic.code === "missing-reference"),
     ).toBe(false);
+  });
+
+  it("reports duplicate sections and proxy-name collisions when unused and missing-reference diagnostics are off", () => {
+    const document = createDocument("frontend web\nbackend web\nfrontend web", "file:///dup.cfg");
+    const workspaceIndex = buildWorkspaceSymbolIndexFromOpenDocuments(
+      [document],
+      bundle34.schema,
+      4000,
+    );
+    setActiveWorkspaceIndexes(new Map([["<global>", workspaceIndex]]));
+    const diagnostics = computeDiagnostics(document, bundle34.schema, {
+      languageData: bundle34.languageData,
+      unusedSymbols: false,
+      missingReferences: false,
+    });
+    expect(diagnostics.some((diagnostic) => diagnostic.code === "duplicate-section")).toBe(true);
+    expect(diagnostics.some((diagnostic) => diagnostic.code === "proxy-name-collision")).toBe(true);
+    setActiveWorkspaceIndexes(new Map());
+  });
+
+  it("still reports duplicate sections when the per-file symbol cap is exceeded", () => {
+    const document = createDocument("frontend web\nfrontend web", "file:///dup-cap.cfg");
+    const workspaceIndex = buildWorkspaceSymbolIndexFromOpenDocuments(
+      [document],
+      bundle34.schema,
+      4000,
+    );
+    setActiveWorkspaceIndexes(new Map([["<global>", workspaceIndex]]));
+    const diagnostics = computeDiagnostics(document, bundle34.schema, {
+      languageData: bundle34.languageData,
+      unusedSymbols: true,
+      missingReferences: true,
+      maxSymbolLines: 1,
+    });
+    expect(diagnostics.some((diagnostic) => diagnostic.code === "duplicate-section")).toBe(true);
+    setActiveWorkspaceIndexes(new Map());
   });
 });

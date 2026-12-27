@@ -247,9 +247,16 @@ describe("argumentDiagnostics", () => {
     expect(diags.filter((d) => d.code === "unknown-value")).toHaveLength(0);
   });
 
-  it("allows optional enum slots to accept value-like tokens", () => {
+  it("reports path-like tokens that are not valid mode values", () => {
     const diags = argDiags("defaults\n    mode /tmp/haproxy.sock", 1);
-    expect(diags.filter((d) => d.code === "unknown-value")).toHaveLength(0);
+    expect(diags.some((d) => d.code === "unknown-value")).toBe(true);
+  });
+
+  it("reports missing required arguments when later slots are optional", () => {
+    expect(argDiags("global\n    lua-load", 1).some((d) => d.code === "missing-argument")).toBe(true);
+    expect(
+      argDiags("backend api\n    stick on", 1).some((d) => d.code === "missing-argument"),
+    ).toBe(true);
   });
 
   it("does not report condition-like values as unknown enum arguments", () => {
@@ -556,7 +563,7 @@ describe("argumentDiagnostics", () => {
       allowsMissingArgs(undefined, { min_args: 1, max_args: 1, slots: [{ optional: true }] }, [
         "one",
       ]),
-    ).toBe(true);
+    ).toBe(false);
     expect(allowsMissingArgs(undefined, { min_args: 1, max_args: 1, slots: [] }, undefined)).toBe(
       false,
     );

@@ -263,6 +263,12 @@ function globPatternToRegExp(pattern: string, caseInsensitive: boolean): RegExp 
     source += escapeRegExp(ch);
   }
   const regexp = new RegExp(`^${source}$`, caseInsensitive ? "i" : "");
+  if (globRegexpCache.size >= 256) {
+    const oldest = globRegexpCache.keys().next().value;
+    if (oldest !== undefined) {
+      globRegexpCache.delete(oldest);
+    }
+  }
   globRegexpCache.set(cacheKey, regexp);
   return regexp;
 }
@@ -330,6 +336,15 @@ function looksLikeWindowsPath(value: string): boolean {
   );
 }
 
+function normalizeComparablePath(value: string): string {
+  let path = value.replace(/\\/g, "/");
+  path = path.replace(/^file:\/\//i, "");
+  if (/^\/[a-zA-Z]:\//.test(path)) {
+    path = path.slice(1);
+  }
+  return path;
+}
+
 function relativePathForUri(
   uri: vscode.Uri,
   folder: vscode.WorkspaceFolder | undefined,
@@ -338,11 +353,11 @@ function relativePathForUri(
   if (!fsPath) {
     return null;
   }
-  const normalized = fsPath.replace(/\\/g, "/");
+  const normalized = normalizeComparablePath(fsPath);
   if (!folder) {
     return normalized;
   }
-  const base = (folder.uri.fsPath ?? folder.uri.toString()).replace(/\\/g, "/");
+  const base = normalizeComparablePath(folder.uri.fsPath ?? folder.uri.toString());
   const lower = normalized.toLowerCase();
   const baseLower = base.toLowerCase();
   if (lower === baseLower) {
@@ -358,8 +373,10 @@ function isCaseInsensitivePath(
   uri: vscode.Uri,
   folder: vscode.WorkspaceFolder | undefined,
 ): boolean {
-  const uriPath = uri.fsPath || uri.toString();
-  const folderPath = folder ? (folder.uri.fsPath ?? folder.uri.toString()) : "";
+  const uriPath = normalizeComparablePath(uri.fsPath || uri.toString());
+  const folderPath = folder
+    ? normalizeComparablePath(folder.uri.fsPath ?? folder.uri.toString())
+    : "";
   return looksLikeWindowsPath(uriPath) || looksLikeWindowsPath(folderPath);
 }
 

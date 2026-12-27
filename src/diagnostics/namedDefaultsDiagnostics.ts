@@ -6,6 +6,7 @@ import { diagRangeForTokens, DIAG_SOURCE } from "./diagnosticUtils";
 import { ParsedLine } from "../parser";
 import { HaproxySchema } from "../schema/types";
 import { modifierPrefixSet, namedDefaultsKeywordSet, noPrefixKeywordSet } from "../schema/tokens";
+import { defaultsSectionName } from "../language/sectionUtils";
 import { resolveLongestDirectiveMatch } from "../parser/tokenUtils";
 
 export function namedDefaultsDiagnostics(
@@ -16,7 +17,7 @@ export function namedDefaultsDiagnostics(
     line.tokens.length === 0 ||
     line.isSectionHeader ||
     !line.anonymousDefaults ||
-    line.section !== "defaults"
+    line.section !== defaultsSectionName(schema)
   ) {
     return [];
   }

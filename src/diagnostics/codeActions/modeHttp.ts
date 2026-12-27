@@ -95,6 +95,12 @@ export function provideModeHttpCodeActions(ctx: CodeActionProvideContext): vscod
         continue;
       }
       if (!tokens[1]) {
+        edit.insert(
+          ctx.document.uri,
+          new vscode.Position(modeLine, tokens[0].end),
+          " http",
+        );
+        actions.push(makeQuickFix("Change mode to http", diagnostic, edit));
         continue;
       }
       edit.replace(

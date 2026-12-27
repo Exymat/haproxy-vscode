@@ -551,8 +551,6 @@ export function scheduleWorkspaceSymbolIndexRebuild(
   // Unrelated roots can finish without being cancelled by the next request.
   if (inFlightRebuild && (settingsChanged || overlaps)) {
     pendingRebuild = mergePendingRebuilds(inFlightRebuild, pendingRebuild);
-    inFlightRebuild = null;
-    inFlightPromise = null;
     bumpActiveGeneration();
   }
   pendingRebuild = mergePendingRebuilds(pendingRebuild, incoming);
@@ -616,8 +614,6 @@ export function removeWorkspaceSymbolFolders(uris: readonly vscode.Uri[]): void 
       [...inFlightRebuild.incrementalTargets.values()].some(documentWasRemoved));
   if (cancelsRunning && inFlightRebuild) {
     pendingRebuild = mergePendingRebuilds(inFlightRebuild, pendingRebuild);
-    inFlightRebuild = null;
-    inFlightPromise = null;
     rebuildRequest += 1;
     bumpActiveGeneration();
     if (rebuildTimer) {

@@ -600,6 +600,57 @@ function uriKey(value: { toString: () => string }): string {
   return value.toString().toLowerCase().replace(/\/+$/, "");
 }
 
+function mockFsLookupKeys(uri: { fsPath?: string; toString: () => string }): string[] {
+  const keys = new Set<string>();
+  const add = (value?: string) => {
+    if (!value) {
+      return;
+    }
+    keys.add(value);
+    const slashes = value.replace(/\\/g, "/");
+    keys.add(slashes);
+    if (slashes.startsWith("file://")) {
+      const withoutScheme = slashes.replace(/^file:\/\//, "");
+      keys.add(withoutScheme);
+      keys.add(`file://${withoutScheme}`);
+      return;
+    }
+    keys.add(`file://${slashes}`);
+    if (slashes.startsWith("/")) {
+      keys.add(`file://${slashes}`);
+    } else {
+      keys.add(`file:///${slashes}`);
+    }
+  };
+  add(uri.fsPath);
+  add(uri.toString());
+  return [...keys];
+}
+
+function mockFsGet<T>(
+  store: Map<string, T>,
+  uri: { fsPath?: string; toString: () => string },
+): T | undefined {
+  for (const key of mockFsLookupKeys(uri)) {
+    if (store.has(key)) {
+      return store.get(key);
+    }
+  }
+  return undefined;
+}
+
+function mockFsHas(
+  store: Map<string, unknown> | Set<string>,
+  uri: { fsPath?: string; toString: () => string },
+): boolean {
+  for (const key of mockFsLookupKeys(uri)) {
+    if (store.has(key)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function relativePatternParts(pattern: string | RelativePattern): {
   base?: string;
   pattern: string;
@@ -828,19 +879,20 @@ export const workspace = {
   },
   fs: {
     stat(uri: { fsPath?: string; toString: () => string }) {
-      const key = uri.fsPath ?? uri.toString();
-      const stat = mockWorkspaceFileStats.get(key);
+      const stat = mockFsGet(mockWorkspaceFileStats, uri);
       if (!stat) {
         return Promise.reject(FileSystemError.FileNotFound(uri));
       }
       return Promise.resolve({ mtime: stat.mtime, size: stat.size });
     },
     readFile(uri: { fsPath?: string; toString: () => string }) {
-      const key = uri.fsPath ?? uri.toString();
-      if (mockWorkspaceReadFailures.has(key)) {
+      if (mockFsHas(mockWorkspaceReadFailures, uri)) {
         return Promise.reject(FileSystemError.FilePermissionDenied(uri));
       }
-      const content = mockWorkspaceFiles.get(key) ?? "";
+      if (!mockFsHas(mockWorkspaceFiles, uri)) {
+        return Promise.reject(FileSystemError.FileNotFound(uri));
+      }
+      const content = mockFsGet(mockWorkspaceFiles, uri) ?? "";
       return Promise.resolve(new TextEncoder().encode(content));
     },
   },
@@ -1066,10 +1118,11 @@ export const Uri = {
     };
   },
   file(value: string) {
-    const normalized = value.startsWith("file://") ? value : `file://${value}`;
+    const fsPath = value.replace(/^file:\/\//, "").replace(/\//g, process.platform === "win32" ? "\\" : "/");
+    const normalized = value.startsWith("file://") ? value : `file://${value.replace(/\\/g, "/")}`;
     return {
       toString: () => normalized,
-      fsPath: value,
+      fsPath,
       scheme: "file",
     };
   },

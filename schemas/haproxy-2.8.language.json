@@ -893,6 +893,30 @@
         "signature": "HTTP"
       },
       {
+        "description": "req.ver 1.0                        match if HTTP request version is 1.0",
+        "docsUrl": "",
+        "examples": [],
+        "name": "HTTP_1.0",
+        "rulesets": [],
+        "signature": "HTTP_1.0"
+      },
+      {
+        "description": "req.ver 1.1                        match if HTTP request version is 1.1",
+        "docsUrl": "",
+        "examples": [],
+        "name": "HTTP_1.1",
+        "rulesets": [],
+        "signature": "HTTP_1.1"
+      },
+      {
+        "description": "req.ver 2.0                        match if HTTP request version is 2.0",
+        "docsUrl": "",
+        "examples": [],
+        "name": "HTTP_2.0",
+        "rulesets": [],
+        "signature": "HTTP_2.0"
+      },
+      {
         "description": "req.hdr_val(content-length) gt 0   match an existing content-length in the HTTP request",
         "docsUrl": "",
         "examples": [],
@@ -1645,12 +1669,12 @@
         "signature": ""
       },
       {
-        "description": "",
+        "description": "Declare a cache section, allocate a shared cache memory named <name>, the size of cache is mandatory (see keyword \"total-max-size\" below).",
         "docsUrl": "",
         "examples": [],
         "name": "cache",
         "rulesets": [],
-        "signature": ""
+        "signature": "cache <name>"
       },
       {
         "description": "",
@@ -1661,12 +1685,12 @@
         "signature": ""
       },
       {
-        "description": "",
+        "description": "Declare a FastCGI application named <name>. To be valid, at least the document root must be defined.",
         "docsUrl": "",
         "examples": [],
         "name": "fcgi-app",
         "rulesets": [],
-        "signature": ""
+        "signature": "fcgi-app <name>"
       },
       {
         "description": "",
@@ -1677,12 +1701,12 @@
         "signature": ""
       },
       {
-        "description": "",
+        "description": "This command configures one \"trace\" subsystem statement. Each of them can be found in the management manual, and follow the exact same syntax. Only one statement per line is permitted (i.e. if some long trace configurations using semi-colons are to be imported, they must be placed one per line). Any output that the \"trace\" command would produce will be emitted during the parsing step of the section. Most of the time these will be errors and warnings, but certain incomplete commands might list permissible choices. This command is not meant for regular use, it will generally only be suggested by developers along complex debugging sessions. For this reason it is internally marked as experimental, meaning that \"expose-experimental-directives\" must appear on a line before any \"trace\" statement. Note that these directives are parsed on the fly, so referencing a ring buffer that is only declared further will not work. For such use cases it is suggested to place another \"global\" section with only the \"trace\" statements after the declaration of that ring. It is important to keep in mind that depending on the trace level and details, enabling traces can severely degrade the global performance. Please refer to the management manual for the statements syntax.",
         "docsUrl": "",
         "examples": [],
         "name": "trace",
         "rulesets": [],
-        "signature": ""
+        "signature": "trace <args...>"
       }
     ],
     "http_after_response_actions": [
@@ -4693,7 +4717,7 @@
         "signature": "ltrim(<chars>)"
       },
       {
-        "description": "",
+        "description": "Search the input value from <map_file> using the <match_type> matching method, and return the associated value converted to the type <output_type>. If the input value cannot be found in the <map_file>, the converter returns the <default_value>. If the <default_value> is not set, the converter fails and acts as if no input value could be fetched. If the <match_type> is not set, it defaults to \"str\". Likewise, if the <output_type> is not set, it defaults to \"str\". For convenience, the \"map\" keyword is an alias for \"map_str\" and maps a string to another string.\n\nIt is important to avoid overlapping between the keys : IP addresses and strings are stored in trees, so the first of the finest match will be used. Other keys are stored in lists, so the first matching occurrence will be used.\n\nThe following array contains the list of all map functions available sorted by input type, match type and output type.\n\ninput type | match method | output type str | output type int | output type ip -----------+--------------+-----------------+-----------------+--------------- str      | str          | map_str         | map_str_int     | map_str_ip -----------+--------------+-----------------+-----------------+--------------- str      | beg          | map_beg         | map_beg_int     | map_end_ip -----------+--------------+-----------------+-----------------+--------------- str      | sub          | map_sub         | map_sub_int     | map_sub_ip -----------+--------------+-----------------+-----------------+--------------- str      | dir          | map_dir         | map_dir_int     | map_dir_ip -----------+--------------+-----------------+-----------------+--------------- str      | dom          | map_dom         | map_dom_int     | map_dom_ip -----------+--------------+-----------------+-----------------+--------------- str      | end          | map_end         | map_end_int     | map_end_ip -----------+--------------+-----------------+-----------------+--------------- str      | reg          | map_reg         | map_reg_int     | map_reg_ip -----------+--------------+-----------------+-----------------+--------------- str      | reg          | map_regm        | map_reg_int     | map_reg_ip -----------+--------------+-----------------+-----------------+--------------- int      | int          | map_int         | map_int_int     | map_int_ip -----------+--------------+-----------------+-----------------+--------------- ip       | ip           | map_ip          | map_ip_int      | map_ip_ip -----------+--------------+-----------------+-----------------+---------------\n\nThe special map called \"map_regm\" expect matching zone in the regular expression and modify the output replacing back reference (like \"\\1\") by the corresponding match text.\n\nThe file contains one key + value per line. Lines which start with '#' are ignored, just like empty lines. Leading tabs and spaces are stripped. The key is then the first \"word\" (series of non-space/tabs characters), and the value is what follows this series of space/tab till the end of the line excluding trailing spaces/tabs.",
         "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#map",
         "examples": [
           {
@@ -33037,151 +33061,6 @@
           ],
           "signatures": [
             "userlist <listname>"
-          ]
-        }
-      ]
-    },
-    "wurfl-cache-size": {
-      "arguments": [],
-      "description": "Sets the WURFL Useragent cache size. For faster lookups, already processed user agents are kept in a LRU cache : - \"0\"     : no cache is used. - <size>  : size of lru cache in elements.\n\nPlease note that this option is only available when HAProxy has been compiled with USE_WURFL=1.",
-      "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#3.1-wurfl-cache-size",
-      "examples": [],
-      "name": "wurfl-cache-size",
-      "sections": [
-        "global"
-      ],
-      "signatures": [
-        "wurfl-cache-size <size>"
-      ],
-      "variants": [
-        {
-          "arguments": [],
-          "chapter": "3.1",
-          "contexts": [],
-          "description": "Sets the WURFL Useragent cache size. For faster lookups, already processed user agents are kept in a LRU cache : - \"0\"     : no cache is used. - <size>  : size of lru cache in elements.\n\nPlease note that this option is only available when HAProxy has been compiled with USE_WURFL=1.",
-          "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#3.1-wurfl-cache-size",
-          "examples": [],
-          "sections": [
-            "global"
-          ],
-          "signatures": [
-            "wurfl-cache-size <size>"
-          ]
-        }
-      ]
-    },
-    "wurfl-data-file": {
-      "arguments": [],
-      "description": "The path of the WURFL data file to provide device detection services. The file should be accessible by HAProxy with relevant permissions.\n\nPlease note that this option is only available when HAProxy has been compiled with USE_WURFL=1.",
-      "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#3.1-wurfl-data-file",
-      "examples": [],
-      "name": "wurfl-data-file",
-      "sections": [
-        "global"
-      ],
-      "signatures": [
-        "wurfl-data-file <file path>"
-      ],
-      "variants": [
-        {
-          "arguments": [],
-          "chapter": "3.1",
-          "contexts": [],
-          "description": "The path of the WURFL data file to provide device detection services. The file should be accessible by HAProxy with relevant permissions.\n\nPlease note that this option is only available when HAProxy has been compiled with USE_WURFL=1.",
-          "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#3.1-wurfl-data-file",
-          "examples": [],
-          "sections": [
-            "global"
-          ],
-          "signatures": [
-            "wurfl-data-file <file path>"
-          ]
-        }
-      ]
-    },
-    "wurfl-information-list": {
-      "arguments": [],
-      "description": "A space-delimited list of WURFL capabilities, virtual capabilities, property names we plan to use in injected headers. A full list of capability and virtual capability names is available on the Scientiamobile website :\n\nhttps://www.scientiamobile.com/wurflCapability\n\nValid WURFL properties are: - wurfl_id                    Contains the device ID of the matched device.\n\n- wurfl_root_id               Contains the device root ID of the matched device.\n\n- wurfl_isdevroot             Tells if the matched device is a root device. Possible values are \"TRUE\" or \"FALSE\".\n\n- wurfl_useragent             The original useragent coming with this particular web request.\n\n- wurfl_api_version           Contains a string representing the currently used Libwurfl API version.\n\n- wurfl_info                  A string containing information on the parsed wurfl.xml and its full path.\n\n- wurfl_last_load_time        Contains the UNIX timestamp of the last time WURFL has been loaded successfully.\n\n- wurfl_normalized_useragent  The normalized useragent.\n\nPlease note that this option is only available when HAProxy has been compiled with USE_WURFL=1.",
-      "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#3.1-wurfl-information-list",
-      "examples": [],
-      "name": "wurfl-information-list",
-      "sections": [
-        "global"
-      ],
-      "signatures": [
-        "wurfl-information-list [<capability>]*"
-      ],
-      "variants": [
-        {
-          "arguments": [],
-          "chapter": "3.1",
-          "contexts": [],
-          "description": "A space-delimited list of WURFL capabilities, virtual capabilities, property names we plan to use in injected headers. A full list of capability and virtual capability names is available on the Scientiamobile website :\n\nhttps://www.scientiamobile.com/wurflCapability\n\nValid WURFL properties are: - wurfl_id                    Contains the device ID of the matched device.\n\n- wurfl_root_id               Contains the device root ID of the matched device.\n\n- wurfl_isdevroot             Tells if the matched device is a root device. Possible values are \"TRUE\" or \"FALSE\".\n\n- wurfl_useragent             The original useragent coming with this particular web request.\n\n- wurfl_api_version           Contains a string representing the currently used Libwurfl API version.\n\n- wurfl_info                  A string containing information on the parsed wurfl.xml and its full path.\n\n- wurfl_last_load_time        Contains the UNIX timestamp of the last time WURFL has been loaded successfully.\n\n- wurfl_normalized_useragent  The normalized useragent.\n\nPlease note that this option is only available when HAProxy has been compiled with USE_WURFL=1.",
-          "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#3.1-wurfl-information-list",
-          "examples": [],
-          "sections": [
-            "global"
-          ],
-          "signatures": [
-            "wurfl-information-list [<capability>]*"
-          ]
-        }
-      ]
-    },
-    "wurfl-information-list-separator": {
-      "arguments": [],
-      "description": "A char that will be used to separate values in a response header containing WURFL results. If not set that a comma (',') will be used by default.\n\nPlease note that this option is only available when HAProxy has been compiled with USE_WURFL=1.",
-      "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#3.1-wurfl-information-list-separator",
-      "examples": [],
-      "name": "wurfl-information-list-separator",
-      "sections": [
-        "global"
-      ],
-      "signatures": [
-        "wurfl-information-list-separator <char>"
-      ],
-      "variants": [
-        {
-          "arguments": [],
-          "chapter": "3.1",
-          "contexts": [],
-          "description": "A char that will be used to separate values in a response header containing WURFL results. If not set that a comma (',') will be used by default.\n\nPlease note that this option is only available when HAProxy has been compiled with USE_WURFL=1.",
-          "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#3.1-wurfl-information-list-separator",
-          "examples": [],
-          "sections": [
-            "global"
-          ],
-          "signatures": [
-            "wurfl-information-list-separator <char>"
-          ]
-        }
-      ]
-    },
-    "wurfl-patch-file": {
-      "arguments": [],
-      "description": "A list of WURFL patch file paths. Note that patches are loaded during startup thus before the chroot.\n\nPlease note that this option is only available when HAProxy has been compiled with USE_WURFL=1.",
-      "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#3.1-wurfl-patch-file",
-      "examples": [],
-      "name": "wurfl-patch-file",
-      "sections": [
-        "global"
-      ],
-      "signatures": [
-        "wurfl-patch-file [<file path>]"
-      ],
-      "variants": [
-        {
-          "arguments": [],
-          "chapter": "3.1",
-          "contexts": [],
-          "description": "A list of WURFL patch file paths. Note that patches are loaded during startup thus before the chroot.\n\nPlease note that this option is only available when HAProxy has been compiled with USE_WURFL=1.",
-          "docsUrl": "https://docs.haproxy.org/2.8/configuration.html#3.1-wurfl-patch-file",
-          "examples": [],
-          "sections": [
-            "global"
-          ],
-          "signatures": [
-            "wurfl-patch-file [<file path>]"
           ]
         }
       ]

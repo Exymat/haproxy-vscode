@@ -315,7 +315,7 @@ describe("pathCompletion", () => {
       } as never,
       partial: "hooks",
     } as const;
-    await expect(tryPathCompletion(cc)).rejects.toThrow("disk failed");
+    await expect(tryPathCompletion(cc)).resolves.toBeNull();
     findFiles.mockResolvedValue([vscode.Uri.file("C:/repo/scripts/hooks.lua")]);
     expect(await tryPathCompletion(cc)).not.toBeNull();
 
@@ -356,7 +356,7 @@ describe("pathCompletion", () => {
       } as never,
       partial: "hooks",
     } as const;
-    expect(await tryPathCompletion(cc, { isCancellationRequested: true } as never)).toBeNull();
+    expect(await tryPathCompletion(cc, { isCancellationRequested: true } as never)).toEqual([]);
     let cancelled = false;
     vi.spyOn(vscode.workspace, "findFiles").mockImplementation(() => {
       cancelled = true;
@@ -368,7 +368,7 @@ describe("pathCompletion", () => {
           return cancelled;
         },
       } as never),
-    ).toBeNull();
+    ).toEqual([]);
   });
 
   it("keeps a shared in-flight path search for later callers after the first caller cancels", async () => {
@@ -411,7 +411,7 @@ describe("pathCompletion", () => {
     const second = tryPathCompletion(cc);
     cancelled = true;
     resolveSearch?.([vscode.Uri.file("C:/repo/scripts/hooks.lua")]);
-    expect(await first).toBeNull();
+    expect(await first).toEqual([]);
     expect(
       (await second)?.some((item) =>
         (typeof item.label === "string" ? item.label : item.label.label).includes("hooks.lua"),

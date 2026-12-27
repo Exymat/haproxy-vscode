@@ -337,7 +337,7 @@ function classifySwitchingRule(
       alwaysMatching: true,
       stopsRuleset: false,
       terminatesRequest: false,
-      targetName: line.tokens[1].text,
+      targetName: unquoteConfigToken(line.tokens[1].text),
     };
   }
 

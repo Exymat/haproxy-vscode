@@ -54,6 +54,7 @@ type StmtDiagCode =
   | "missing-argument"
   | "unexpected-argument"
   | "unknown-parameter"
+  | "unknown-value"
   | "reserved-name";
 
 function makeStmtDiagnostic(
@@ -219,6 +220,16 @@ function consumeUnmodeledOptionValue(
       return optionIndex + 2;
     }
   }
+  if (takesValue && optionIndex + 1 >= condStart) {
+    diagnostics.push(
+      makeStmtDiagnostic(
+        line,
+        optionIndex,
+        `'${line.tokens[optionIndex].text}' is missing required argument`,
+        "missing-argument",
+      ),
+    );
+  }
   return optionIndex + 1;
 }
 
@@ -298,6 +309,14 @@ function consumeEnumOptionSlot(args: {
       }
       state.pendingValueKeyword = null;
     }
+    diagnostics.push(
+      makeStmtDiagnostic(
+        line,
+        state.pos,
+        `Unknown value '${token}' for '${line.tokens[optionIndex].text}'`,
+        "unknown-value",
+      ),
+    );
     state.pos += 1;
     state.consumed += 1;
     state.slotIdx += 1;
@@ -314,6 +333,14 @@ function consumeEnumOptionSlot(args: {
     );
     return "return";
   }
+  diagnostics.push(
+    makeStmtDiagnostic(
+      line,
+      state.pos,
+      `Unknown value '${token}' for '${line.tokens[optionIndex].text}'`,
+      "unknown-value",
+    ),
+  );
   state.pos += 1;
   state.consumed += 1;
   state.slotIdx += 1;
@@ -389,7 +416,7 @@ function stepOptionSlot(args: {
 
   state.pendingValueKeyword = null;
 
-  if (slot.value_kind === "address" && state.slotIdx === 0) {
+  if (slot.value_kind === "address") {
     const addrPolicy = optionValuePolicy(schema, rule, option, valueOptions);
     if (addrPolicy) {
       pushAddressResult(

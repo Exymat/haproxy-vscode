@@ -66,18 +66,14 @@ function isValidSymbolNameToken(kind: SymbolKind, tokenText: string): boolean {
 
 function collectFilterConfigSites(
   line: ParsedLine,
-  schema: HaproxySchema,
+  _schema: HaproxySchema,
   scopeKey: string | null,
   definitions: Map<string, SymbolSite[]>,
   references: SymbolSite[],
   context: SymbolBuildContext,
 ): void {
   // A filter can be referenced by class or by its class/id instance name.
-  if (
-    line.tokens[0].text.toLowerCase() === "filter-config" &&
-    schema.keywords["filter-config"] &&
-    line.tokens[1]
-  ) {
+  if (line.tokens[0].text.toLowerCase() === "filter-config" && line.tokens[1]) {
     const name = line.tokens[1].text;
     addSite(
       context.scopedSymbolKinds,

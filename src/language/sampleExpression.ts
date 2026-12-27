@@ -339,7 +339,10 @@ function validateConverterStep(
     pos,
     spanStart,
     cspec.args,
-    Number(validationRecord(schema, "converter_min_args")[convId.name]) || 0,
+    Number(
+      validationRecord(schema, "converter_min_args")[convId.name] ??
+        validationRecord(schema, "converter_min_args")[convId.name.toLowerCase()],
+    ) || 0,
     "sample-converter-args",
   );
   const convArgIssue = validateConverterArgs(convId.name, cspec, parsedConv, spanStart);

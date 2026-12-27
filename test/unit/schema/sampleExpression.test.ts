@@ -159,7 +159,7 @@ describe("validateSampleExpressions inline", () => {
       "sample-converter-args",
     );
     expect(codesForLine("http-request add-header n %[src,map(,key)]")).toContain(
-      "sample-fetch-args",
+      "sample-converter-args",
     );
     expect(codesForLine("http-request add-header n %[src,)]")).toContain("sample-syntax");
   });

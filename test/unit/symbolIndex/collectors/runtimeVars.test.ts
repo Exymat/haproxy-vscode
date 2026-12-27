@@ -38,6 +38,14 @@ describe("runtimeVars collector", () => {
     expect(references).toEqual([]);
   });
 
+  it("collects set-var-fmt definitions", () => {
+    const { definitions } = collect(
+      "frontend web\n    http-request set-var-fmt(txn.x) %ci",
+      1,
+    );
+    expect([...definitions.values()].flat().map((site) => site.name)).toEqual(["txn.x"]);
+  });
+
   it("collects unparenthesized global set-var definitions", () => {
     const { definitions } = collect('global\n    set-var proc.state str("up")', 1);
     expect([...definitions.values()].flat().map((site) => site.name)).toEqual(["proc.state"]);

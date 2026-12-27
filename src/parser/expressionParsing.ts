@@ -107,6 +107,7 @@ function validateArgValue(
   start: number,
   end: number,
   position: number,
+  code: SampleDiagCode = "sample-fetch-args",
 ): SampleDiagnostic | undefined {
   const norm = argType.toLowerCase();
   if (!text.trim()) {
@@ -114,7 +115,7 @@ function validateArgValue(
       start,
       end,
       `expected type '${argType}' at position ${position}, but got nothing`,
-      "sample-fetch-args",
+      code,
     );
   }
   if (INTEGER_ARG.test(norm)) {
@@ -123,7 +124,7 @@ function validateArgValue(
         start,
         end,
         `failed to parse '${text}' as type 'integer' at position ${position}`,
-        "sample-fetch-args",
+        code,
       );
     }
     return undefined;
@@ -229,6 +230,7 @@ export function parseArgList(
       spanStart + parsed.start,
       spanStart + parsed.end,
       index + 1,
+      missingCode,
     );
     if (argIssue) {
       return { args, end: parsed.end, hadParens: true, error: argIssue };
@@ -260,7 +262,7 @@ export function parseArgList(
             spanStart + pos,
             spanStart + pos + 1,
             `missing arguments (got ${index}/${minArgs}), type '${expected}' expected`,
-            "sample-fetch-args",
+            missingCode,
           ),
         };
       }

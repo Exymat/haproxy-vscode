@@ -257,6 +257,18 @@ function persistOpenDocumentDiagnostics(
   persistDocumentSession(document, contentFingerprint);
 }
 
+function appendDuplicateAndCollisionDiagnostics(
+  document: vscode.TextDocument,
+  symbolCtx: SymbolDiagnosticContext,
+  workspaceIndex: WorkspaceSymbolIndex | null,
+  diagnostics: vscode.Diagnostic[],
+): void {
+  diagnostics.push(
+    ...duplicateSectionDiagnostics(document, symbolCtx.parsed, workspaceIndex, symbolCtx.schema),
+    ...runWorkspaceVersionedRules(document, workspaceIndex, symbolCtx.schema),
+  );
+}
+
 function appendSymbolDiagnostics(
   document: vscode.TextDocument,
   schema: HaproxySchema,
@@ -267,11 +279,9 @@ function appendSymbolDiagnostics(
   diagnostics: vscode.Diagnostic[],
 ): void {
   const needSymbolDiagnostics = options.unusedSymbols || options.missingReferences !== false;
-  if (!needSymbolDiagnostics) {
-    return;
-  }
-  const index = getSymbolIndex(document, schema, maxSymbolLines);
+  const index = needSymbolDiagnostics ? getSymbolIndex(document, schema, maxSymbolLines) : null;
   if (!index) {
+    appendDuplicateAndCollisionDiagnostics(document, symbolCtx, workspaceIndex, diagnostics);
     if (options.unusedSymbols) {
       diagnostics.push(...entryPointWithoutBindDiagnostics(document, symbolCtx.parsed, symbolCtx));
     }

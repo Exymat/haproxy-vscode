@@ -27,7 +27,7 @@ export function parseArtifactId(value: string): ArtifactIdParts | null {
 }
 
 export function parseArtifactLanguageId(languageId: string): ArtifactIdParts | null {
-  return languageId.startsWith(LANGUAGE_PREFIX)
+  return typeof languageId === "string" && languageId.startsWith(LANGUAGE_PREFIX)
     ? parseArtifactId(languageId.slice(LANGUAGE_PREFIX.length))
     : null;
 }

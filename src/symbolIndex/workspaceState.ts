@@ -163,7 +163,9 @@ export function setFolderWorkspaceIndex(
   previousIndexes?: Map<string, WorkspaceSymbolIndex>,
 ): void {
   const previousIndex = indexes.get(folderKey) ?? previousIndexes?.get(folderKey);
-  updateCappedFolderTracking(folderKey, previousIndex, newIndex);
+  if (indexes === activeWorkspaceIndexes) {
+    updateCappedFolderTracking(folderKey, previousIndex, newIndex);
+  }
   indexes.set(folderKey, newIndex);
 }
 
@@ -173,6 +175,10 @@ export function rebuildCappedFolderKeys(indexes: Map<string, WorkspaceSymbolInde
   for (const [folderKey, index] of indexes) {
     if (index.capped) {
       cappedFolderKeys.add(folderKey);
+      if (!notifiedCappedFolders.has(folderKey)) {
+        notifiedCappedFolders.add(folderKey);
+        notifyWorkspaceIndexCapped();
+      }
     } else if (index.incomplete) {
       incompleteFolderKeys.add(folderKey);
     }

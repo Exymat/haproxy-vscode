@@ -7,11 +7,10 @@ describe("logFormatCompletionItems", () => {
     vi.restoreAllMocks();
   });
 
-  it("falls back to alias completions without an active token", () => {
+  it("does not offer aliases in plain format text without a percent prefix", () => {
     const text = "plain text";
-    const items = logFormatCompletionItems(bundle.languageData, bundle.schema, text, text.length);
-    expect(items).toHaveLength(
-      documentContext.groupItems(bundle.languageData, "logformat_aliases").length,
+    expect(logFormatCompletionItems(bundle.languageData, bundle.schema, text, text.length)).toEqual(
+      [],
     );
   });
 

@@ -120,8 +120,18 @@ const cases: Array<{
     expectations: { total: 0 },
   },
   {
+    name: "server single-label hostname",
+    content: "backend web\n\tserver s1 host:80\n",
+    expectations: { total: 0 },
+  },
+  {
+    name: "bind single-label hostname",
+    content: "frontend web\n\tbind myhost:80\n",
+    expectations: { total: 0 },
+  },
+  {
     name: "server invalid address blah",
-    content: "backend ssh\n\tserver check blah 127.0.0.1:22 check inter 1s\n",
+    content: "backend ssh\n\tserver check bad!host 127.0.0.1:22 check inter 1s\n",
     expectations: { total: 2, counts: { "invalid-address": 1, "reserved-name": 1 } },
   },
   {

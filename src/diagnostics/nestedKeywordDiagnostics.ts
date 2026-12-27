@@ -323,7 +323,7 @@ function handleAclLine(ctx: DiagnosticContext, line: ParsedLine): vscode.Diagnos
       makeDiagnostic(
         diagRange(line, 2),
         `Unknown ACL criterion '${rawCriterion}'`,
-        vscode.DiagnosticSeverity.Warning,
+        ctx.hasLuaLoad ? vscode.DiagnosticSeverity.Hint : vscode.DiagnosticSeverity.Warning,
         "unknown-criterion",
       ),
     ];

@@ -176,8 +176,8 @@ export function analyzeLineTokens(lineText, tokens, colorRules) {
   return { unscoped, uncolored };
 }
 
-export async function analyzeDocument(content) {
-  const grammar = await createHaproxyGrammar();
+export async function analyzeDocument(content, version = "3.2") {
+  const grammar = await createHaproxyGrammar(version);
   const colorRules = loadColorRules();
   const lines = content.split(/\r?\n/);
   let ruleStack = null;

@@ -41,6 +41,7 @@ interface ExtensionLifecycleOptions {
   bundle: ExtensionBundleService;
   workspaceSymbols: ExtensionWorkspaceSymbolService;
   notifySemanticTokensChanged?: () => void;
+  refreshStatusBars?: () => void;
 }
 
 export function registerExtensionLifecycle(options: ExtensionLifecycleOptions): void {
@@ -151,12 +152,15 @@ export function registerExtensionLifecycle(options: ExtensionLifecycleOptions): 
     // Drop every bundle, since a removed version no longer shows up in the reload that follows.
     onVersionPacksChanged(() => bundle.invalidate()),
     onVersionConfigurationChanged((change) => {
-      void reloadBundleForChange(change);
+      void reloadBundleForChange(change).catch((error: unknown) => {
+        bundle.reportBundleError(error instanceof Error ? error.message : String(error));
+      });
     }),
     onSettingsChanged(() => {
       const previousWorkspaceSettings = JSON.stringify(workspaceSymbols.settings());
       const previousMaxSymbolLines = options.getSettings().maxSymbolLines;
       refreshSettings();
+      options.refreshStatusBars?.();
       const nextSnapshot = JSON.stringify(options.getSettings());
       if (nextSnapshot === settingsSnapshot) {
         return;
@@ -193,12 +197,17 @@ export function registerExtensionLifecycle(options: ExtensionLifecycleOptions): 
         }
         logSupportSnapshotIfReady(loadedBundle.version);
       } else {
+        let loadedAny = false;
         for (const document of openHaproxyDocs) {
           const loadedBundle = await bundle.safeEnsureBundle(document.uri);
           if (!loadedBundle) {
-            return;
+            continue;
           }
+          loadedAny = true;
           logSupportSnapshotIfReady(loadedBundle.version);
+        }
+        if (!loadedAny) {
+          return;
         }
       }
       await syncAllOpenDocumentGrammarLanguages();

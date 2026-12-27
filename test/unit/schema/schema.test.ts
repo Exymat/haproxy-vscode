@@ -163,6 +163,7 @@ describe("loadSchema", () => {
         stats_socket_levels: ["admin"],
         section_headers: ["global"],
       },
+      logformat_slots: ["global"],
     };
   }
 
