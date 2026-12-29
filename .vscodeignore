@@ -21,6 +21,8 @@ package-lock.json
 .prettierignore
 .vscode-test.js
 docs/fixtures/**
+docs/*.md
+CONTRIBUTING.md
 SECURITY.md
 node_modules/**
 *.vsix
