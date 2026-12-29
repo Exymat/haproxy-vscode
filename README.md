@@ -9,7 +9,13 @@
 
 **Schema-driven language support for HAProxy configuration files** in Visual Studio Code 1.128 and later, and in compatible editors.
 
-Open a HAProxy configuration and get syntax highlighting, context-aware completion, signature help, inline documentation, log-format intelligence, schema-based diagnostics, navigation, rename, document formatting, and a section outline. Everything follows the HAProxy release you run in production. Built-in support covers community LTS **2.6**, **2.8**, **3.0**, **3.2**, and **3.4**, plus HAProxy Enterprise (HAPEE) LTS **2.6r1**, **2.8r1**, **3.0r1**, **3.2r1**, and **3.4r1**.
+Choose the HAProxy release you deploy to get matching syntax highlighting, completions, signature help, documentation and diagnostics. Navigate between files, rename symbols and format your configuration without leaving the editor.
+
+Hover over `api_pool` in a routing rule to see which servers handle the request, even when the backend lives in another file. Choose **Peek Definition** to edit it in place.
+
+![Hovering over use_backend api_pool previews the backend, its balancing policy and both servers](docs/images/backend-preview.png)
+
+Built-in support covers community LTS **2.6**, **2.8**, **3.0**, **3.2**, and **3.4**, plus HAProxy Enterprise (HAPEE) LTS **2.6r1**, **2.8r1**, **3.0r1**, **3.2r1**, and **3.4r1**.
 
 Need another release? Install [**HAProxy Extra Versions**](https://marketplace.visualstudio.com/items?itemName=Exymat.haproxy-extra-versions). Those versions appear in the same picker and use the features described here. The [Extra Versions README](https://github.com/Exymat/haproxy-extra-versions) lists every pack release.
 
@@ -53,13 +59,20 @@ Suggestions follow where you are in the file:
 
 Completion reloads immediately when you change the configured HAProxy version or edition.
 
-![Context-aware completion for section directives](docs/images/completion-directives.png)
+![Typing timeout in defaults lists matching directives and shows the timeout check signature](docs/images/completion-directives.png)
+
+<details>
+<summary>Completing a section header</summary>
 
 ![Partial section header completion while typing](docs/images/partial-section-completion.png)
+
+</details>
 
 ### Signature help
 
 While you type arguments, signature help shows the schema signature for the current directive, option, action, or sample fetch. Optional slots are labeled, and the matching signature is selected when a keyword has more than one form.
+
+![After server api1, signature help highlights the address argument and shows optional port and parameters](docs/images/signature-help.png)
 
 ### Inline documentation
 
@@ -71,11 +84,16 @@ Hover any supported keyword to read summaries sourced from HAProxy's official `c
 - **Symbol references** — hover a backend name, ACL, server, defaults profile, runtime variable (`var(txn.foo)` / `%[var(txn.foo)]`), or other indexed reference to preview the defining line or full section body in a code block, with a **Peek Definition** link
 - **Inherited settings** — hover a proxy section header to see inherited `mode` and applicable timeout values, with links to their declarations. The hover follows `defaults` chains across indexed workspace files and omits settings overridden in the hovered section. When a proxy lacks preceding local defaults and omits `from`, the hover uses the last defaults section from a single candidate file. Multiple candidate files leave the implicit parent unresolved because the workspace index has no HAProxy load order.
 
-![Hover documentation with signature and upstream doc link](docs/images/hover-documentation.png)
+![Hovering over default-server shows a signature, an example, valid sections and a link to the HAProxy manual](docs/images/hover-documentation.png)
 
-![Bind line option hover for alpn](docs/images/bind-server-hover-1.png)
+<details>
+<summary>Documentation for bind and server options</summary>
 
-![Server line option hover for source and nested sub-options](docs/images/bind-server-hover-2.png)
+![The ssl-min-ver option on a bind line lists supported TLS versions](docs/images/bind-server-hover-1.png)
+
+![The fall option on a server line explains how many consecutive health checks must fail](docs/images/bind-server-hover-2.png)
+
+</details>
 
 ### Log-format support
 
@@ -85,11 +103,16 @@ Format strings in directives such as `log-format`, `error-log-format`, `unique-i
 - **Hover** on aliases and flags (including combined modifiers like `{+Q+E}`)
 - **Diagnostics** for unknown aliases or flags
 
-![Log-format flag hover for {+Q}](docs/images/log-format1.png)
-
 ![Log-format alias hover for %t with upstream doc link](docs/images/log-format-2.png)
 
-![Sample fetch hover inside set-var-fmt format string](docs/images/log-format-3.png)
+<details>
+<summary>Quoting flags and sample fetches inside format strings</summary>
+
+![The +Q flag quotes a string](docs/images/log-format1.png)
+
+![Hovering over uuid inside set-var-fmt shows the available UUID versions](docs/images/log-format-3.png)
+
+</details>
 
 ### Real-time diagnostics
 
@@ -121,11 +144,18 @@ Quick Fixes are offered where the edit is mechanical: replace an unknown name wi
 
 **Unused symbol hints** (on by default via `haproxy.diagnostics.unusedSymbols`) fade unused ACL lines, unused `set-var` / `set-var-fmt` lines, and unreferenced named sections such as backends, defaults profiles, cache, userlist, resolvers, peers, and other schema-indexed sections. Server lines stay unflagged, because `use-server` is optional and pool members are valid without it. Frontends and listens without a `bind` or `bind-process` directive (including inherited defaults in the same file) are reported as **warnings** because they cannot accept connections. When the workspace symbol graph is active, a backend referenced from another file is not reported as unused.
 
-![Wrong-section diagnostic with inline directive help](docs/images/diagnostics-wrong-section.png)
+![A warning explains why the unconditional use_backend shop prevents traffic from reaching api_pool](docs/images/unreachable-rule.png)
 
-![Unclosed delimiter diagnostic on a sample expression](docs/images/delimiter-diagnostic.png)
+<details>
+<summary>Section errors, missing delimiters and unused symbols</summary>
+
+![The daemon directive is marked as invalid in frontend and the hover identifies global as the allowed section](docs/images/diagnostics-wrong-section.png)
+
+![The opening bracket in a sample expression is underlined with a missing closing bracket error and a Quick Fix link](docs/images/delimiter-diagnostic.png)
 
 ![Unused ACL and unreferenced backend section hints](docs/images/unused-symbols.png)
+
+</details>
 
 ### Document formatting
 
@@ -184,9 +214,14 @@ Jump across related config with standard editor navigation (**Go to Definition**
 
 Reference resolution is **schema-driven** via reference patterns in the bundled language data. With the workspace graph active, definitions, references, and rename can span multiple `.cfg` files. Narrow scope with `haproxy.workspaceSymbols.include` or disable workspace symbols when independent configs share names. Duplicate section names across unrelated files can make cross-file rename affect more than you intend. When the graph is disabled or over configured limits, rename falls back to the current file.
 
-![Find references for a backend used from a frontend](docs/images/febe-findreferences.png)
+![Find All References shows the api_pool definition in backends.cfg and the routing rule in navigation.cfg](docs/images/febe-findreferences.png)
 
-![Go to definition and references for ACL definitions and uses](docs/images/acl-findreferences.png)
+<details>
+<summary>Finding every use of a frontend ACL</summary>
+
+![The is_api ACL is highlighted in its definition, a header rule and a routing rule](docs/images/acl-findreferences.png)
+
+</details>
 
 ---
 
@@ -208,12 +243,14 @@ HAPEE (HAProxy Enterprise) is a separate edition of the matching LTS: pick **3.4
 
 **Ways to change version and edition:**
 
-- **Status bar** — click **HAProxy 3.2**, **HAProxy 3.2 HAPEE**, or **HAProxy 3.2 Community** while a HAProxy file is active.
+- **Status bar** — click the HAProxy version with the stacked squares icon while a HAProxy file is active.
 - **Command Palette** — run **HAProxy: Select HAProxy Version and Edition**.
 - **Settings** — set **HAProxy: Version** (`haproxy.version`) and **HAProxy: Edition** (`haproxy.edition`). Both settings can be set per folder or per file.
 - **File associations** — map a glob to a versioned language ID, for example `"**/prod/*.cfg": "haproxy-3.4"` or `"**/hapee/*.cfg": "haproxy-3.2r1"`. The most specific matching pattern wins. An association pins that file: the picker asks you to edit the association instead of changing the workspace default.
 
 If `haproxy.version` names a release that no installed extension provides, the status bar reports the missing version and the editor falls back to **3.2**. Completion, diagnostics, hover, and highlighting update as soon as the setting or association changes. Syntax highlighting switches the active TextMate grammar (`haproxy-3.2` vs `haproxy-3.2r1`) without reloading the window.
+
+![The HAProxy 3.2 status bar button and its tooltip](docs/images/status-bar.png)
 
 ![Quick-pick to select the HAProxy release and edition](docs/images/version-select.png)
 
@@ -251,7 +288,14 @@ The extension also raises `editor.maxTokenizationLineLength` for HAProxy files s
 
 Pre-0.12 settings `haproxy.format.indentStyle` and `haproxy.format.indentSize` are still honored as a fallback when `haproxy.format.indent` is unset.
 
-![Extension settings in the VS Code Settings UI](docs/images/settings.png)
+<details>
+<summary>Finding formatting settings in VS Code</summary>
+
+Search Settings for `@ext:Exymat.haproxy-config format` to adjust indentation, blank lines and line endings.
+
+![The Settings editor filtered to the four HAProxy formatting options](docs/images/settings.png)
+
+</details>
 
 ---
 
@@ -394,6 +438,20 @@ To run schema pytest plus extension tests from a monorepo layout:
 ```powershell
 .\haproxy-schema\scripts\test-all.ps1
 ```
+
+### README screenshots
+
+Run these commands from the extension repo in a graphical desktop session. Playwright launches a pinned VS Code build through `@vscode/test-electron`, which downloads it on the first run. The script uses temporary profiles and copies of [the example configs](docs/fixtures). The completion and signature examples run separately with diagnostics disabled so incomplete words stay clear while typing. Leave the VS Code windows alone until the command finishes.
+
+```powershell
+npm run screenshots -- --preview
+npm run screenshots -- --only backend-preview,signature-help
+npm run screenshots
+```
+
+Open `.vscode-test/screenshots/index.html` after a preview. Check that the relevant line and the entire popup are legible at README width, and watch both GIFs loop. Fonts and shortcut labels can vary by platform. The published examples were captured on Windows with Consolas.
+
+Use the image filename without its extension for `--only`. Combine it with `--preview` to review a subset. Without `--preview`, the script updates `docs/images` only after all requested scenes succeed. To add an example, register its fixture, interaction and expected UI in [scripts/screenshots.mjs](scripts/screenshots.mjs).
 
 ### Regenerating schemas
 
