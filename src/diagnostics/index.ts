@@ -23,6 +23,7 @@ import { runDocumentVersionedRules, runWorkspaceVersionedRules } from "./version
 import { affectsRuleFlow, ruleFlowDiagnostics, type RuleFlowDiagnostics } from "./ruleFlow";
 import type { SymbolIndex, WorkspaceSymbolIndex } from "../symbolIndex";
 import { applyDiagnosticSuppressions } from "./diagnosticSuppressions";
+import { completenessDiagnostics } from "./completenessDiagnostics";
 
 const getSymbolIndex = getSymbolIndexImpl;
 const getWorkspaceSymbolIndex = getWorkspaceSymbolIndexImpl;
@@ -336,6 +337,7 @@ export function computeDiagnostics(
     reusableRuleFlow(analysis, lineContext, cached) ??
     ruleFlowDiagnostics(document, analysis.parsed, schema);
   diagnostics.push(...ruleFlow.unreachable, ...ruleFlow.misplaced);
+  diagnostics.push(...completenessDiagnostics(document, analysis, workspaceIndex));
   appendSymbolDiagnostics(
     document,
     schema,

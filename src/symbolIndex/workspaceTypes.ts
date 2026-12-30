@@ -45,6 +45,9 @@ export interface WorkspaceDocumentSymbols {
   lineCount: number;
   lineTexts: string[];
   firstTokens: string[];
+  /** Cross-file diagnostic inputs that can change without moving any symbols. */
+  defaultsFingerprint?: string;
+  localpeer?: string;
   index: SymbolIndex;
   sectionRangesByStartLine: Map<number, SectionRange>;
 }

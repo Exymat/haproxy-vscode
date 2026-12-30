@@ -2,25 +2,42 @@
 export function releaseRegressions(id: string): Array<[string, string[]]> {
   const version = Number.parseFloat(id);
   const cases: Array<[string, string[]]> = [
+    ["resolvers dns\n  parse-resolv-conf", []],
+    ["resolvers dns", ["resolvers-no-nameserver"]],
+    [
+      "defaults web\n  timeout client 5s\nfrontend a\n  bind :80\nfrontend b from web\n  bind :81",
+      ["mixed-defaults-use"],
+    ],
+    ["backend api\n  http-check connect", ["unused-http-check"]],
+    ["backend api\n  tcp-check connect", ["unused-tcp-check"]],
+    ["frontend f\n  mode http\n  timeout client 30s\n  bind :80", ["missing-http-request-timeout"]],
+    [
+      "defaults\n  log-format %ci\n  timeout client 5s\nfrontend f\n  bind :80",
+      ["log-format-no-log"],
+    ],
+    ["peers cluster", ["incomplete-peers"]],
     ['defaults\n  mode http\n  log-format "%ci:%cp %ST %tsc"', []],
     ['defaults\n  mode http\n  log-format "%notALogVariable"', ["logformat-unknown-alias"]],
-    ['frontend f\n  bind ":8080"', []],
-    ['backend b\n  server app "127.0.0.1:8080" check', []],
-    ["backend b\n  server app '127.0.0.1:8080' check", []],
-    ['backend b\n  server app "127.0.0.1:99999" check', ["invalid-port"]],
-    ["backend b\n  server app 127.0.0.1:80 check addr '127.0.0.1'", []],
+    ['frontend f\n  bind ":8080"', ["missing-timeout"]],
+    ['backend b\n  server app "127.0.0.1:8080" check', ["missing-timeout"]],
+    ["backend b\n  server app '127.0.0.1:8080' check", ["missing-timeout"]],
+    ['backend b\n  server app "127.0.0.1:99999" check', ["invalid-port", "missing-timeout"]],
+    ["backend b\n  server app 127.0.0.1:80 check addr '127.0.0.1'", ["missing-timeout"]],
     ["backend b\n  option httpchk\n  http-check set-var(check.port) int(1234)", []],
     ["backend b\n  option tcp-check\n  tcp-check set-var(check.port) int(1234)", []],
     [
       "backend b\n  server-template web 1-3 127.0.0.1:8080\n  server-template web 4-6 127.0.0.1:8081",
-      [],
+      ["missing-timeout"],
     ],
     [
       "backend b\n  server-template web 3 127.0.0.1:8080\n  server web2 127.0.0.1:8081",
-      ["duplicate-server", "duplicate-server"],
+      ["duplicate-server", "duplicate-server", "missing-timeout"],
     ],
-    ["frontend f\n  mode http\n  bind :8080 proto h2", []],
-    ["frontend f\n  mode http\n  bind :443 ssl crt /etc/haproxy/site.pem alpn h2,http/1.1", []],
+    ["frontend f\n  mode http\n  bind :8080 proto h2", ["missing-timeout"]],
+    [
+      "frontend f\n  mode http\n  bind :443 ssl crt /etc/haproxy/site.pem alpn h2,http/1.1",
+      ["missing-timeout"],
+    ],
     ["global\n  nbproc 2", [version < 2.5 ? "deprecated-keyword" : "removed-keyword"]],
     ["backend b\n  stick-table type ip size 1k peers unknown", ["missing-reference"]],
   ];
@@ -28,18 +45,21 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
     cases.push(
       [
         "backend b\n  server srv1 127.0.0.1:80 send-proxy-v2 set-proxy-v2-tlv-fmt",
-        ["missing-argument"],
+        ["missing-argument", "missing-timeout"],
       ],
       ["backend b\n  mode log\n  server s1 tcp@127.0.0.1:1514", []],
       [
         "backend b\n  server srv1 192.168.1.1:80 send-proxy-v2 set-proxy-v2-tlv-fmt(0x20) %[fc_pp_tlv(0x20)] check",
-        [],
+        ["missing-timeout"],
       ],
     );
   }
   if (version >= 3.1) cases.push(["traces\n  trace peers start now", []]);
   if (version >= 3.4)
-    cases.push(["frontend f\n  mode http\n  bind :8080 proto qmux", ["experimental-keyword"]]);
+    cases.push([
+      "frontend f\n  mode http\n  bind :8080 proto qmux",
+      ["experimental-keyword", "missing-timeout"],
+    ]);
   if (version >= 3.5) {
     const filters =
       "listen orders\n  mode http\n  bind *:80\n  filter-config trace id T1 enabled\n  filter-config trace id T2 enabled";

@@ -1,6 +1,8 @@
 /** Loads and aggregates per-document symbol data for the workspace index. */
 import * as vscode from "vscode";
 
+import { conditionalBranchInfoForDocument } from "../parser/conditionalDirectives";
+import { unquoteConfigToken } from "../parser/tokenUtils";
 import { fingerprintText } from "../core/contentFingerprint";
 import {
   normalizeUriKey as normalizeUriKeyImpl,
@@ -142,8 +144,31 @@ export function workspaceIndexHasStaleOpenDocument(
   return false;
 }
 
-function firstTokensFromParsed(parsed: ParsedLine[]): string[] {
-  return parsed.map((line) => line.tokens[0]?.text ?? "");
+function indexedDirectives(parsed: ParsedLine[], lines: string[]) {
+  const branches = conditionalBranchInfoForDocument(parsed);
+  const defaults: string[] = [];
+  let localpeer: string | undefined;
+  const firstTokens = parsed.map((line) => {
+    const first = line.tokens[0]?.text ?? "";
+    const { branchState, effectiveSection } = branches[line.line];
+    if (branchState !== "inactive" && effectiveSection === "defaults" && first) {
+      defaults.push(branchState, lines[line.line]);
+    }
+    if (
+      branchState === "active" &&
+      effectiveSection === "global" &&
+      first.toLowerCase() === "localpeer" &&
+      line.tokens[1]
+    ) {
+      localpeer = unquoteConfigToken(line.tokens[1].text);
+    }
+    return first;
+  });
+  return {
+    firstTokens,
+    localpeer,
+    defaultsFingerprint: defaults.length ? fingerprintText(defaults.join("\n")) : undefined,
+  };
 }
 
 function sectionRanges(parsed: ParsedLine[], lineTexts: string[]): Map<number, SectionRange> {
@@ -324,7 +349,6 @@ export function createOpenDocumentEntry(
   if (!index) {
     return skipEntry("too-many-lines");
   }
-  const tokens = firstTokensFromParsed(parsed);
   return {
     entry: entryForSchema(
       {
@@ -336,7 +360,7 @@ export function createOpenDocumentEntry(
         byteLength,
         lineCount: parsed.length,
         lineTexts: lines,
-        firstTokens: tokens,
+        ...indexedDirectives(parsed, lines),
         index,
         sectionRangesByStartLine: sectionRanges(parsed, lines),
       },
@@ -422,7 +446,7 @@ export async function loadDiskEntry(
           byteLength,
           lineCount: parsed.length,
           lineTexts: lines,
-          firstTokens: firstTokensFromParsed(parsed),
+          ...indexedDirectives(parsed, lines),
           index,
           sectionRangesByStartLine: sectionRanges(parsed, lines),
         },

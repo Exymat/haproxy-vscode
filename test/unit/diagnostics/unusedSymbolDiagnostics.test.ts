@@ -575,6 +575,10 @@ describe("symbolIndex reference expansion", () => {
   it("does not flag proxy names that contain a colon as missing or unused", () => {
     const document = createDocument(
       [
+        "defaults",
+        "    timeout client 30s",
+        "    timeout connect 5s",
+        "    timeout server 30s",
         "backend api:v1",
         "    server s1 127.0.0.1:80",
         "frontend web",

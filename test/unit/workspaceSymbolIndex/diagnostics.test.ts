@@ -595,6 +595,55 @@ describe("workspace symbol index diagnostics", () => {
     },
   );
 
+  it.each(["full", "incremental"] as const)(
+    "refreshes inherited diagnostics during a %s rebuild",
+    async (scope) => {
+      const defaults = createDocument(
+        "defaults base\n    timeout client 30s",
+        "file:///defaults.cfg",
+      );
+      const web = createDocument("frontend web from base\n    bind :80", "file:///web.cfg");
+      for (const d of [defaults, web]) {
+        mockTextDocuments.push(d as never);
+        setMockWorkspaceFile(d.uri.toString(), d.getText());
+      }
+      await buildWorkspace();
+      const listener = vi.fn();
+      setWorkspaceSymbolIndexChangeListener(listener);
+      const missing = () =>
+        computeDiagnostics(web, schema, symbolDiagnosticOptions).some(
+          (d) => d.code === "missing-timeout",
+        );
+      expect(missing()).toBe(false);
+      for (const value of ["0", "20s"]) {
+        updateDocument(defaults, `defaults base\n    timeout client ${value}`);
+        scheduleWorkspaceSymbolIndexRebuild(schema, defaultWorkspaceSymbolSettings(), 4000, {
+          scope,
+          document: defaults,
+        });
+        await vi.runAllTimersAsync();
+        expect(missing()).toBe(value === "0");
+      }
+      expect(listener).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("tracks active workspace localpeer changes without symbol edits", async () => {
+    const globalUri = "file:///global.cfg";
+    const peers = createDocument(
+      "peers cluster\n    peer other 127.0.0.1:10001",
+      "file:///peers.cfg",
+    );
+    setMockWorkspaceFile(peers.uri.toString(), peers.getText());
+    for (const condition of [0, 1, 0]) {
+      setMockWorkspaceFile(globalUri, `global\n.if ${condition}\n    localpeer mine\n.endif`);
+      await buildWorkspace();
+      expect(computeDiagnostics(peers, schema).some((d) => d.code === "incomplete-peers")).toBe(
+        Boolean(condition),
+      );
+    }
+  });
+
   it("does not republish the workspace graph when an edit does not change symbols", async () => {
     const globalUri = "file:///global.cfg";
     const backendUri = "file:///backends/api.cfg";

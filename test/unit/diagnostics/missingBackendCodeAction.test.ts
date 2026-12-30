@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as vscode from "vscode";
 
 import { provideMissingBackendStubCodeActions } from "../../../src/diagnostics/missingBackendCodeAction";
+import { defaultSchema } from "../../helpers/diagnostics";
 import { createDocument } from "../../helpers/document";
 import { Diagnostic, DiagnosticSeverity, Range } from "../../helpers/vscode";
 
@@ -23,6 +24,37 @@ describe("missingBackendCodeAction", () => {
     expect(actions[0]?.title).toContain("missing");
     const edit = actions[0]?.edit as { insertions?: Array<{ newText: string }> } | undefined;
     expect(edit?.insertions?.[0]?.newText).toContain("backend missing");
+    expect(edit?.insertions?.[0]?.newText).toContain("timeout connect 5000ms");
+    expect(edit?.insertions?.[0]?.newText).toContain("timeout server 50000ms");
+  });
+
+  it.each([
+    ["    timeout connect 3s\n    timeout server 2m", []],
+    ["    timeout connect 3s", ["timeout server 50000ms"]],
+    ["    timeout server 2m", ["timeout connect 5000ms"]],
+    ["    timeout connect 0\n    timeout tunnel 1h", ["timeout connect 5000ms"]],
+  ] as const)("preserves defaults when appending a backend after %s", (timeouts, expected) => {
+    const doc = createDocument(
+      `frontend web\n    mode tcp\n    use_backend missing\ndefaults base\n${timeouts}\ndefaults child from base\n`,
+    );
+    const diagnostic = new vscode.Diagnostic(
+      new vscode.Range(2, 16, 2, 23),
+      "missing backend",
+      vscode.DiagnosticSeverity.Warning,
+    );
+    diagnostic.code = "missing-reference";
+    const [action] = provideMissingBackendStubCodeActions(
+      doc,
+      { diagnostics: [diagnostic], only: undefined, triggerKind: 1 },
+      defaultSchema,
+    );
+    const edit = action.edit as unknown as { insertions: Array<{ newText: string }> };
+    expect(
+      edit.insertions[0].newText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.startsWith("timeout ")),
+    ).toEqual(expected);
   });
 
   it("ignores non-matching diagnostics and deduplicates backend names", () => {

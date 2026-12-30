@@ -39,7 +39,7 @@ const cases: Array<{
   {
     name: "bind in global",
     content: "frontend x\n\texternal-check\n",
-    expectations: { total: 1, counts: { "wrong-section": 1 } },
+    expectations: { total: 2, counts: { "missing-timeout": 1, "wrong-section": 1 } },
   },
   {
     name: "unknown option",
@@ -76,17 +76,17 @@ const cases: Array<{
   {
     name: "unknown acl criterion",
     content: "frontend x\n\tbind :80\n\tacl bad notreal\n",
-    expectations: { total: 1, counts: { "unknown-criterion": 1 } },
+    expectations: { total: 2, counts: { "missing-timeout": 1, "unknown-criterion": 1 } },
   },
   {
     name: "unknown tcp-check step",
     content: "backend x\n\ttcp-check notreal\n",
-    expectations: { total: 1, counts: { "unknown-keyword": 1 } },
+    expectations: { total: 2, counts: { "unused-tcp-check": 1, "unknown-keyword": 1 } },
   },
   {
     name: "unknown http-request action",
     content: "frontend x\n\tbind :80\n\thttp-request notreal if { always_true }\n",
-    expectations: { total: 1, counts: { "unknown-action": 1 } },
+    expectations: { total: 2, counts: { "missing-timeout": 1, "unknown-action": 1 } },
   },
   {
     name: "hapee module keywords are unknown",
@@ -96,7 +96,7 @@ const cases: Array<{
   {
     name: "no log on invertible keyword",
     content: "frontend x\n\tbind :80\n\tno log\n",
-    expectations: { total: 0 },
+    expectations: { total: 1, counts: { "missing-timeout": 1 } },
   },
   {
     name: "no option on invertible option",
@@ -122,39 +122,43 @@ const cases: Array<{
   {
     name: "server single-label hostname",
     content: "backend web\n\tserver s1 host:80\n",
-    expectations: { total: 0 },
+    expectations: { total: 1, counts: { "missing-timeout": 1 } },
   },
   {
     name: "bind single-label hostname",
     content: "frontend web\n\tbind myhost:80\n",
-    expectations: { total: 0 },
+    expectations: { total: 1, counts: { "missing-timeout": 1 } },
   },
   {
     name: "server invalid address blah",
     content: "backend ssh\n\tserver check bad!host 127.0.0.1:22 check inter 1s\n",
-    expectations: { total: 2, counts: { "invalid-address": 1, "reserved-name": 1 } },
+    expectations: {
+      total: 3,
+      counts: { "missing-timeout": 1, "invalid-address": 1, "reserved-name": 1 },
+    },
   },
   {
     name: "server malformed ipv4",
     content: "backend ssh\n\tserver blah 127.0.0.1.2.8.7:22 check inter 1s\n",
-    expectations: { total: 1, counts: { "invalid-address": 1 } },
+    expectations: { total: 2, counts: { "missing-timeout": 1, "invalid-address": 1 } },
   },
   {
     name: "server reserved name check",
     content: "backend ssh\n\tserver check 127.0.0.1:22\n",
-    expectations: { total: 1, counts: { "reserved-name": 1 } },
+    expectations: { total: 2, counts: { "missing-timeout": 1, "reserved-name": 1 } },
   },
   {
     name: "server colon address with source",
     content: "backend b5\n\tserver s1 : source 127.0.0.1:15001\n",
-    expectations: { total: 0 },
+    expectations: { total: 1, counts: { "missing-timeout": 1 } },
   },
   {
     name: "invalid fixture bundle",
     content: invalidFixture,
     expectations: {
-      total: 6,
+      total: 7,
       counts: {
+        "missing-timeout": 1,
         "unknown-option": 1,
         "unknown-value": 1,
         "unknown-keyword": 1,
@@ -174,28 +178,44 @@ const cases: Array<{
   {
     name: "deprecated option transparent",
     content: "frontend x\n\toption transparent\n",
-    expectations: { total: 1, counts: { "deprecated-keyword": 1 }, severity: 1 },
+    expectations: {
+      total: 2,
+      counts: { "missing-timeout": 1, "deprecated-keyword": 1 },
+      severity: 1,
+    },
     schema: schemas["3.4"],
     version: "3.4",
   },
   {
     name: "deprecated http-request set-mark",
     content: "frontend x\n\thttp-request set-mark 1\n",
-    expectations: { total: 1, counts: { "deprecated-action": 1 }, severity: 1 },
+    expectations: {
+      total: 2,
+      counts: { "missing-timeout": 1, "deprecated-action": 1 },
+      severity: 1,
+    },
     schema: schemas["3.4"],
     version: "3.4",
   },
   {
     name: "deprecated acl sample fetch alias hdr_cnt",
     content: "frontend x\n\tacl bad hdr_cnt(host) eq 1\n",
-    expectations: { total: 1, counts: { "deprecated-sample": 1 }, severity: 1 },
+    expectations: {
+      total: 2,
+      counts: { "missing-timeout": 1, "deprecated-sample": 1 },
+      severity: 1,
+    },
     schema: schemas["3.4"],
     version: "3.4",
   },
   {
     name: "deprecated sample fetch inside inline expression",
     content: "frontend x\n\thttp-request set-header X-Test %[hdr_cnt(host)]\n",
-    expectations: { total: 1, counts: { "deprecated-sample": 1 }, severity: 1 },
+    expectations: {
+      total: 2,
+      counts: { "missing-timeout": 1, "deprecated-sample": 1 },
+      severity: 1,
+    },
     schema: schemas["3.4"],
     version: "3.4",
   },

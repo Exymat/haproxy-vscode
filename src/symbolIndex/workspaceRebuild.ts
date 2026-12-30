@@ -392,9 +392,21 @@ async function stageFolderDocumentUpdates(
     } else {
       documents.delete(key);
     }
-    graphChanged ||= !entry || !sameSymbolGraph(previous.index, entry.index);
+    graphChanged ||= !entry || !sameWorkspaceInputs(previous, entry);
   }
   return { documents, totalLines, totalBytes, graphChanged, documentsChanged, skippedBlocking };
+}
+
+// Refresh dependent editors even when only inherited values changed.
+function sameWorkspaceInputs(
+  left: WorkspaceDocumentSymbols,
+  right: WorkspaceDocumentSymbols,
+): boolean {
+  return (
+    left.defaultsFingerprint === right.defaultsFingerprint &&
+    left.localpeer === right.localpeer &&
+    sameSymbolGraph(left.index, right.index)
+  );
 }
 
 function sameWorkspaceGraph(
@@ -411,7 +423,7 @@ function sameWorkspaceGraph(
   }
   for (const [key, entry] of next.documents) {
     const oldEntry = previous.documents.get(key);
-    if (!oldEntry || !sameSymbolGraph(oldEntry.index, entry.index)) {
+    if (!oldEntry || !sameWorkspaceInputs(oldEntry, entry)) {
       return false;
     }
   }

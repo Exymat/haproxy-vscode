@@ -3,6 +3,12 @@ import * as vscode from "vscode";
 
 import { DIAG_SOURCE } from "../diagnosticUtils";
 import { diagnosticCodeText } from "../diagnosticSuppressions";
+import { settingsForAppendedBackend } from "../../parser/inheritedSettings";
+import { getDocumentAnalysis } from "../../parser/documentAnalysis";
+import type { HaproxySchema } from "../../schema/types";
+import { getWorkspaceSymbolIndex } from "../../symbolIndex";
+import { missingTimeoutsForSection } from "../completenessDiagnostics";
+import { timeoutLines } from "./completenessFixes";
 import { tokenizeLine } from "../../parser";
 
 const BACKEND_REFERENCE_KEYWORDS = new Set(["use_backend", "default_backend"]);
@@ -43,9 +49,28 @@ function stubInsertionRange(document: vscode.TextDocument): vscode.Range {
   return new vscode.Range(lastLine + 1, 0, lastLine + 1, 0);
 }
 
-function backendStubText(name: string, document: vscode.TextDocument, mode: string): string {
+function backendStubText(
+  name: string,
+  document: vscode.TextDocument,
+  mode: string,
+  schema?: HaproxySchema,
+): string {
+  const missing = schema
+    ? missingTimeoutsForSection(
+        settingsForAppendedBackend(
+          document.uri,
+          getDocumentAnalysis(document, schema),
+          getWorkspaceSymbolIndex(document),
+        ),
+        true,
+        mode,
+      )
+    : ["timeout connect", "timeout server"];
+  const timeouts = timeoutLines(missing)
+    .map((line) => `    ${line}\n`)
+    .join("");
   const prefix = document.getText().endsWith("\n") ? "" : "\n";
-  return `${prefix}\nbackend ${name}\n    mode ${mode}\n    server s1 127.0.0.1:8080 check\n`;
+  return `${prefix}\nbackend ${name}\n    mode ${mode}\n${timeouts}    server s1 127.0.0.1:8080 check\n`;
 }
 
 function referencingSectionMode(document: vscode.TextDocument, lineNo: number): string {
@@ -69,6 +94,7 @@ function referencingSectionMode(document: vscode.TextDocument, lineNo: number): 
 export function provideMissingBackendStubCodeActions(
   document: vscode.TextDocument,
   context: vscode.CodeActionContext,
+  schema?: HaproxySchema,
 ): vscode.CodeAction[] {
   const actions: vscode.CodeAction[] = [];
   const seen = new Set<string>();
@@ -101,6 +127,7 @@ export function provideMissingBackendStubCodeActions(
         backendName,
         document,
         referencingSectionMode(document, diagnostic.range.start.line),
+        schema,
       ),
     );
     actions.push(action);

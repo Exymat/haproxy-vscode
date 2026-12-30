@@ -2,6 +2,16 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.26.4
+
+- **Missing timeouts** — an enabled frontend or listen warns when effective `timeout client` is missing or zero after `defaults` and `from` inheritance. An enabled backend or listen with `server` or `server-template` lines warns when `timeout connect` or `timeout server` is missing or zero. In TCP mode, a nonzero `timeout tunnel` satisfies the server timeout. Disabled sections, unresolved `from` chains, ambiguous workspace defaults, and uncertain `.if` settings stay silent. Quick Fixes insert `timeout client 50000ms`, `timeout connect 5000ms`, and `timeout server 50000ms` on the section, on the same-file `defaults`, or by creating a `defaults` block. A local zero value is replaced in place.
+- **HTTP request timeout** — a frontend or listen with a local `mode http` gets an information hint when its required timeouts are set and `timeout http-request` is missing or zero. Inherited `mode http` from `defaults` does not trigger the hint.
+- **Mixed defaults** — a named `defaults` that is referenced with `from` warns a later proxy that still uses it implicitly. A Quick Fix adds `from <name>`.
+- **Unused checks** — `http-check` or `tcp-check` rules, including inherited rules and `option http-check send-state`, warn when `option httpchk` or `option tcp-check` is missing. A Quick Fix inserts the option, or enables it when the section has `no option`.
+- **Resolvers, logs, and peers** — a `resolvers` section without `nameserver` or `parse-resolv-conf` is warned. A `log-format` or `log-format-sd` without an effective log target is warned; a Quick Fix inserts `log global` when `global` already has a `log` line. A `peers` section is warned when it has no peer or bind, or when `localpeer` names a missing member. A local peer with no address and no `bind` is an error. `localpeer` can come from another indexed file.
+- **Missing backend stubs** — the generated backend includes only the timeouts that the defaults in scope do not already supply.
+- **Workspace inheritance** — changing a defaults timeout or `localpeer` in another file refreshes the dependent diagnostics even when no symbol moved.
+
 ## 0.26.3
 
 - **Addresses and names** — single-label hostnames such as `server s1 host:80` and `bind myhost:80` are accepted. `cache` and `resolvers` names are checked, including HAPEE module sections.

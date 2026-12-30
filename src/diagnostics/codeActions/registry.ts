@@ -16,6 +16,7 @@ import {
   provideUnreachableRuleCodeActions,
 } from "./ruleFlowFixes";
 import { provideDiagnosticSuppressionCodeActions } from "./suppression";
+import { provideCompletenessCodeActions } from "./completenessFixes";
 import type { CodeActionProvideContext, CodeActionRule } from "./types";
 import { VERSIONED_CODE_ACTION_RULES } from "./versioned/registry";
 
@@ -43,7 +44,7 @@ export const CODE_ACTION_RULES: readonly CodeActionRule[] = [
     provideDuplicateServerCodeActions(ctx.document, ctx.context),
   ),
   wrap("missing-backend-stub", ["missing-reference"], false, (ctx) =>
-    provideMissingBackendStubCodeActions(ctx.document, ctx.context),
+    provideMissingBackendStubCodeActions(ctx.document, ctx.context, ctx.schema),
   ),
   wrap("missing-acl-stub", ["missing-reference"], true, provideMissingAclStubCodeActions),
   wrap("unused-acl", ["unused-acl"], false, provideUnusedAclCodeActions),
@@ -63,6 +64,19 @@ export const CODE_ACTION_RULES: readonly CodeActionRule[] = [
   wrap("mode-http", ["wrong-context"], true, provideModeHttpCodeActions),
   wrap("unreachable-rule", ["unreachable-rule"], true, provideUnreachableRuleCodeActions),
   wrap("misplaced-rule", ["misplaced-rule"], true, provideMisplacedRuleCodeActions),
+  wrap(
+    "completeness",
+    [
+      "missing-timeout",
+      "missing-http-request-timeout",
+      "unused-http-check",
+      "unused-tcp-check",
+      "log-format-no-log",
+      "mixed-defaults-use",
+    ],
+    true,
+    provideCompletenessCodeActions,
+  ),
   ...VERSIONED_CODE_ACTION_RULES,
   wrap("diagnostic-suppression", "*", false, (ctx) =>
     provideDiagnosticSuppressionCodeActions(ctx.document, ctx.context),
