@@ -1,5 +1,6 @@
 /** Shared types for workspace symbol indexes, settings, and rebuild scopes. */
 import type * as vscode from "vscode";
+import type { WorkspaceEntrySkipReason } from "../extension/outputChannel";
 
 import type { SymbolIndex, SymbolKind, SymbolSite } from "./types";
 
@@ -59,6 +60,9 @@ export interface WorkspaceSymbolIndex {
   /** Monotonic id for published graph contents; used to invalidate diagnostics caches. */
   revision: number;
   capped: boolean;
+  capReason?: string;
+  /** Keep rejected URIs so editing one can recover without rediscovering the folder. */
+  skipped?: ReadonlyMap<string, WorkspaceEntrySkipReason>;
   /** True when eligible files were skipped for line, size, or read limits. */
   incomplete: boolean;
   documents: Map<string, WorkspaceDocumentSymbols>;

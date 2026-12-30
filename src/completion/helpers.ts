@@ -1,6 +1,8 @@
 /** Shared helpers for completion docs, prefix filtering, and log-format items. */
 import * as vscode from "vscode";
 
+import type { CompletionContext } from "./types";
+import { getLineSemanticContext, semanticForContext } from "../parser/lineSemanticContext";
 import { groupItems } from "../parser/documentContext";
 import { HaproxyLanguageData, LanguageExample } from "../language/languageData";
 import { findIndexedGroupItem } from "../language/languageDataIndexes";
@@ -8,6 +10,12 @@ import { languageDocMarkdown } from "../hover/markdown";
 import { logFormatCompletionPrefix } from "../language/logFormat";
 import { HaproxySchema } from "../schema/types";
 import { semanticStringMap } from "../schema/semantic";
+
+export function completionSemanticContext(cc: CompletionContext) {
+  return cc.local
+    ? semanticForContext(cc.document, cc.position, cc.schema, cc.data, cc.ctx)
+    : getLineSemanticContext(cc.document, cc.position, cc.schema, cc.data);
+}
 
 export function markdownDoc(
   description: string,

@@ -5,6 +5,7 @@ import type { WorkspaceSymbolSettings } from "../../src/symbolIndex";
 import { loadSchemaBundle } from "../helpers/schema";
 import {
   benchVscode,
+  updateDocument,
   buildWorkspaceSymbolIndexFromOpenDocuments as buildWorkspaceSymbolIndexFromOpenDocumentsImpl,
   clearWorkspaceSymbolIndex as clearWorkspaceSymbolIndexImpl,
   createDocument as createDocumentImpl,
@@ -281,5 +282,72 @@ describe("workspace index scheduler (1000 files)", () => {
         vi.useRealTimers();
       }
     });
+  }
+});
+
+test("workspace budget: update one of 500 files at 200000 lines", async ({ bench, task }) => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  resetVscodeMock();
+  setMockWorkspaceFolders([discoveryWorkspaceFolder]);
+  clearWorkspaceSymbolIndex();
+  const settings = {
+    ...discoverySettings,
+    maxFiles: 500,
+    maxTotalLines: 200000,
+    maxFileBytes: 2097152,
+    maxTotalBytes: 52428800,
+    maxLineBytes: 65536,
+  };
+  const uri = (i: number) => discoveryWorkspacePath + "/pool_" + i + ".cfg";
+  const body = Array.from({ length: 399 }, (_, i) =>
+    i % 8 === 0 ? "    server srv" + i + " 127.0.0.1:8000 check" : "    # deployment settings",
+  ).join("\n");
+  for (let i = 0; i < 500; i++) setMockWorkspaceFile(uri(i), "backend pool_" + i + "\n" + body);
+  const doc = createDocument("backend pool_0\n" + body, uri(0));
+  let revision = 0;
+  const schedule = (incremental: boolean) =>
+    scheduleWorkspaceSymbolIndexRebuild(
+      bundle.schema,
+      settings,
+      25000,
+      incremental ? { scope: "incremental", document: doc } : { scope: "full" },
+    );
+  try {
+    schedule(false);
+    await vi.runAllTimersAsync();
+    expect(getWorkspaceSymbolIndex()?.totalLines).toBe(200000);
+    const find = vi.spyOn(workspace, "findFiles");
+    try {
+      await bench(
+        task.name,
+        {
+          beforeEach() {
+            revision++;
+            updateDocument(doc, "backend revision_" + revision + "\n" + body);
+          },
+        },
+        async () => {
+          schedule(true);
+          await vi.runAllTimersAsync();
+          const index = getWorkspaceSymbolIndex();
+          if (
+            index?.totalLines !== 200000 ||
+            !index.definitions.has("proxy-section:revision_" + revision)
+          )
+            throw new Error("Workspace entry missing");
+        },
+      ).run({ time: 500, iterations: 10, warmupIterations: 2 });
+      expect(find).not.toHaveBeenCalled();
+      updateDocument(doc, doc.getText() + "\n# one over budget");
+      schedule(true);
+      await vi.runAllTimersAsync();
+      expect(getWorkspaceSymbolIndex()).toBeNull();
+    } finally {
+      find.mockRestore();
+    }
+  } finally {
+    clearWorkspaceSymbolIndex();
+    resetVscodeMock();
+    vi.useRealTimers();
   }
 });

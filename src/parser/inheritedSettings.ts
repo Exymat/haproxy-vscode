@@ -181,6 +181,91 @@ function keywordAllowed(
   return false;
 }
 
+function recordSetting(
+  current: SectionSettings,
+  line: ParsedLine,
+  schema: HaproxySchema,
+  tracker: SettingsTracker,
+  completeness: boolean,
+  certain: boolean,
+  uri: Uri,
+): void {
+  const tracked = tracker(line.tokens, schema);
+  if (
+    !tracked ||
+    !keywordAllowed(schema, current.header.sectionType, tracked.keyword, completeness)
+  ) {
+    return;
+  }
+  const value = certain ? tracked.value : undefined;
+  // An uncertain or incomplete declaration can mask an earlier setting.
+  current.local.set(
+    tracked.keyword,
+    value === undefined
+      ? null
+      : {
+          keyword: tracked.keyword,
+          value,
+          profileName: current.header.name,
+          uri,
+          line: line.line,
+          column: line.tokens[0].start,
+        },
+  );
+}
+
+// Incremental parsing preserves token-array identity even when a line moves.
+// Cache only local declarations. Always re-link defaults in current file order.
+interface LocalSection {
+  schema: HaproxySchema;
+  lines: ParsedToken[][];
+  start: number;
+  local: SectionSettings["local"];
+}
+const hoverSections = new WeakMap<ParsedToken[], LocalSection>();
+const completenessSections = new WeakMap<ParsedToken[], LocalSection>();
+
+function reuseLocalSettings(current: SectionSettings, old: LocalSection): void {
+  const delta = current.headerLine - old.start;
+  if (!delta) {
+    current.local = old.local;
+    return;
+  }
+  for (const [key, value] of old.local) {
+    current.local.set(key, value && { ...value, line: value.line + delta });
+  }
+}
+
+function analyzeSection(
+  current: SectionSettings,
+  parsed: ParsedLine[],
+  schema: HaproxySchema,
+  tracker: SettingsTracker,
+  completeness: boolean,
+): number {
+  const start = current.headerLine;
+  let end = start + 1;
+  while (end < parsed.length && !parsed[end].isSectionHeader) end++;
+  const cache = completeness ? completenessSections : hoverSections;
+  const key = parsed[start].tokens;
+  const old = cache.get(key);
+  if (
+    old?.schema === schema &&
+    old.lines.length === end - start &&
+    old.lines.every((tokens, i) => parsed[start + i].tokens === tokens)
+  ) {
+    reuseLocalSettings(current, old);
+    return end;
+  }
+  const lines = [key];
+  for (let i = start + 1; i < end; i++) {
+    lines.push(parsed[i].tokens);
+    recordSetting(current, parsed[i], schema, tracker, completeness, true, current.uri);
+  }
+  cache.set(key, { schema, lines, start, local: current.local });
+  return end;
+}
+
 function buildFileSettings(
   uri: Uri,
   parsed: ParsedLine[],
@@ -195,7 +280,9 @@ function buildFileSettings(
   let current: SectionSettings | undefined;
   let uncertainBoundary = false;
 
-  for (const line of parsed) {
+  const simple = branches.every((b) => b.branchState === "active");
+  for (let i = 0; i < parsed.length; i++) {
+    const line = parsed[i];
     const { branchState } = branches[line.line];
     if (branchState === "inactive") {
       continue;
@@ -218,32 +305,20 @@ function buildFileSettings(
       };
       defaults.add(header, current);
       sections.set(line.line, current);
+      if (simple) i = analyzeSection(current, parsed, schema, tracker, completeness) - 1;
       continue;
     }
 
-    const tracked = tracker(line.tokens, schema);
-    if (
-      !current ||
-      !tracked ||
-      !keywordAllowed(schema, current.header.sectionType, tracked.keyword, completeness)
-    ) {
-      continue;
-    }
-    const value = branchState === "active" && !uncertainBoundary ? tracked.value : undefined;
-    // An uncertain or incomplete declaration can mask an earlier setting.
-    current.local.set(
-      tracked.keyword,
-      value === undefined
-        ? null
-        : {
-            keyword: tracked.keyword,
-            value,
-            profileName: current.header.name,
-            uri,
-            line: line.line,
-            column: line.tokens[0].start,
-          },
-    );
+    if (current)
+      recordSetting(
+        current,
+        line,
+        schema,
+        tracker,
+        completeness,
+        branchState === "active" && !uncertainBoundary,
+        uri,
+      );
   }
   return { sections, defaults };
 }

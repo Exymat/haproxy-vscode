@@ -5,7 +5,7 @@ import { getLoadedBundleForUri } from "../extension/extensionBundle";
 import { getParsedDocument as getParsedDocumentImpl } from "../parser/parseCache";
 import { sectionHeaderSet } from "../schema/layout";
 import { HaproxySchema } from "../schema/types";
-import { getSectionOutline } from "./sectionOutline";
+import { getSectionOutline, largeFileOutline } from "./sectionOutline";
 
 const getParsedDocument = getParsedDocumentImpl;
 const DocumentSymbol = vscode.DocumentSymbol;
@@ -15,12 +15,15 @@ const SymbolKind = vscode.SymbolKind;
 export function provideDocumentSymbols(
   document: vscode.TextDocument,
   schema?: HaproxySchema,
+  maxLines = Infinity,
 ): vscode.DocumentSymbol[] {
   const effectiveSchema = schema ?? getLoadedBundleForUri(document.uri)?.schema;
-  const parsed = getParsedDocument(document, {
-    sectionHeaders: effectiveSchema ? sectionHeaderSet(effectiveSchema) : undefined,
-  });
-  return getSectionOutline(document, parsed).map((symbol) => {
+  const headers = effectiveSchema ? sectionHeaderSet(effectiveSchema) : undefined;
+  const sections =
+    headers && document.lineCount > maxLines
+      ? largeFileOutline(document, headers)
+      : getSectionOutline(document, getParsedDocument(document, { sectionHeaders: headers }));
+  return sections.map((symbol) => {
     return new DocumentSymbol(
       symbol.name,
       symbol.detail,

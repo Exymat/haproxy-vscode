@@ -2,6 +2,15 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.27.0
+
+- **Large files** — full diagnostics and symbol indexing now cover up to **25,000 lines** by default, up from 4,000. If you already set `haproxy.diagnostics.maxLines` or `haproxy.symbols.maxLines`, your values still apply. Each feature resumes automatically when the file fits its limit again.
+- **Faster editing** — when you insert or delete lines, the extension reuses diagnostics, symbol locations, and section settings for unchanged text. This helps most near the top of a long configuration. Large analysis jobs run in batches so the editor can respond between them. A new edit cancels outdated checks.
+- **Diagnostics above the limit** — visible lines still get checks for unmatched quotes, parentheses, brackets, and braces as you edit or scroll. Full diagnostics and signature help pause until the file fits the diagnostic limit.
+- **Completion and hover above the symbol limit** — local suggestions and keyword documentation remain available even when the section header is thousands of lines away. Outline and folding also keep working. Features that require the full symbol index, including Go to Definition and Rename Symbol, pause for that file.
+- **Workspace indexing** — editing a file skipped for exceeding a limit no longer triggers repeated folder scans. Click the status bar warning to see why files were skipped or which folder limit was reached.
+- **Safer renames and diagnostics** — when the workspace index is incomplete or capped, the extension blocks Rename Symbol and the Quick Fix that splits a shared frontend and backend name. It also suppresses missing-reference and unused-symbol diagnostics to avoid false positives.
+
 ## 0.26.4
 
 - **Missing timeouts** — an enabled frontend or listen warns when effective `timeout client` is missing or zero after `defaults` and `from` inheritance. An enabled backend or listen with `server` or `server-template` lines warns when `timeout connect` or `timeout server` is missing or zero. In TCP mode, a nonzero `timeout tunnel` satisfies the server timeout. Disabled sections, unresolved `from` chains, ambiguous workspace defaults, and uncertain `.if` settings stay silent. Quick Fixes insert `timeout client 50000ms`, `timeout connect 5000ms`, and `timeout server 50000ms` on the section, on the same-file `defaults`, or by creating a `defaults` block. A local zero value is replaced in place.

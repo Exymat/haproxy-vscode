@@ -1,6 +1,10 @@
 /** Quick fix that splits a shared frontend/backend name into FE_ and BE_ prefixes. */
 
 import * as vscode from "vscode";
+import {
+  isDocumentWorkspaceIndexCapped,
+  isDocumentWorkspaceIndexIncomplete,
+} from "../../symbolIndex/workspaceState";
 
 import { DIAG_SOURCE } from "../diagnosticUtils";
 import { diagnosticCodeText } from "../diagnosticSuppressions";
@@ -444,7 +448,11 @@ export function provideProxyNameCollisionCodeActions(
     seen.add(name);
     names.push(name);
   }
-  if (names.length === 0) {
+  if (
+    names.length === 0 ||
+    isDocumentWorkspaceIndexCapped(document) ||
+    isDocumentWorkspaceIndexIncomplete(document)
+  ) {
     return [];
   }
 

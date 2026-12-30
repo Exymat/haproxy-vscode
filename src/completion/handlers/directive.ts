@@ -8,6 +8,7 @@ import { markdownDoc } from "../helpers";
 
 export function tryDirectiveCompletion(cc: CompletionContext): vscode.CompletionItem[] | null {
   const section = cc.ctx.line.section;
+  if (cc.local && !section) return null;
   const partial = cc.partial.toLowerCase();
   const existing = new Set(cc.ctx.line.tokens.map((t) => t.text.toLowerCase()));
 

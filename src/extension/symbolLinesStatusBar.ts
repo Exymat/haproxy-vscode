@@ -24,7 +24,7 @@ export function registerSymbolLinesStatusBar(
   const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 98);
   item.text = "$(warning) HAProxy symbols capped";
   item.tooltip =
-    "This file exceeds the symbol index line limit; navigation, rename, and symbol-based completions are disabled. Click to open settings.";
+    "Outline, folding, local completion and keyword hover remain available. Symbol navigation, rename and semantic highlighting are disabled. Click to open settings.";
   item.command = OPEN_SYMBOL_LINES_SETTINGS_COMMAND;
   context.subscriptions.push(item);
 

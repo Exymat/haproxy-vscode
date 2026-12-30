@@ -172,7 +172,8 @@ suite("Perf", function () {
     assert.ok(ext);
     await ext.activate();
 
-    // The default 4k cap skips this file. Wait for a diagnostic from a single cold open.
+    // Keep full analysis enabled independently of user and default limits.
+    await updateHaproxySetting("symbols.maxLines", BENCH_LARGE_MAX_LINES);
     await updateHaproxySetting("diagnostics.maxLines", BENCH_LARGE_MAX_LINES);
     const largePath = benchFixturePath("large-mixed.cfg");
     const uri = vscode.Uri.file(largePath);

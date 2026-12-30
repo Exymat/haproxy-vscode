@@ -985,6 +985,15 @@ export const workspace = {
 };
 
 export const window = {
+  get visibleTextEditors() {
+    return [] as unknown[];
+  },
+  onDidChangeVisibleTextEditors() {
+    return { dispose: () => {} };
+  },
+  onDidChangeTextEditorVisibleRanges() {
+    return { dispose: () => {} };
+  },
   get activeTextEditor() {
     return mockActiveTextEditor;
   },

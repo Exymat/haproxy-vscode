@@ -1,7 +1,8 @@
 /** Provides HAProxy completion items by building context and running handlers. */
 import * as vscode from "vscode";
 
-import { getDocumentContext } from "../parser/documentContext";
+import { localCursorLine } from "../parser/localContext";
+import { contextForLine, getDocumentContext } from "../parser/documentContext";
 import { HaproxyLanguageData } from "../language/languageData";
 import { HaproxySchema } from "../schema/types";
 import { runCompletionHandlers } from "./registry";
@@ -17,7 +18,11 @@ export function provideCompletionItems(
   maxSymbolLines = Number.POSITIVE_INFINITY,
   cancellation?: vscode.CancellationToken,
 ): Promise<vscode.CompletionItem[]> {
-  const ctx = getDocumentContext(document, position, schema);
+  if (cancellation?.isCancellationRequested) return Promise.resolve([]);
+  const local = document.lineCount > maxSymbolLines;
+  const ctx = local
+    ? contextForLine(document, position, schema, localCursorLine(document, position.line, schema))
+    : getDocumentContext(document, position, schema);
   if (!ctx) {
     return Promise.resolve([]);
   }
@@ -32,6 +37,7 @@ export function provideCompletionItems(
     schema,
     ctx,
     partial,
+    local,
     cancellation,
   };
 

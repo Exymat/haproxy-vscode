@@ -2,7 +2,9 @@
 
 import * as vscode from "vscode";
 
-import { computeDiagnostics } from "./index";
+import { BACKGROUND_LINES } from "../core/analysisTasks";
+import { visibleDiagnostics } from "./visibleDiagnostics";
+import { backgroundDiagnostics, computeDiagnostics } from "./index";
 import { isHaproxyLanguageId } from "../extension/grammar";
 import { ExtensionBundle } from "../extension/extensionBundle";
 import { HaproxyExtensionSettings } from "../extension/settings";
@@ -60,7 +62,7 @@ export function createDiagnosticScheduler(
       return;
     }
     if (document.lineCount > settings.maxDiagnosticsLines) {
-      diagnostics.set(document.uri, []);
+      diagnostics.set(document.uri, visibleDiagnostics(document, vscode.window.visibleTextEditors));
       return;
     }
     let b: ExtensionBundle;
@@ -78,16 +80,20 @@ export function createDiagnosticScheduler(
     if (!isCurrentRun(document, versionAtStart, generation)) {
       return;
     }
-    diagnostics.set(
-      document.uri,
-      computeDiagnostics(document, b.schema, {
-        languageData: b.languageData,
-        deprecatedWarnings: settings.deprecatedWarnings,
-        unusedSymbols: settings.unusedSymbols,
-        missingReferences: settings.missingReferences,
-        maxSymbolLines: settings.maxSymbolLines,
-      }),
-    );
+    const options = {
+      languageData: b.languageData,
+      deprecatedWarnings: settings.deprecatedWarnings,
+      unusedSymbols: settings.unusedSymbols,
+      missingReferences: settings.missingReferences,
+      maxSymbolLines: settings.maxSymbolLines,
+    };
+    if (document.lineCount < BACKGROUND_LINES) {
+      diagnostics.set(document.uri, computeDiagnostics(document, b.schema, options));
+      return;
+    }
+    const current = () => isCurrentRun(document, versionAtStart, generation);
+    const results = await backgroundDiagnostics(document, b.schema, options, current);
+    if (results && current()) diagnostics.set(document.uri, results);
   };
 
   const cancelPending = (document: vscode.TextDocument): void => {

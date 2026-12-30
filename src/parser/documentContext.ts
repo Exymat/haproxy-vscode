@@ -146,7 +146,15 @@ export function getDocumentContext(
   schema: HaproxySchema,
   analysis: DocumentAnalysis = getDocumentAnalysis(document, schema),
 ): DocumentContext | null {
-  const line = analysis.parsed[position.line];
+  return contextForLine(document, position, schema, analysis.parsed[position.line]);
+}
+
+export function contextForLine(
+  document: vscode.TextDocument,
+  position: vscode.Position,
+  schema: HaproxySchema,
+  line: ParsedLine | undefined,
+): DocumentContext | null {
   if (!line) {
     return null;
   }

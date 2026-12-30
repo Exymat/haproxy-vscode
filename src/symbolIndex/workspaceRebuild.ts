@@ -16,6 +16,8 @@ import {
   createOpenDocumentEntry,
   loadDiskEntry,
   sameLineTexts,
+  WorkspaceEntryLoadResult,
+  WorkspaceIndexByteLimits,
 } from "./workspaceDocuments";
 import {
   invalidateDiscoveryCache,
@@ -251,7 +253,7 @@ export function resolveWorkspaceRebuildScopeOnOpen(
   const uriKey = workspaceUriKey(document.uri);
   const entry = folderIndex.documents.get(uriKey);
   if (!entry) {
-    return "full";
+    return folderIndex.skipped?.has(uriKey) ? "incremental" : "full";
   }
 
   if (sameLineTexts(entry.lineTexts, lineTextsForDocument(document))) {
@@ -293,7 +295,9 @@ async function updateFolderDocuments(
   const folderKey = workspaceFolderKey(folder);
   const existing = getActiveWorkspaceIndexes().get(folderKey);
   const missingEntry = targets.some(
-    (target) => !existing?.documents.has(workspaceUriKey(target.uri)),
+    (target) =>
+      !existing?.documents.has(workspaceUriKey(target.uri)) &&
+      !existing?.skipped?.has(workspaceUriKey(target.uri)),
   );
   if (!settings.enabled || !existing || missingEntry) {
     if (settings.enabled && existing?.capped && targets.every((target) => target.document)) {
@@ -318,7 +322,7 @@ async function updateFolderDocuments(
     return true;
   }
   assertCurrentWorkspaceGeneration(generation);
-  const { documents, totalLines, totalBytes, graphChanged, documentsChanged, skippedBlocking } =
+  const { documents, totalLines, totalBytes, graphChanged, documentsChanged, skipped } =
     await stageFolderDocumentUpdates(
       existing,
       targets,
@@ -332,18 +336,43 @@ async function updateFolderDocuments(
   if (!documentsChanged) {
     return false;
   }
-  if (documentSizeCapReason(totalLines, totalBytes, settings)) {
-    setFolderWorkspaceIndex(folderKey, aggregateDocuments(generation, true, new Map()));
+  const capReason =
+    documentSizeCapReason(totalLines, totalBytes, settings) ??
+    (settings.maxFiles > 0 && documents.size > settings.maxFiles ? "maxFiles" : undefined);
+  if (capReason) {
+    setFolderWorkspaceIndex(folderKey, {
+      ...aggregateDocuments(generation, true, new Map()),
+      capReason,
+    });
     return true;
   }
-  const incomplete = existing.incomplete || skippedBlocking;
-  setFolderWorkspaceIndex(
-    folderKey,
-    graphChanged || incomplete !== existing.incomplete
-      ? aggregateDocuments(generation, false, documents, incomplete)
-      : { ...existing, documents, totalLines, totalBytes, incomplete },
-  );
-  return graphChanged;
+  const incomplete = skipped.size > 0;
+  const changed = graphChanged || incomplete !== existing.incomplete;
+  const index = changed
+    ? aggregateDocuments(generation, false, documents, incomplete)
+    : { ...existing, documents, totalLines, totalBytes, incomplete };
+  index.skipped = skipped;
+  setFolderWorkspaceIndex(folderKey, index);
+  return changed;
+}
+
+async function loadIncrementalTarget(
+  target: IncrementalTarget,
+  folder: vscode.WorkspaceFolder | undefined,
+  resolveSchema: ResolvedSchemaSource,
+  maxLines: number,
+  previous: WorkspaceDocumentSymbols | undefined,
+  byteLimits: WorkspaceIndexByteLimits,
+): Promise<WorkspaceEntryLoadResult> {
+  let schema: HaproxySchema;
+  try {
+    schema = await resolveSchema(folder, target.uri);
+  } catch {
+    return { entry: null, skipReason: "schema-load-failed" };
+  }
+  return target.document && !target.document.isClosed
+    ? createOpenDocumentEntry(target.document, schema, maxLines, previous, byteLimits)
+    : loadDiskEntry(target.uri, schema, maxLines, previous, byteLimits);
 }
 
 async function stageFolderDocumentUpdates(
@@ -361,40 +390,33 @@ async function stageFolderDocumentUpdates(
   let totalBytes = existing.totalBytes;
   let graphChanged = false;
   let documentsChanged = false;
-  let skippedBlocking = false;
+  const skipped = new Map(existing.skipped);
   for (const target of targets) {
     const key = workspaceUriKey(target.uri);
-    const previous = existing.documents.get(key)!;
-    let fileSchema: HaproxySchema;
-    try {
-      fileSchema = await resolveSchema(folder, target.uri);
-    } catch {
-      assertCurrentWorkspaceGeneration(generation);
-      documentsChanged = true;
-      skippedBlocking = true;
-      totalLines -= previous.lineCount;
-      totalBytes -= previous.byteLength;
-      documents.delete(key);
-      graphChanged = true;
-      continue;
-    }
-    const { entry, skipReason } =
-      target.document && !target.document.isClosed
-        ? createOpenDocumentEntry(target.document, fileSchema, maxLines, previous, byteLimits)
-        : await loadDiskEntry(target.uri, fileSchema, maxLines, previous, byteLimits);
+    const previous = existing.documents.get(key);
+    const { entry, skipReason } = await loadIncrementalTarget(
+      target,
+      folder,
+      resolveSchema,
+      maxLines,
+      previous,
+      byteLimits,
+    );
     assertCurrentWorkspaceGeneration(generation);
-    documentsChanged ||= previous !== entry;
-    skippedBlocking ||= isBlockingSkipReason(skipReason);
-    totalLines += (entry?.lineCount ?? 0) - previous.lineCount;
-    totalBytes += (entry?.byteLength ?? 0) - previous.byteLength;
+    documentsChanged ||= previous !== (entry ?? undefined) || skipped.get(key) !== skipReason;
+    if (isBlockingSkipReason(skipReason)) skipped.set(key, skipReason);
+    else skipped.delete(key);
+    totalLines += (entry?.lineCount ?? 0) - (previous?.lineCount ?? 0);
+    totalBytes += (entry?.byteLength ?? 0) - (previous?.byteLength ?? 0);
     if (entry) {
       documents.set(key, entry);
     } else {
       documents.delete(key);
     }
-    graphChanged ||= !entry || !sameWorkspaceInputs(previous, entry);
+    graphChanged ||=
+      previous && entry ? !sameWorkspaceInputs(previous, entry) : !!previous !== !!entry;
   }
-  return { documents, totalLines, totalBytes, graphChanged, documentsChanged, skippedBlocking };
+  return { documents, totalLines, totalBytes, graphChanged, documentsChanged, skipped };
 }
 
 // Refresh dependent editors even when only inherited values changed.

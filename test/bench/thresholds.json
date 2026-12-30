@@ -310,6 +310,11 @@
       "maxMs": 6
     },
     {
+      "name": "distant section completion: 24000-line backend",
+      "baselineMs": 0.0821,
+      "maxMs": 2
+    },
+    {
       "name": "document symbols: large-valid.cfg",
       "baselineMs": 0.34,
       "statisticalMarginMs": 0.0004,
@@ -357,6 +362,11 @@
       "statisticalMarginMs": 3.5491,
       "rawMaxMs": 91.445,
       "maxMs": 120
+    },
+    {
+      "name": "full diagnostics: insert and remove a line at the top of large-valid.cfg",
+      "baselineMs": 72.7902,
+      "maxMs": 150
     },
     {
       "name": "getSymbolIndex warm lookup: large-valid.cfg",
@@ -576,6 +586,16 @@
       "maxMs": 2
     },
     {
+      "name": "local completion: large-valid.cfg",
+      "baselineMs": 0.337,
+      "maxMs": 2
+    },
+    {
+      "name": "local hover: large-valid.cfg",
+      "baselineMs": 0.0172,
+      "maxMs": 2
+    },
+    {
       "name": "missing references warm: large-valid.cfg",
       "baselineMs": 0.001,
       "statisticalMarginMs": 0.0001,
@@ -639,6 +659,16 @@
       "statisticalMarginMs": 89.6427,
       "rawMaxMs": 2042.342,
       "maxMs": 2560
+    },
+    {
+      "name": "visible diagnostics after edit: large-valid.cfg",
+      "baselineMs": 0.0722,
+      "maxMs": 2
+    },
+    {
+      "name": "workspace budget: update one of 500 files at 200000 lines",
+      "baselineMs": 23.7411,
+      "maxMs": 65
     },
     {
       "name": "workspace scheduler: burst of symbol edits",

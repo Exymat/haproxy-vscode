@@ -171,7 +171,9 @@ function assertWorkspaceRenameReady(document: vscode.TextDocument): void {
     throw new Error(WORKSPACE_RENAME_RETRY);
   }
   if (isDocumentWorkspaceIndexCapped(document)) {
-    return;
+    throw new Error(
+      "Workspace symbol index is capped. Rename is blocked until the folder fits the configured limits.",
+    );
   }
   if (isDocumentWorkspaceIndexIncomplete(document)) {
     throw new Error(

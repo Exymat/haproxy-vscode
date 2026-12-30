@@ -1,7 +1,9 @@
 /** Provides HAProxy hover content by building context and running handlers. */
 import * as vscode from "vscode";
 
-import { getLineSemanticContext } from "../parser/lineSemanticContext";
+import { localCursorLine } from "../parser/localContext";
+import { contextForLine } from "../parser/documentContext";
+import { semanticForContext, getLineSemanticContext } from "../parser/lineSemanticContext";
 import { getDocumentAnalysis } from "../parser/documentAnalysis";
 import { HaproxyLanguageData } from "../language/languageData";
 import { HaproxySchema } from "../schema/types";
@@ -30,20 +32,25 @@ export function provideHover(
   schema: HaproxySchema,
   maxSymbolLines?: number,
 ): vscode.Hover | null {
-  const analysis = getDocumentAnalysis(document, schema);
-  const conditionalHover = tryConditionalHover(
-    analysis.parsed[position.line]?.tokens[0],
-    position,
-    data,
-  );
+  const local = maxSymbolLines !== undefined && document.lineCount > maxSymbolLines;
+  const analysis = local ? undefined : getDocumentAnalysis(document, schema);
+  const line = analysis
+    ? analysis.parsed[position.line]
+    : localCursorLine(document, position.line, schema);
+  const conditionalHover = tryConditionalHover(line?.tokens[0], position, data);
   if (conditionalHover) {
     return conditionalHover;
   }
-  const inheritanceHover = tryInheritedSettingsHover(document, position, analysis);
+  const inheritanceHover = analysis && tryInheritedSettingsHover(document, position, analysis);
   if (inheritanceHover) {
     return inheritanceHover;
   }
-  const semantic = getLineSemanticContext(document, position, schema, data, analysis);
+  const localContext = local && contextForLine(document, position, schema, line);
+  const semantic = analysis
+    ? getLineSemanticContext(document, position, schema, data, analysis)
+    : localContext
+      ? semanticForContext(document, position, schema, data, localContext)
+      : null;
   const ctx = semantic?.ctx;
   if (!ctx || !ctx.token) {
     return null;

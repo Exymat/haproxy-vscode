@@ -3,6 +3,7 @@ export {
   buildSectionFoldRanges,
   buildSectionSymbols,
   getSectionOutline,
+  largeFileOutline,
   sectionOutlineByStartLine,
   sectionText,
 } from "../parser/sectionOutline";

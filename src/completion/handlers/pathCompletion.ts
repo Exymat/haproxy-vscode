@@ -3,12 +3,10 @@ import * as vscode from "vscode";
 
 import { slotForPosition } from "../../diagnostics/argumentSlotValidation";
 import { getKeywordFromSchema } from "../../language/directiveUtils";
-import {
-  directiveArgumentPosition,
-  getLineSemanticContext,
-} from "../../parser/lineSemanticContext";
+import { directiveArgumentPosition } from "../../parser/lineSemanticContext";
 import { SchemaKeyword } from "../../schema/types";
 import { lineOptionGroupForKind } from "../../schema/semantic";
+import { completionSemanticContext } from "../helpers";
 import { CompletionContext } from "../types";
 
 const MAX_PATH_RESULTS = 100;
@@ -79,7 +77,7 @@ function pathSlotForKeyword(
 
 function resolvePathKeyword(
   cc: CompletionContext,
-  semantic: NonNullable<ReturnType<typeof getLineSemanticContext>>,
+  semantic: NonNullable<ReturnType<typeof completionSemanticContext>>,
 ): string | null {
   const directiveKeyword = semantic.directive.keyword.toLowerCase();
   if (pathSlotForKeyword(semantic.resolvedSchemaKeyword, directiveArgumentPosition(semantic))) {
@@ -155,7 +153,7 @@ export async function tryPathCompletion(
     return null;
   }
 
-  const semantic = getLineSemanticContext(cc.document, cc.position, cc.schema, cc.data);
+  const semantic = completionSemanticContext(cc);
   if (!semantic?.directive.matched) {
     return null;
   }

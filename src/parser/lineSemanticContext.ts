@@ -11,7 +11,9 @@ import { DocumentAnalysis, getDocumentAnalysis } from "./documentAnalysis";
 import { getDocumentContext } from "./documentContext";
 import { HaproxyLanguageData } from "../language/languageData";
 import { indexedKeywordNameSetForSection } from "../language/languageDataIndexes";
-import { AnalyzedLine } from "./lineAnalysis";
+import { sectionKeywordSet } from "../schema/keywords";
+import { modifierPrefixSet, noPrefixKeywordSet } from "../schema/tokens";
+import { analyzeLine, AnalyzedLine } from "./lineAnalysis";
 import { ResolvedLanguageKeyword, ResolvedSchemaKeyword } from "../language/keywordVariant";
 import { HaproxySchema } from "../schema/types";
 
@@ -40,13 +42,27 @@ export function getLineSemanticContext(
     return null;
   }
 
-  const lineAnalysis = analysis.getLineAnalysis(ctx.line);
-  const allowed = lineAnalysis.allowed;
+  return semanticForContext(document, position, schema, data, ctx, analysis);
+}
+
+/** A local cursor context needs only the current statement, even for nested options. */
+export function semanticForContext(
+  document: vscode.TextDocument,
+  position: vscode.Position,
+  schema: HaproxySchema,
+  data: HaproxyLanguageData | undefined,
+  ctx: LineSemanticContext["ctx"],
+  analysis?: DocumentAnalysis,
+): LineSemanticContext {
+  const memo = analysis?.getLineAnalysis(ctx.line);
+  const allowed = memo?.allowed ?? sectionKeywordSet(schema, ctx.line.section);
+  const noPrefix = analysis?.noPrefix ?? noPrefixKeywordSet(schema);
+  const modifierPrefixes = analysis?.modifierPrefixes ?? modifierPrefixSet(schema);
   const directiveAllowed =
     data && ctx.line.section ? indexedKeywordNameSetForSection(data, ctx.line.section) : allowed;
   const directive = resolveDirective(ctx.line, directiveAllowed, {
-    noPrefixKeywords: analysis.noPrefix,
-    modifierPrefixes: analysis.modifierPrefixes,
+    noPrefixKeywords: noPrefix,
+    modifierPrefixes,
   });
 
   const resolvedLanguageKeyword =
@@ -64,7 +80,8 @@ export function getLineSemanticContext(
     data,
     ctx,
     allowed,
-    analyzed: lineAnalysis.analyzed,
+    analyzed:
+      memo?.analyzed ?? analyzeLine(ctx.line, { schema, allowed, noPrefix, modifierPrefixes }),
     directive,
     resolvedLanguageKeyword,
     resolvedSchemaKeyword,

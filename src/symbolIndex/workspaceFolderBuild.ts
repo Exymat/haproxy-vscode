@@ -50,6 +50,7 @@ function reusableFolderIndex(
   if (
     previousIndex &&
     !capped &&
+    !incomplete &&
     previousIndex.capped === capped &&
     previousIndex.incomplete === incomplete &&
     documents.size === previousIndex.documents.size &&
@@ -84,13 +85,9 @@ const BLOCKING_SKIP_REASONS: ReadonlySet<WorkspaceEntrySkipReason> = new Set([
   "schema-load-failed",
 ]);
 
-export function hasBlockingSkipReasons(
-  skipReasons: Partial<Record<WorkspaceEntrySkipReason, number>>,
-): boolean {
-  return [...BLOCKING_SKIP_REASONS].some((reason) => (skipReasons[reason] ?? 0) > 0);
-}
-
-export function isBlockingSkipReason(reason: WorkspaceEntrySkipReason | undefined): boolean {
+export function isBlockingSkipReason(
+  reason: WorkspaceEntrySkipReason | undefined,
+): reason is WorkspaceEntrySkipReason {
   return reason !== undefined && BLOCKING_SKIP_REASONS.has(reason);
 }
 
@@ -101,6 +98,7 @@ function logReadFailureIfPresent(result: WorkspaceEntryLoadResult): void {
 }
 
 interface LoadedDiskEntry {
+  uri: vscode.Uri;
   result: WorkspaceEntryLoadResult;
 }
 
@@ -191,7 +189,7 @@ async function* loadDiskEntriesInDiscoveryOrder(
       }
       const result = results.get(nextToYield)!;
       results.delete(nextToYield);
-      yield { result };
+      yield { result, uri: uris[nextToYield] };
       nextToYield += 1;
       pump();
     }
@@ -232,12 +230,13 @@ export async function buildFolderWorkspaceIndex(
     assertCurrentWorkspaceGeneration(generation);
 
     const documents = new Map<string, WorkspaceDocumentSymbols>();
+    const skipped = new Map<string, WorkspaceEntrySkipReason>();
     const skipReasons: Partial<Record<WorkspaceEntrySkipReason, number>> = {};
     let totalLines = 0;
     let totalBytes = 0;
     let capReason: string | undefined;
 
-    for await (const { result } of loadDiskEntriesInDiscoveryOrder(
+    for await (const { result, uri } of loadDiskEntriesInDiscoveryOrder(
       uris,
       schemaForUri ?? (() => Promise.resolve(schema)),
       maxLines,
@@ -251,6 +250,7 @@ export async function buildFolderWorkspaceIndex(
       if (!entry) {
         logReadFailureIfPresent(result);
         recordSkipReason(skipReasons, skipReason);
+        if (isBlockingSkipReason(skipReason)) skipped.set(workspaceUriKey(uri), skipReason);
         continue;
       }
       if (fileLimitReached(documents.size, settings.maxFiles)) {
@@ -271,7 +271,6 @@ export async function buildFolderWorkspaceIndex(
     if (
       !capReason &&
       discovery.capped &&
-      settings.maxFiles > 0 &&
       documents.size < settings.maxFiles &&
       hasSkipReasons(skipReasons)
     ) {
@@ -286,16 +285,17 @@ export async function buildFolderWorkspaceIndex(
 
     capReason ??= discovery.capped ? "maxFiles" : undefined;
     const capped = capReason !== undefined;
-    const incomplete = !capped && hasBlockingSkipReasons(skipReasons);
-    const reusedIndex = reusableFolderIndex(previousIndex, documents, capped, incomplete);
+    const incomplete = !capped && skipped.size > 0;
     const index =
-      reusedIndex ??
+      reusableFolderIndex(previousIndex, documents, capped, incomplete) ??
       aggregateDocuments(
         generation,
         capped,
         capped ? new Map<string, WorkspaceDocumentSymbols>() : documents,
         incomplete,
       );
+    if (incomplete) index.skipped = skipped;
+    index.capReason = capReason;
     logWorkspaceIndexCompleted({
       folderKey,
       folderLabel: label,

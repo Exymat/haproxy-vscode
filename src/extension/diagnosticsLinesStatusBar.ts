@@ -1,4 +1,4 @@
-/** Status bar warning when diagnostics skip a document over the line limit. */
+/** Status bar warning when diagnostics are limited to visible lines over the line limit. */
 import * as vscode from "vscode";
 
 import { isHaproxyLanguageId } from "./grammar";
@@ -28,7 +28,7 @@ export function registerDiagnosticsLinesStatusBar(
   const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 97);
   item.text = "$(warning) HAProxy diagnostics capped";
   item.tooltip =
-    "This file exceeds the diagnostics line limit, so schema diagnostics are skipped. Click to open settings.";
+    "Partial diagnostics. Only quotes and delimiters on up to 200 visible lines are checked. Lines over 8,192 characters, full schema checks and signature help are skipped. Click to open settings.";
   item.command = OPEN_DIAGNOSTICS_LINES_SETTINGS_COMMAND;
   context.subscriptions.push(item);
 

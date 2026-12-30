@@ -46,13 +46,14 @@ function fallbackReasonForFolder(
     return "The workspace symbol graph failed to build for this folder.";
   }
   if ((uri && isDocumentWorkspaceIndexCapped({ uri } as vscode.TextDocument)) || index?.capped) {
-    return "The workspace symbol graph hit configured limits; navigation and rename use the current file.";
+    return `The workspace symbol graph hit configured limits (${index?.capReason ?? "folder budget"}). Cross-file navigation, rename, missing-reference and unused-symbol checks are disabled.`;
   }
   if (
     (uri && isDocumentWorkspaceIndexIncomplete({ uri } as vscode.TextDocument)) ||
     index?.incomplete
   ) {
-    return "The workspace symbol graph skipped eligible files; rename is blocked until those files are indexed.";
+    const reasons = [...new Set(index?.skipped?.values())].join(", ");
+    return `The workspace symbol graph skipped eligible files${reasons ? ` (${reasons})` : ""}. Rename, missing-reference and unused-symbol checks are disabled.`;
   }
   if (!index) {
     return "The workspace symbol graph is not ready yet.";

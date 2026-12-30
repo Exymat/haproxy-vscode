@@ -102,6 +102,25 @@ describe("workspaceIndexStatusBar", () => {
     expect(item.hide).toHaveBeenCalled();
   });
 
+  it("describes skipped files and recovers when the folder fits", async () => {
+    const item = new StatusBarItem();
+    vi.spyOn(window, "createStatusBarItem").mockReturnValue(item);
+    const refresh = registerWorkspaceIndexStatusBar(mockExtensionContext() as never);
+    setMockActiveTextEditor({ document: haproxyDocument("backend a") as never });
+    setMockWorkspaceFile("file:///a.cfg", "backend a");
+    setMockWorkspaceFile("file:///b.cfg", "backend b\n" + "# pad\n".repeat(4000));
+    await buildWorkspace();
+    refresh();
+    expect(item.text).toContain("index incomplete");
+    expect(item.tooltip).toContain("Rename");
+    expect(item.show).toHaveBeenCalled();
+    item.hide.mockClear();
+    setMockWorkspaceFile("file:///b.cfg", "backend b");
+    await buildWorkspace();
+    refresh();
+    expect(item.hide).toHaveBeenCalled();
+  });
+
   it("refreshes when the active editor changes", async () => {
     const items: StatusBarItem[] = [];
     vi.spyOn(window, "createStatusBarItem").mockImplementation(() => {

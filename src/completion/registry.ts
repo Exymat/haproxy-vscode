@@ -45,6 +45,7 @@ export async function runCompletionHandlers(
   ];
 
   for (const handler of handlers) {
+    if (cc.cancellation?.isCancellationRequested) return [];
     const items = await handler(cc);
     if (items !== null) {
       return items;

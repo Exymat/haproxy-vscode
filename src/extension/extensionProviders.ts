@@ -207,7 +207,7 @@ function registerDocumentProviders(options: ExtensionProviderOptions): vscode.Di
         if (!b) {
           return [];
         }
-        return provideDocumentSymbols(document, b.schema);
+        return provideDocumentSymbols(document, b.schema, options.getSettings().maxSymbolLines);
       },
     }),
     vscode.languages.registerFoldingRangeProvider(selector, {
@@ -216,7 +216,7 @@ function registerDocumentProviders(options: ExtensionProviderOptions): vscode.Di
         if (!b) {
           return [];
         }
-        return provideFoldingRanges(document, b.schema);
+        return provideFoldingRanges(document, b.schema, options.getSettings().maxSymbolLines);
       },
     }),
     vscode.languages.registerDocumentHighlightProvider(selector, {

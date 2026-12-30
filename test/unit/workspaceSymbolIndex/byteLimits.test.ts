@@ -3,6 +3,7 @@ import {
   findWorkspaceDefinitions,
   getWorkspaceSymbolIndex,
   hasCappedWorkspaceFolders,
+  resolveWorkspaceRebuildScopeOnOpen,
   isDocumentWorkspaceIndexCapped,
 } from "../../../src/symbolIndex";
 import {
@@ -12,10 +13,14 @@ import {
   Uri,
   workspace,
 } from "../../helpers/vscode";
-import { createDocument } from "../../helpers/document";
+import { scheduleWorkspaceSymbolIndexRebuild } from "../../../src/symbolIndex";
+import { computeDiagnostics } from "../../../src/diagnostics";
+import { workspaceIndexStatusForUri } from "../../../src/extension/workspaceIndexStatus";
+import { createDocument, updateDocument } from "../../helpers/document";
 
 import {
   buildWorkspace,
+  defaultWorkspaceSymbolSettings,
   expectWorkspaceIndex,
   schema,
   setupWorkspaceSymbolIndexTests,
@@ -23,6 +28,78 @@ import {
 
 describe("workspace symbol byte limits", () => {
   setupWorkspaceSymbolIndexTests();
+
+  it("recovers each rejected buffer independently without another folder search", async () => {
+    const doc = createDocument("backend api\n" + "#\n".repeat(4000), "file:///api.cfg");
+    const other = createDocument("backend " + "x".repeat(100), "file:///other.cfg");
+    mockTextDocuments.push(doc as never, other as never);
+    setMockWorkspaceFile("file:///api.cfg", "backend api");
+    setMockWorkspaceFile("file:///other.cfg", "backend other");
+    const settings = defaultWorkspaceSymbolSettings({ maxLineBytes: 80 });
+    await buildWorkspace(Infinity, Infinity, settings.include, settings);
+    expect(workspaceIndexStatusForUri(doc.uri).fallbackReason).toMatch(/too-many-lines/);
+    expect(resolveWorkspaceRebuildScopeOnOpen(doc)).toBe("incremental");
+    const search = vi.spyOn(workspace, "findFiles");
+    const edit = async (document: typeof doc, text: string) => {
+      updateDocument(document, text);
+      scheduleWorkspaceSymbolIndexRebuild(schema, settings, 4000, {
+        scope: "incremental",
+        document,
+      });
+      await vi.runAllTimersAsync();
+    };
+    await edit(doc, doc.getText() + "#");
+    await edit(doc, "backend api");
+    expect(getWorkspaceSymbolIndex()?.incomplete).toBe(true);
+    expect(workspaceIndexStatusForUri(doc.uri).fallbackReason).toMatch(/line-too-long/);
+    await edit(other, "backend other");
+    expect(getWorkspaceSymbolIndex()?.incomplete).toBe(false);
+    expect(getWorkspaceSymbolIndex()?.documents.size).toBe(2);
+    await edit(doc, "backend api\n" + "#\n".repeat(4000));
+    expect(getWorkspaceSymbolIndex()?.incomplete).toBe(true);
+    await edit(doc, "backend api");
+    expect(getWorkspaceSymbolIndex()?.incomplete).toBe(false);
+    expect(search).not.toHaveBeenCalled();
+  });
+
+  it("enforces the folder file budget when skipped documents become eligible together", async () => {
+    const settings = defaultWorkspaceSymbolSettings({ maxFiles: 1, maxLineBytes: 40 });
+    const docs = ["a", "b"].map((name) => {
+      const uri = `file:///${name}.cfg`;
+      const doc = createDocument("backend " + name.repeat(50), uri);
+      setMockWorkspaceFile(uri, doc.getText());
+      mockTextDocuments.push(doc as never);
+      return doc;
+    });
+    await buildWorkspace(1, Infinity, settings.include, settings);
+    expect(getWorkspaceSymbolIndex()?.incomplete).toBe(true);
+    for (const [i, document] of docs.entries()) {
+      updateDocument(document, "backend api" + i);
+      scheduleWorkspaceSymbolIndexRebuild(schema, settings, 4000, {
+        scope: "incremental",
+        document,
+      });
+    }
+    await vi.runAllTimersAsync();
+    expect(workspaceIndexStatusForUri(docs[0].uri).fallbackReason).toContain("maxFiles");
+    expect(getWorkspaceSymbolIndex()).toBeNull();
+  });
+
+  it("does not reuse file-only reference diagnostics after a workspace cap", async () => {
+    const text = "frontend web\n    bind :80\n    default_backend api\nbackend other";
+    const doc = createDocument(text, "file:///web.cfg");
+    const codes = () => computeDiagnostics(doc, schema, { unusedSymbols: true }).map((d) => d.code);
+    expect(codes()).toContain("missing-reference");
+    setMockWorkspaceFile("file:///web.cfg", text);
+    setMockWorkspaceFile("file:///api.cfg", "backend api");
+    await buildWorkspace(1);
+    expect(workspaceIndexStatusForUri(doc.uri).fallbackReason).toContain("maxFiles");
+    expect(codes()).not.toContain("missing-reference");
+    expect(codes()).not.toContain("unused-section");
+    await buildWorkspace();
+    expect(codes()).toContain("unused-section");
+    expect(codes()).not.toContain("missing-reference");
+  });
 
   it("indexes a one-line file that exceeds the old default byte ceiling", async () => {
     const maxLines = 4000;

@@ -315,7 +315,7 @@ export function filterExpressionIssuesAgainstDelimiters(
 }
 
 export function delimiterDiagnostics(
-  line: ParsedLine,
+  line: Pick<ParsedLine, "line">,
   issues: DelimiterDiagnostic[],
 ): vscode.Diagnostic[] {
   return issues.map((issue) => {

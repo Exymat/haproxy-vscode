@@ -84,8 +84,8 @@ export function getExtensionSettings(): HaproxyExtensionSettings {
       DIAGNOSTICS_DEBOUNCE_MS_MIN,
       DIAGNOSTICS_DEBOUNCE_MS_MAX,
     ),
-    maxDiagnosticsLines: Math.max(100, config.get<number>("diagnostics.maxLines", 4000)),
-    maxSymbolLines: Math.max(100, config.get<number>("symbols.maxLines", 4000)),
+    maxDiagnosticsLines: Math.max(100, config.get<number>("diagnostics.maxLines", 25000)),
+    maxSymbolLines: Math.max(100, config.get<number>("symbols.maxLines", 25000)),
     formatEnabled: config.get<boolean>("format.enabled", true),
     formatIndent: readFormatIndent(config),
     formatInsertBlankLineBetweenSections: config.get<boolean>(

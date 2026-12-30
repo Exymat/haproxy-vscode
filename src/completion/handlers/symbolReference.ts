@@ -14,6 +14,7 @@ import {
   workspaceUriKey,
 } from "../../symbolIndex";
 import { siteMatchesProxyCapabilities } from "../../symbolIndex/types";
+import { expectedReferenceAtTokenIndex } from "../../symbolIndex/expectedReference";
 import { CompletionContext } from "../types";
 
 const SYMBOL_KIND_DETAIL: Record<string, string> = {
@@ -141,7 +142,17 @@ export function trySymbolReferenceCompletion(
   cc: CompletionContext,
   maxLines: number,
 ): vscode.CompletionItem[] | null {
-  const expected = resolveExpectedSymbolReferenceAtCompletion(cc.document, cc.position, cc.schema);
+  // No definition lookup in local mode. The section is only a scope marker for
+  // predefined ACLs and variable scopes, never a key into the workspace index.
+  const expected = cc.local
+    ? expectedReferenceAtTokenIndex(
+        cc.ctx.line,
+        cc.ctx.tokenIndex,
+        cc.position.character,
+        cc.schema,
+        cc.ctx.line.section,
+      )
+    : resolveExpectedSymbolReferenceAtCompletion(cc.document, cc.position, cc.schema);
   if (!expected) {
     return null;
   }

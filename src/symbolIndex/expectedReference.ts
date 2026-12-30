@@ -322,7 +322,7 @@ function expectedTrackOrStatsScopeAt(
   return null;
 }
 
-function expectedReferenceAtTokenIndex(
+export function expectedReferenceAtTokenIndex(
   line: ParsedLine,
   tokenIndex: number,
   character: number,

@@ -2,12 +2,9 @@
 import * as vscode from "vscode";
 
 import { completionValuesForPosition } from "../../language/directiveUtils";
-import {
-  directiveArgumentPosition,
-  getLineSemanticContext,
-} from "../../parser/lineSemanticContext";
+import { directiveArgumentPosition } from "../../parser/lineSemanticContext";
 import { CompletionContext } from "../types";
-import { filterByPrefix, markdownDoc } from "../helpers";
+import { completionSemanticContext, filterByPrefix, markdownDoc } from "../helpers";
 
 export function tryDirectiveArgumentCompletion(
   cc: CompletionContext,
@@ -15,7 +12,7 @@ export function tryDirectiveArgumentCompletion(
   if (cc.ctx.kind !== "directive-argument") {
     return null;
   }
-  const semantic = getLineSemanticContext(cc.document, cc.position, cc.schema, cc.data);
+  const semantic = completionSemanticContext(cc);
   if (!semantic) {
     return [];
   }

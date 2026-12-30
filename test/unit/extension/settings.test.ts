@@ -18,8 +18,8 @@ describe("settings", () => {
     expect(getExtensionSettings()).toEqual({
       diagnosticsEnabled: true,
       diagnosticsDebounceMs: 500,
-      maxDiagnosticsLines: 4000,
-      maxSymbolLines: 4000,
+      maxDiagnosticsLines: 25000,
+      maxSymbolLines: 25000,
       formatEnabled: true,
       formatIndent: "spaces-4",
       formatInsertBlankLineBetweenSections: true,

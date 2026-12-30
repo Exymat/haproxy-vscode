@@ -3,6 +3,8 @@ import {
   conditionalBranchInfoForDocument as conditionalBranchInfoForDocumentImpl,
   isInactiveConditionalBranch as isInactiveConditionalBranchImpl,
 } from "../parser/conditionalDirectives";
+import { finishAnalysis, type AnalysisTask } from "../core/analysisTasks";
+import { previousLineNumber, type ParsedDocumentReuse } from "../parser/parseIncremental";
 import { ParsedLine } from "../parser";
 import { HaproxySchema } from "../schema/types";
 
@@ -30,7 +32,15 @@ const collectLineSitesInto = collectLineSitesIntoImpl;
 const updateScopeKeyForLine = updateScopeKeyForLineImpl;
 const ensureSitesByLine = ensureSitesByLineImpl;
 
+interface PreviousSites {
+  parsed: ParsedLine[];
+  index: SymbolIndex;
+  reuse: ParsedDocumentReuse;
+  lineFingerprints: string[];
+}
+
 export interface SymbolIndexBuildOptions {
+  previous?: PreviousSites;
   /** When false, returns empty fingerprint slots without per-line hashing. */
   computeFingerprints?: boolean;
   /** When false, defers sitesByLine until navigation lookup. */
@@ -109,11 +119,43 @@ function collectUnresolvedReferences(
   return unresolved;
 }
 
+/** Reuse the lexical work, never the old coordinates or the old resolution.
+ * Rebuild reference buckets so inserted definitions resolve earlier references. */
+function reuseSites(previous: PreviousSites, line: ParsedLine, scope: string | null) {
+  const source = previousLineNumber(previous.reuse, line.line);
+  const old = previous.parsed[source];
+  if (
+    !old ||
+    old.section !== line.section ||
+    previous.index.scopeKeyByLine[source] !== scope ||
+    isInactiveConditionalBranch(
+      conditionalBranchInfoForDocument(previous.parsed)[source].branchState,
+    )
+  )
+    return undefined;
+  const sites = previous.index.sitesByLine[source];
+  return {
+    sites:
+      source === line.line || !sites.length
+        ? sites
+        : sites.map((site) => ({ ...site, line: line.line })),
+    fingerprint: previous.lineFingerprints[source],
+  };
+}
+
 export function buildSymbolIndexWithFingerprints(
   parsed: ParsedLine[],
   schema: HaproxySchema,
   options: SymbolIndexBuildOptions = {},
 ): SymbolIndexBuildResult {
+  return finishAnalysis(symbolBuildSteps(parsed, schema, options));
+}
+
+export function* symbolBuildSteps(
+  parsed: ParsedLine[],
+  schema: HaproxySchema,
+  options: SymbolIndexBuildOptions,
+): AnalysisTask<SymbolIndexBuildResult> {
   const computeFingerprints = options.computeFingerprints !== false;
   const buildSitesByLineNow = options.buildSitesByLine !== false;
   const definitions = new Map<string, SymbolSite[]>();
@@ -126,6 +168,7 @@ export function buildSymbolIndexWithFingerprints(
   const branchInfoByLine = conditionalBranchInfoForDocument(parsed);
 
   for (const line of parsed) {
+    if ((line.line + 1) % 256 === 0) yield;
     if (isInactiveConditionalBranch(branchInfoByLine[line.line]?.branchState ?? "active")) {
       scopeKeyByLine[line.line] = scopeState.currentScopeKey;
       continue;
@@ -135,8 +178,9 @@ export function buildSymbolIndexWithFingerprints(
     scopeKeyByLine[line.line] = scopeKey;
 
     if (computeFingerprints) {
-      const sites = collectLineSymbolSites(line, schema, scopeKey, buildContext);
-      lineFingerprints[line.line] = symbolSiteFingerprint(sites);
+      const cached = options.previous && reuseSites(options.previous, line, scopeKey);
+      const sites = cached?.sites ?? collectLineSymbolSites(line, schema, scopeKey, buildContext);
+      lineFingerprints[line.line] = cached?.fingerprint ?? symbolSiteFingerprint(sites);
       for (const site of sites) {
         addSite(buildContext.scopedSymbolKinds, definitions, references, site);
       }

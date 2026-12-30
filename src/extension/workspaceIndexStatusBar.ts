@@ -2,7 +2,10 @@
 import * as vscode from "vscode";
 
 import { isHaproxyLanguageId } from "./grammar";
-import { isDocumentWorkspaceIndexCapped } from "../symbolIndex/workspace";
+import {
+  isDocumentWorkspaceIndexCapped,
+  isDocumentWorkspaceIndexIncomplete,
+} from "../symbolIndex/workspace";
 
 export const OPEN_WORKSPACE_SYMBOL_SETTINGS_COMMAND = "haproxy.openWorkspaceSymbolSettings";
 
@@ -12,15 +15,18 @@ function isHaproxyEditor(editor: vscode.TextEditor | undefined): boolean {
 
 export function registerWorkspaceIndexStatusBar(context: vscode.ExtensionContext): () => void {
   const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 99);
-  item.text = "$(warning) HAProxy index capped";
-  item.tooltip =
-    "Workspace symbol limits were exceeded; cross-file navigation and related features are disabled for this folder. Click to open settings.";
   item.command = "haproxy.showWorkspaceIndexStatus";
   context.subscriptions.push(item);
 
   const refresh = (): void => {
     const editor = vscode.window.activeTextEditor;
-    if (editor && isHaproxyEditor(editor) && isDocumentWorkspaceIndexCapped(editor.document)) {
+    const active = editor && isHaproxyEditor(editor);
+    const partial = active && isDocumentWorkspaceIndexIncomplete(editor.document);
+    item.text = partial ? "$(warning) HAProxy index incomplete" : "$(warning) HAProxy index capped";
+    if (active && (partial || isDocumentWorkspaceIndexCapped(editor.document))) {
+      item.tooltip = partial
+        ? "Some files were skipped. Rename, missing-reference and unused-symbol checks are disabled. Click for index status."
+        : "Folder limits exceeded. Cross-file navigation, rename and reference checks are disabled. Click for index status.";
       item.show();
     } else {
       item.hide();

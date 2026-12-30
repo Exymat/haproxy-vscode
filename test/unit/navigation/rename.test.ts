@@ -582,7 +582,7 @@ describe("rename provider", () => {
     vi.useRealTimers();
   });
 
-  it("falls back to the current file when the folder graph is capped or excluded", async () => {
+  it("blocks partial renames when capped but allows local edits when disabled", async () => {
     vi.useFakeTimers();
     resetRenameTestState();
     setMockWorkspaceFile("file:///backends/api.cfg", "backend api");
@@ -599,14 +599,9 @@ describe("rename provider", () => {
     );
     await vi.runAllTimersAsync();
     await Promise.resolve();
-    const capped = provideRenameEdits(
-      frontend,
-      pos(1, "    use_backend ".length),
-      "api_v2",
-      schema,
-      4000,
-    );
-    expect(editUris(capped as vscode.WorkspaceEdit)).toEqual(["file:///frontends/web.cfg"]);
+    expect(() =>
+      provideRenameEdits(frontend, pos(1, "    use_backend ".length), "api_v2", schema, 4000),
+    ).toThrow(/capped/);
 
     resetRenameTestState();
     setMockConfig("haproxy", "workspaceSymbols.enabled", false);

@@ -132,15 +132,15 @@
         },
         "haproxy.diagnostics.maxLines": {
           "type": "number",
-          "default": 4000,
+          "default": 25000,
           "minimum": 100,
-          "description": "Skip diagnostics above this line count to protect editor memory. The status bar shows a warning when the active file is skipped."
+          "description": "Above this line count, only visible quotes and delimiters are checked. Full diagnostics and signature help resume at or below the limit."
         },
         "haproxy.symbols.maxLines": {
           "type": "number",
-          "default": 4000,
+          "default": 25000,
           "minimum": 100,
-          "description": "Skip per-document symbol indexing above this line count. Affects navigation, rename, completions, hover, and workspace symbol graph entries for large files."
+          "description": "Above this line count, outline, folding, local completion and keyword hover remain available. Symbol navigation, rename, document highlights and semantic highlighting require the full index."
         },
         "haproxy.diagnostics.deprecatedWarnings": {
           "type": "boolean",
@@ -198,13 +198,13 @@
           "type": "number",
           "default": 500,
           "minimum": 0,
-          "description": "Optional maximum number of HAProxy files to index per VS Code workspace folder. Set to 0 for no file-count limit. When exceeded, cross-file navigation, rename, completions, and missing-reference checks in that folder fall back to single-file behavior and a warning is shown."
+          "description": "Optional maximum number of HAProxy files to index per VS Code workspace folder. Set to 0 for no file-count limit. Exceeding this limit disables cross-file navigation, rename, missing-reference and unused-symbol checks in that folder."
         },
         "haproxy.workspaceSymbols.maxTotalLines": {
           "type": "number",
           "default": 200000,
           "minimum": 0,
-          "description": "Optional maximum total HAProxy lines to index per VS Code workspace folder. Set to 0 for no line limit. When exceeded, cross-file navigation, rename, completions, and missing-reference checks in that folder fall back to single-file behavior and a warning is shown."
+          "description": "Optional maximum total HAProxy lines to index per VS Code workspace folder. Set to 0 for no line limit. Exceeding this limit disables cross-file navigation, rename, missing-reference and unused-symbol checks in that folder."
         },
         "haproxy.workspaceSymbols.maxFileBytes": {
           "type": "number",
@@ -216,7 +216,7 @@
           "type": "number",
           "default": 52428800,
           "minimum": 0,
-          "description": "Optional maximum total indexed bytes per VS Code workspace folder. Set to 0 for no total byte limit. When exceeded, cross-file navigation, rename, completions, and missing-reference checks in that folder fall back to single-file behavior and a warning is shown."
+          "description": "Optional maximum total indexed bytes per VS Code workspace folder. Set to 0 for no total byte limit. Exceeding this limit disables cross-file navigation, rename, missing-reference and unused-symbol checks in that folder."
         },
         "haproxy.workspaceSymbols.maxLineBytes": {
           "type": "number",

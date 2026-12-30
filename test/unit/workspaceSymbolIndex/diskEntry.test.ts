@@ -1,3 +1,4 @@
+import { bumpActiveGeneration } from "../../../src/symbolIndex/workspaceState";
 import * as buildModule from "../../../src/symbolIndex/build";
 import { createDiskEntry, loadDiskEntry } from "../../../src/symbolIndex/workspaceDocuments";
 import {
@@ -14,6 +15,19 @@ describe("createDiskEntry size guards", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("cancels a superseded large disk index before publishing and retries", async () => {
+    const path = "file:///background.cfg";
+    const uri = Uri.file(path) as never;
+    setMockWorkspaceFile(path, "backend api\n" + "# padding\n".repeat(1500));
+    const pending = loadDiskEntry(uri, schema, 8000);
+    bumpActiveGeneration();
+    await vi.runAllTimersAsync();
+    expect((await pending).entry).toBeNull();
+    const next = loadDiskEntry(uri, schema, 8000);
+    await vi.runAllTimersAsync();
+    expect((await next).entry?.index.definitions.has("proxy-section:api")).toBe(true);
   });
 
   it("skips readFile when stat.size exceeds the byte ceiling", async () => {

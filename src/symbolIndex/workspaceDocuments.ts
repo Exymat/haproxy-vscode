@@ -14,11 +14,16 @@ import { parseDocumentLines, ParsedLine, splitConfigLines, tokenizeLine } from "
 import { HaproxySchema } from "../schema/types";
 import { sectionHeaderSet } from "../schema/layout";
 
-import { buildSymbolIndex } from "./build";
+import { BACKGROUND_LINES, scheduleAnalysis } from "../core/analysisTasks";
+import { buildSymbolIndex, symbolBuildSteps } from "./build";
 import { getSymbolIndex } from "./cache";
 import { buildReferencesByKey } from "./utils";
 import { SymbolKind, SymbolSite } from "./types";
-import { bumpWorkspaceContentRevision } from "./workspaceState";
+import {
+  bumpWorkspaceContentRevision,
+  getActiveGeneration,
+  isStaleGeneration,
+} from "./workspaceState";
 import { WorkspaceEntrySkipReason } from "../extension/outputChannel";
 import {
   SectionRange,
@@ -53,7 +58,6 @@ export function defaultWorkspaceIndexByteLimits(): WorkspaceIndexByteLimits {
   };
 }
 
-const textEncoder = new TextEncoder();
 // VS Code can reuse a URI and version after closing and reopening a buffer.
 const indexedBuffers = new WeakMap<vscode.TextDocument, WorkspaceDocumentSymbols>();
 const workspaceEntrySchema = new WeakMap<WorkspaceDocumentSymbols, HaproxySchema>();
@@ -69,7 +73,7 @@ const HAPROXY_PREAMBLE_DIRECTIVES = new Set([
 ]);
 
 export function encodedTextByteLength(text: string): number {
-  return textEncoder.encode(text).length;
+  return Buffer.byteLength(text, "utf8");
 }
 
 function exceedsLimit(value: number, limit: number): boolean {
@@ -310,21 +314,24 @@ export function createOpenDocumentEntry(
   ) {
     return { entry: cached };
   }
-  const parse = parseCache.getParsedDocumentEntry(document, {
-    sectionHeaders: sectionHeaderSet(schema),
-  });
-  const lines = parse.lineTexts;
-  const parsed = parse.parsed;
-  if (lineExceedsMaxBytes(lines, limits.maxLineBytes)) {
+  const text = document.getText();
+  const byteLength = encodedTextByteLength(text);
+  if (exceedsLimit(byteLength, limits.maxFileBytes)) {
+    return skipEntry("file-too-large");
+  }
+  // Skip the preliminary line scan if the entire buffer fits the line limit.
+  if (
+    exceedsLimit(byteLength, limits.maxLineBytes) &&
+    lineExceedsMaxBytes(splitConfigLines(text), limits.maxLineBytes)
+  ) {
     return skipEntry("line-too-long");
   }
+  const { lineTexts: lines, parsed } = parseCache.getParsedDocumentEntry(document, {
+    sectionHeaders: sectionHeaderSet(schema),
+  });
   const headers = sectionHeaderSet(schema);
   if (!looksLikeHaproxyConfig(lines, headers)) {
     return skipEntry("not-haproxy-config");
-  }
-  const byteLength = encodedTextByteLength(document.getText());
-  if (exceedsLimit(byteLength, limits.maxFileBytes)) {
-    return skipEntry("file-too-large");
   }
   const unchanged = cached && sameLineTexts(cached.lineTexts, lines);
   const fingerprint = unchanged ? cached.fingerprint : `open:${document.version}`;
@@ -393,6 +400,7 @@ export async function loadDiskEntry(
   cached?: WorkspaceDocumentSymbols,
   limits: WorkspaceIndexByteLimits = defaultWorkspaceIndexByteLimits(),
 ): Promise<WorkspaceEntryLoadResult> {
+  const generation = getActiveGeneration();
   const open = openDocumentForUri(uri);
   if (open) {
     return createOpenDocumentEntry(open, schema, maxLines, cached, limits);
@@ -434,7 +442,17 @@ export async function loadDiskEntry(
       return skipEntry("not-haproxy-config");
     }
     const parsed = parseDocumentLines(lines, { sectionHeaders: headers });
-    const index = buildSymbolIndex(parsed, schema);
+    const index =
+      parsed.length < BACKGROUND_LINES
+        ? buildSymbolIndex(parsed, schema)
+        : (
+            await scheduleAnalysis(
+              symbolBuildSteps(parsed, schema, { computeFingerprints: false }),
+              () => !isStaleGeneration(generation),
+            )
+          )?.index;
+    // The folder loader discards the obsolete generation before publishing.
+    if (!index) return { entry: null };
     return {
       entry: entryForSchema(
         {

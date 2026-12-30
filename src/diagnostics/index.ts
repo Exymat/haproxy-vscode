@@ -3,7 +3,9 @@
 import * as vscode from "vscode";
 
 import { persistDocumentSession } from "../document/sessionStore";
-import { getSymbolIndex as getSymbolIndexImpl } from "../document/session";
+import { symbolIndexSteps } from "../document/session";
+import { finishAnalysis, scheduleAnalysis, type AnalysisTask } from "../core/analysisTasks";
+import { previousLineNumber } from "../parser/parseIncremental";
 import { getDocumentAnalysis } from "../parser/documentAnalysis";
 import { runLineDiagnosticPipeline } from "./diagnosticPipeline";
 import { DiagnosticContext } from "./diagnosticContext";
@@ -14,7 +16,10 @@ import { UriLruCache } from "../core/uriLruCache";
 import { fingerprintText } from "../core/contentFingerprint";
 import { normalizeUriKey } from "../core/uriKey";
 import { symbolIndexForWorkspaceDiagnostics, workspaceUriKey } from "../symbolIndex";
-import { getWorkspaceSymbolIndex as getWorkspaceSymbolIndexImpl } from "../symbolIndex/workspaceState";
+import {
+  isDocumentWorkspaceIndexCapped,
+  getWorkspaceSymbolIndex as getWorkspaceSymbolIndexImpl,
+} from "../symbolIndex/workspaceState";
 import { entryPointWithoutBindDiagnostics } from "./entryPointDiagnostics";
 import { missingReferenceDiagnostics } from "./missingReferenceDiagnostics";
 import { unusedSymbolDiagnostics } from "./unusedSymbolDiagnostics";
@@ -25,7 +30,6 @@ import type { SymbolIndex, WorkspaceSymbolIndex } from "../symbolIndex";
 import { applyDiagnosticSuppressions } from "./diagnosticSuppressions";
 import { completenessDiagnostics } from "./completenessDiagnostics";
 
-const getSymbolIndex = getSymbolIndexImpl;
 const getWorkspaceSymbolIndex = getWorkspaceSymbolIndexImpl;
 
 interface DiagnosticsCacheKey {
@@ -35,6 +39,7 @@ interface DiagnosticsCacheKey {
   unusedSymbols: boolean;
   missingReferences: boolean;
   maxSymbolLines?: number;
+  capped: boolean;
   workspaceGeneration: number | null;
   workspaceRevision: number | null;
 }
@@ -72,6 +77,7 @@ function diagnosticsCacheKey(
   schema: HaproxySchema,
   options: ComputeDiagnosticsOptions,
   workspaceIndex: WorkspaceSymbolIndex | null,
+  capped: boolean,
 ): DiagnosticsCacheKey {
   return {
     schema,
@@ -80,6 +86,7 @@ function diagnosticsCacheKey(
     unusedSymbols: options.unusedSymbols === true,
     missingReferences: options.missingReferences !== false,
     maxSymbolLines: options.maxSymbolLines,
+    capped,
     workspaceGeneration: workspaceIndex?.generation ?? null,
     workspaceRevision: workspaceIndex?.revision ?? null,
   };
@@ -99,6 +106,7 @@ function sameCacheKey(left: DiagnosticsCacheKey, right: DiagnosticsCacheKey): bo
     left.unusedSymbols === right.unusedSymbols &&
     left.missingReferences === right.missingReferences &&
     left.maxSymbolLines === right.maxSymbolLines &&
+    left.capped === right.capped &&
     left.workspaceGeneration === right.workspaceGeneration &&
     left.workspaceRevision === right.workspaceRevision
   );
@@ -148,16 +156,13 @@ function computeDocumentSymbolDiagnostics(
   const diagnostics: vscode.Diagnostic[] = [];
   const effectiveIndex = symbolIndexForWorkspaceDiagnostics(document, index, workspaceIndex);
 
-  const workspaceIncomplete = Boolean(workspaceIndex?.incomplete);
   if (options.unusedSymbols) {
-    if (!workspaceIncomplete) {
-      diagnostics.push(
-        ...unusedSymbolDiagnostics(document, ctx.parsed, effectiveIndex, ctx, { enabled: true }),
-      );
-    }
+    diagnostics.push(
+      ...unusedSymbolDiagnostics(document, ctx.parsed, effectiveIndex, ctx, { enabled: true }),
+    );
     diagnostics.push(...entryPointWithoutBindDiagnostics(document, ctx.parsed, ctx));
   }
-  if (options.missingReferences !== false && !workspaceIncomplete) {
+  if (options.missingReferences !== false) {
     const missingReferenceScope =
       workspaceIndex && workspaceIndex.documents.has(workspaceUriKey(document.uri))
         ? "workspace"
@@ -187,12 +192,29 @@ function symbolContextFromAnalysis(
   };
 }
 
-function fillLineDiagnostics(
+/** Line rules only emit ranges on their own line. Preserve quick-fix facts,
+ * tags and codes without mutating objects already published to VS Code. */
+function moveLineDiagnostics(items: vscode.Diagnostic[], line: number): vscode.Diagnostic[] {
+  if (!items.length) return items;
+  return items.map((item) => {
+    const range = new vscode.Range(
+      line,
+      item.range.start.character,
+      line,
+      item.range.end.character,
+    );
+    return Object.assign(new vscode.Diagnostic(range, item.message, item.severity), item, {
+      range,
+    });
+  });
+}
+
+function* fillLineDiagnostics(
   ctx: DiagnosticContext,
   current: LineCacheContext,
   cached: DiagnosticsCacheEntry | undefined,
   key: DiagnosticsCacheKey,
-): vscode.Diagnostic[][] {
+): Generator<void, vscode.Diagnostic[][]> {
   const reuse = ctx.parsedEntry.reuse;
   const previous =
     cached &&
@@ -205,24 +227,29 @@ function fillLineDiagnostics(
       ? cached
       : undefined;
 
-  return ctx.parsed.map((line, i) => {
-    const samePosition =
-      i < reuse.prefixLines ||
-      (i >= reuse.newSuffixStart && reuse.oldSuffixStart === reuse.newSuffixStart);
-    if (previous && samePosition) {
+  function checkLine(i: number): vscode.Diagnostic[] {
+    const source = previousLineNumber(reuse, i);
+    if (previous && source >= 0) {
       const old = previous.lineContext;
       if (
-        old.modesByLine[i] === current.modesByLine[i] &&
-        old.branchInfoByLine[i]?.branchState === current.branchInfoByLine[i]?.branchState &&
-        old.branchInfoByLine[i]?.effectiveSection ===
+        old.modesByLine[source] === current.modesByLine[i] &&
+        old.branchInfoByLine[source]?.branchState === current.branchInfoByLine[i]?.branchState &&
+        old.branchInfoByLine[source]?.effectiveSection ===
           current.branchInfoByLine[i]?.effectiveSection &&
-        old.anonymousDefaultsByLine[i] === current.anonymousDefaultsByLine[i]
+        old.anonymousDefaultsByLine[source] === current.anonymousDefaultsByLine[i]
       ) {
-        return previous.lineDiagnostics[i];
+        const items = previous.lineDiagnostics[source];
+        return source === i ? items : moveLineDiagnostics(items, i);
       }
     }
-    return runLineDiagnosticPipeline(ctx, line);
-  });
+    return runLineDiagnosticPipeline(ctx, ctx.parsed[i]);
+  }
+  const lines: vscode.Diagnostic[][] = [];
+  for (let i = 0; i < ctx.parsed.length; i++) {
+    lines.push(checkLine(i));
+    if ((i + 1) % 64 === 0) yield;
+  }
+  return lines;
 }
 
 function lineCacheContext(ctx: DiagnosticContext): LineCacheContext {
@@ -270,37 +297,41 @@ function appendDuplicateAndCollisionDiagnostics(
   );
 }
 
-function appendSymbolDiagnostics(
+function* appendSymbolDiagnostics(
   document: vscode.TextDocument,
   schema: HaproxySchema,
-  options: ComputeDiagnosticsOptions,
   symbolCtx: SymbolDiagnosticContext,
   workspaceIndex: WorkspaceSymbolIndex | null,
-  maxSymbolLines: number,
+  key: DiagnosticsCacheKey,
   diagnostics: vscode.Diagnostic[],
-): void {
-  const needSymbolDiagnostics = options.unusedSymbols || options.missingReferences !== false;
-  const index = needSymbolDiagnostics ? getSymbolIndex(document, schema, maxSymbolLines) : null;
+): AnalysisTask<void> {
+  const needSymbolDiagnostics =
+    !key.capped &&
+    !workspaceIndex?.incomplete &&
+    (key.unusedSymbols || key.missingReferences !== false);
+  const index = needSymbolDiagnostics
+    ? yield* symbolIndexSteps(document, schema, key.maxSymbolLines ?? document.lineCount)
+    : null;
   if (!index) {
     appendDuplicateAndCollisionDiagnostics(document, symbolCtx, workspaceIndex, diagnostics);
-    if (options.unusedSymbols) {
+    if (key.unusedSymbols) {
       diagnostics.push(...entryPointWithoutBindDiagnostics(document, symbolCtx.parsed, symbolCtx));
     }
     return;
   }
   diagnostics.push(
-    ...computeDocumentSymbolDiagnostics(document, symbolCtx, index, workspaceIndex, options),
+    ...computeDocumentSymbolDiagnostics(document, symbolCtx, index, workspaceIndex, key),
   );
 }
 
-export function computeDiagnostics(
+function* diagnosticSteps(
   document: vscode.TextDocument,
   schema: HaproxySchema,
-  options: ComputeDiagnosticsOptions = {},
-): vscode.Diagnostic[] {
+  options: ComputeDiagnosticsOptions,
+): Generator<void, vscode.Diagnostic[]> {
   const workspaceIndex = getWorkspaceSymbolIndex(document);
-  const key = diagnosticsCacheKey(schema, options, workspaceIndex);
-  const maxSymbolLines = options.maxSymbolLines ?? document.lineCount;
+  const capped = !workspaceIndex && isDocumentWorkspaceIndexCapped(document);
+  const key = diagnosticsCacheKey(schema, options, workspaceIndex, capped);
   const cached = diagnosticsCache.get(document);
   if (cached && cached.version === document.version && sameCacheKey(cached.key, key)) {
     return cached.diagnostics;
@@ -325,28 +356,25 @@ export function computeDiagnostics(
   } else {
     const ctx = new DiagnosticContext(document, schema, options, analysis);
     lineContext = lineCacheContext(ctx);
-    lineDiagnostics = fillLineDiagnostics(ctx, lineContext, cached, key);
+    yield;
+    lineDiagnostics = yield* fillLineDiagnostics(ctx, lineContext, cached, key);
     symbolCtx = ctx;
   }
 
+  yield;
   const diagnostics = flattenDiagnostics(lineDiagnostics);
   diagnostics.push(
     ...runDocumentVersionedRules(document, analysis.parsed, schema, options.languageData),
   );
+  yield;
   const ruleFlow =
     reusableRuleFlow(analysis, lineContext, cached) ??
     ruleFlowDiagnostics(document, analysis.parsed, schema);
   diagnostics.push(...ruleFlow.unreachable, ...ruleFlow.misplaced);
+  yield;
   diagnostics.push(...completenessDiagnostics(document, analysis, workspaceIndex));
-  appendSymbolDiagnostics(
-    document,
-    schema,
-    options,
-    symbolCtx,
-    workspaceIndex,
-    maxSymbolLines,
-    diagnostics,
-  );
+  yield;
+  yield* appendSymbolDiagnostics(document, schema, symbolCtx, workspaceIndex, key, diagnostics);
 
   const finalDiagnostics = applyDiagnosticSuppressions(analysis.lineTexts, diagnostics);
 
@@ -364,6 +392,24 @@ export function computeDiagnostics(
   }
 
   return finalDiagnostics;
+}
+
+/** Tools and small buffers can finish synchronously using the very same passes. */
+export function computeDiagnostics(
+  document: vscode.TextDocument,
+  schema: HaproxySchema,
+  options: ComputeDiagnosticsOptions = {},
+): vscode.Diagnostic[] {
+  return finishAnalysis(diagnosticSteps(document, schema, options));
+}
+
+export function backgroundDiagnostics(
+  document: vscode.TextDocument,
+  schema: HaproxySchema,
+  options: ComputeDiagnosticsOptions,
+  current: () => boolean,
+): Promise<vscode.Diagnostic[] | undefined> {
+  return scheduleAnalysis(diagnosticSteps(document, schema, options), current);
 }
 
 export function finalizeDiagnosticsCacheForClosedDocument(document: vscode.TextDocument): void {

@@ -3,6 +3,7 @@
  * Calls between extension modules then avoid Vite's export getters.
  */
 export { provideCompletionItems } from "../../src/completion";
+export { visibleDiagnostics } from "../../src/diagnostics/visibleDiagnostics";
 export { clearDiagnosticsCache } from "../../src/diagnostics";
 export { ruleFlowDiagnostics } from "../../src/diagnostics/ruleFlow";
 export { missingReferenceDiagnostics } from "../../src/diagnostics/missingReferenceDiagnostics";

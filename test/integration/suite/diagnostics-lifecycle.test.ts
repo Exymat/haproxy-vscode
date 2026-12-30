@@ -77,8 +77,27 @@ suite("Diagnostics lifecycle", () => {
     assert.strictEqual(
       haproxyDiagnostics(vscode.languages.getDiagnostics(longDoc.uri)).length,
       0,
-      "Diagnostics should be skipped above maxLines",
+      "Schema checks should be skipped above maxLines",
     );
+  });
+
+  test("visible delimiter checks give way to full diagnostics after shrinking", async () => {
+    await updateHaproxySetting("diagnostics.maxLines", 100);
+    try {
+      const doc = await openHaproxyDocument(
+        "global\n    bogus-setting\n    log (\n" + "# pad\n".repeat(101),
+      );
+      const editor = await vscode.window.showTextDocument(doc);
+      editor.revealRange(new vscode.Range(0, 0, 2, 0));
+      const partial = await waitForSchemaDiagnostics(doc.uri, 1);
+      assertDiagnosticCounts(partial, { "delimiter-unclosed": 1 }, "visible diagnostics");
+      await replaceDocumentContent(doc, "global\n    bogus-setting\n");
+      await waitForDiagnosticsReady();
+      const full = await waitForSchemaDiagnostics(doc.uri, 1);
+      assertDiagnosticCounts(full, { "unknown-keyword": 1 }, "restored diagnostics");
+    } finally {
+      await clearHaproxySetting("diagnostics.maxLines");
+    }
   });
 
   test("unused-symbol setting suppresses published ACL and section hints", async () => {

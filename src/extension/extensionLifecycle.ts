@@ -1,6 +1,7 @@
 /** Registers settings, version, and document lifecycle hooks for the extension. */
 import * as vscode from "vscode";
 
+import { updateHeaderIndex } from "../parser/sectionOutline";
 import { hasWarmUriDocumentCache } from "../parser/documentCache";
 import { finalizeParseCacheForClosedDocument } from "../parser/parseCache";
 import { finalizeDiagnosticsCacheForClosedDocument } from "../diagnostics";
@@ -115,7 +116,26 @@ export function registerExtensionLifecycle(options: ExtensionLifecycleOptions): 
     scheduler.schedule(document);
   };
 
+  const refreshVisibleChecks = (document: vscode.TextDocument): void => {
+    if (
+      !document.isClosed &&
+      isHaproxyLanguageId(document.languageId) &&
+      document.lineCount > options.getSettings().maxDiagnosticsLines
+    ) {
+      scheduler.schedule(document);
+    }
+  };
+  let visibleDocuments = vscode.window.visibleTextEditors.map((editor) => editor.document);
   context.subscriptions.push(
+    vscode.window.onDidChangeVisibleTextEditors((editors) => {
+      const next = editors.map((editor) => editor.document);
+      for (const document of new Set([...visibleDocuments, ...next]))
+        refreshVisibleChecks(document);
+      visibleDocuments = next;
+    }),
+    vscode.window.onDidChangeTextEditorVisibleRanges(({ textEditor }) => {
+      refreshVisibleChecks(textEditor.document);
+    }),
     vscode.workspace.onDidOpenTextDocument((document) => {
       void onTextDocumentOpened(document);
     }),
@@ -125,6 +145,7 @@ export function registerExtensionLifecycle(options: ExtensionLifecycleOptions): 
       }
       scheduler.schedule(event.document);
       if (isHaproxyLanguageId(event.document.languageId)) {
+        updateHeaderIndex(event);
         options.notifySemanticTokensChanged?.();
         void workspaceSymbols.schedule("incremental", event.document);
         return;

@@ -1,6 +1,7 @@
 /** Unified per-document derived state: parse, analysis, modes, conditionals, and symbols. */
 import * as vscode from "vscode";
 
+import { finishAnalysis, type AnalysisTask } from "../core/analysisTasks";
 import { fingerprintText } from "../core/contentFingerprint";
 import { normalizeUriKey as normalizeUriKeyImpl } from "../core/uriKey";
 import {
@@ -31,7 +32,7 @@ import { isTopLevelSectionHeader } from "../language/sectionUtils";
 import { HaproxySchema } from "../schema/types";
 import { sectionHeaderSet } from "../schema/layout";
 import {
-  buildSymbolIndexWithFingerprints,
+  symbolBuildSteps,
   collectLineSymbolSites,
   patchSymbolIndexLine,
   symbolSiteFingerprint,
@@ -267,26 +268,30 @@ function patchSymbolsForDirtyLine(
   };
 }
 
-function buildSymbols(
+function* buildSymbols(
   parseEntry: ParsedDocumentEntry,
   schema: HaproxySchema,
   maxLines: number,
-  hadPrevious: boolean,
+  cached: DocumentSessionSymbols | undefined,
   version: number,
-): DocumentSessionSymbols {
-  const { index, lineFingerprints } = buildSymbolIndexWithFingerprints(parseEntry.parsed, schema, {
-    computeFingerprints: hadPrevious,
+): AnalysisTask<DocumentSessionSymbols> {
+  const { index, lineFingerprints } = yield* symbolBuildSteps(parseEntry.parsed, schema, {
+    previous:
+      cached?.index && cached.version === parseEntry.reuse.previousVersion
+        ? { ...cached, index: cached.index, reuse: parseEntry.reuse }
+        : undefined,
+    computeFingerprints: Boolean(cached),
     buildSitesByLine: true,
   });
   return { index, parsed: parseEntry.parsed, lineFingerprints, maxLines, version };
 }
 
-function ensureSymbols(
+function* ensureSymbols(
   document: vscode.TextDocument,
   record: DocumentSessionRecord,
   schema: HaproxySchema,
   maxLines: number,
-): DocumentSessionSymbols {
+): AnalysisTask<DocumentSessionSymbols> {
   const cached = record.symbols;
   if (cached && cached.parsed === record.parse.parsed && cached.maxLines === maxLines) {
     if (cached.index !== null || document.lineCount > maxLines) {
@@ -317,7 +322,7 @@ function ensureSymbols(
     return record.symbols;
   }
 
-  record.symbols = buildSymbols(record.parse, schema, maxLines, Boolean(cached), document.version);
+  record.symbols = yield* buildSymbols(record.parse, schema, maxLines, cached, document.version);
   return record.symbols;
 }
 
@@ -357,7 +362,7 @@ export function getDocumentSession(
   const branches = ensureBranches(record);
   const hasLuaLoad = ensureLuaLoad(record);
   const maxLines = maxSymbolLines ?? document.lineCount;
-  const symbols = ensureSymbols(document, record, schema, maxLines);
+  const symbols = finishAnalysis(ensureSymbols(document, record, schema, maxLines));
   return {
     document,
     schema,
@@ -377,9 +382,20 @@ export function getSymbolIndex(
   schema: HaproxySchema,
   maxLines: number,
 ): SymbolIndex | null {
+  return finishAnalysis(symbolIndexSteps(document, schema, maxLines));
+}
+
+export function* symbolIndexSteps(
+  document: vscode.TextDocument,
+  schema: HaproxySchema,
+  maxLines: number,
+): AnalysisTask<SymbolIndex | null> {
+  if (document.lineCount > maxLines) {
+    return null;
+  }
   const record = requireLiveRecord(document, schema);
   ensureSchemaIdentity(record, schema);
-  return ensureSymbols(document, record, schema, maxLines).index;
+  return (yield* ensureSymbols(document, record, schema, maxLines)).index;
 }
 
 export function getSymbolIndexVersion(document: vscode.TextDocument): number | undefined {

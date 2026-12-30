@@ -22,6 +22,14 @@ export interface ParsedDocumentReuse {
   newSuffixStart: number;
 }
 
+/** Maps only text the parser certified as unchanged, including a moved suffix. */
+export function previousLineNumber(reuse: ParsedDocumentReuse, line: number): number {
+  if (line < reuse.prefixLines) return line;
+  if (reuse.suffixLines && line >= reuse.newSuffixStart)
+    return line + reuse.oldSuffixStart - reuse.newSuffixStart;
+  return -1;
+}
+
 export interface ParsedDocumentEntry {
   version: number;
   lineTexts: string[];

@@ -1,3 +1,5 @@
+import * as vscode from "vscode";
+import { createDocument } from "../../helpers/document";
 import { describe, expect, it, vi } from "vitest";
 
 import { registerExtensionLifecycle } from "../../../src/extension/extensionLifecycle";
@@ -23,6 +25,43 @@ import { defaultWorkspaceSymbolSettings, workspaceFolder } from "../workspaceSym
 
 const bundle = { version: "3.4", edition: "community" as const, ...loadSchemaBundle("3.4") };
 
+function registerLifecycle(schedule = vi.fn()): void {
+  registerExtensionLifecycle({
+    context: mockExtensionContext() as never,
+    extensionVersion: "test",
+    getSettings: getExtensionSettings,
+    refreshSettings: vi.fn(),
+    diagnostics: {
+      scheduler: {
+        schedule,
+        runNow: vi.fn(),
+        disposeDocument: vi.fn(),
+        clearPending: vi.fn(),
+      },
+      refreshAllDocuments: vi.fn(),
+      refreshDocumentsInWorkspaceFolders: vi.fn(),
+      dispose: vi.fn(),
+    },
+    bundle: {
+      ensureBundleResilient: vi.fn(() => Promise.resolve(bundle)),
+      safeEnsureBundle: vi.fn(() => Promise.resolve(bundle)),
+      resolveWorkspaceSchema: vi.fn(() => Promise.resolve(bundle.schema)),
+      invalidate: vi.fn(),
+      reportBundleError: vi.fn(),
+      resetErrorReporting: vi.fn(),
+      dispose: vi.fn(),
+    },
+    workspaceSymbols: {
+      settings: () => defaultWorkspaceSymbolSettings(),
+      scheduleForUri: vi.fn(),
+      schedule: vi.fn(() => Promise.resolve()),
+      scheduleRebuildWithReadyBundle: vi.fn(),
+      configureWatchers: vi.fn(),
+      handleWorkspaceFoldersChanged: vi.fn(),
+    } as never,
+  });
+}
+
 describe("extension lifecycle", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -32,6 +71,24 @@ describe("extension lifecycle", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it("refreshes visible checks on scroll, split and hide only for large HAProxy buffers", () => {
+    const large = { document: createDocument("#\n".repeat(25000)) } as vscode.TextEditor;
+    const small = { document: createDocument("global") } as vscode.TextEditor;
+    const schedule = vi.fn();
+    vi.spyOn(vscode.window, "visibleTextEditors", "get").mockReturnValue([large]);
+    const changes = vi.spyOn(vscode.window, "onDidChangeVisibleTextEditors");
+    const scroll = vi.spyOn(vscode.window, "onDidChangeTextEditorVisibleRanges");
+    registerLifecycle(schedule);
+    const changeEditors = changes.mock.calls[0][0];
+    const changeRanges = scroll.mock.calls[0][0];
+    changeRanges({ textEditor: large, visibleRanges: [] });
+    changeRanges({ textEditor: small, visibleRanges: [] });
+    expect(schedule).toHaveBeenCalledTimes(1);
+    changeEditors([large, large, small]);
+    changeEditors([small]);
+    expect(schedule.mock.calls).toEqual([[large.document], [large.document], [large.document]]);
   });
 
   it("schedules folder-scoped workspace rebuilds after folder version changes", async () => {
@@ -460,43 +517,6 @@ describe("plaintext language promotion", () => {
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
-
-  function registerLifecycle(): void {
-    registerExtensionLifecycle({
-      context: mockExtensionContext() as never,
-      extensionVersion: "test",
-      getSettings: getExtensionSettings,
-      refreshSettings: vi.fn(),
-      diagnostics: {
-        scheduler: {
-          schedule: vi.fn(),
-          runNow: vi.fn(),
-          disposeDocument: vi.fn(),
-          clearPending: vi.fn(),
-        },
-        refreshAllDocuments: vi.fn(),
-        refreshDocumentsInWorkspaceFolders: vi.fn(),
-        dispose: vi.fn(),
-      },
-      bundle: {
-        ensureBundleResilient: vi.fn(() => Promise.resolve(bundle)),
-        safeEnsureBundle: vi.fn(() => Promise.resolve(bundle)),
-        resolveWorkspaceSchema: vi.fn(() => Promise.resolve(bundle.schema)),
-        invalidate: vi.fn(),
-        reportBundleError: vi.fn(),
-        resetErrorReporting: vi.fn(),
-        dispose: vi.fn(),
-      },
-      workspaceSymbols: {
-        settings: () => defaultWorkspaceSymbolSettings(),
-        scheduleForUri: vi.fn(),
-        schedule: vi.fn(() => Promise.resolve()),
-        scheduleRebuildWithReadyBundle: vi.fn(),
-        configureWatchers: vi.fn(),
-        handleWorkspaceFoldersChanged: vi.fn(),
-      } as never,
-    });
-  }
 
   function plaintextDocument(content: string, uri = "file:///sample.txt", scheme = "file") {
     const lines = content.split("\n");
