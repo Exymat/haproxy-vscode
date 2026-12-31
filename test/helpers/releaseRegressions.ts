@@ -40,6 +40,19 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
     ],
     ["global\n  nbproc 2", [version < 2.5 ? "deprecated-keyword" : "removed-keyword"]],
     ["backend b\n  stick-table type ip size 1k peers unknown", ["missing-reference"]],
+    ["backend b\n  mode http\n  http-request set-header X-Size %[src,hex,length]", []],
+    [
+      "backend b\n  mode http\n  http-request set-header X-Value %[req.payload(0,4),htonl]",
+      ["sample-converter-cast"],
+    ],
+    [
+      "backend b\n  mode http\n  http-request set-header X-Path %[path,regsub(foo)]",
+      ["sample-converter-args"],
+    ],
+    [
+      "backend b\n  mode http\n  http-request set-header X-Value %[req.payload(0)]",
+      ["sample-fetch-args"],
+    ],
   ];
   if (version >= 2.9) {
     cases.push(
@@ -62,7 +75,7 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
     ]);
   if (version >= 3.5) {
     const filters =
-      "listen orders\n  mode http\n  bind *:80\n  filter-config trace id T1 enabled\n  filter-config trace id T2 enabled";
+      "listen orders\n  mode http\n  timeout client 30s\n  timeout http-request 10s\n  bind *:80\n  filter-config trace id T1 enabled\n  filter-config trace id T2 enabled";
     cases.push(
       [
         "defaults filters\n  mode http\n  filter-config bwlim-out id download default-limit 1m default-period 1s",
