@@ -26,7 +26,7 @@ import {
   workspaceFolderFailureReason,
 } from "../symbolIndex/workspaceState";
 import { getExtensionSettings } from "../extension/settings";
-import { SymbolSite } from "../symbolIndex/types";
+import { generatedByTemplate, SymbolSite } from "../symbolIndex/types";
 import { WorkspaceSymbolSite } from "../symbolIndex/workspace";
 import { workspaceIndexHasStaleOpenDocument } from "../symbolIndex/workspaceDocuments";
 import { lineTextsForDocument } from "../parser/parseIncremental";
@@ -83,6 +83,12 @@ function resolveRenameSite(
   if (!site) {
     return null;
   }
+  if (
+    site.kind === "server" &&
+    site.role === "reference" &&
+    generatedByTemplate(site, workspaceIndexForDocument(document)?.definitions ?? index.definitions)
+  )
+    return null;
   return { index, site };
 }
 

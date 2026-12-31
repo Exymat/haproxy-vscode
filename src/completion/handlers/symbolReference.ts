@@ -13,7 +13,7 @@ import {
   SymbolKind,
   workspaceUriKey,
 } from "../../symbolIndex";
-import { siteMatchesProxyCapabilities } from "../../symbolIndex/types";
+import { siteMatchesProxyCapabilities, symbolScope } from "../../symbolIndex/types";
 import { expectedReferenceAtTokenIndex } from "../../symbolIndex/expectedReference";
 import { CompletionContext } from "../types";
 
@@ -21,6 +21,7 @@ const SYMBOL_KIND_DETAIL: Record<string, string> = {
   "proxy-section": "backend",
   "defaults-profile": "defaults profile",
   server: "server",
+  "stick-table": "stick table",
   "server-template": "server template",
   acl: "ACL",
   filter: "filter",
@@ -91,7 +92,10 @@ function workspaceDefinitionNames(
       if (site.kind !== kind || site.role !== "definition") {
         continue;
       }
-      if (workspaceIndex.scopedSymbolKinds.has(kind) && site.scopeKey !== scopeKey) {
+      if (
+        workspaceIndex.scopedSymbolKinds.has(kind) &&
+        symbolScope(kind, site.scopeKey) !== symbolScope(kind, scopeKey)
+      ) {
         continue;
       }
       if (!siteMatchesProxyCapabilities(site, proxyCapabilities)) {
@@ -165,13 +169,27 @@ export function trySymbolReferenceCompletion(
     maxLines,
     expected.proxyCapabilities,
   );
+  if (expected.ownerKind) {
+    const owners = symbolCandidateNames(
+      cc.document,
+      cc.schema,
+      expected.ownerKind,
+      null,
+      maxLines,
+      expected.ownerKind === "proxy-section" ? ["backend"] : undefined,
+    );
+    names.push(...owners.map((owner) => owner + "/"));
+  }
   const filtered = filterByPrefix(names, cc.partial);
   const items = filtered.map((name) => {
     const item = new vscode.CompletionItem(
       name,
       SYMBOL_KIND_ITEM_KIND[expected.kind] ?? vscode.CompletionItemKind.Value,
     );
-    item.detail = SYMBOL_KIND_DETAIL[expected.kind] ?? expected.kind;
+    item.detail =
+      expected.ownerKind && name.endsWith("/")
+        ? SYMBOL_KIND_DETAIL[expected.ownerKind]
+        : (expected.proxyCapabilities?.[0] ?? SYMBOL_KIND_DETAIL[expected.kind] ?? expected.kind);
     return item;
   });
 

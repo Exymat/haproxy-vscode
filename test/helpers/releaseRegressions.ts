@@ -3,6 +3,12 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
   const version = Number.parseFloat(id);
   const cases: Array<[string, string[]]> = [
     ["resolvers dns\n  parse-resolv-conf", []],
+    ["backend b\n  mode http\n  http-request deny if { status 503 }", ["sample-fetch-context"]],
+    ["backend b\n  mode http\n  http-response set-header X-Status %[status]", []],
+    [
+      "backend b\n  mode http\n  http-request set-header X %[src,table_http_req_rate(missing)]",
+      ["missing-reference"],
+    ],
     ["resolvers dns", ["resolvers-no-nameserver"]],
     [
       "defaults web\n  timeout client 5s\nfrontend a\n  bind :80\nfrontend b from web\n  bind :81",

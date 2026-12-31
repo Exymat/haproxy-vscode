@@ -1,4 +1,5 @@
 /** Collects definition and reference sites driven by statement rules. */
+import { templateRange } from "../../language/serverTemplate";
 import { ParsedLine } from "../../parser";
 import { isEnvironmentVariableName } from "../../core/environmentVariables";
 import { HaproxySchema } from "../../schema/types";
@@ -47,6 +48,8 @@ function siteFromToken(
     scopeKey,
     role,
   };
+  if (kind === "server-template" && role === "definition")
+    site.templateRange = templateRange(unquoteConfigToken(line.tokens[2]?.text ?? ""));
   if (proxyCapabilities) {
     site.proxyCapabilities = proxyCapabilities;
   }
@@ -106,6 +109,21 @@ export function collectStatementRuleSites(
   }
 
   collectFilterConfigSites(line, schema, scopeKey, definitions, references, context);
+  if (line.section === "peers" && line.tokens[0].text === "table" && line.tokens[1]) {
+    addSite(
+      context.scopedSymbolKinds,
+      definitions,
+      references,
+      siteFromToken(
+        "stick-table",
+        unquoteConfigToken(line.tokens[1].text),
+        line,
+        1,
+        scopeKey,
+        "definition",
+      ),
+    );
+  }
 
   for (const rule of candidateRules(schema, line)) {
     if (!ruleMatchesLine(rule, line.tokens)) {

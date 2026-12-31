@@ -55,11 +55,12 @@ function adjustedTargetToken(
   };
 }
 
-/** A trace source named peers is not a stick-table replication option. */
+/** Exclude peers table declarations and trace source names from reference matching. */
 export function patternAppliesToDirective(
   tokens: ParsedToken[],
   pattern: ReferencePattern,
 ): boolean {
+  if (pattern.match_tokens[0] === "table" && tokens[0]?.text === "table") return false;
   return pattern.reference_kind !== "peers" || tokens[0]?.text.toLowerCase() === "stick-table";
 }
 

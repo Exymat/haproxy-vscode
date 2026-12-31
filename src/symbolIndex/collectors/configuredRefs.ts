@@ -8,7 +8,10 @@ import { FetchReferenceRule } from "../context";
 import { pushReference } from "../referenceHelpers";
 import { proxyCapabilitiesForSectionType, SymbolSite } from "../types";
 
-import { collectSampleFetchReferences as collectSampleFetchReferencesImpl } from "./sampleFetch";
+import {
+  qualifiedTargets,
+  collectSampleFetchReferences as collectSampleFetchReferencesImpl,
+} from "./sampleFetch";
 
 const findReferencePatternMatches = findReferencePatternMatchesImpl;
 const collectSampleFetchReferences = collectSampleFetchReferencesImpl;
@@ -55,6 +58,12 @@ export function collectConfiguredReferences(
     for (const hit of findReferencePatternMatches(line.tokens, pattern)) {
       const targetScopeKey = pattern.scope === "section" ? scopeKey : null;
       const token = hit.targetToken;
+      if (pattern.match_tokens[0] === "table" && token.text.includes("/")) {
+        for (const target of qualifiedTargets(token.text, token.start, "stick-table", false)) {
+          references.push({ ...target, line: line.line, role: "reference" });
+        }
+        continue;
+      }
       if (pattern.split) {
         const names = token.text.split(pattern.split);
         let offset = 0;

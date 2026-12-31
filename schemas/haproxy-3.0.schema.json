@@ -74894,6 +74894,30 @@
       "aliases": "logformat_aliases",
       "flags": "logformat_flags"
     },
+    "sample_checkpoints": [
+      "FE_CON_ACC",
+      "FE_SES_ACC",
+      "FE_REQ_CNT",
+      "FE_HRQ_HDR",
+      "FE_HRQ_BDY",
+      "FE_SET_BCK",
+      "BE_REQ_CNT",
+      "BE_HRQ_HDR",
+      "BE_HRQ_BDY",
+      "BE_SET_SRV",
+      "BE_SRV_CON",
+      "BE_RES_CNT",
+      "BE_HRS_HDR",
+      "BE_HRS_BDY",
+      "BE_STO_RUL",
+      "FE_RES_CNT",
+      "FE_HRS_HDR",
+      "FE_HRS_BDY",
+      "FE_LOG_END",
+      "BE_CHK_RUL",
+      "CFG_PARSER",
+      "CLI_PARSER"
+    ],
     "sample_expression_group_for_kind": {
       "expression-converter": "sample_converters",
       "expression-fetch": "sample_fetches"
@@ -75550,7 +75574,242 @@
       "log",
       "tcp"
     ],
+    "sample_converter_references": {
+      "in_table": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_bytes_in_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_bytes_out_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_conn_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_conn_cur": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_conn_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_expire": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_glitch_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_glitch_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_gpc": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_gpc0_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_gpc1_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_gpc_rate": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_gpt": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_gpt0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_http_err_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_http_err_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_http_fail_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_http_fail_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_http_req_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_http_req_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_idle": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_kbytes_in": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_kbytes_out": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_server_id": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_sess_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_sess_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_trackers": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      }
+    },
     "sample_fetch_references": {
+      "acl": {
+        "argument_index": 0,
+        "reference_kind": "acl",
+        "scope": "section"
+      },
+      "avg_queue": {
+        "argument_index": 0,
+        "proxy_capability": "backend",
+        "reference_kind": "proxy-section",
+        "scope": "global"
+      },
+      "be_conn": {
+        "argument_index": 0,
+        "proxy_capability": "backend",
+        "reference_kind": "proxy-section",
+        "scope": "global"
+      },
+      "be_conn_free": {
+        "argument_index": 0,
+        "proxy_capability": "backend",
+        "reference_kind": "proxy-section",
+        "scope": "global"
+      },
+      "be_sess_rate": {
+        "argument_index": 0,
+        "proxy_capability": "backend",
+        "reference_kind": "proxy-section",
+        "scope": "global"
+      },
+      "connslots": {
+        "argument_index": 0,
+        "proxy_capability": "backend",
+        "reference_kind": "proxy-section",
+        "scope": "global"
+      },
+      "fe_conn": {
+        "argument_index": 0,
+        "proxy_capability": "frontend",
+        "reference_kind": "proxy-section",
+        "scope": "global"
+      },
+      "fe_req_rate": {
+        "argument_index": 0,
+        "proxy_capability": "frontend",
+        "reference_kind": "proxy-section",
+        "scope": "global"
+      },
+      "fe_sess_rate": {
+        "argument_index": 0,
+        "proxy_capability": "frontend",
+        "reference_kind": "proxy-section",
+        "scope": "global"
+      },
       "http_auth": {
         "argument_index": 0,
         "reference_kind": "userlist",
@@ -75559,6 +75818,978 @@
       "http_auth_group": {
         "argument_index": 0,
         "reference_kind": "userlist",
+        "scope": "global"
+      },
+      "nbsrv": {
+        "argument_index": 0,
+        "proxy_capability": "backend",
+        "reference_kind": "proxy-section",
+        "scope": "global"
+      },
+      "queue": {
+        "argument_index": 0,
+        "proxy_capability": "backend",
+        "reference_kind": "proxy-section",
+        "scope": "global"
+      },
+      "sc0_bytes_in_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_bytes_out_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_clr_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_clr_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_conn_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_conn_cur": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_conn_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_get_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_get_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_get_gpt0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_glitch_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_glitch_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_gpc0_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_gpc1_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_http_err_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_http_err_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_http_fail_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_http_fail_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_http_req_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_http_req_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_inc_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_inc_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_kbytes_in": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_kbytes_out": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_sess_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_sess_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_tracked": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc0_trackers": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_bytes_in_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_bytes_out_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_clr_gpc": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_clr_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_clr_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_conn_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_conn_cur": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_conn_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_get_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_get_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_get_gpt0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_glitch_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_glitch_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_gpc0_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_gpc1_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_http_err_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_http_err_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_http_fail_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_http_fail_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_http_req_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_http_req_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_inc_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_inc_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_kbytes_in": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_kbytes_out": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_sess_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_sess_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_tracked": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc1_trackers": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_bytes_in_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_bytes_out_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_clr_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_clr_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_conn_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_conn_cur": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_conn_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_get_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_get_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_get_gpt0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_glitch_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_glitch_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_gpc0_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_gpc1_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_http_err_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_http_err_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_http_fail_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_http_fail_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_http_req_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_http_req_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_inc_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_inc_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_kbytes_in": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_kbytes_out": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_sess_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_sess_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_tracked": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc2_trackers": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_bytes_in_rate": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_bytes_out_rate": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_clr_gpc": {
+        "argument_index": 2,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_clr_gpc0": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_clr_gpc1": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_conn_cnt": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_conn_cur": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_conn_rate": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_get_gpc": {
+        "argument_index": 2,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_get_gpc0": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_get_gpc1": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_get_gpt": {
+        "argument_index": 2,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_get_gpt0": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_glitch_cnt": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_glitch_rate": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_gpc0_rate": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_gpc1_rate": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_gpc_rate": {
+        "argument_index": 2,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_http_err_cnt": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_http_err_rate": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_http_fail_cnt": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_http_fail_rate": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_http_req_cnt": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_http_req_rate": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_inc_gpc": {
+        "argument_index": 2,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_inc_gpc0": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_inc_gpc1": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_kbytes_in": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_kbytes_out": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_sess_cnt": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_sess_rate": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_tracked": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "sc_trackers": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_bytes_in_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_bytes_out_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_clr_gpc": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_clr_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_clr_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_conn_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_conn_cur": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_conn_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_get_gpc": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_get_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_get_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_get_gpt": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_get_gpt0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_glitch_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_glitch_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_gpc0_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_gpc1_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_gpc_rate": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_http_err_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_http_err_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_http_fail_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_http_fail_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_http_req_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_http_req_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_inc_gpc": {
+        "argument_index": 1,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_inc_gpc0": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_inc_gpc1": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_kbytes_in": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_kbytes_out": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_sess_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_sess_rate": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "src_updt_conn_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "srv_conn": {
+        "argument_index": 0,
+        "qualification": "backend/server",
+        "reference_kind": "server",
+        "scope": "section"
+      },
+      "srv_conn_free": {
+        "argument_index": 0,
+        "qualification": "backend/server",
+        "reference_kind": "server",
+        "scope": "section"
+      },
+      "srv_is_up": {
+        "argument_index": 0,
+        "qualification": "backend/server",
+        "reference_kind": "server",
+        "scope": "section"
+      },
+      "srv_iweight": {
+        "argument_index": 0,
+        "qualification": "backend/server",
+        "reference_kind": "server",
+        "scope": "section"
+      },
+      "srv_queue": {
+        "argument_index": 0,
+        "qualification": "backend/server",
+        "reference_kind": "server",
+        "scope": "section"
+      },
+      "srv_sess_rate": {
+        "argument_index": 0,
+        "qualification": "backend/server",
+        "reference_kind": "server",
+        "scope": "section"
+      },
+      "srv_uweight": {
+        "argument_index": 0,
+        "qualification": "backend/server",
+        "reference_kind": "server",
+        "scope": "section"
+      },
+      "srv_weight": {
+        "argument_index": 0,
+        "qualification": "backend/server",
+        "reference_kind": "server",
+        "scope": "section"
+      },
+      "table_avl": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
+        "scope": "global"
+      },
+      "table_cnt": {
+        "argument_index": 0,
+        "qualification": "peers/table",
+        "reference_kind": "stick-table",
         "scope": "global"
       }
     },

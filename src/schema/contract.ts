@@ -205,6 +205,10 @@ function assertSchemaContract(value: unknown): asserts value is HaproxySchema {
   if (!isRecord(data.semantic_groups)) {
     throw new Error("HAProxy schema is missing semantic_groups");
   }
+  assertOptionalStringArrayValue(
+    data.semantic_groups.sample_checkpoints,
+    "semantic_groups.sample_checkpoints",
+  );
   if (!isRecord(data.validation_rules)) {
     throw new Error("HAProxy schema is missing validation_rules");
   }

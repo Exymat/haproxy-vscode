@@ -3,6 +3,8 @@ export interface FetchReference {
   reference_kind: string;
   argument_index?: number;
   scope?: string;
+  proxy_capability?: "frontend" | "backend";
+  qualification?: "backend/server" | "peers/table";
 }
 
 export interface SelfReference {
@@ -42,6 +44,7 @@ export interface SchemaSymbols {
   runtime_mode_context_values?: Array<string>;
   runtime_modes?: Array<string>;
   sample_fetch_references?: Record<string, FetchReference>;
+  sample_converter_references?: Record<string, FetchReference>;
   scoped_symbol_kinds?: Array<string>;
   section_definition_kinds?: Record<string, string>;
   self_reference_keywords?: Record<string, SelfReference>;
@@ -51,6 +54,7 @@ export interface SchemaSymbols {
 }
 
 export interface SchemaSemanticGroups {
+  sample_checkpoints?: Array<string>;
   acl_criterion_groups?: Array<string>;
   acl_ref_groups?: Array<string>;
   action_groups?: Array<string>;
