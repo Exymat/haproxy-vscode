@@ -2,6 +2,7 @@
 import * as vscode from "vscode";
 
 import {
+  generatedByTemplate,
   ProxyCapability,
   siteMatchesProxyCapabilities,
   SymbolIndex,
@@ -107,7 +108,7 @@ function localReferencesMissingInWorkspace(
     );
     const definitions = workspaceIndex.definitions.get(key);
     if (!definitions) {
-      unresolved.push(reference);
+      if (!generatedByTemplate(reference, workspaceIndex.definitions)) unresolved.push(reference);
       continue;
     }
     if (reference.kind !== "proxy-section") {

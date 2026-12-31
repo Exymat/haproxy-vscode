@@ -158,12 +158,17 @@ describe("proxy name collision quick fix", () => {
       "frontend web",
       "    stick-table type ip size 1",
       "    stick on src table web",
+      "    http-request set-header X %[src,table_gpc(0,web)]",
+      "    http-request set-header X fe_conn(web)",
       "backend web",
       "    server s1 127.0.0.1:80",
     ].join("\n");
     const document = await openIndexed(content);
     const [action] = actionsFor(document, [collisionDiagnostic(document, 0, "web")]);
-    expect(applyEdits(content, recordedEdits(action))).toContain("table FE_web");
+    const renamed = applyEdits(content, recordedEdits(action));
+    expect(renamed).toContain("table FE_web");
+    expect(renamed).toContain("table_gpc(0,FE_web)");
+    expect(renamed).toContain("set-header X fe_conn(web)");
   });
 
   it("points table at the backend when both sections declare a stick-table", async () => {

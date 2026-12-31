@@ -56,6 +56,7 @@ export const SCHEMA_SYMBOL_KINDS = [
   "ring",
   "server",
   "server-template",
+  "stick-table",
   "traces",
   "userlist",
   "variable",

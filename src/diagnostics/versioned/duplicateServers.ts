@@ -2,6 +2,7 @@
 
 import * as vscode from "vscode";
 
+import { templateRange } from "../../language/serverTemplate";
 import { makeDiagnostic } from "../diagnosticUtils";
 import { legacyApplies } from "./compatibility";
 import { ParsedLine } from "../../parser";
@@ -51,14 +52,6 @@ function serverHasExplicitId(line: ParsedLine): boolean {
     }
   }
   return false;
-}
-
-function templateRange(raw: string): ServerSite["range"] {
-  const match = /^(?:(\d+)-)?(\d+)$/.exec(raw);
-  if (!match) return undefined;
-  const first = Number(match[1] ?? 1);
-  const last = Number(match[2]);
-  return first <= last && last <= 2147483647 ? { first, last } : undefined;
 }
 
 /** Find a concrete name shared by two declarations without expanding large ranges. */

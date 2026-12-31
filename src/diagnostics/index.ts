@@ -29,6 +29,7 @@ import { affectsRuleFlow, ruleFlowDiagnostics, type RuleFlowDiagnostics } from "
 import type { SymbolIndex, WorkspaceSymbolIndex } from "../symbolIndex";
 import { applyDiagnosticSuppressions } from "./diagnosticSuppressions";
 import { completenessDiagnostics } from "./completenessDiagnostics";
+import { sampleAvailabilityDiagnostics } from "./sampleAvailability";
 
 const getWorkspaceSymbolIndex = getWorkspaceSymbolIndexImpl;
 
@@ -363,6 +364,7 @@ function* diagnosticSteps(
 
   yield;
   const diagnostics = flattenDiagnostics(lineDiagnostics);
+  diagnostics.push(...sampleAvailabilityDiagnostics(analysis.parsed, analysis.lineTexts, schema));
   diagnostics.push(
     ...runDocumentVersionedRules(document, analysis.parsed, schema, options.languageData),
   );

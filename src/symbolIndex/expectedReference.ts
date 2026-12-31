@@ -25,7 +25,7 @@ import {
 import { runtimeVariableNameExpectedAt } from "../core/runtimeVariables";
 
 import { aclReferenceExpectedAt } from "./aclReferences";
-import { findSampleFetchCalls, lineTextFromParsed } from "./collectors/sampleFetch";
+import { findSampleFetchCalls, lineTextFromParsed, sampleTargets } from "./collectors/sampleFetch";
 import { fetchReferenceRules } from "./context";
 import { scopeKeyAtLine } from "./scope";
 import { symbolNameTokenIndex } from "./utils";
@@ -34,6 +34,7 @@ import {
   proxyCapabilitiesForReference,
   ProxyCapability,
   siteMatchesProxyCapabilities,
+  symbolScope,
   SymbolIndex,
   SymbolKind,
 } from "./types";
@@ -42,6 +43,7 @@ import { resolveSymbolAtPosition } from "./resolve";
 const findReferencePatternMatches = findReferencePatternMatchesImpl;
 
 export interface ExpectedSymbolReference {
+  ownerKind?: "proxy-section" | "peers";
   kind: SymbolKind;
   scopeKey: string | null;
   proxyCapabilities?: readonly ProxyCapability[];
@@ -271,30 +273,16 @@ function expectedSampleFetchReferenceAt(
   scopeKey: string | null,
 ): ExpectedSymbolReference | null {
   for (const call of findSampleFetchCalls(lineTextFromParsed(line))) {
-    const rule = rules[call.fetch.toLowerCase()];
-    if (!rule) {
-      continue;
+    for (const target of sampleTargets(call, rules, scopeKey, true)) {
+      if (character >= target.start && character <= target.end) {
+        return {
+          kind: target.kind,
+          ownerKind: target.ownerKind,
+          scopeKey: target.scopeKey,
+          proxyCapabilities: target.proxyCapabilities,
+        };
+      }
     }
-    if (character < call.argsStart || character > call.argsEnd) {
-      continue;
-    }
-    const argIndex = rule.argument_index ?? 0;
-    const argParts = call.args.split(",");
-    let rawArgStart = 0;
-    for (let partIndex = 0; partIndex < argIndex; partIndex += 1) {
-      rawArgStart += argParts[partIndex].length + 1;
-    }
-    const rawArg = argParts[argIndex] ?? "";
-    const argStart = call.argsStart + rawArgStart;
-    const argEnd = argStart + rawArg.length;
-    if (character < argStart || character > Math.max(argEnd, argStart)) {
-      continue;
-    }
-    return {
-      kind: rule.reference_kind,
-      scopeKey: rule.scope === "section" ? scopeKey : null,
-      proxyCapabilities: rule.proxyCapabilities,
-    };
   }
   return null;
 }
@@ -427,7 +415,10 @@ export function listDefinitionNames(
       if (site.kind !== kind || site.role !== "definition") {
         continue;
       }
-      if (index.scopedSymbolKinds.has(kind) && site.scopeKey !== scopeKey) {
+      if (
+        index.scopedSymbolKinds.has(kind) &&
+        symbolScope(kind, site.scopeKey) !== symbolScope(kind, scopeKey)
+      ) {
         continue;
       }
       if (!siteMatchesProxyCapabilities(site, proxyCapabilities)) {

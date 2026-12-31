@@ -19,6 +19,9 @@ export interface SymbolSite {
   end: number;
   scopeKey: string | null;
   role: "definition" | "reference";
+  /** A proxy name embedded in a sample expression. */
+  sampleProxy?: "proxy" | "table";
+  templateRange?: { first: number; last: number };
   /** Proxy capabilities supplied by a section or required by a reference. */
   proxyCapabilities?: readonly ProxyCapability[];
 }
@@ -61,6 +64,7 @@ export function scopedSymbolKindSet(schema: HaproxySchema): Set<SymbolKind> {
   let cached = scopedSymbolKindCache.get(schema);
   if (!cached) {
     cached = symbolKindSet(schema, "scoped_symbol_kinds");
+    cached.add("stick-table");
     scopedSymbolKindCache.set(schema, cached);
   }
   return cached;
@@ -89,9 +93,33 @@ export function symbolKeyForScopedKinds(
   scopeKey: string | null,
 ): string {
   if (scopeKey && scopedKinds.has(kind)) {
-    return `${kind}:${scopeKey}:${name}`;
+    return `${kind}:${symbolScope(kind, scopeKey)}:${name}`;
   }
   return `${kind}:${name}`;
+}
+
+/** A qualified server can belong to a backend or a dual-capability listen. */
+export function symbolScope(kind: SymbolKind, scope: string | null): string | null {
+  return (kind === "server" || kind === "server-template") && scope?.startsWith("listen:")
+    ? "backend:" + scope.slice(7)
+    : scope;
+}
+
+/** A numeric suffix may come from a template whose prefix itself ends in digits. */
+export function generatedByTemplate(
+  site: SymbolSite,
+  definitions: ReadonlyMap<string, SymbolSite[]>,
+): boolean {
+  if (site.kind !== "server" || !site.scopeKey) return false;
+  const scope = symbolScope("server", site.scopeKey);
+  for (let i = site.name.length - 1; i > 0 && i >= site.name.length - 10; i--) {
+    if (!/\d/.test(site.name[i])) break;
+    if (site.name[i] === "0" && i < site.name.length - 1) continue;
+    const templates = definitions.get("server-template:" + scope + ":" + site.name.slice(0, i));
+    const n = Number(site.name.slice(i));
+    if (templates?.some(({ templateRange: r }) => r && n >= r.first && n <= r.last)) return true;
+  }
+  return false;
 }
 
 export function proxyCapabilitiesForSectionType(

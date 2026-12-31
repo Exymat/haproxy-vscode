@@ -49,7 +49,7 @@ Suggestions follow where you are in the file:
 - **Directives and keywords** valid for the current section
 - **`option` / `default-server` values**, HTTP/TCP rule actions and phases, ACL criteria
 - **`bind` and `server` parameters**, stick-table keys, filter/trace arguments
-- **Sample fetches and converters** inside expressions
+- **Sample fetches and converters** inside expressions. Fetch suggestions follow the current rule’s phase when the selected schema provides checkpoint names.
 - **Symbol names** at reference positions: backends, defaults profiles, ACLs, servers, filters, cache, resolvers, peers, and userlists
 - **Predefined ACLs** such as `HTTP_1.0`, `TRUE`, and `WAIT_END` in `if` / `unless` conditions
 - **Runtime variables** — names previously set with `set-var` / `set-var-fmt` (and standard scopes `proc.`, `sess.`, `txn.`, `req.`, `res.`, `check.`) inside `set-var(`, `unset-var(`, `var(`, and `%[var(`
@@ -216,11 +216,14 @@ Jump across related config with standard editor navigation (**Go to Definition**
 - **Frontends / backends / listen** — `use_backend`, `default_backend`, and section headers link to the matching proxy section; **Go to Definition** on a section highlights the full section body, not just the header line
 - **ACLs** — definitions and uses in `if` / `unless` conditions within the same section (including negated forms like `!is_api`), chained implicit-AND references (`if is_static !is_image`), inline `{ … }` conditions, and compound `&&` / `||` expressions
 - **Servers** — `server` lines and `use-server` references inside a backend or listen
+- **Sample arguments** — `srv_is_up(api/green)` links `api` to its backend or listen and `green` to that section’s server. In `src,table_gpc(0,cluster/hits)`, `cluster` and `hits` link separately to the peers section and its table. An unqualified table name links to the proxy of that name.
 - **Defaults profiles** — `defaults … from <profile>` links to the named profile
 - **Filters, cache, userlist, resolvers, peers** — section and statement definitions indexed from the schema, including `filter-config` instance IDs
 - **Environment variables** — `setenv` / `presetenv` definitions and references from `unsetenv` / `resetenv`, double-quoted `$VAR` / `${VAR}` / `${VAR-default}` / `${VAR-sub}`, and `env(VAR)` sample fetches. With the workspace graph active, Go to Definition, Find References, and Rename follow those names across indexed `.cfg` files
 - **Runtime variables** — `set-var` / `set-var-fmt` definitions and `var(...)` / `%[var(...)]` / `unset-var(...)` references (file-wide and across the workspace graph). Hover on the name peeks the defining `set-var` line; hover on `set-var` / `var` still shows action and fetch docs
 - **Rename Symbol** (F2) — with the workspace graph active, rename updates matching definitions and references across indexed `.cfg` files for backends, ACLs, defaults profiles, servers, filters, environment variables, runtime variables, and related named sections. Invalid names and same-scope collisions (including an existing name in another indexed file) are rejected. While the owning folder graph is building, rename asks you to retry instead of applying a partial edit
+
+The `sample-fetch-context` warning points to a fetch or named ACL used in a rule where the fetch is unavailable. For example, `status` can read an HTTP response code in `http-response`, but has no response to read in `http-request`. Older version packs without named checkpoints skip this check.
 
 Reference resolution is **schema-driven** via reference patterns in the bundled language data. With the workspace graph active, definitions, references, and rename can span multiple `.cfg` files. Narrow scope with `haproxy.workspaceSymbols.include` or disable workspace symbols when independent configs share names. Duplicate section names across unrelated files can make cross-file rename affect more than you intend. Disabling workspace symbols keeps rename local to the current file. When indexing is enabled, rename waits for a complete graph for included files.
 

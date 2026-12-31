@@ -9,7 +9,7 @@ import {
 import { DIAG_SOURCE } from "../diagnosticUtils";
 import { diagnosticCodeText } from "../diagnosticSuppressions";
 import { PROXY_NAME_COLLISION_CODE } from "../proxyNameCollisionDiagnostics";
-import { commentStartIndex, tokenizeLine } from "../../parser";
+import { tokenizeLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
 import { sectionHeaderSet } from "../../schema/layout";
 import {
@@ -24,27 +24,6 @@ import {
 import type { ProxyCapability, SymbolSite } from "../../symbolIndex/types";
 import type { WorkspaceSymbolIndex, WorkspaceSymbolSite } from "../../symbolIndex/workspace";
 
-const FRONTEND_FETCHES = new Set(["fe_conn", "fe_req_rate", "fe_sess_rate"]);
-const BACKEND_FETCHES = new Set([
-  "avg_queue",
-  "be_conn",
-  "be_conn_free",
-  "be_sess_rate",
-  "connslots",
-  "nbsrv",
-  "queue",
-]);
-const SERVER_FETCHES = new Set([
-  "srv_conn",
-  "srv_conn_free",
-  "srv_is_up",
-  "srv_iweight",
-  "srv_queue",
-  "srv_sess_rate",
-  "srv_uweight",
-  "srv_weight",
-]);
-
 interface TextFile {
   uri: vscode.Uri;
   uriKey: string;
@@ -58,6 +37,7 @@ interface LocatedSite {
   start: number;
   end: number;
   role: "definition" | "reference";
+  sampleProxy?: SymbolSite["sampleProxy"];
   proxyCapabilities?: readonly ProxyCapability[];
 }
 
@@ -119,6 +99,7 @@ function locateWorkspaceSite(site: WorkspaceSymbolSite): LocatedSite {
     start: site.start,
     end: site.end,
     role: site.role,
+    sampleProxy: site.sampleProxy,
     proxyCapabilities: site.proxyCapabilities,
   };
 }
@@ -131,6 +112,7 @@ function locateLocalSite(site: SymbolSite, uri: vscode.Uri, uriKey: string): Loc
     start: site.start,
     end: site.end,
     role: site.role,
+    sampleProxy: site.sampleProxy,
     proxyCapabilities: site.proxyCapabilities,
   };
 }
@@ -241,49 +223,6 @@ function tableNameFor(
   return `BE_${name}`;
 }
 
-function addFetchChange(
-  changes: TextChange[],
-  file: TextFile,
-  line: number,
-  match: RegExpExecArray,
-  inner: string,
-  replacement: string,
-  length: number,
-): void {
-  const leading = inner.length - inner.trimStart().length;
-  const start = match.index + match[1].length + 1 + leading;
-  addChange(changes, {
-    uri: file.uri,
-    uriKey: file.uriKey,
-    line,
-    start,
-    end: start + length,
-    newText: replacement,
-  });
-}
-
-function scanFetches(changes: TextChange[], file: TextFile, name: string): void {
-  const pattern = /(?<![A-Za-z0-9_.])([A-Za-z_][\w.]*)\(([^)]*)\)/g;
-  file.lineTexts.forEach((lineText, line) => {
-    const commentAt = commentStartIndex(lineText);
-    const source = commentAt < 0 ? lineText : lineText.slice(0, commentAt);
-    pattern.lastIndex = 0;
-    let match: RegExpExecArray | null;
-    while ((match = pattern.exec(source)) !== null) {
-      const fetch = match[1].toLowerCase();
-      const inner = match[2];
-      const trimmed = inner.trim();
-      if (FRONTEND_FETCHES.has(fetch) && trimmed === name) {
-        addFetchChange(changes, file, line, match, inner, `FE_${name}`, trimmed.length);
-      } else if (BACKEND_FETCHES.has(fetch) && trimmed === name) {
-        addFetchChange(changes, file, line, match, inner, `BE_${name}`, trimmed.length);
-      } else if (SERVER_FETCHES.has(fetch) && trimmed.startsWith(`${name}/`)) {
-        addFetchChange(changes, file, line, match, inner, `BE_${name}`, name.length);
-      }
-    }
-  });
-}
-
 function scanStatsScope(changes: TextChange[], file: TextFile, name: string): void {
   file.lineTexts.forEach((lineText, line) => {
     const tokens = tokenizeLine(lineText);
@@ -375,13 +314,16 @@ function buildRenameChanges(
       addChange(changes, changeForSite(site, backendName));
       continue;
     }
-    if (peerCount === 0 && isTableReference(files, site)) {
+    if (site.sampleProxy === "proxy" && isOnlyCapability(site.proxyCapabilities, "frontend")) {
+      addChange(changes, changeForSite(site, frontendName));
+      continue;
+    }
+    if (peerCount === 0 && (site.sampleProxy === "table" || isTableReference(files, site))) {
       addChange(changes, changeForSite(site, tableName));
     }
   }
 
   for (const file of files.values()) {
-    scanFetches(changes, file, name);
     scanStatsScope(changes, file, name);
     scanTrack(changes, file, name);
   }

@@ -13,6 +13,7 @@ import { createSymbolBuildContext, SymbolBuildContext } from "./context";
 import { collectLineSitesInto as collectLineSitesIntoImpl } from "./lineSites";
 import { buildScopeKeyByLine, updateScopeKeyForLine as updateScopeKeyForLineImpl } from "./scope";
 import {
+  generatedByTemplate,
   proxyCapabilitiesOverlap,
   proxySectionSet,
   symbolKeyForScopedKinds,
@@ -73,7 +74,7 @@ export function symbolSiteFingerprint(sites: SymbolSite[]): string {
     return "";
   }
   const fingerprintPart = (site: SymbolSite) =>
-    `${site.role}:${site.kind}:${site.scopeKey ?? ""}:${site.name}:${site.proxyCapabilities?.join(",") ?? ""}:${site.start}:${site.end}`;
+    `${site.role}:${site.kind}:${site.scopeKey ?? ""}:${site.name}:${site.proxyCapabilities?.join(",") ?? ""}:${site.start}:${site.end}:${site.sampleProxy ?? ""}:${site.templateRange?.first ?? ""}:${site.templateRange?.last ?? ""}`;
   if (sites.length === 1) {
     return fingerprintPart(sites[0]);
   }
@@ -99,7 +100,7 @@ function collectUnresolvedReferences(
     }
     const defs = definitions.get(key);
     if (!defs) {
-      unresolved.push(...refs);
+      if (!generatedByTemplate(refs[0], definitions)) unresolved.push(...refs);
       continue;
     }
     if (refs[0]?.kind !== "proxy-section") {
