@@ -89,6 +89,22 @@ describe("lineParsesQuotedSampleExpressions", () => {
 });
 
 describe("validateSampleExpressions inline", () => {
+  it("uses the converter input and output types in pipeline order", () => {
+    expect(codesForLine("%[src,hex,length]")).toEqual([]);
+    expect(codesForLine("%[src,table_http_req_rate(rates)]")).toEqual([]);
+    expect(codesForLine("%[req.payload(0,4),htonl]")).toEqual(["sample-converter-cast"]);
+  });
+
+  it("requires explicit arguments while preserving implicit and empty defaults", () => {
+    expect(codesForLine("%[req.payload(0)]")).toEqual(["sample-fetch-args"]);
+    expect(codesForLine("%[http_auth]")).toEqual(["sample-fetch-args"]);
+    expect(codesForLine("%[path,regsub(foo)]")).toEqual(["sample-converter-args"]);
+    expect(codesForLine("%[path,regsub(foo,bar)]")).toEqual([]);
+    expect(codesForLine("%[str(),json] %[nbsrv] %[req.hdr] %[src,table_http_req_rate]")).toEqual(
+      [],
+    );
+  });
+
   it("returns no issue for empty or identifier-free bodies without a fetch call", () => {
     expect(validateExpressionBody("", 0, {}, {}, new Set(), new Set(), schema32)).toEqual([]);
     expect(validateExpressionBody("   ", 0, {}, {}, new Set(), new Set(), schema32)).toEqual([]);
