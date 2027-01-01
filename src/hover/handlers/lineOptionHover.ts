@@ -1,4 +1,5 @@
 /** Provides hover docs for nested line options and their arguments. */
+import { lifecycleExtras } from "../lifecycle";
 import * as vscode from "vscode";
 
 import { findArgumentValue, getKeywordFromSchema } from "../../language/directiveUtils";
@@ -71,7 +72,7 @@ function hoverForLineOptionGroup(
     : group.signature
       ? [group.signature]
       : [group.name];
-  const extras: string[] = [];
+  const extras = lifecycleExtras(hc, lineOptionGroup, effectiveKeyword);
   addContextExtra(extras, hc.schema.keyword_group_contexts?.[lineOptionGroup]?.[effectiveKeyword]);
   if (signatures.length > 1) {
     extras.unshift(signaturesBlock(signatures));

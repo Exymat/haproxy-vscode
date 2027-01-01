@@ -1,4 +1,5 @@
 /** Completes nested line-option names and their argument values. */
+import { withLifecycle } from "../lifecycle";
 import * as vscode from "vscode";
 
 import { argumentPosition, completionValuesForPosition } from "../../language/directiveUtils";
@@ -59,16 +60,20 @@ export function tryLineOptionCompletion(cc: CompletionContext): vscode.Completio
   }
 
   const optionsByName = indexedGroupItemsByName(cc.data, lineOptionGroup);
-  return filterByPrefix(
-    indexedGroupItems(cc.data, lineOptionGroup).map((g) => g.name),
-    cc.partial,
-  ).map((name) => {
-    const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Value);
-    const group = optionsByName.get(name);
-    item.detail = cc.ctx.kind;
-    if (group?.description || group?.examples?.length) {
-      item.documentation = markdownDoc(group.description, group.docsUrl, group.examples);
-    }
-    return item;
-  });
+  return withLifecycle(
+    cc,
+    lineOptionGroup,
+    filterByPrefix(
+      indexedGroupItems(cc.data, lineOptionGroup).map((g) => g.name),
+      cc.partial,
+    ).map((name) => {
+      const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Value);
+      const group = optionsByName.get(name);
+      item.detail = cc.ctx.kind;
+      if (group?.description || group?.examples?.length) {
+        item.documentation = markdownDoc(group.description, group.docsUrl, group.examples);
+      }
+      return item;
+    }),
+  );
 }

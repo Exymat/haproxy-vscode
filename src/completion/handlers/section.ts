@@ -1,4 +1,5 @@
 /** Completes HAProxy section header keywords. */
+import { withLifecycle } from "../lifecycle";
 import * as vscode from "vscode";
 
 import { sectionHeaderFromModifier } from "../../language/sectionUtils";
@@ -20,11 +21,15 @@ export function trySectionCompletion(cc: CompletionContext): vscode.CompletionIt
   if (names.length === 0) {
     return null;
   }
-  return names.map((name) => {
-    const item = new CompletionItem(name, CompletionItemKind.Module);
-    item.detail = "HAProxy section";
-    return item;
-  });
+  return withLifecycle(
+    cc,
+    "keywords",
+    names.map((name) => {
+      const item = new CompletionItem(name, CompletionItemKind.Module);
+      item.detail = "HAProxy section";
+      return item;
+    }),
+  );
 }
 
 function sectionHeaderModifierItems(cc: CompletionContext): vscode.CompletionItem[] {

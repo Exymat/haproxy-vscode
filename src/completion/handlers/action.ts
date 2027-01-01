@@ -1,4 +1,5 @@
 /** Completes HTTP/TCP action keywords for rule contexts. */
+import { withLifecycle } from "../lifecycle";
 import * as vscode from "vscode";
 
 import { indexedGroupItems, indexedGroupItemsByName } from "../../language/languageDataIndexes";
@@ -18,13 +19,17 @@ export function tryActionCompletion(cc: CompletionContext): vscode.CompletionIte
   }
   const actionsByName = indexedGroupItemsByName(cc.data, actionKind);
   const actions = indexedGroupItems(cc.data, actionKind).map((g) => g.name);
-  return filterByPrefix(actions, cc.partial).map((name) => {
-    const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Keyword);
-    const group = actionsByName.get(name);
-    item.detail = cc.ctx.kind;
-    if (group?.description || group?.examples?.length) {
-      item.documentation = markdownDoc(group.description, group.docsUrl, group.examples);
-    }
-    return item;
-  });
+  return withLifecycle(
+    cc,
+    actionKind,
+    filterByPrefix(actions, cc.partial).map((name) => {
+      const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Keyword);
+      const group = actionsByName.get(name);
+      item.detail = cc.ctx.kind;
+      if (group?.description || group?.examples?.length) {
+        item.documentation = markdownDoc(group.description, group.docsUrl, group.examples);
+      }
+      return item;
+    }),
+  );
 }

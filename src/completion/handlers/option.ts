@@ -1,4 +1,5 @@
 /** Completes option names for `option` / `no option` lines. */
+import { withLifecycle } from "../lifecycle";
 import * as vscode from "vscode";
 
 import { indexedGroupItems, indexedGroupItemsByName } from "../../language/languageDataIndexes";
@@ -62,7 +63,11 @@ export function tryOptionCompletion(cc: CompletionContext): vscode.CompletionIte
   }
   const optionsByName = indexedGroupItemsByName(cc.data, groups.options);
   const options = indexedGroupItems(cc.data, groups.options).map((g) => g.name);
-  return filterByPrefix(options, cc.partial).map((name) =>
-    buildOptionCompletionItem(cc, name, optionsByName),
+  return withLifecycle(
+    cc,
+    groups.options,
+    filterByPrefix(options, cc.partial).map((name) =>
+      buildOptionCompletionItem(cc, name, optionsByName),
+    ),
   );
 }

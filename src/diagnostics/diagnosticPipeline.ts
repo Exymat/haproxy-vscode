@@ -2,6 +2,7 @@
 
 import * as vscode from "vscode";
 
+import { removedDirective } from "./lifecycle";
 import { typedArgumentDiagnostics } from "./typedArguments";
 import { argumentModelDiagnostics } from "./argumentDiagnostics";
 import { delimiterDiagnostics, validateLineDelimiters } from "./delimiterDiagnostics";
@@ -122,6 +123,8 @@ export function runLineDiagnosticPipeline(
     ];
   }
 
+  const removed = removedDirective(effectiveLine, ctx.schema);
+  if (removed) return [removed];
   const memo = ctx.getLineMemo(effectiveLine);
   const diagnostics: vscode.Diagnostic[] = [];
   for (const phase of CORE_PHASES) {

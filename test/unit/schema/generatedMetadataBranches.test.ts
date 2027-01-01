@@ -147,6 +147,7 @@ describe("generated schema metadata branch behavior", () => {
 
   it("indexes deprecated converters and generated language data", () => {
     const deprecatedSchema = structuredClone(bundle.schema);
+    delete deprecatedSchema.validation_rules.lifecycle;
     deprecatedSchema.sample_converters = {
       ...deprecatedSchema.sample_converters,
       sig_conv: {

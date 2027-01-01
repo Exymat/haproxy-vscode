@@ -2,6 +2,7 @@
 
 import * as vscode from "vscode";
 
+import { indexLifecycle } from "../language/lifecycle";
 import { makeDiagnostic, makeLineDiagnostic } from "./diagnosticUtils";
 import { versionInRange } from "./haproxyVersion";
 import { supportsFeature, UNUSED_EXPERIMENTAL_FLAG_VERSIONS } from "./versioned/compatibility";
@@ -10,7 +11,7 @@ import { DiagnosticContext, LineDiagnosticMemo } from "./diagnosticContext";
 import { ParsedLine } from "../parser";
 import { HaproxyLanguageData } from "../language/languageData";
 import { HaproxySchema } from "../schema/types";
-import { resolveActionTokenIndex } from "../schema/statementLayout";
+import { resolveActionTokenIndex, findStatementRule } from "../schema/statementLayout";
 import { normalizeActionName } from "../parser/tokenUtils";
 import {
   conditionalBranchInfoForDocument,
@@ -66,10 +67,27 @@ function collectExperimentalIndex(
   schema: HaproxySchema,
   languageData?: HaproxyLanguageData,
 ): ExperimentalIndex {
-  const keywords = new Set<string>(["force-cfg-parser-pause", "tune.fd.edge-triggered"]);
-  const actions = new Set<string>(["normalize-uri"]);
+  const keywords = new Set<string>();
+  const actions = new Set<string>();
   const bindOptions = new Set<string>();
   const serverOptions = new Set<string>();
+  if (
+    indexLifecycle(
+      schema,
+      { keywords, actions, bind_options: bindOptions, server_options: serverOptions },
+      (info) =>
+        !!info.required_flags?.includes("expose-experimental-directives") &&
+        versionInRange(schema.version, {
+          from: info.experimental_since,
+          before: info.stable_since,
+        }),
+    )
+  ) {
+    return { keywords, actions, bindOptions, serverOptions };
+  }
+  keywords.add("force-cfg-parser-pause");
+  keywords.add("tune.fd.edge-triggered");
+  actions.add("normalize-uri");
 
   for (const [name, keyword] of Object.entries(schema.keywords)) {
     addIfExperimental(keywords, name, [
@@ -157,20 +175,16 @@ function experimentalAddressPrefix(
 }
 
 function experimentalActionUse(
+  schema: HaproxySchema,
   line: ParsedLine,
   memo: LineDiagnosticMemo | undefined,
   index: ExperimentalIndex,
 ): { tokenIndex: number; name: string } | null {
-  const actionIdx = resolveActionTokenIndex(memo?.statementRule, line);
-  const start = actionIdx ?? 1;
-  const end = actionIdx !== null ? actionIdx + 1 : line.tokens.length;
-  for (let i = start; i < end; i += 1) {
-    const action = normalizeActionName(line.tokens[i].text);
-    if (index.actions.has(action) || action === "normalize-uri") {
-      return { tokenIndex: i, name: action };
-    }
-  }
-  return null;
+  const rule = memo ? memo.statementRule : findStatementRule(schema, line);
+  const actionIdx = resolveActionTokenIndex(rule, line);
+  if (actionIdx === null) return null;
+  const action = normalizeActionName(line.tokens[actionIdx].text);
+  return index.actions.has(action) ? { tokenIndex: actionIdx, name: action } : null;
 }
 
 function usesExperimentalMux(line: ParsedLine, i: number, schema: HaproxySchema): boolean {
@@ -248,7 +262,7 @@ export function lineUsesExperimental(
     return { tokenIndex: 0, name: index.keywords.has(keyword) ? keyword : rawKeyword };
   }
 
-  const actionUse = experimentalActionUse(line, memo, index);
+  const actionUse = experimentalActionUse(schema, line, memo, index);
   if (actionUse) {
     return actionUse;
   }

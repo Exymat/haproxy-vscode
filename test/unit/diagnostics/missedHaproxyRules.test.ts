@@ -407,6 +407,7 @@ describe("missed HAProxy parser rules", () => {
         ],
       },
     } as unknown as HaproxyLanguageData;
+    craftedSchema.validation_rules = { ...craftedSchema.validation_rules, lifecycle: undefined };
     const index = buildExperimentalIndex(craftedSchema, craftedLanguage);
     expect(buildExperimentalIndex(craftedSchema, craftedLanguage)).toBe(index);
     expect(index.keywords.has("experimental")).toBe(true);

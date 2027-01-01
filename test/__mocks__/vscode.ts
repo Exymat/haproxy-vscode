@@ -137,6 +137,7 @@ export class CompletionItem {
   ) {}
 }
 
+export const CompletionItemTag = { Deprecated: 1 };
 export const CompletionItemKind = {
   Value: 12,
   Keyword: 14,

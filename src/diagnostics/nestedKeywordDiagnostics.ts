@@ -1,5 +1,6 @@
 /** Validates keyword section, runtime mode, and nested-command context. */
 
+import { availabilityHint } from "../language/lifecycle";
 import * as vscode from "vscode";
 
 import { DiagnosticContext } from "./diagnosticContext";
@@ -129,7 +130,12 @@ export function topLevelDiagnostics(ctx: DiagnosticContext, line: ParsedLine): v
       return [
         makeDiagnostic(
           diagRangeForTokens(line, sub.start, sub.end),
-          `Unknown ${prefix} subcommand '${sub.subcommand}' in section '${section}'`,
+          availabilityHint(
+            ctx.schema,
+            "keywords",
+            prefix + " " + sub.subcommand,
+            `Unknown ${prefix} subcommand '${sub.subcommand}' in section '${section}'`,
+          ),
           vscode.DiagnosticSeverity.Error,
           "unknown-keyword",
         ),
@@ -151,7 +157,12 @@ export function topLevelDiagnostics(ctx: DiagnosticContext, line: ParsedLine): v
   return [
     makeDiagnostic(
       range,
-      `Unknown keyword '${keyword}' in section '${section}'`,
+      availabilityHint(
+        ctx.schema,
+        "keywords",
+        keyword,
+        `Unknown keyword '${keyword}' in section '${section}'`,
+      ),
       vscode.DiagnosticSeverity.Error,
       "unknown-keyword",
     ),
@@ -283,7 +294,12 @@ function handleOptionLine(ctx: DiagnosticContext, line: ParsedLine): vscode.Diag
     return [
       makeDiagnostic(
         diagRange(line, idx),
-        `Unknown option keyword '${line.tokens[idx].text}'`,
+        availabilityHint(
+          ctx.schema,
+          "options",
+          value,
+          `Unknown option keyword '${line.tokens[idx].text}'`,
+        ),
         vscode.DiagnosticSeverity.Warning,
         "unknown-option",
       ),
@@ -480,7 +496,12 @@ function collectUnknownActionDiagnostic(
     diagnostics.push(
       makeDiagnostic(
         diagRange(line, actionIdx),
-        `Unknown ${line.tokens[0].text} action '${rawToken}'`,
+        availabilityHint(
+          ctx.schema,
+          groupName ?? "",
+          token,
+          `Unknown ${line.tokens[0].text} action '${rawToken}'`,
+        ),
         vscode.DiagnosticSeverity.Warning,
         "unknown-action",
       ),

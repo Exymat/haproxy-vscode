@@ -1,10 +1,14 @@
-/** Quick fixes that rewrite removed HAProxy keywords to the replacement named by the diagnostic. */
+/** Token-preserving fixes for deprecated and removed HAProxy syntax. */
 
 import * as vscode from "vscode";
 
 import { haproxyDiagnosticCode, makeQuickFix, replaceRangeEdit } from "../helpers";
 import type { CodeActionProvideContext, CodeActionRule } from "../types";
-import { tokenizeLine } from "../../../parser";
+import { lifecycle, removed } from "../../../language/lifecycle";
+import type { HaproxySchema } from "../../../schema/types";
+import { parseDocument, tokenizeLine, type ParsedLine } from "../../../parser";
+import { sectionHeaderSet } from "../../../schema/layout";
+import { findStatementRule } from "../../../schema/statementLayout";
 import { REMOVED_KEYWORD_CODE } from "../../versioned/leftoverRemovedKeywords";
 
 const TIMEOUT_REPLACEMENTS: Record<string, string> = {
@@ -56,16 +60,57 @@ function replacementForLine(
   return null;
 }
 
+function replacementGroup(schema: HaproxySchema, line: ParsedLine, index: number, code: string) {
+  if (index === 0) return "keywords";
+  const rule = findStatementRule(schema, line);
+  if (code === "deprecated-action")
+    return rule?.action_token_index === index ? rule.group : undefined;
+  return rule?.nested_start_index != null && index >= rule.nested_start_index
+    ? rule.group
+    : undefined;
+}
+
+function safeReplacement(
+  ctx: CodeActionProvideContext,
+  diagnostic: vscode.Diagnostic,
+  code: string,
+) {
+  const { schema, document } = ctx;
+  if (!schema?.validation_rules?.lifecycle)
+    return code === REMOVED_KEYWORD_CODE ? replacementForLine(document, diagnostic) : null;
+  const { range } = diagnostic;
+  const line = parseDocument(document, { sectionHeaders: sectionHeaderSet(schema) })[
+    range.start.line
+  ];
+  const token = line?.tokens.find(
+    (t) => t.start === range.start.character && t.end === range.end.character,
+  );
+  if (!token || range.start.line !== range.end.line) return null;
+  const group = replacementGroup(schema, line, line.tokens.indexOf(token), code);
+  const info = group ? lifecycle(schema, group, token.text.toLowerCase()) : undefined;
+  if (
+    !info?.replacement?.preserve_arguments ||
+    (info.sections && !info.sections.includes(line.section ?? "")) ||
+    !(code === REMOVED_KEYWORD_CODE ? removed(schema, info) : info.deprecated)
+  )
+    return null;
+  const newText = info.replacement.keyword;
+  return { range, newText, title: `Replace '${token.text}' with '${newText}'` };
+}
+
+const codes = [REMOVED_KEYWORD_CODE, "deprecated-action", "deprecated-keyword"];
+
 export function provideRemovedKeywordCodeActions(
   ctx: CodeActionProvideContext,
 ): vscode.CodeAction[] {
   const actions: vscode.CodeAction[] = [];
   const seen = new Set<string>();
   for (const diagnostic of ctx.context.diagnostics) {
-    if (haproxyDiagnosticCode(diagnostic) !== REMOVED_KEYWORD_CODE) {
+    const code = haproxyDiagnosticCode(diagnostic);
+    if (!code || !codes.includes(code)) {
       continue;
     }
-    const replacement = replacementForLine(ctx.document, diagnostic);
+    const replacement = safeReplacement(ctx, diagnostic, code);
     if (!replacement) {
       continue;
     }
@@ -88,7 +133,7 @@ export function provideRemovedKeywordCodeActions(
 
 export const removedKeywordCodeActionRule: CodeActionRule = {
   id: "removed-keyword-replacements",
-  codes: [REMOVED_KEYWORD_CODE],
+  codes,
   appliesTo: {},
   needsSchema: false,
   provide: provideRemovedKeywordCodeActions,

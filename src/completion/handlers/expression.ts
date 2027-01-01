@@ -1,4 +1,5 @@
 /** Completes sample fetch and converter names in expression contexts. */
+import { withLifecycle } from "../lifecycle";
 import * as vscode from "vscode";
 
 import { groupItems } from "../../parser/documentContext";
@@ -20,9 +21,13 @@ export function expressionItems(cc: CompletionContext, groupName: string): vscod
   const names = groupItems(cc.data, groupName)
     .map((g) => g.name)
     .filter((name) => !available || available(name));
-  return filterByPrefix(names, cc.partial).map((name) => {
-    const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Function);
-    item.detail = groupName.replace("sample_", "");
-    return item;
-  });
+  return withLifecycle(
+    cc,
+    groupName,
+    filterByPrefix(names, cc.partial).map((name) => {
+      const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Function);
+      item.detail = groupName.replace("sample_", "");
+      return item;
+    }),
+  );
 }
