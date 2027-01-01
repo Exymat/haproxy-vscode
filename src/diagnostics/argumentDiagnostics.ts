@@ -110,8 +110,9 @@ function placeArgumentToken(args: {
       return { slotIdx, placed: false };
     }
     const allowedValues = enumValuesForSlot(slot, schemaKw, slotIdx);
+    const exclusiveEnum = !slot.value_kind || slot.value_kind === "enum";
 
-    if (allowedValues.length > 0) {
+    if (exclusiveEnum && allowedValues.length > 0) {
       const matches = allowedValues.includes(lower) || allowedValues.includes(base);
       if (!matches) {
         if (slot.optional) {

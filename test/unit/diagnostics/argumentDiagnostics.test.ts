@@ -444,6 +444,25 @@ describe("argumentDiagnostics", () => {
     expect(diags.some((d) => d.code === "unknown-value")).toBe(false);
   });
 
+  it("accepts a jail directory for 3.4 chroot", () => {
+    const diags = argDiags("global\n    chroot /var/empty", 1);
+    expect(diags.filter((d) => d.code === "unknown-value")).toHaveLength(0);
+  });
+
+  it("accepts default-path current without an origin path", () => {
+    const diags = argDiags("global\n    default-path current", 1);
+    expect(diags.filter((d) => d.code === "missing-argument")).toHaveLength(0);
+    expect(diags.filter((d) => d.code === "unknown-value")).toHaveLength(0);
+  });
+
+  it("accepts redirect location with only the target", () => {
+    const diags = argDiags(
+      "frontend dummy\n    mode http\n    bind :8080\n    redirect location /",
+      3,
+    );
+    expect(diags.filter((d) => d.code === "missing-argument")).toHaveLength(0);
+  });
+
   it("allows zero-argument directives with min_args 0", () => {
     const diags = argDiags("global\n    busy-polling", 1);
     expect(diags.filter((d) => d.code === "missing-argument")).toHaveLength(0);

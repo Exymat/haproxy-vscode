@@ -106,8 +106,107 @@ function isExtensionSeverity(severity) {
   return severity === DiagnosticSeverity.Error || severity === DiagnosticSeverity.Warning;
 }
 
-const HAPROXY_CMD =
-  process.env.HAPROXY_CMD ?? (process.platform === "win32" ? "wsl haproxy" : "haproxy");
+function versionMatchedHaproxyBinary() {
+  const candidate = resolve(
+    process.env.HAPROXY_CONF_ROOT ?? join(extensionRoot, "..", "haproxy_git"),
+    `haproxy-${version}`,
+    "haproxy",
+  );
+  return existsSync(candidate) ? candidate : undefined;
+}
+
+function smokeConfigPath() {
+  const confRoot = resolve(
+    process.env.HAPROXY_CONF_ROOT ?? join(extensionRoot, "..", "haproxy_git"),
+    `haproxy-${version}`,
+  );
+  for (const parts of [
+    ["examples", "content-sw-sample.cfg"],
+    ["tests", "conf", "basic-check.cfg"],
+  ]) {
+    const candidate = join(confRoot, ...parts);
+    if (existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return undefined;
+}
+
+function runMatchedBinary(binaryPath, args) {
+  if (process.platform === "win32") {
+    return spawnSync("wsl", [wslPath(binaryPath), ...args], {
+      encoding: "utf-8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  }
+  return spawnSync(binaryPath, args, {
+    encoding: "utf-8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+}
+
+function localBinaryUsable(binaryPath) {
+  const versionRes = runMatchedBinary(binaryPath, ["-v"]);
+  if (versionRes.status !== 0) {
+    return false;
+  }
+  const smoke = smokeConfigPath();
+  if (!smoke) {
+    return true;
+  }
+  const cfgPath = process.platform === "win32" ? wslPath(smoke) : smoke;
+  const check = runMatchedBinary(binaryPath, ["-c", "-f", cfgPath]);
+  const raw = `${check.stdout ?? ""}${check.stderr ?? ""}`;
+  if (check.status === 0 || /Configuration file (is valid|has no error)/i.test(raw)) {
+    return true;
+  }
+  if (check.status === 139 || check.signal || /\(_enter__\)/.test(raw)) {
+    return false;
+  }
+  return /\[ALERT\]|parsing \[/.test(raw);
+}
+
+function dockerAvailable() {
+  const dockerCmd = (
+    process.env.HAPROXY_DOCKER_CMD ?? (process.platform === "win32" ? "wsl docker" : "docker")
+  )
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const res = spawnSync(dockerCmd[0], [...dockerCmd.slice(1), "info"], {
+    encoding: "utf-8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  return res.status === 0;
+}
+
+function localHaproxyCmd() {
+  if (process.env.HAPROXY_CMD) {
+    return process.env.HAPROXY_CMD;
+  }
+  const matched = versionMatchedHaproxyBinary();
+  if (matched && localBinaryUsable(matched)) {
+    return process.platform === "win32" ? `wsl ${wslPath(matched)}` : matched;
+  }
+  return process.platform === "win32" ? "wsl haproxy" : "haproxy";
+}
+
+function resolveCheckRuntime() {
+  if (runtime === "docker" || process.env.HAPROXY_CMD) {
+    return runtime;
+  }
+  const matched = versionMatchedHaproxyBinary();
+  if (matched && !localBinaryUsable(matched) && dockerAvailable()) {
+    console.log(
+      `Local HAProxy ${version} binary cannot complete -c; using Docker haproxy:${version}-trixie`,
+    );
+    return "docker";
+  }
+  return runtime;
+}
+
+const checkRuntime = resolveCheckRuntime();
+const HAPROXY_CMD = localHaproxyCmd();
 const HAPROXY_DOCKER_IMAGE = process.env.HAPROXY_DOCKER_IMAGE ?? `haproxy:${version}-trixie`;
 const HAPROXY_DOCKER_CMD =
   process.env.HAPROXY_DOCKER_CMD ?? (process.platform === "win32" ? "wsl docker" : "docker");
@@ -219,7 +318,7 @@ function dockerMountPath(hostDir, dockerCmd) {
 }
 
 function runHaproxyCheck(filePath) {
-  if (runtime === "docker") {
+  if (checkRuntime === "docker") {
     const hostDir = dirname(filePath);
     const fileName = basename(filePath);
     const mountPath = "/work";
@@ -363,7 +462,10 @@ writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n", "utf-8");
 const drift = report.filter((r) => r.issues.length > 0);
 console.log(`Compared ${files.length} files under ${confDir}`);
 console.log(`Version: ${version}`);
-console.log(`Runtime: ${runtime}`);
+console.log(`Runtime: ${checkRuntime}`);
+if (checkRuntime !== "docker") {
+  console.log(`HAProxy command: ${HAPROXY_CMD}`);
+}
 console.log(`Drift: ${drift.length} file(s)`);
 for (const r of drift) {
   console.log(`\n## ${r.file}`);

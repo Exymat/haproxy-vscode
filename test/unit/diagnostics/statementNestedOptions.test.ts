@@ -105,6 +105,54 @@ describe("statementDiagnostics nested options", () => {
     expect(diags.filter((d) => d.code === "unknown-parameter")).toHaveLength(0);
   });
 
+  it("reports unknown values after a pending nested enum keyword", () => {
+    const schema = structuredClone(bundle.schema);
+    schema.keywords.testenumchoice = {
+      name: "testenumchoice",
+      sections: ["backend"],
+      signatures: ["testenumchoice foo { bar | baz }"],
+      sources: [],
+      contexts: [],
+      arguments: [],
+      variants: [
+        {
+          chapter: "5.2",
+          sections: ["backend"],
+          signatures: ["testenumchoice foo { bar | baz }"],
+          contexts: [],
+          arguments: [],
+          argument_model: {
+            min_args: 1,
+            max_args: 2,
+            slots: [
+              {
+                enum: ["foo"],
+                optional: false,
+                value_kind: "enum",
+                variadic: false,
+              },
+              {
+                enum: ["bar", "baz"],
+                optional: true,
+                value_kind: "enum",
+                variadic: false,
+              },
+            ],
+          },
+        },
+      ],
+    };
+    schema.keyword_groups.server_options = [
+      ...(schema.keyword_groups.server_options ?? []),
+      "testenumchoice",
+    ];
+    const line = parseDocument(
+      createDocument("backend api\n    server s1 127.0.0.1:80 testenumchoice foo nope"),
+    )[1];
+    const diags = statementDiagnostics(line, schema);
+    expect(diags.some((d) => d.code === "unknown-value")).toBe(true);
+  });
+
   it("skips optional keyword/value nested option pairs as a unit", () => {
     const schema = structuredClone(bundle.schema);
     schema.keywords.testoptionalpair = {
