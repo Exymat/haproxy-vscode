@@ -9,6 +9,16 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
       "backend b\n  mode http\n  http-request set-header X %[src,table_http_req_rate(missing)]",
       ["missing-reference"],
     ],
+    ["backend b\n  mode http\n  http-request set-header X-Flag if", []],
+    ["backend b\n  mode http\n  http-request set-header X-Flag", ["missing-argument"]],
+    ["backend b\n  mode http\n  http-response set-status 99", ["invalid-value"]],
+    ["backend b\n  mode http\n  http-request set-var(txn.value) src if TRUE", []],
+    ["backend b\n  mode http\n  http-request set-var(txn.value)", ["missing-argument"]],
+    [
+      "global\n  tune.maxpollevents 1000001",
+      version === 2.8 || version >= 3 ? ["invalid-value"] : [],
+    ],
+    ["global\n  tune.maxpollevents 1000000", []],
     ["resolvers dns", ["resolvers-no-nameserver"]],
     [
       "defaults web\n  timeout client 5s\nfrontend a\n  bind :80\nfrontend b from web\n  bind :81",
@@ -60,6 +70,14 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
       ["sample-fetch-args"],
     ],
   ];
+  if (version >= 2.8) {
+    cases.push(
+      ["global\n  tune.stick-counters 101", version >= 3.3 ? ["invalid-value"] : []],
+      ["global\n  tune.stick-counters -1", ["invalid-value"]],
+      ["global\n  tune.stick-counters 0", []],
+      ["global\n  tune.stick-counters 100", []],
+    );
+  }
   if (version >= 2.9) {
     cases.push(
       [

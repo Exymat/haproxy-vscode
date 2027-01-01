@@ -12,6 +12,10 @@ export function tryExpressionCompletion(cc: CompletionContext): vscode.Completio
   if (!groupName) {
     return null;
   }
+  return expressionItems(cc, groupName);
+}
+
+export function expressionItems(cc: CompletionContext, groupName: string): vscode.CompletionItem[] {
   const available = groupName === "sample_fetches" && sampleAvailability(cc.schema, cc.ctx.line);
   const names = groupItems(cc.data, groupName)
     .map((g) => g.name)

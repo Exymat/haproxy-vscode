@@ -74,19 +74,6 @@ describe("rule windows between LTS releases", () => {
     ["3.3", "3.4", "experimental-keyword", QUIC_SERVER, "error"],
     ["3.2", "3.2", "unused-experimental-directives", UNUSED_FLAG, "none"],
     ["3.3", "3.4", "unused-experimental-directives", UNUSED_FLAG, "warning"],
-    ["3.2", "3.2", "invalid-value", "global\n    tune.stick-counters 200", "none"],
-    ["3.3", "3.4", "invalid-value", "global\n    tune.stick-counters 200", "error"],
-    ["2.8", "2.8", "invalid-value", "global\n    tune.stick-counters -1", "error"],
-    ["3.3", "3.4", "invalid-value", "global\n    tune.stick-counters -1", "error"],
-    ["2.8", "2.8", "invalid-value", "global\n    tune.stick-counters 0", "none"],
-    ["3.3", "3.4", "invalid-value", "global\n    tune.stick-counters 0", "none"],
-    ["3.5", "3.4", "invalid-value", "global\n    tune.stick-counters 100", "none"],
-    ["2.7", "2.6", "invalid-value", "global\n    tune.maxpollevents 1000001", "none"],
-    ["2.8", "2.8", "invalid-value", "global\n    tune.maxpollevents 1000001", "error"],
-    ["2.8r1", "2.8", "invalid-value", "global\n    tune.maxpollevents 1000001", "error"],
-    ["2.9", "2.8", "invalid-value", "global\n    tune.maxpollevents 1000001", "none"],
-    ["3.0", "3.0", "invalid-value", "global\n    tune.maxpollevents 1000001", "error"],
-    ["3.0", "3.0", "invalid-value", "global\n    tune.maxpollevents 1000000", "none"],
   ])("%s (based on %s) reports %s for %j as %s", (version, base, code, text, expected) => {
     expect(outcome(version, base, code, text)).toBe(expected);
   });

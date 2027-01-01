@@ -1,6 +1,7 @@
 /** Provides parameter hints for HAProxy directive signatures. */
 import * as vscode from "vscode";
 
+import { actionUse } from "../language/actionArguments";
 import { ResolvedSchemaKeyword } from "../language/keywordVariant";
 import { HaproxyLanguageData } from "../language/languageData";
 import { getLineSemanticContext, directiveArgumentPosition } from "../parser/lineSemanticContext";
@@ -61,6 +62,32 @@ export function provideSignatureHelp(
   const semantic = getLineSemanticContext(document, position, schema, data);
   if (!semantic?.directive.matched) {
     return null;
+  }
+
+  const { line, tokenIndex } = semantic.ctx;
+  const use = actionUse(line, schema, tokenIndex);
+  if (use && tokenIndex >= use.index && use.condition === undefined) {
+    const { model, index } = use;
+    const info = new vscode.SignatureInformation(
+      line.tokens
+        .slice(0, index)
+        .map((t) => t.text)
+        .join(" ") +
+        " " +
+        model.signature,
+    );
+    const slots = model.parenthesized ? [model.parenthesized, ...model.slots] : model.slots;
+    info.parameters = slots.map(
+      (slot) =>
+        new vscode.ParameterInformation(slot.label ?? parameterLabel(slot), slot.value_kind),
+    );
+    const selected =
+      use.next.find((i) => model.slots[i].enum?.includes(line.tokens[tokenIndex]?.text)) ??
+      use.next[0] ??
+      model.slots.length - 1;
+    const activeParameter =
+      tokenIndex === index ? 0 : Math.max(0, selected + Number(!!model.parenthesized));
+    return { signatures: [info], activeSignature: 0, activeParameter };
   }
 
   const schemaKw = semantic.resolvedSchemaKeyword;

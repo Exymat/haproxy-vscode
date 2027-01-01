@@ -174,7 +174,13 @@ function fallbackSchemaEnumNamesForPackedValueSlot(
 ): string[] {
   const slots = schemaKw?.argument_model?.slots ?? [];
   const slot = slots[position];
-  if (!slot?.optional || slot.value_kind !== "generic" || (slot.enum?.length ?? 0) > 0) {
+  if (
+    !slot?.optional ||
+    (slot.value_kind !== "generic" &&
+      slot.value_kind !== "port" &&
+      slot.value_kind !== "port-range") ||
+    (slot.enum?.length ?? 0) > 0
+  ) {
     return [];
   }
   const previousArg = line.tokens[directiveEnd + position]?.text ?? "";

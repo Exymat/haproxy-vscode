@@ -2,6 +2,7 @@
 
 import * as vscode from "vscode";
 
+import { typedArgumentDiagnostics } from "./typedArguments";
 import { argumentModelDiagnostics } from "./argumentDiagnostics";
 import { delimiterDiagnostics, validateLineDelimiters } from "./delimiterDiagnostics";
 import { DiagnosticContext } from "./diagnosticContext";
@@ -65,6 +66,7 @@ const CORE_PHASES: LineDiagnosticPhase[] = [
     );
     appendDiagnostics(diagnostics, contextDiagnostics(ctx, line));
     appendDiagnostics(diagnostics, unknownNestedDiagnostics(ctx, line));
+    appendDiagnostics(diagnostics, typedArgumentDiagnostics(line, ctx.schema, memo));
     appendDiagnostics(diagnostics, argumentModelDiagnostics(line, ctx.schema, memo, ctx.noPrefix));
     appendDiagnostics(diagnostics, removed);
     return diagnostics;

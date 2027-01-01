@@ -259,8 +259,8 @@ describe("with an installed version pack", () => {
 
 describe("rejected version packs", () => {
   it.each([
-    ["a newer API", { apiVersion: 2 }, "Update the HAProxy extension"],
-    ["an older API", { apiVersion: 0 }, "Update the version pack"],
+    ["a newer API", { apiVersion: VERSION_PACK_API_VERSION + 1 }, "Update the HAProxy extension"],
+    ["an older API", { apiVersion: 1 }, "Update the version pack"],
     ["a missing API version", { apiVersion: undefined }, "targets version pack API NaN"],
     ["no versions", { versions: [] }, "does not declare any HAProxy version"],
     ["an invalid version", { versions: ["3.6-dev2"] }, "is not a valid HAProxy version ID"],
@@ -286,7 +286,7 @@ describe("rejected version packs", () => {
   });
 
   it("reports the same problem once across refreshes", () => {
-    installVersionPack(pack({ apiVersion: 2 }));
+    installVersionPack(pack({ apiVersion: VERSION_PACK_API_VERSION + 1 }));
     activateCore();
     mock.triggerMockExtensionsChange();
     expect(mock.window.showErrorMessage).toHaveBeenCalledTimes(1);
@@ -431,7 +431,7 @@ describe("extension API", () => {
       extensionUri: mock.Uri.file(fixture.root) as never,
       versions: ["2.4", "3.3", "3.3r1", "3.5", "3.6-dev"],
       sections: ["fixture-section"],
-      apiVersion: 1,
+      apiVersion: VERSION_PACK_API_VERSION,
     });
     registration.dispose();
     expect(availableVersions()).toContain("3.5");
@@ -447,7 +447,7 @@ describe("extension API", () => {
       extensionUri: mock.Uri.file(fixture.root) as never,
       versions: ["2.4", "3.3", "3.3r1", "3.5", "3.6-dev"],
       sections: ["fixture-section"],
-      apiVersion: 1,
+      apiVersion: VERSION_PACK_API_VERSION,
     });
     expect(registeredVersionPacks()).toHaveLength(1);
     expect(hover).toHaveBeenCalledTimes(1);

@@ -26,7 +26,6 @@ import type {
   WorkspaceVersionedRule,
 } from "./types";
 import { unusedExperimentalFlagRule } from "./unusedExperimentalFlag";
-import { valueCapsRule } from "./valueCaps";
 
 export type {
   DocumentVersionedRule,
@@ -43,7 +42,6 @@ export const VERSIONED_RULES: readonly VersionedRule[] = [
   bindProcessDeprecatedRule,
   bindProcessOptionRule,
   emptyArgumentsRule,
-  valueCapsRule,
   experimentalKeywordsRule,
   programSectionRule,
   duplicateServersRule,

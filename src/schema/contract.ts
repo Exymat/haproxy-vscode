@@ -147,6 +147,10 @@ function assertArgumentModelContract(value: unknown, path: string): void {
     const slotPath = `${path}.slots.${index}`;
     const slot = assertRecordShape(value, slotPath);
     assertOptionalBooleanValue(slot.optional, `${slotPath}.optional`);
+    assertOptionalStringValue(slot.label, `${slotPath}.label`);
+    assertOptionalBooleanValue(slot.requires_value, `${slotPath}.requires_value`);
+    assertOptionalNumberValue(slot.minimum, `${slotPath}.minimum`);
+    assertOptionalNumberValue(slot.maximum, `${slotPath}.maximum`);
     assertOptionalBooleanValue(slot.variadic, `${slotPath}.variadic`);
     assertOptionalStringArrayValue(slot.enum, `${slotPath}.enum`);
     if (
@@ -156,6 +160,33 @@ function assertArgumentModelContract(value: unknown, path: string): void {
       throw metadataContractError(`${slotPath}.value_kind`);
     }
   });
+}
+
+function assertActionArguments(value: unknown): void {
+  const root = "validation_rules.action_arguments";
+  for (const [name, raw] of Object.entries(assertRecordShape(value, root))) {
+    const path = root + "." + name;
+    const model = assertRecordShape(raw, path);
+    assertArgumentModelContract(model, path);
+    assertStringValue(model.signature, path + ".signature");
+    const slots = model.slots as Record<string, unknown>[];
+    if (
+      typeof model.supports_condition !== "boolean" ||
+      model.max_args !== slots.length ||
+      model.min_args !== slots.filter((slot) => !slot.optional).length ||
+      slots.some(
+        (slot, i) =>
+          (slot.requires_value && !slots[i + 1]?.optional) ||
+          (slot.optional && !slots[i + 1]?.optional && i + 1 < slots.length),
+      )
+    )
+      throw metadataContractError(path);
+    if (model.parenthesized !== undefined)
+      assertArgumentModelContract(
+        { min_args: 1, slots: [model.parenthesized] },
+        path + ".parenthesized",
+      );
+  }
 }
 
 function assertKeywordArgumentModels(value: unknown): void {
@@ -212,6 +243,8 @@ function assertSchemaContract(value: unknown): asserts value is HaproxySchema {
   if (!isRecord(data.validation_rules)) {
     throw new Error("HAProxy schema is missing validation_rules");
   }
+  if (data.validation_rules.action_arguments !== undefined)
+    assertActionArguments(data.validation_rules.action_arguments);
   if (!isRecord(data.keyword_groups)) {
     throw new Error("HAProxy schema is missing keyword_groups");
   }
