@@ -2,6 +2,15 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.27.1
+
+- **Action arguments** — HTTP and TCP rule actions with structured signatures now report a missing or extra argument. `http-request set-header` requires a name and a value. In `http-request set-header X-Flag if`, the word `if` supplies the header value, and a condition can follow that value. Completion suggests header names after `set-header` and sample fetches after `set-var(txn.id)`. Signature help follows the action being typed.
+- **Typed values** — literal durations, sizes, ports, percentages, integers, and enums are checked against the selected release. Values such as `timeout client 30seconds`, `tune.bufsize 12mb`, `spread-checks 51`, and `http-response set-status 1000` are reported. Environment substitutions such as `"$COUNT"` stay silent. Limits such as `tune.maxpollevents` and `tune.stick-counters` now come from the schema for that release.
+- **Sample fetches** — fetch suggestions follow the current rule’s phase. `status` is offered in `http-response` and warned in `http-request`. The same `sample-fetch-context` warning applies to a named ACL used in a rule where its fetch is unavailable. The check is skipped when the selected schema has no checkpoint names.
+- **Sample arguments** — `srv_is_up(api/green)` links `api` to its backend or listen and `green` to that section’s server. In `src,table_gpc(0,cluster/hits)`, `cluster` and `hits` link separately to the peers section and its table. An unqualified table name links to the proxy of that name.
+- **Fetch and converter arguments** — more fetches and converters report a missing required argument, including `req.payload(0)`.
+- **Extra Versions** — this release uses version pack API 2. Update HAProxy Language Support first, then Extra Versions. An older pack is not loaded.
+
 ## 0.27.0
 
 - **Large files** — full diagnostics and symbol indexing now cover up to **25,000 lines** by default, up from 4,000. If you already set `haproxy.diagnostics.maxLines` or `haproxy.symbols.maxLines`, your values still apply. Each feature resumes automatically when the file fits its limit again.
