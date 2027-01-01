@@ -1,4 +1,5 @@
 /** Provides hover docs for sample fetches, converters, and ACL criteria in expressions. */
+import { lifecycleExtras } from "../lifecycle";
 import * as vscode from "vscode";
 
 import { LanguageGroupItem } from "../../language/languageData";
@@ -83,9 +84,11 @@ function sampleGroupHover(
 
   for (const candidate of sampleTokenCandidates(ctx.token.text, cursorOffset)) {
     let group: LanguageGroupItem | undefined;
+    let extras: string[] = [];
     for (const groupName of groups) {
       group = findIndexedGroupItem(data, groupName, candidate);
       if (group) {
+        extras = lifecycleExtras(hc, groupName, candidate);
         break;
       }
     }
@@ -98,7 +101,7 @@ function sampleGroupHover(
           group.name,
           group.signature,
           group.description,
-          [],
+          extras,
           group.docsUrl,
           group.examples,
         ),

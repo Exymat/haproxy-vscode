@@ -1,4 +1,5 @@
 /** Provides hover docs for directives and their argument values. */
+import { lifecycleExtras } from "../lifecycle";
 import * as vscode from "vscode";
 
 import {
@@ -142,7 +143,7 @@ function buildDirectiveHover(
   onDirectiveToken: boolean,
 ): vscode.Hover {
   const { ctx, schema, range } = hc;
-  const extras: string[] = [];
+  const extras = lifecycleExtras(hc, "keywords", kw.name);
   addSectionExtra(extras, kw.sections);
   addContextExtra(extras, getKeywordFromSchema(schema, kw.name, ctx.line.section)?.contexts);
 
@@ -204,6 +205,11 @@ const DIRECTIVE_HOVER_STRATEGIES: Array<(hc: HoverContext) => vscode.Hover | nul
 ];
 
 export function tryDirectiveHover(hc: HoverContext): vscode.Hover | null {
+  if (hc.ctx.tokenIndex === 0 && !hc.semantic.directive.matched) {
+    const notes = lifecycleExtras(hc, "keywords", hc.tokenLower);
+    if (notes.length)
+      return new vscode.Hover(hoverMarkdown(hc.tokenLower, "", "", notes), hc.range);
+  }
   for (const strategy of DIRECTIVE_HOVER_STRATEGIES) {
     const result = strategy(hc);
     if (result) {

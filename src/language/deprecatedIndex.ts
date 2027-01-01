@@ -1,4 +1,6 @@
 /** Builds indexes of deprecated keywords, actions, and sample functions. */
+import { versionInRange } from "../diagnostics/haproxyVersion";
+import { indexLifecycle } from "./lifecycle";
 import { HaproxyLanguageData } from "./languageData";
 import { HaproxySchema } from "../schema/types";
 import { deprecatedActionGroupNames } from "../schema/semantic";
@@ -58,21 +60,32 @@ function collectDeprecatedIndex(
   schema: HaproxySchema,
   languageData?: HaproxyLanguageData,
 ): DeprecatedIndex {
-  const keywords = new Set<string>();
+  const keywords = new Set<string>(),
+    actions = new Set<string>(),
+    sampleFetches = new Set<string>(),
+    sampleConverters = new Set<string>();
+  if (
+    indexLifecycle(
+      schema,
+      { keywords, actions, sample_fetches: sampleFetches, sample_converters: sampleConverters },
+      (info) =>
+        !!info.deprecated &&
+        versionInRange(schema.version, { from: info.deprecated_since, before: info.removed_since }),
+    )
+  ) {
+    return { keywords, actions, sampleFetches, sampleConverters };
+  }
   addDeprecatedKeywordNames(keywords, schema.keywords);
   if (languageData) {
     addDeprecatedKeywordNames(keywords, languageData.keywords);
   }
 
-  const actions = new Set<string>();
   if (languageData) {
     for (const groupKey of deprecatedActionGroupNames(schema)) {
       addDeprecatedGroupItems(actions, languageData.groups[groupKey]);
     }
   }
 
-  const sampleFetches = new Set<string>();
-  const sampleConverters = new Set<string>();
   addDeprecatedSamples(sampleFetches, schema.sample_fetches);
   addDeprecatedSamples(sampleConverters, schema.sample_converters);
   if (languageData) {

@@ -1,6 +1,7 @@
 /** Completes filter names for filter directive contexts. */
 import * as vscode from "vscode";
 
+import { withLifecycle } from "../lifecycle";
 import { groupItems } from "../../parser/documentContext";
 import { semanticStringMap, statementRuleGroupForKind } from "../../schema/semantic";
 import { CompletionContext } from "../types";
@@ -16,9 +17,13 @@ export function tryFilterCompletion(cc: CompletionContext): vscode.CompletionIte
     return null;
   }
   const filters = groupItems(cc.data, groups.filters).map((g) => g.name);
-  return filterByPrefix(filters, cc.partial).map((name) => {
-    const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Value);
-    item.detail = "filter";
-    return item;
-  });
+  return withLifecycle(
+    cc,
+    filterGroup,
+    filterByPrefix(filters, cc.partial).map((name) => {
+      const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Value);
+      item.detail = "filter";
+      return item;
+    }),
+  );
 }

@@ -93,9 +93,19 @@ function lineRulesFor(schema: HaproxySchema, scope: LineVersionedScope): LineVer
   if (cached) {
     return cached;
   }
+  // API 3 packs predating schema 1.3.0 still need the old version windows.
+  const legacy = schema.validation_rules?.lifecycle
+    ? [
+        leftoverRemovedKeywordsRule,
+        removedTimeoutsRule,
+        bindProcessDeprecatedRule,
+        bindProcessOptionRule,
+      ]
+    : [];
   const rules = activeRules().filter(
     (rule): rule is LineVersionedRule =>
       isLineRule(rule) &&
+      !legacy.includes(rule) &&
       rule.scopes.includes(scope) &&
       versionInRange(schema.version, rule.appliesTo),
   );

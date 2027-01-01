@@ -163,6 +163,43 @@ function assertArgumentModelContract(value: unknown, path: string): void {
   });
 }
 
+function assertLifecycle(value: unknown): void {
+  const root = "validation_rules.lifecycle";
+  for (const [group, entries] of Object.entries(assertRecordShape(value, root))) {
+    const prefix = root + "." + group;
+    for (const [name, raw] of Object.entries(assertRecordShape(entries, prefix))) {
+      const path = prefix + "." + name;
+      const info = assertRecordShape(raw, path);
+      for (const field of [
+        "introduced_since",
+        "first_seen",
+        "deprecated_since",
+        "removed_since",
+        "experimental_since",
+        "stable_since",
+      ]) {
+        const date = info[field];
+        if (date !== undefined && (typeof date !== "string" || !/^\d+\.\d+(?:-dev)?$/.test(date)))
+          throw metadataContractError(path + "." + field);
+      }
+      assertOptionalStringValue(info.message, path + ".message");
+      assertOptionalBooleanValue(info.enterprise_only, path + ".enterprise_only");
+      assertOptionalBooleanValue(info.deprecated, path + ".deprecated");
+      assertOptionalStringArrayValue(info.required_flags, path + ".required_flags");
+      assertOptionalStringArrayValue(info.sections, path + ".sections");
+      if (info.replacement !== undefined) {
+        const replacement = assertRecordShape(info.replacement, path + ".replacement");
+        assertStringValue(replacement.keyword, path + ".replacement.keyword");
+        if (
+          typeof replacement.preserve_arguments !== "boolean" ||
+          !/^[a-zA-Z0-9._-]+(?: [a-zA-Z0-9._-]+)*$/.test(replacement.keyword)
+        )
+          throw metadataContractError(path + ".replacement");
+      }
+    }
+  }
+}
+
 function assertActionArguments(value: unknown): void {
   const root = "validation_rules.action_arguments";
   for (const [name, raw] of Object.entries(assertRecordShape(value, root))) {
@@ -244,6 +281,8 @@ function assertSchemaContract(value: unknown): asserts value is HaproxySchema {
   if (!isRecord(data.validation_rules)) {
     throw new Error("HAProxy schema is missing validation_rules");
   }
+  if (data.validation_rules.lifecycle !== undefined)
+    assertLifecycle(data.validation_rules.lifecycle);
   if (data.validation_rules.action_arguments !== undefined)
     assertActionArguments(data.validation_rules.action_arguments);
   if (!isRecord(data.keyword_groups)) {

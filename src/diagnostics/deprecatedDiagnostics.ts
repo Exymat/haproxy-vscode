@@ -4,6 +4,7 @@ import * as vscode from "vscode";
 
 import { DiagnosticContext, LineDiagnosticMemo } from "./diagnosticContext";
 import { diagRange, diagRangeForMatch, diagRangeForTokens } from "./diagnosticUtils";
+import { lifecycle, lifecycleText } from "../language/lifecycle";
 import { DeprecatedIndex } from "../language/deprecatedIndex";
 import { ParsedLine } from "../parser";
 import { HaproxySchema } from "../schema/types";
@@ -40,9 +41,12 @@ function deprecatedLineDiagnostics(
   const diagnostics: vscode.Diagnostic[] = [];
   const keyword = match.keyword.toLowerCase();
   if (index.keywords.has(keyword)) {
+    const info = lifecycle(schema, "keywords", keyword);
     const diagnostic = new vscode.Diagnostic(
       diagRangeForTokens(line, match.start, match.end),
-      `'${match.keyword}' is deprecated in HAProxy ${schema.version}`,
+      info
+        ? "'" + match.keyword + "' — " + lifecycleText(schema, info)
+        : `'${match.keyword}' is deprecated in HAProxy ${schema.version}`,
       vscode.DiagnosticSeverity.Warning,
     );
     diagnostic.source = "haproxy";
@@ -94,29 +98,38 @@ function deprecatedLineDiagnostics(
     }
   }
 
+  const diagnostic = deprecatedAction(line, schema, index, memo);
+  if (diagnostic) diagnostics.push(diagnostic);
+  return diagnostics;
+}
+
+function deprecatedAction(
+  line: ParsedLine,
+  schema: HaproxySchema,
+  index: DeprecatedIndex,
+  memo: LineDiagnosticMemo,
+): vscode.Diagnostic | undefined {
   const rule = memo.statementRule;
   const actionIdx = resolveActionTokenIndex(rule, line);
   if (actionIdx === null) {
-    return diagnostics;
+    return;
   }
 
   const rawAction = line.tokens[actionIdx].text;
   const action = normalizeActionName(rawAction);
-  if (!index.actions.has(action)) {
-    return diagnostics;
-  }
-
   const ruleset = line.tokens[0].text;
+  const info = lifecycle(schema, rule?.group ?? "", action);
+  if (schema.validation_rules?.lifecycle ? !info?.deprecated : !index.actions.has(action)) return;
   const diagnostic = new vscode.Diagnostic(
     diagRange(line, actionIdx),
-    `'${rawAction}' is a deprecated ${ruleset} action in HAProxy ${schema.version}`,
+    `'${rawAction}' is a deprecated ${ruleset} action in HAProxy ${schema.version}` +
+      (info?.replacement ? ". Use '" + info.replacement.keyword + "' instead." : ""),
     vscode.DiagnosticSeverity.Warning,
   );
   diagnostic.source = "haproxy";
   diagnostic.code = "deprecated-action";
   diagnostic.tags = [vscode.DiagnosticTag.Deprecated];
-  diagnostics.push(diagnostic);
-  return diagnostics;
+  return diagnostic;
 }
 
 export function deprecatedDiagnostics(

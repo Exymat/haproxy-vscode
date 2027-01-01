@@ -24,6 +24,7 @@ describe("diagnostic pipeline branch behavior", () => {
 
   it("keeps unknown-keyword diagnostics next to a deprecated leftover", () => {
     const schema = structuredClone(bundle26.schema);
+    delete schema.validation_rules.lifecycle;
     delete schema.keywords["bind-process"];
     for (const section of Object.values(schema.sections)) {
       section.keywords = section.keywords.filter((keyword) => keyword !== "bind-process");

@@ -1,6 +1,7 @@
 /** Validates statement-rule argument shapes, including addresses and fixed slots. */
 
 import * as vscode from "vscode";
+import { availabilityHint, lifecycle, removed, lifecycleText } from "../language/lifecycle";
 import { literalDiagnostics } from "./typedArguments";
 
 import {
@@ -584,6 +585,21 @@ function scanNestedOptions(
     const raw = line.tokens[i].text;
     const opt = nestedOptionName(raw);
 
+    const info = lifecycle(schema, groupName, opt);
+    if (removed(schema, info)) {
+      diagnostics.push(
+        makeLineDiagnostic(
+          line,
+          i,
+          "'" + opt + "' is no longer supported. " + lifecycleText(schema, info),
+          "removed-keyword",
+          vscode.DiagnosticSeverity.Error,
+        ),
+      );
+      // Only consume the former option's argument when it isn't another option.
+      i += i + 1 < condStart && !allowed.has(nestedOptionName(line.tokens[i + 1].text)) ? 2 : 1;
+      continue;
+    }
     if (allowed.has(opt)) {
       i = consumeOptionArguments(
         line,
@@ -607,7 +623,7 @@ function scanNestedOptions(
       makeStmtDiagnostic(
         line,
         i,
-        `Unknown ${rule.keyword} parameter '${raw}'`,
+        availabilityHint(schema, groupName, opt, `Unknown ${rule.keyword} parameter '${raw}'`),
         "unknown-parameter",
         vscode.DiagnosticSeverity.Warning,
       ),

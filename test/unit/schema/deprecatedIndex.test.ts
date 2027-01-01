@@ -3,6 +3,12 @@ import { loadSchemaBundle } from "../../helpers/schema";
 
 const bundle = loadSchemaBundle("3.4");
 
+function legacySchema() {
+  const schema = structuredClone(bundle.schema);
+  delete schema.validation_rules.lifecycle;
+  return schema;
+}
+
 describe("deprecatedIndex", () => {
   it("returns cached index per schema/language pair", () => {
     const first = buildDeprecatedIndex(bundle.schema, bundle.languageData);
@@ -13,18 +19,18 @@ describe("deprecatedIndex", () => {
   it("supports schema-only mode without language data", () => {
     const index = buildDeprecatedIndex(bundle.schema);
     expect(index.keywords.size).toBeGreaterThanOrEqual(0);
-    expect(index.actions.size).toBe(0);
+    expect(index.actions.has("set-mark")).toBe(true);
   });
 
   it("handles language data with missing action groups", () => {
     const data = structuredClone(bundle.languageData);
     data.groups = {};
-    const index = buildDeprecatedIndex(bundle.schema, data);
+    const index = buildDeprecatedIndex(legacySchema(), data);
     expect(index.actions).toEqual(new Set());
   });
 
   it("indexes deprecated sample converters from schema and language data", () => {
-    const schema = structuredClone(bundle.schema);
+    const schema = legacySchema();
     schema.sample_converters = {
       ...schema.sample_converters,
       legacy_conv: {
@@ -68,7 +74,7 @@ describe("deprecatedIndex", () => {
   });
 
   it("indexes deprecated sample fetches from signature marks", () => {
-    const schema = structuredClone(bundle.schema);
+    const schema = legacySchema();
     schema.sample_fetches = {
       ...schema.sample_fetches,
       deprecated_fetch: {
@@ -110,7 +116,7 @@ describe("deprecatedIndex", () => {
   });
 
   it("handles schemas without sample expression maps", () => {
-    const schema = structuredClone(bundle.schema);
+    const schema = legacySchema();
     delete (schema as Partial<typeof schema>).sample_fetches;
     delete (schema as Partial<typeof schema>).sample_converters;
     const index = buildDeprecatedIndex(schema, bundle.languageData);
@@ -119,7 +125,7 @@ describe("deprecatedIndex", () => {
   });
 
   it("ignores non-deprecated sample expressions with missing signatures", () => {
-    const schema = structuredClone(bundle.schema);
+    const schema = legacySchema();
     schema.sample_fetches = {
       plain_fetch: {
         name: "plain_fetch",

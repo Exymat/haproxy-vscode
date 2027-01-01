@@ -2,6 +2,7 @@
 
 import * as vscode from "vscode";
 
+import { availabilityHint } from "../language/lifecycle";
 import { ParsedLine } from "../parser";
 import { HaproxySchema } from "../schema/types";
 import {
@@ -50,6 +51,14 @@ export function expressionDiagnostics(
       ),
     );
     const last = diagnostics[diagnostics.length - 1];
+    if (issue.code === "sample-unknown-fetch" || issue.code === "sample-unknown-converter") {
+      last.message = availabilityHint(
+        schema,
+        issue.code === "sample-unknown-fetch" ? "sample_fetches" : "sample_converters",
+        lineText.slice(issue.start, issue.end),
+        issue.message,
+      );
+    }
     last.source = issue.source;
     last.code = issue.code;
   }

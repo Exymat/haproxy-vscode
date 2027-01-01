@@ -1,4 +1,5 @@
 /** Provides hover docs for option names on option lines. */
+import { lifecycleExtras } from "../lifecycle";
 import * as vscode from "vscode";
 
 import { getKeywordFromLanguage, getKeywordFromSchema } from "../../language/directiveUtils";
@@ -41,7 +42,7 @@ function optionHoverMarkdown(
   optKeyword: ReturnType<typeof getKeywordFromLanguage>,
 ) {
   const name = group?.name ?? hc.ctx.token.text;
-  const extras: string[] = [];
+  const extras = lifecycleExtras(hc, "options", name);
   addSectionExtra(extras, optKeyword?.sections);
   addContextExtra(extras, optionHoverContexts(hc, optKeyword));
   return hoverMarkdown(

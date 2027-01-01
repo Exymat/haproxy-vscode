@@ -14,7 +14,12 @@ type Outcome = "error" | "warning" | "none";
 /** Uses the nearest bundled LTS schema under another version, as only the window matters here. */
 function outcome(version: string, base: string, code: string, text: string): Outcome {
   const bundle = loadSchemaBundle(base);
-  const schema: HaproxySchema = { ...bundle.schema, version };
+  // A different release's lifecycle flags cannot stand in for the selected profile.
+  const schema: HaproxySchema = {
+    ...bundle.schema,
+    version,
+    validation_rules: { ...bundle.schema.validation_rules, lifecycle: undefined },
+  };
   const found = computeDiagnostics(createDocument(text), schema, {
     languageData: bundle.languageData,
     unusedSymbols: false,

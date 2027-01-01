@@ -142,6 +142,7 @@ describe("diagnostics settings branches", () => {
     ).toHaveLength(0);
 
     const converterSchema = structuredClone(bundle34.schema);
+    delete converterSchema.validation_rules.lifecycle;
     converterSchema.sample_converters = {
       ...converterSchema.sample_converters,
       legacy_conv: {

@@ -86,7 +86,28 @@ export interface SchemaSemanticGroups {
   use_service?: UseService;
 }
 
+export interface Replacement {
+  keyword: string;
+  preserve_arguments: boolean;
+}
+
+export interface Lifecycle {
+  introduced_since?: string;
+  first_seen?: string;
+  deprecated?: boolean;
+  deprecated_since?: string;
+  removed_since?: string;
+  experimental_since?: string;
+  stable_since?: string;
+  required_flags?: Array<string>;
+  enterprise_only?: boolean;
+  sections?: Array<string>;
+  message?: string;
+  replacement?: Replacement;
+}
+
 export interface SchemaValidationRules {
+  lifecycle?: Record<string, Record<string, Lifecycle>>;
   action_arguments?: Record<string, ActionArguments>;
   address_directives?: Record<string, string>;
   argument_model_skip_keywords?: Array<string>;

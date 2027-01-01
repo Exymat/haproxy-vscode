@@ -1,4 +1,5 @@
 /** Provides hover docs for HTTP/TCP action keywords. */
+import { lifecycleExtras } from "../lifecycle";
 import * as vscode from "vscode";
 
 import { findIndexedGroupItem } from "../../language/languageDataIndexes";
@@ -44,7 +45,7 @@ export function tryActionHover(hc: HoverContext): vscode.Hover | null {
     for (const groupName of actionGroupsToSearch(hc)) {
       const group = findIndexedGroupItem(data, groupName, candidate);
       if (group) {
-        const extras: string[] = [];
+        const extras = lifecycleExtras(hc, groupName, candidate);
         if (group.rulesets.length > 0) {
           extras.push(`**Rulesets:** ${group.rulesets.join(", ")}`);
         }

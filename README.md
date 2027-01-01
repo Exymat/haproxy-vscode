@@ -118,6 +118,12 @@ Format strings in directives such as `log-format`, `error-log-format`, `unique-i
 
 </details>
 
+### Version and edition hints
+
+Hover and completion details show known release dates, experimental flags and replacements for the selected profile. Deprecated suggestions appear struck through. When the evidence comes from comparing generated profiles, the editor labels it **First seen**. Enterprise hints apply to the selected release.
+
+For example, `bind-process` produces a deprecation warning in HAProxy 2.6 and a removal error from 2.7 onward. A quick fix can change `clitimeout 5s` to `timeout client 5s` while keeping the value and comments. Changes that need a decision, such as migrating `reqrep`, get guidance without an automatic rewrite.
+
 ### Real-time diagnostics
 
 Catch common mistakes while you type:

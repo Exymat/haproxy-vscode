@@ -2,6 +2,14 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.27.2
+
+- **Compact artifacts** — built-in schemas, language data, and grammars ship in a smaller compact form. The extension expands them when a profile loads. Hover, completion, diagnostics, and highlighting stay the same.
+- **Version and edition hints** — hover and completion details show known release dates, experimental flags, and replacements for the selected profile. Deprecated suggestions appear struck through. When the evidence comes from comparing generated profiles, the editor labels it **First seen**. Enterprise hints apply to the selected release.
+- **Lifecycle diagnostics** — `bind-process` warns in HAProxy 2.6 and is an error from 2.7 onward. A removed directive is reported once. Unknown keywords can say when a name requires a later release, or that it is available in HAProxy Enterprise.
+- **Replacement quick fixes** — a safe rewrite can change `clitimeout 5s` to `timeout client 5s` while keeping the value and comments. The same token-only rewrite applies to names such as `bind … process` and `http-request set-mark`. Changes that need a decision, such as migrating `reqrep`, get guidance without an automatic rewrite.
+- **Extra Versions** — this release uses version pack API 3. Update HAProxy Language Support first, then Extra Versions. An older pack is not loaded.
+
 ## 0.27.1
 
 - **Action arguments** — HTTP and TCP rule actions with structured signatures now report a missing or extra argument. `http-request set-header` requires a name and a value. In `http-request set-header X-Flag if`, the word `if` supplies the header value, and a condition can follow that value. Completion suggests header names after `set-header` and sample fetches after `set-var(txn.id)`. Signature help follows the action being typed.
