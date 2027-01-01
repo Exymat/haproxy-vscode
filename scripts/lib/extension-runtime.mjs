@@ -49,20 +49,26 @@ export function createDocument(content, uri = "file:///test.cfg") {
   };
 }
 
-export function loadSchema(version) {
-  const path = schemaPath(extensionRoot, version);
+export function loadSchema(version, root = extensionRoot) {
+  const path = schemaPath(root, version);
   if (!existsSync(path)) {
     throw new Error(`missing schema: ${path}`);
   }
-  return JSON.parse(readFileSync(path, "utf-8"));
+  return loadCompiledModule("artifact.js").restoreArtifact(
+    JSON.parse(readFileSync(path, "utf-8")),
+    "schema",
+  );
 }
 
-export function loadLanguageData(version) {
-  const path = languageDataPath(extensionRoot, version);
+export function loadLanguageData(version, root = extensionRoot) {
+  const path = languageDataPath(root, version);
   if (!existsSync(path)) {
     throw new Error(`missing language data: ${path}`);
   }
-  return JSON.parse(readFileSync(path, "utf-8"));
+  return loadCompiledModule("artifact.js").restoreArtifact(
+    JSON.parse(readFileSync(path, "utf-8")),
+    "language",
+  );
 }
 
 export function loadDiagnosticSeverity() {

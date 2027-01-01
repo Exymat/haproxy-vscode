@@ -21,9 +21,12 @@ const extensionBuildOptions = {
 
 /** @type {import('esbuild').BuildOptions} */
 const toolingBuildOptions = {
-  entryPoints: [join(root, "src/diagnostics/index.ts")],
+  entryPoints: {
+    diagnostics: join(root, "src/diagnostics/index.ts"),
+    artifact: join(root, "src/schema/artifact.ts"),
+  },
   bundle: true,
-  outfile: join(root, "out/tooling/diagnostics.js"),
+  outdir: join(root, "out/tooling"),
   platform: "node",
   format: "cjs",
   target: "es2024",

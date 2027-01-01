@@ -72,7 +72,7 @@ export function createVersionPackFixture(
       packageJSON: {
         version: "0.0.1",
         haproxyVersionPack: {
-          apiVersion: "apiVersion" in options ? options.apiVersion : 2,
+          apiVersion: "apiVersion" in options ? options.apiVersion : 3,
           versions,
           sections: options.sections ?? ["fixture-section"],
         },

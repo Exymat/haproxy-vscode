@@ -19,7 +19,7 @@ Built-in support covers community LTS **2.6**, **2.8**, **3.0**, **3.2**, and **
 
 Need another release? Install [**HAProxy Extra Versions**](https://marketplace.visualstudio.com/items?itemName=Exymat.haproxy-extra-versions). Those versions appear in the same picker and use the features described here. The [Extra Versions README](https://github.com/Exymat/haproxy-extra-versions) lists every pack release.
 
-Update HAProxy Language Support first, then Extra Versions. Both extensions must support version pack API 2 to use the new argument metadata.
+Update HAProxy Language Support first, then Extra Versions. Both extensions must support version pack API 3 to load the compact artifacts.
 
 ---
 
@@ -500,6 +500,8 @@ The 24,000-line fixture exercises full diagnostics after inserting and removing 
 - **Editing** compares the same alternating edits with and without parse and diagnostics caches. The suite also measures rule-flow checks, formatting, symbol indexing, and workspace updates.
 - **Editor providers** measure single requests, including completion and hover on fresh and cached documents, signature help, navigation, folding, semantic tokens, and rename.
 - **Highlighting** measures a full pass with the shipped TextMate grammar. The grammar loads before timing, and each line receives the previous line's state. VS Code typically retokenizes only the affected lines during editing.
+
+Run `npm run bench:artifacts` to compare readable JSON, compact JSON, and the API 3 files with parallel or deferred documentation reads. To cover both extensions, run `npm run bench:artifacts -- . ../haproxy-extra-versions`. Each mode uses a fresh parse and a warm filesystem. The benchmark rotates the order across eight measured rounds, checks the expanded data and diagnostics, and reports time through the first diagnostics pass. Deferred loading measures schema readiness separately because experimental and deprecation checks need documentation. These timings exclude VS Code startup.
 
 Run `npm run bench:ci` to verify fixtures, measure the suite, and check p99.5 latency against [the per-workload limits](test/bench/thresholds.json). Run `npm run bench:integration` for [VS Code host budgets](test/bench/perf-integration-thresholds.json) covering activation through first completion, hover, and opening a large file through publication of diagnostics.
 

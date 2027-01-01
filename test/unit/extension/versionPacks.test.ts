@@ -260,7 +260,7 @@ describe("with an installed version pack", () => {
 describe("rejected version packs", () => {
   it.each([
     ["a newer API", { apiVersion: VERSION_PACK_API_VERSION + 1 }, "Update the HAProxy extension"],
-    ["an older API", { apiVersion: 1 }, "Update the version pack"],
+    ["an older API", { apiVersion: 2 }, "Update the version pack"],
     ["a missing API version", { apiVersion: undefined }, "targets version pack API NaN"],
     ["no versions", { versions: [] }, "does not declare any HAProxy version"],
     ["an invalid version", { versions: ["3.6-dev2"] }, "is not a valid HAProxy version ID"],
