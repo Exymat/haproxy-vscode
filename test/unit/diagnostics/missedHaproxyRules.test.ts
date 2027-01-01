@@ -19,7 +19,6 @@ import { programSectionDiagnostics } from "../../../src/diagnostics/versioned/pr
 import { bindProcessDeprecatedDiagnostics } from "../../../src/diagnostics/versioned/bindProcessDeprecated";
 import { bindProcessOptionDiagnostics } from "../../../src/diagnostics/versioned/bindProcessOption";
 import { leftoverRemovedKeywordDiagnostics } from "../../../src/diagnostics/versioned/leftoverRemovedKeywords";
-import { valueCapDiagnostics } from "../../../src/diagnostics/versioned/valueCaps";
 import type { HaproxyLanguageData } from "../../../src/language/languageData";
 import type { HaproxySchema } from "../../../src/schema/types";
 import { createDocument } from "../../helpers/document";
@@ -262,20 +261,9 @@ describe("missed HAProxy parser rules", () => {
         loadSchemaBundle("3.0").schema,
       ),
     ).toEqual([]);
-    expect(
-      valueCapDiagnostics(
-        parseDocument(createDocument("global\n    tune.stick-counters 101"), "3.2")[1],
-        loadSchemaBundle("3.2").schema,
-      ),
-    ).toEqual([]);
-    expect(valueCapDiagnostics(emptyLine, loadSchemaBundle("3.4").schema)).toEqual([]);
-    for (const argument of ["", " abc"]) {
-      const [, line] = parseDocument(
-        createDocument(`global\n    tune.stick-counters${argument}`),
-        "3.4",
-      );
-      expect(valueCapDiagnostics(line, loadSchemaBundle("3.4").schema)).toEqual([]);
-    }
+    expect(codes(diagnosticsFor("3.4", "global\n    tune.stick-counters abc"))).toContain(
+      "invalid-value",
+    );
     expect(
       unusedExperimentalFlagDiagnostics(
         parseDocument(createDocument("global\n    expose-experimental-directives"), "3.2"),

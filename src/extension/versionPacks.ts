@@ -13,7 +13,7 @@ import { registeredVersionPacks, removeVersionPack, setVersionPack } from "./ver
  * Version of the pack contract: this API, the `haproxyVersionPack` manifest
  * field, and the schema shape. Bump it when a published pack would break.
  */
-export const VERSION_PACK_API_VERSION = 1;
+export const VERSION_PACK_API_VERSION = 2;
 
 /** Manifest field a pack declares so its versions exist before its code runs. */
 const MANIFEST_FIELD = "haproxyVersionPack";

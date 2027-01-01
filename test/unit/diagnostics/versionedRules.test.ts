@@ -70,7 +70,6 @@ describe("versioned diagnostic rules", () => {
         "dynamic-use-backend-stops-switching",
         "duplicate-server-explicit-id-allowed",
         "duplicate-server-explicit-id-warning",
-        "maxpollevents-cap-backport",
         "empty-argument-warning",
         "mailers-native-deprecation",
         "program-section-expose-deprecated",
@@ -82,7 +81,6 @@ describe("versioned diagnostic rules", () => {
     );
     for (const id of [
       "duplicate-servers",
-      "value-caps",
       "empty-arguments",
       "mailers",
       "program-section",
@@ -101,7 +99,6 @@ describe("versioned diagnostic rules", () => {
     const supported = ["2.8r1", "3.0", "3.2r1", "3.4"];
     expect(versionedRulesOutsideSupport(supported)).toEqual(["bind-process-deprecated"]);
     const after28 = versionedRulesOutsideSupport(["3.0", "3.2r1", "3.4"]);
-    expect(after28).toContain("maxpollevents-cap-backport");
     expect(after28).toContain("experimental-rhttp-guard");
     expect(after28).not.toContain("experimental-acme-guard");
     expect(after28).not.toContain("empty-argument-warning");

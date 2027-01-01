@@ -69,6 +69,7 @@ export interface SchemaSemanticGroups {
 }
 
 export interface SchemaValidationRules {
+  action_arguments?: Record<string, ActionArguments>;
   address_directives?: Record<string, string>;
   argument_model_skip_keywords?: Array<string>;
   converter_min_args?: Record<string, number>;
@@ -89,10 +90,42 @@ export interface ArgumentSlot {
   optional?: boolean;
   variadic?: boolean;
   enum?: Array<string>;
-  value_kind?: "generic" | "enum" | "name" | "address" | "path";
+  value_kind?: (typeof ARGUMENT_VALUE_KINDS)[number];
+  minimum?: number;
+  maximum?: number;
+  label?: string;
+  requires_value?: boolean;
 }
 
-export const ARGUMENT_VALUE_KINDS = ["generic", "enum", "name", "address", "path"] as const;
+export interface ActionArguments {
+  signature: string;
+  supports_condition: boolean;
+  min_args: number;
+  max_args: number;
+  slots: Array<ArgumentSlot>;
+  parenthesized?: ArgumentSlot;
+}
+
+export const ARGUMENT_VALUE_KINDS = [
+  "generic",
+  "enum",
+  "name",
+  "address",
+  "path",
+  "duration",
+  "size",
+  "integer",
+  "percentage",
+  "port",
+  "port-range",
+  "network",
+  "sample-expression",
+  "log-format",
+  "regex",
+  "header-name",
+  "variable-name",
+  "symbol-reference",
+] as const;
 
 export type KeysOfType<T, V> = {
   [K in keyof T]-?: NonNullable<T[K]> extends V ? K : never;

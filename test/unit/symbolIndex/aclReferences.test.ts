@@ -108,7 +108,7 @@ describe("symbolIndex acl references", () => {
   it("tracks chained acl references in implicit-and conditions", () => {
     const parsed = parseDocument(
       doc(
-        "frontend web\n    acl is_static path_beg /static/\n    acl is_image path_beg /images/\n    acl is_video path_beg /videos/\n    http-request set-header X-Is-Static if is_static !is_image !is_video\n    http-request set-header X-Is-Image-Or-Video if is_image is_video || !is_static\n    http-request deny if !is_static !is_image !is_video",
+        "frontend web\n    acl is_static path_beg /static/\n    acl is_image path_beg /images/\n    acl is_video path_beg /videos/\n    http-request set-header X-Is-Static true if is_static !is_image !is_video\n    http-request set-header X-Is-Image-Or-Video true if is_image is_video || !is_static\n    http-request deny if !is_static !is_image !is_video",
       ),
     );
     const index = buildSymbolIndex(parsed, schema);

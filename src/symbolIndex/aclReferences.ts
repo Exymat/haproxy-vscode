@@ -1,4 +1,5 @@
 /** Collects ACL name references from condition expressions on parsed lines. */
+import { actionUse } from "../language/actionArguments";
 import { ParsedLine } from "../parser";
 import { isProxySectionName as isPlainAclNameToken } from "../parser/tokenUtils";
 import { HaproxySchema } from "../schema/types";
@@ -50,7 +51,10 @@ function aclReferenceContextAfterPrev(
   return isPlainAclNameToken(withoutNegation(prev));
 }
 
-function aclConditionStartIndex(tokens: ParsedLine["tokens"]): number | null {
+function aclConditionStartIndex(line: ParsedLine, schema: HaproxySchema): number | null {
+  const tokens = line.tokens;
+  const use = actionUse(line, schema);
+  if (use) return use.condition === undefined ? null : use.condition + 1;
   for (let i = 0; i < tokens.length; i += 1) {
     const lower = tokens[i]?.text.toLowerCase();
     if (lower === "if" || lower === "unless") {
@@ -61,7 +65,7 @@ function aclConditionStartIndex(tokens: ParsedLine["tokens"]): number | null {
 }
 
 export function aclReferenceExpectedAt(
-  _schema: HaproxySchema,
+  schema: HaproxySchema,
   line: ParsedLine,
   tokenIndex: number,
   aclOperators: Set<string>,
@@ -69,7 +73,7 @@ export function aclReferenceExpectedAt(
   _aclCriteria: Set<string>,
 ): boolean {
   const tokens = line.tokens;
-  const conditionStart = aclConditionStartIndex(tokens);
+  const conditionStart = aclConditionStartIndex(line, schema);
   if (conditionStart === null || tokenIndex < conditionStart) {
     return false;
   }
@@ -142,7 +146,7 @@ export function collectAclReferences(
     return;
   }
   const tokens = line.tokens;
-  const conditionStart = aclConditionStartIndex(tokens);
+  const conditionStart = aclConditionStartIndex(line, schema);
   if (conditionStart === null) {
     return;
   }

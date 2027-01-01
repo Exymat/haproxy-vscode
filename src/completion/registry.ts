@@ -1,5 +1,6 @@
 /** Runs ordered completion handlers until the first one returns items. */
 import { tryAclCriterionCompletion } from "./handlers/aclCriterion";
+import { tryActionArgumentCompletion } from "./handlers/actionArgument";
 import { tryActionCompletion } from "./handlers/action";
 import { tryDirectiveCompletion } from "./handlers/directive";
 import { tryDirectiveArgumentCompletion } from "./handlers/directiveArgument";
@@ -39,6 +40,7 @@ export async function runCompletionHandlers(
     tryActionCompletion,
     tryFilterCompletion,
     tryExpressionCompletion,
+    tryActionArgumentCompletion,
     tryAclCriterionCompletion,
     tryDirectiveArgumentCompletion,
     tryDirectiveCompletion,

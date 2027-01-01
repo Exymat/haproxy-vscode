@@ -15,8 +15,6 @@ const exceptions = {
   "duplicate-server-explicit-id-warning": { from: "3.1", before: "3.3" },
   "empty-argument-warning": { from: "3.2", before: "3.3" },
   "mailers-native-deprecation": { from: "3.1", until: "3.2" },
-  // 2.8.35 has the cap, 2.9.15 does not, and every release from 3.0 does.
-  "maxpollevents-cap-backport": { from: "2.8", until: "2.8" },
   "program-section-expose-deprecated": DEPRECATED_PROGRAM_VERSIONS,
   "proxy-name-collision-warning": { from: "3.1", before: "3.3" },
 } satisfies Record<string, HaproxyVersionRange>;
@@ -32,8 +30,6 @@ const featureSince = {
   "experimental-acme": "3.2",
   "experimental-quic-server": "3.3",
   "experimental-qmux": "3.4",
-  "maxpollevents-cap": "3.0",
-  "stick-counters-cap": "3.3",
 };
 
 export function supportsFeature(version: string, id: keyof typeof featureSince): boolean {

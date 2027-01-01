@@ -1,6 +1,7 @@
 /** Validates statement-rule argument shapes, including addresses and fixed slots. */
 
 import * as vscode from "vscode";
+import { literalDiagnostics } from "./typedArguments";
 
 import {
   enumValuesForSlotLower,
@@ -416,6 +417,8 @@ function stepOptionSlot(args: {
 
   state.pendingValueKeyword = null;
 
+  if (slot.value_kind === "port" || slot.value_kind === "duration")
+    diagnostics.push(...literalDiagnostics(line, state.pos, option, slot));
   if (slot.value_kind === "address") {
     const addrPolicy = optionValuePolicy(schema, rule, option, valueOptions);
     if (addrPolicy) {

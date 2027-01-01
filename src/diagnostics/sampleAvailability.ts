@@ -1,5 +1,6 @@
 /** Report unavailable fetches at the rule using them, never at ACL declarations. */
 import * as vscode from "vscode";
+import { actionUse } from "../language/actionArguments";
 import { sampleAvailability } from "../language/sampleAvailability";
 import { extractExpressionSpans } from "../language/sampleExpression";
 import { conditionalBranchInfoForDocument } from "../parser/conditionalDirectives";
@@ -53,29 +54,33 @@ export function sampleAvailabilityDiagnostics(
       if (id.name && !available(id.name))
         report(start + id.end - id.name.length, id.name, `Fetch '${id.name}'`);
     };
-    const condition = checkRuleFetches(tokens, text, check);
+    const condition = checkRuleFetches(line, schema, text, check);
     if (condition >= 0 && acls.size) checkNamedAcls(tokens, condition, acls, available, report);
   }
   return diagnostics;
 }
 
 function checkRuleFetches(
-  tokens: ParsedLine["tokens"],
+  line: ParsedLine,
+  schema: HaproxySchema,
   text: string,
   check: (body: string, start: number) => void,
 ): number {
-  const keyword = tokens[0].text;
+  const tokens = line.tokens;
   if (text.includes("%")) {
     for (const span of extractExpressionSpans(text, { parseQuoted: true }))
       check(span.text, span.start);
   }
-  const action = keyword.startsWith("tcp-") ? 2 : 1;
-  const value = tokens[action + 1];
-  if (value && /^(?:set-var\(|track-sc\d+$)/.test(tokens[action].text))
-    check(value.text, value.start);
-  const condition = tokens.findIndex(
-    (t, i) => i > action && (t.text === "if" || t.text === "unless"),
-  );
+  const use = actionUse(line, schema);
+  if (use) {
+    for (const { slot, token } of use.values) {
+      if (use.model.slots[slot].value_kind === "sample-expression")
+        check(tokens[token].text, tokens[token].start);
+    }
+  }
+  const condition = use
+    ? (use.condition ?? -1)
+    : tokens.findIndex((t, i) => i > 1 && (t.text === "if" || t.text === "unless"));
   if (condition < 0) return condition;
   if (text.includes("{")) {
     for (const span of extractAclConditionSpans(text)) {

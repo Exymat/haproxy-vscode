@@ -19,6 +19,8 @@ Built-in support covers community LTS **2.6**, **2.8**, **3.0**, **3.2**, and **
 
 Need another release? Install [**HAProxy Extra Versions**](https://marketplace.visualstudio.com/items?itemName=Exymat.haproxy-extra-versions). Those versions appear in the same picker and use the features described here. The [Extra Versions README](https://github.com/Exymat/haproxy-extra-versions) lists every pack release.
 
+Update HAProxy Language Support first, then Extra Versions. Both extensions must support version pack API 2 to use the new argument metadata.
+
 ---
 
 ## Getting started
@@ -71,6 +73,8 @@ Completion reloads immediately when you change the configured HAProxy version or
 ### Signature help
 
 While you type arguments, signature help shows the schema signature for the current directive, option, action, or sample fetch. Optional slots are labeled, and the matching signature is selected when a keyword has more than one form.
+
+For actions with structured signatures, completion suggests header names after `http-request set-header` and sample fetches after `http-request set-var(txn.id)`. The editor checks for missing or extra arguments and respects the selected release's numeric limits. In `http-request set-header X-Flag if`, the word `if` supplies the header value. A condition can follow that value.
 
 ![After server api1, signature help highlights the address argument and shows optional port and parameters](docs/images/signature-help.png)
 
@@ -223,7 +227,7 @@ Jump across related config with standard editor navigation (**Go to Definition**
 - **Runtime variables** — `set-var` / `set-var-fmt` definitions and `var(...)` / `%[var(...)]` / `unset-var(...)` references (file-wide and across the workspace graph). Hover on the name peeks the defining `set-var` line; hover on `set-var` / `var` still shows action and fetch docs
 - **Rename Symbol** (F2) — with the workspace graph active, rename updates matching definitions and references across indexed `.cfg` files for backends, ACLs, defaults profiles, servers, filters, environment variables, runtime variables, and related named sections. Invalid names and same-scope collisions (including an existing name in another indexed file) are rejected. While the owning folder graph is building, rename asks you to retry instead of applying a partial edit
 
-The `sample-fetch-context` warning points to a fetch or named ACL used in a rule where the fetch is unavailable. For example, `status` can read an HTTP response code in `http-response`, but has no response to read in `http-request`. Older version packs without named checkpoints skip this check.
+The `sample-fetch-context` warning points to a fetch or named ACL used in a rule where the fetch is unavailable. For example, `status` can read an HTTP response code in `http-response`, but has no response to read in `http-request`. The check is skipped when checkpoint names are unavailable.
 
 Reference resolution is **schema-driven** via reference patterns in the bundled language data. With the workspace graph active, definitions, references, and rename can span multiple `.cfg` files. Narrow scope with `haproxy.workspaceSymbols.include` or disable workspace symbols when independent configs share names. Duplicate section names across unrelated files can make cross-file rename affect more than you intend. Disabling workspace symbols keeps rename local to the current file. When indexing is enabled, rename waits for a complete graph for included files.
 
