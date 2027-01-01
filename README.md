@@ -447,7 +447,7 @@ npm run compare:haproxy:matrix
 npm run compare:haproxy:docker:matrix
 ```
 
-`compare:haproxy:matrix` runs `haproxy -c` parity checks for all supported versions (`2.6`, `2.8`, `3.0`, `3.2`, `3.4`) against matching upstream `tests/conf` and `examples` directories.
+`compare:haproxy:matrix` runs `haproxy -c` parity checks for all supported versions (`2.6`, `2.8`, `3.0`, `3.2`, `3.4`) against matching upstream `tests/conf` and `examples` directories. Local runs prefer `haproxy_git/haproxy-<version>/haproxy` when that binary can complete `-c`, and otherwise use the matching `haproxy:<version>-trixie` Docker image.
 `compare:haproxy:docker:matrix` uses Docker images `haproxy:<version>-trixie` as ground truth for the same files.
 
 For a single version, call the script directly:

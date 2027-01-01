@@ -308,6 +308,11 @@ function consumeEnumOptionSlot(args: {
           validateHaproxyAddress(token, addressPolicyForSchema(schema, policyName)),
           diagnostics,
         );
+        state.pendingValueKeyword = null;
+        state.pos += 1;
+        state.consumed += 1;
+        state.slotIdx += 1;
+        return "advance";
       }
       state.pendingValueKeyword = null;
     }
