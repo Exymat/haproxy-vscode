@@ -1,6 +1,7 @@
 /** Discovers installed version packs and exposes the API they register through. */
 import * as fs from "fs";
 import * as path from "path";
+import { ARTIFACT_FORMAT } from "../schema/metadata.generated";
 import * as vscode from "vscode";
 
 import { registerPackVersionedRules, VersionedRule } from "../diagnostics/versioned/registry";
@@ -13,7 +14,7 @@ import { registeredVersionPacks, removeVersionPack, setVersionPack } from "./ver
  * Version of the pack contract: this API, the `haproxyVersionPack` manifest
  * field, and the schema shape. Bump it when a published pack would break.
  */
-export const VERSION_PACK_API_VERSION = 2;
+export const VERSION_PACK_API_VERSION = ARTIFACT_FORMAT;
 
 /** Manifest field a pack declares so its versions exist before its code runs. */
 const MANIFEST_FIELD = "haproxyVersionPack";

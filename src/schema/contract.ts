@@ -1,4 +1,5 @@
 /** Validates and normalizes loaded HAProxy schema JSON against the metadata contract. */
+import { restoreArtifact } from "./artifact";
 import {
   assertBooleanMatrixValue,
   assertNestedStringArrayRecord,
@@ -269,7 +270,7 @@ function assertSchemaContract(value: unknown): asserts value is HaproxySchema {
 }
 
 export function normalizeSchemaData(data: unknown): HaproxySchema {
-  const raw = assertRecordShape(data, "schema");
+  const raw = assertRecordShape(restoreArtifact(data, "schema"), "schema");
   if (raw.statement_rules === undefined) {
     raw.statement_rules = [];
   }

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { restoreArtifact } from "../../src/schema/artifact";
 import type { HaproxyLanguageData } from "../../src/language/languageData";
 import type { HaproxySchema } from "../../src/schema/types";
 
@@ -20,7 +21,7 @@ export function loadSchema(version: string): HaproxySchema {
   if (!existsSync(path)) {
     throw new Error(`missing schema: ${path}`);
   }
-  return JSON.parse(readFileSync(path, "utf-8")) as HaproxySchema;
+  return restoreArtifact(JSON.parse(readFileSync(path, "utf-8")), "schema") as HaproxySchema;
 }
 
 export function loadLanguageData(version: string): HaproxyLanguageData {
@@ -28,7 +29,10 @@ export function loadLanguageData(version: string): HaproxyLanguageData {
   if (!existsSync(path)) {
     throw new Error(`missing language data: ${path}`);
   }
-  return JSON.parse(readFileSync(path, "utf-8")) as HaproxyLanguageData;
+  return restoreArtifact(
+    JSON.parse(readFileSync(path, "utf-8")),
+    "language",
+  ) as HaproxyLanguageData;
 }
 
 export function loadSchemaBundle(version: string): {

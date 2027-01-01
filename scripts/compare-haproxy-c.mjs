@@ -10,13 +10,15 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 import { parseVersionArgs } from "./lib/cli.mjs";
-import { collectCfgFiles, languageDataPath, schemaPath } from "./lib/fs-utils.mjs";
+import { collectCfgFiles, languageDataPath } from "./lib/fs-utils.mjs";
 import { SUPPORTED_VERSIONS } from "./lib/versions.mjs";
 import {
   createDocument,
   extensionRoot,
   loadCompiledModule,
   loadDiagnosticSeverity,
+  loadSchema,
+  loadLanguageData,
 } from "./lib/extension-runtime.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -90,10 +92,10 @@ const defaultConfDir = resolve(
 const { computeDiagnostics } = loadCompiledModule("diagnostics.js");
 const DiagnosticSeverity = loadDiagnosticSeverity();
 const resolvedSchemaRoot = schemaRoot ? resolve(schemaRoot) : extensionRoot;
-const schema = JSON.parse(readFileSync(schemaPath(resolvedSchemaRoot, version), "utf-8"));
+const schema = loadSchema(version, resolvedSchemaRoot);
 const languageDataFile = languageDataPath(resolvedSchemaRoot, version);
 const languageData = existsSync(languageDataFile)
-  ? JSON.parse(readFileSync(languageDataFile, "utf-8"))
+  ? loadLanguageData(version, resolvedSchemaRoot)
   : undefined;
 
 function isErrorSeverity(severity) {

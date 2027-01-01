@@ -89,6 +89,7 @@ const outDir = join(root, "out");
 const srcDir = join(root, "src");
 const orphans = [];
 const runtimeJsFiles = [];
+const toolingBundles = new Set(["tooling/diagnostics.js", "tooling/artifact.js"]);
 
 /** @param {string} dir */
 function walkOut(dir) {
@@ -107,7 +108,7 @@ function walkOut(dir) {
     if (rel.startsWith("test/")) {
       continue;
     }
-    if (rel === "tooling/diagnostics.js") {
+    if (toolingBundles.has(rel)) {
       continue;
     }
 
@@ -136,12 +137,14 @@ if (runtimeJsFiles.length !== 1 || runtimeJsFiles[0] !== "extension.js") {
   );
 }
 
-const toolingBundle = "out/tooling/diagnostics.js";
-if (!existsSync(join(root, toolingBundle))) {
-  fail(`missing diagnostics tooling bundle: ${toolingBundle}`);
-}
-if (!isExcludedFromPackage(toolingBundle)) {
-  fail(`${toolingBundle} must be excluded from the VSIX`);
+for (const file of toolingBundles) {
+  const toolingBundle = `out/${file}`;
+  if (!existsSync(join(root, toolingBundle))) {
+    fail(`missing tooling bundle: ${toolingBundle}`);
+  }
+  if (!isExcludedFromPackage(toolingBundle)) {
+    fail(`${toolingBundle} must be excluded from the VSIX`);
+  }
 }
 
 const packageJson = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));

@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 
 import { clearLanguageDataIndexCache } from "./languageDataIndexes";
 import { DEFAULT_HAPROXY_VERSION, HaproxyVersion } from "../extension/version";
+import { restoreArtifact } from "../schema/artifact";
 import { artifactRoot } from "../extension/versionRegistry";
 
 export interface LanguageExample {
@@ -84,6 +85,7 @@ function assertLanguageDataContract(data: HaproxyLanguageData): void {
 }
 
 function normalizeLanguageData(data: HaproxyLanguageData): HaproxyLanguageData {
+  restoreArtifact(data, "language");
   assertLanguageDataContract(data);
   return data;
 }

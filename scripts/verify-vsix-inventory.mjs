@@ -45,6 +45,8 @@ for (const version of versions) {
 }
 
 const forbidden = [
+  "out/tooling/artifact.js",
+  "out/tooling/diagnostics.js",
   "docs/1.0-readiness-audit.md",
   "src/extension.ts",
   "test/unit/diagnostics/ruleFlowCodeAction.test.ts",
