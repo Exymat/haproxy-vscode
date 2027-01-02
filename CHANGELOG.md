@@ -2,6 +2,15 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.27.3
+
+- **Valid forms** — `chroot /var/empty`, `default-path current`, `redirect location /`, and `server … source 0.0.0.0 usesrc localhost:16000` are accepted. `default-path origin` is recognized, and the path after `origin` is optional. Optional arguments are no longer required for directives such as `option httpchk`, `option smtpchk`, and `persist rdp-cookie`. `stats http-request auth` and a named `stats scope` are accepted.
+- **Nested values** — a nested value such as `bind … verify bogus` is still reported when it is not one of that keyword’s choices.
+- **Comma-separated lists** — `init-addr libc,none`, `init-addr last,127.0.0.1,none`, `resolve-opts allow-dup-ip,ignore-weight`, and `tune.lua.openlibs table,math,io` are accepted. Unknown items, extra IP addresses, more than 10 `init-addr` methods, and `none` mixed with other Lua libraries are reported. Completion suggests remaining choices after a comma.
+- **TLS errors and shards** — `bind … ca-ignore-err` and `crt-ignore-err` accept `all`, a number from 1 to 94, or an `X509_V_ERR_*` name. `bind … shards` accepts a number in the selected profile’s range, `by-thread`, and `by-group` from HAProxy 2.8. Shard limits assume the default 64-bit threaded build.
+- **Typed values** — `stats timeout` expects a duration, and QUIC reorder ratios expect a percentage from 0 to 100.
+- **Extra Versions** — this release still uses version pack API 3. Update HAProxy Language Support first, then Extra Versions 0.1.7 for the matching list checks on the extra profiles.
+
 ## 0.27.2
 
 - **Compact artifacts** — built-in schemas, language data, and grammars ship in a smaller compact form. The extension expands them when a profile loads. Hover, completion, diagnostics, and highlighting stay the same.

@@ -650,6 +650,13 @@ describe("argumentDiagnostics", () => {
     ).toBe(true);
   });
 
+  it("accepts tune.lua.openlibs library lists", () => {
+    expect(argDiags("global\n    tune.lua.openlibs io", 1)).toEqual([]);
+    expect(argDiags("global\n    tune.lua.openlibs io,os", 1)).toEqual([]);
+    expect(argDiags("global\n    tune.lua.openlibs all", 1)).toEqual([]);
+    expect(argDiags("global\n    tune.lua.openlibs none", 1)).toEqual([]);
+  });
+
   it("throws when special argument metadata is malformed", () => {
     const schema = structuredClone(bundle.schema);
     schema.validation_rules = {

@@ -124,6 +124,8 @@ Hover and completion details show known release dates, experimental flags and re
 
 For example, `bind-process` produces a deprecation warning in HAProxy 2.6 and a removal error from 2.7 onward. A quick fix can change `clitimeout 5s` to `timeout client 5s` while keeping the value and comments. Changes that need a decision, such as migrating `reqrep`, get guidance without an automatic rewrite.
 
+For comma-separated values such as `init-addr libc,none` or `resolve-opts allow-dup-ip,ignore-weight`, completion suggests remaining choices after a comma. The selected profile also controls named TLS verification errors and the numeric range and aliases for `bind ... shards`. Shard limits assume the default 64-bit threaded build.
+
 ### Real-time diagnostics
 
 Catch common mistakes while you type:

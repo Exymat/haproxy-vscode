@@ -5,6 +5,8 @@ import { availabilityHint, lifecycle, removed, lifecycleText } from "../language
 import { literalDiagnostics } from "./typedArguments";
 
 import {
+  enumArgumentMatches,
+  slotRequiresValueMatch,
   enumValuesForSlotLower,
   isKeywordValuePair,
   matchesLaterEnumSlot,
@@ -253,7 +255,6 @@ function consumeEnumOptionSlot(args: {
   model: ArgumentModel;
   token: string;
   lower: string;
-  base: string;
   tokenStartsOption: boolean;
   slot: ArgumentSlot;
   allowedValues: string[];
@@ -269,17 +270,16 @@ function consumeEnumOptionSlot(args: {
     model,
     token,
     lower,
-    base,
     tokenStartsOption,
     slot,
     allowedValues,
     state,
     diagnostics,
   } = args;
-  if (allowedValues.length === 0) {
+  if (!slotRequiresValueMatch(slot, allowedValues, true)) {
     return null;
   }
-  if (allowedValues.includes(lower) || allowedValues.includes(base)) {
+  if (enumArgumentMatches(token, allowedValues, schemaKw?.signatures, slot)) {
     state.pendingValueKeyword = signatureRequiresTrailingArgument(schemaKw?.signatures ?? [], token)
       ? { text: token, tokenIndex: state.pos }
       : null;
@@ -383,7 +383,6 @@ function stepOptionSlot(args: {
   const slots = model.slots;
   const token = line.tokens[state.pos].text;
   const lower = lowerToken(token);
-  const base = lower.split("(", 1)[0];
   const tokenStartsOption = allowed.has(lower.replace(/\*$/, ""));
   const slot = slots[state.slotIdx];
   const allowedValues = enumValuesForSlotLower(slot, schemaKw, state.slotIdx);
@@ -405,7 +404,6 @@ function stepOptionSlot(args: {
     model,
     token,
     lower,
-    base,
     tokenStartsOption,
     slot,
     allowedValues,

@@ -1,7 +1,25 @@
 /** Configurations to check with both the built-in and pack-provided profiles. */
 export function releaseRegressions(id: string): Array<[string, string[]]> {
   const version = Number.parseFloat(id);
+  const server = "backend b\n  timeout connect 1s\n  timeout server 1s\n  server s1 127.0.0.1:80 ";
+  const bind = "frontend f\n  timeout client 1s\n  bind :80 ";
   const cases: Array<[string, string[]]> = [
+    [server + 'init-addr "libc,none" check', []],
+    [server + "init-addr libc,,none", []],
+    [server + "init-addr libc,", []],
+    [server + "init-addr LIBC,none", ["unknown-value"]],
+    [server + "init-addr libc(foo)", ["unknown-value"]],
+    [server + "init-addr 1.2.3.4,::1", ["unknown-value"]],
+    [server + "resolve-opts check", ["missing-argument"]],
+    [server + "resolve-opts allow-dup-ip,bogus", ["unknown-value"]],
+    [server + "resolve-opts allow-dup-ip,,ignore-weight", ["unknown-value"]],
+    [server + "resolve-opts prevent-dup-ip,ignore-weight check", []],
+    [server + "proxy-v2-options ssl,cert-cn", []],
+    [server + "proxy-v2-options ssl,wrong", ["unknown-value"]],
+    [bind + "ca-ignore-err all,10", ["unknown-value"]],
+    [bind + "ca-ignore-err 10,11", []],
+    [bind + "ca-ignore-err", ["missing-argument"]],
+    [bind + "crt-ignore-err X509_V_ERR_CERT_HAS_EXPIRED", version >= 2.7 ? [] : ["unknown-value"]],
     ["resolvers dns\n  parse-resolv-conf", []],
     ["backend b\n  mode http\n  http-request deny if { status 503 }", ["sample-fetch-context"]],
     ["backend b\n  mode http\n  http-response set-header X-Status %[status]", []],
@@ -39,6 +57,14 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
     ["backend b\n  server app '127.0.0.1:8080' check", ["missing-timeout"]],
     ['backend b\n  server app "127.0.0.1:99999" check', ["invalid-port", "missing-timeout"]],
     ["backend b\n  server app 127.0.0.1:80 check addr '127.0.0.1'", ["missing-timeout"]],
+    [
+      "backend b\n  timeout connect 1s\n  timeout server 1s\n  server s1 127.0.0.1:80 init-addr libc,none",
+      [],
+    ],
+    [
+      "backend b\n  timeout connect 1s\n  timeout server 1s\n  server s1 127.0.0.1:80 resolve-opts allow-dup-ip,ignore-weight",
+      [],
+    ],
     ["backend b\n  option httpchk\n  http-check set-var(check.port) int(1234)", []],
     ["backend b\n  option tcp-check\n  tcp-check set-var(check.port) int(1234)", []],
     [
@@ -112,5 +138,13 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
       ],
     );
   }
+  if (version >= 2.5)
+    cases.push(
+      [bind + 'shards "2"', []],
+      [bind + "shards by-thread", []],
+      [bind + "shards by-group", version >= 2.8 ? [] : ["unknown-value"]],
+      [bind + "shards 0", ["unknown-value"]],
+      [bind + "shards -1", ["unknown-value"]],
+    );
   return cases;
 }

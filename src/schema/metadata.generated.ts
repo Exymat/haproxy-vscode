@@ -130,6 +130,13 @@ export interface ArgumentSlot {
   variadic?: boolean;
   enum?: Array<string>;
   value_kind?: (typeof ARGUMENT_VALUE_KINDS)[number];
+  comma_list?: boolean;
+  element_kind?: "enum" | "integer" | "ip";
+  exclusive_values?: Array<string>;
+  max_ip_literals?: number;
+  max_items?: number;
+  ignore_empty?: boolean;
+  allow_trailing_comma?: boolean;
   minimum?: number;
   maximum?: number;
   label?: string;
