@@ -4,11 +4,21 @@
  * Also flags extension errors on files haproxy accepts, and haproxy errors with no extension match.
  * `--schema-root <dir>` checks versions shipped by a version pack instead of this extension.
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  unlinkSync,
+  rmdirSync,
+} from "node:fs";
 import { join, resolve, basename, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
+import { tmpdir } from "node:os";
+import { compareDiagnostics, parseCheckOutput, matchesVersion } from "./lib/diagnostic-parity.mjs";
 import { parseVersionArgs } from "./lib/cli.mjs";
 import { collectCfgFiles, languageDataPath } from "./lib/fs-utils.mjs";
 import { SUPPORTED_VERSIONS } from "./lib/versions.mjs";
@@ -98,21 +108,8 @@ const languageData = existsSync(languageDataFile)
   ? loadLanguageData(version, resolvedSchemaRoot)
   : undefined;
 
-function isErrorSeverity(severity) {
-  return severity === DiagnosticSeverity.Error;
-}
-
 function isExtensionSeverity(severity) {
   return severity === DiagnosticSeverity.Error || severity === DiagnosticSeverity.Warning;
-}
-
-function versionMatchedHaproxyBinary() {
-  const candidate = resolve(
-    process.env.HAPROXY_CONF_ROOT ?? join(extensionRoot, "..", "haproxy_git"),
-    `haproxy-${version}`,
-    "haproxy",
-  );
-  return existsSync(candidate) ? candidate : undefined;
 }
 
 function smokeConfigPath() {
@@ -132,38 +129,23 @@ function smokeConfigPath() {
   return undefined;
 }
 
-function runMatchedBinary(binaryPath, args) {
-  if (process.platform === "win32") {
-    return spawnSync("wsl", [wslPath(binaryPath), ...args], {
-      encoding: "utf-8",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-  }
-  return spawnSync(binaryPath, args, {
+function runLocal(command, args) {
+  return spawnSync(command[0], [...command.slice(1), ...args], {
     encoding: "utf-8",
     stdio: ["ignore", "pipe", "pipe"],
   });
 }
 
-function localBinaryUsable(binaryPath) {
-  const versionRes = runMatchedBinary(binaryPath, ["-v"]);
-  if (versionRes.status !== 0) {
-    return false;
-  }
+function localBinaryVersion(command) {
+  const result = runLocal(command, ["-v"]);
+  if (result.status !== 0 || !matchesVersion(result.stdout, version)) return undefined;
   const smoke = smokeConfigPath();
-  if (!smoke) {
-    return true;
+  if (smoke) {
+    const path = process.platform === "win32" ? wslPath(smoke) : smoke;
+    const check = runLocal(command, ["-c", "-f", path]);
+    if (check.status !== 0 || check.signal) return undefined;
   }
-  const cfgPath = process.platform === "win32" ? wslPath(smoke) : smoke;
-  const check = runMatchedBinary(binaryPath, ["-c", "-f", cfgPath]);
-  const raw = `${check.stdout ?? ""}${check.stderr ?? ""}`;
-  if (check.status === 0 || /Configuration file (is valid|has no error)/i.test(raw)) {
-    return true;
-  }
-  if (check.status === 139 || check.signal || /\(_enter__\)/.test(raw)) {
-    return false;
-  }
-  return /\[ALERT\]|parsing \[/.test(raw);
+  return result.stdout.split(/\s+/)[2];
 }
 
 function dockerAvailable() {
@@ -180,41 +162,42 @@ function dockerAvailable() {
   return res.status === 0;
 }
 
-function localHaproxyCmd() {
-  if (process.env.HAPROXY_CMD) {
-    return process.env.HAPROXY_CMD;
-  }
-  const matched = versionMatchedHaproxyBinary();
-  if (matched && localBinaryUsable(matched)) {
-    return process.platform === "win32" ? `wsl ${wslPath(matched)}` : matched;
-  }
-  return process.platform === "win32" ? "wsl haproxy" : "haproxy";
-}
-
 function resolveCheckRuntime() {
-  if (runtime === "docker" || process.env.HAPROXY_CMD) {
-    return runtime;
+  if (runtime === "docker") return { runtime };
+  const builds = [
+    resolve(
+      process.env.HAPROXY_CONF_ROOT ?? join(extensionRoot, "..", "haproxy_git"),
+      "haproxy-" + version,
+      "haproxy",
+    ),
+    resolve(extensionRoot, "..", "haproxy-schema", "haproxy_schema", "bin", "haproxy-" + version),
+  ];
+  const candidates = process.env.HAPROXY_CMD
+    ? [process.env.HAPROXY_CMD.trim().split(/\s+/)]
+    : [
+        ...builds
+          .filter((file) => existsSync(file))
+          .map((file) => (process.platform === "win32" ? ["wsl", wslPath(file)] : [file])),
+        process.platform === "win32" ? ["wsl", "haproxy"] : ["haproxy"],
+      ];
+  for (const command of candidates) {
+    const release = localBinaryVersion(command);
+    if (release) return { runtime, command, release };
   }
-  const matched = versionMatchedHaproxyBinary();
-  if (matched && !localBinaryUsable(matched) && dockerAvailable()) {
-    console.log(
-      `Local HAProxy ${version} binary cannot complete -c; using Docker haproxy:${version}-trixie`,
-    );
-    return "docker";
-  }
-  return runtime;
+  if (!process.env.HAPROXY_CMD && dockerAvailable()) return { runtime: "docker" };
+  console.error(
+    "No working HAProxy " + version + " binary for -c. Check HAPROXY_CMD or use Docker.",
+  );
+  process.exit(2);
 }
 
-const checkRuntime = resolveCheckRuntime();
-const HAPROXY_CMD = localHaproxyCmd();
+const { runtime: checkRuntime, command, release } = resolveCheckRuntime();
 const HAPROXY_DOCKER_IMAGE = process.env.HAPROXY_DOCKER_IMAGE ?? `haproxy:${version}-trixie`;
 const HAPROXY_DOCKER_CMD =
   process.env.HAPROXY_DOCKER_CMD ?? (process.platform === "win32" ? "wsl docker" : "docker");
 const confDir = resolve(positional[0] ?? defaultConfDir);
 const reportPath = positional[1] ?? join(__dirname, `compare-haproxy-c-${version}-report.json`);
 
-const LINE_RE = /:(\d+)\]/g;
-const PARSING_RE = /parsing \[([^\]]+):(\d+)\]/;
 const ALERT_RE = /\[ALERT\]/i;
 const SKIPPABLE_HAPROXY_FAILURE_RE =
   /unable to stat SSL|Couldn't open the ca-file|Couldn't open the crt-file|lua-load|lua_load|failed to load lua|Cannot load lua|error in Lua file|external-check|ext-check/i;
@@ -266,30 +249,24 @@ function normalizeProcessOutput(raw) {
   return raw.replace(/\0/g, "").trim();
 }
 
-function comparableExtensionDiagnostics(filePath, content, { errorsOnly = false } = {}) {
-  const doc = createDocument(content, `file://${filePath}`);
-  const severityFilter = errorsOnly ? isErrorSeverity : isExtensionSeverity;
+function extensionDiagnostics(filePath, content) {
+  const doc = createDocument(content, "file://" + filePath);
   return computeDiagnostics(doc, schema, { languageData })
-    .filter((d) => severityFilter(d.severity))
-    .filter((d) => !isExcludedExtensionDiagnostic(d));
+    .filter((d) => isExtensionSeverity(d.severity) && !isExcludedExtensionDiagnostic(d))
+    .map((d) => ({
+      line: d.range.start.line + 1,
+      error: d.severity === DiagnosticSeverity.Error,
+      code: d.code ?? "unknown",
+      message: d.message,
+    }));
 }
 
-function extractHaproxyErrorLines(raw) {
-  const lines = new Set();
-  const parsing = PARSING_RE.exec(raw);
-  if (parsing) {
-    lines.add(Number.parseInt(parsing[2], 10));
-  }
-  LINE_RE.lastIndex = 0;
-  let m;
-  while ((m = LINE_RE.exec(raw)) !== null) {
-    lines.add(Number.parseInt(m[1], 10));
-  }
-  return [...lines].sort((a, b) => a - b);
+function uniqueLines(diagnostics) {
+  return [...new Set(diagnostics.map((d) => d.line))].sort((a, b) => a - b);
 }
 
 function interpretHaproxyCheck(status, raw, spawnError) {
-  if (spawnError) {
+  if (spawnError || status === null || status >= 128 || /\(_enter__\)/.test(raw)) {
     return { ok: false, lines: [], raw, spawnError: true };
   }
   if (/Configuration file has no error/i.test(raw)) {
@@ -298,7 +275,7 @@ function interpretHaproxyCheck(status, raw, spawnError) {
   if (status === 0 && !ALERT_RE.test(raw)) {
     return { ok: true, lines: [], raw };
   }
-  return { ok: false, lines: extractHaproxyErrorLines(raw), raw };
+  return { ok: false, lines: [...parseCheckOutput(raw).errors].sort((a, b) => a - b), raw };
 }
 
 function wslPath(winPath) {
@@ -319,7 +296,7 @@ function dockerMountPath(hostDir, dockerCmd) {
 
 function runHaproxyCheck(filePath) {
   if (checkRuntime === "docker") {
-    const hostDir = dirname(filePath);
+    const hostDir = dirname(resolve(filePath));
     const fileName = basename(filePath);
     const mountPath = "/work";
     const dockerCmd = HAPROXY_DOCKER_CMD.trim().split(/\s+/).filter(Boolean);
@@ -345,48 +322,42 @@ function runHaproxyCheck(filePath) {
     return interpretHaproxyCheck(res.status, raw, Boolean(res.error));
   }
 
-  const cfgPath = process.platform === "win32" ? wslPath(filePath) : filePath;
-  const haproxyCmd = HAPROXY_CMD.trim().split(/\s+/).filter(Boolean);
-  const args = [...haproxyCmd.slice(1), "-c", "-f", cfgPath];
-  const res = spawnSync(haproxyCmd[0] ?? "haproxy", args, {
-    encoding: "utf-8",
-    stdio: ["ignore", "pipe", "pipe"],
-  });
+  const cfgPath = process.platform === "win32" ? wslPath(resolve(filePath)) : filePath;
+  const res = runLocal(command, ["-c", "-f", cfgPath]);
   const raw = normalizeProcessOutput(
     `${res.stdout ?? ""}${res.stderr ?? ""}${res.error?.message ?? ""}`,
   );
-  return interpretHaproxyCheck(res.status ?? 1, raw, Boolean(res.error));
+  return interpretHaproxyCheck(res.status, raw, Boolean(res.error));
 }
 
-function extensionErrorLines(filePath, content) {
-  const diags = comparableExtensionDiagnostics(filePath, content, { errorsOnly: true });
-  return [...new Set(diags.map((d) => d.range.start.line + 1))].sort((a, b) => a - b);
-}
-
-function extensionDiagnosticLines(filePath, content) {
-  const diags = comparableExtensionDiagnostics(filePath, content);
-  return [...new Set(diags.map((d) => d.range.start.line + 1))].sort((a, b) => a - b);
-}
-
-function extensionDiagnosticsDetail(filePath, content, { includeWarnings = false } = {}) {
-  const diags = comparableExtensionDiagnostics(filePath, content, { errorsOnly: !includeWarnings });
-  return diags.map((d) => ({
-    line: d.range.start.line + 1,
-    code: d.code ?? "unknown",
-    message: d.message,
-  }));
+function recheck(content) {
+  const dir = mkdtempSync(join(tmpdir(), "haproxy-parity-"));
+  const file = join(dir, "check.cfg");
+  try {
+    writeFileSync(file, content, "utf8");
+    const result = runHaproxyCheck(file);
+    return { ...result, failed: isInfrastructureFailure(result) };
+  } finally {
+    if (existsSync(file)) unlinkSync(file);
+    rmdirSync(dir);
+  }
 }
 
 const files = collectCfgFiles(confDir);
+if (files.length === 0) {
+  console.error("No .cfg files under " + confDir);
+  process.exit(2);
+}
 const report = [];
 
 for (const file of files) {
   const content = readFileSync(file, "utf-8");
   const name = basename(file);
   const haproxy = runHaproxyCheck(file);
-  const extLines = extensionErrorLines(file, content);
-  const extDiagLines = extensionDiagnosticLines(file, content);
-  const extDetail = extensionDiagnosticsDetail(file, content);
+  const diagnostics = extensionDiagnostics(file, content);
+  const errors = diagnostics.filter((d) => d.error);
+  const extLines = uniqueLines(errors);
+  const extDiagLines = uniqueLines(diagnostics);
 
   const entry = {
     file: name,
@@ -394,7 +365,9 @@ for (const file of files) {
     haproxyLines: haproxy.lines,
     extensionLines: extLines,
     extensionDiagnosticLines: extDiagLines,
-    extensionCount: extDetail.length,
+    extensionCount: errors.length,
+    diagnostics,
+    runtime: release ?? HAPROXY_DOCKER_IMAGE,
     issues: [],
   };
 
@@ -408,24 +381,24 @@ for (const file of files) {
     break;
   }
 
-  if (haproxy.ok && extDiagLines.length > 0) {
+  const { checks, unmatched, failure } = compareDiagnostics(content, haproxy, diagnostics, recheck);
+  entry.rechecks = checks;
+  if (failure) {
     entry.issues.push({
-      kind: "extension-only",
-      message: `haproxy OK but extension reports ${extDiagLines.length} diagnostic line(s)`,
-      lines: extDiagLines,
+      kind: "haproxy-runtime-unavailable",
+      message: "HAProxy failed during recheck",
+      haproxyRaw: failure.raw.slice(0, 500),
     });
+    report.push(entry);
+    break;
   }
-
-  if (!haproxy.ok && extDiagLines.length > 0) {
-    const haproxyLineSet = new Set(haproxy.lines);
-    const orphanLines = extDiagLines.filter((lineNo) => !haproxyLineSet.has(lineNo));
-    if (orphanLines.length > 0) {
-      entry.issues.push({
-        kind: "extension-only-lines",
-        message: `extension reports diagnostics on ${orphanLines.length} line(s) haproxy accepts`,
-        lines: orphanLines,
-      });
-    }
+  if (unmatched.length) {
+    entry.issues.push({
+      kind: haproxy.ok ? "extension-only" : "extension-only-lines",
+      message: "No matching HAProxy diagnostic on " + uniqueLines(unmatched).length + " line(s)",
+      lines: uniqueLines(unmatched),
+      diagnostics: unmatched,
+    });
   }
 
   const sampleExpressionTest = SAMPLE_EXPRESSION_TEST_FILES.has(name);
@@ -464,7 +437,7 @@ console.log(`Compared ${files.length} files under ${confDir}`);
 console.log(`Version: ${version}`);
 console.log(`Runtime: ${checkRuntime}`);
 if (checkRuntime !== "docker") {
-  console.log(`HAProxy command: ${HAPROXY_CMD}`);
+  console.log("HAProxy command:", command.join(" "), release);
 }
 console.log(`Drift: ${drift.length} file(s)`);
 for (const r of drift) {
@@ -484,13 +457,7 @@ for (const r of drift) {
       );
     }
     if (issue.kind === "extension-only" || issue.kind === "extension-only-lines") {
-      const detail = extensionDiagnosticsDetail(
-        join(confDir, r.file),
-        readFileSync(join(confDir, r.file), "utf-8"),
-        { includeWarnings: true },
-      );
-      const issueLineSet = issue.lines ? new Set(issue.lines) : null;
-      const shown = issueLineSet ? detail.filter((d) => issueLineSet.has(d.line)) : detail;
+      const shown = issue.diagnostics;
       for (const d of shown.slice(0, 8)) {
         console.log(`    L${d.line} [${d.code}] ${d.message}`);
       }

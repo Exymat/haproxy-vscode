@@ -25,6 +25,7 @@ const SAMPLE_CODES = [
   "sample-converter-args",
   "sample-converter-cast",
   "sample-syntax",
+  "delimiter-unclosed",
 ];
 
 const PORTS_EXPECTED_LINES = [

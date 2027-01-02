@@ -17,6 +17,8 @@ export interface DelimiterDiagnostic {
   message: string;
   code: DelimiterDiagCode;
   source: typeof DIAG_SOURCE;
+  /** Existing outer delimiter that ends an incomplete ACL expression. */
+  outerClose?: number;
 }
 
 type DelimiterKind = "(" | "[" | "{";
@@ -152,6 +154,15 @@ function applyBareDelimiter(
   if (ch === ")" || ch === "]" || ch === "}") {
     const expected = CLOSING_FOR[ch];
     const top = state.stack[state.stack.length - 1];
+    // A closing ACL brace still belongs to the ACL when its fetch lacks a ')'.
+    if (ch === "}" && top?.kind === "(" && state.stack.at(-2)?.kind === "{") {
+      issues.push({
+        ...delimiterIssue(top.start, top.start + 1, "missing closing ')'", "delimiter-unclosed"),
+        outerClose: i,
+      });
+      state.stack.length -= 2;
+      return i;
+    }
     if (!top || top.kind !== expected) {
       issues.push(delimiterIssue(i, i + 1, `unexpected '${ch}'`, "delimiter-unexpected"));
       return i;
@@ -296,6 +307,13 @@ export function filterExpressionIssuesAgainstDelimiters(
   }
 
   return expressionIssues.filter((issue) => {
+    if (
+      issue.code === "sample-syntax" &&
+      issue.message === "missing closing ')'" &&
+      delimiterIssues.some((d) => d.start === issue.start && d.message === issue.message)
+    ) {
+      return false;
+    }
     if (
       issue.code === "sample-syntax" &&
       issue.message === "expected ')'" &&

@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     environment: "node",
     globals: true,
-    include: ["test/unit/**/*.test.ts"],
+    include: ["test/unit/**/*.test.{ts,mjs}"],
     fileParallelism: true,
     coverage: {
       provider: "v8",

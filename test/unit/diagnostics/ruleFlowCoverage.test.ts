@@ -32,6 +32,25 @@ function parsedFor(content: string) {
 }
 
 describe("rule flow coverage", () => {
+  it("distinguishes fallback ordering tips from use_backend warnings", () => {
+    for (const [directive, severity] of [
+      ["default_backend b", vscode.DiagnosticSeverity.Information],
+      ["use_backend b if HTTP", vscode.DiagnosticSeverity.Warning],
+      ["use_backend b if HTTP\n  default_backend c", vscode.DiagnosticSeverity.Warning],
+    ] as const) {
+      const content = "frontend f\n  mode http\n  " + directive + "\n  http-request set-header X 1";
+      expect(codes(content, "misplaced-rule").map((d) => d.severity)).toEqual([severity]);
+    }
+  });
+
+  it("keeps the HTTP response phase ordering tip informational", () => {
+    const content =
+      "backend web\n  mode http\n  http-after-response set-header X 1\n  http-response set-header Y 2";
+    expect(codes(content, "misplaced-rule").map((d) => d.severity)).toEqual([
+      vscode.DiagnosticSeverity.Information,
+    ]);
+  });
+
   it("classifies incomplete, parenthesized, and non-final actions", () => {
     expect(
       codes(

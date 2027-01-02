@@ -1,16 +1,13 @@
-/** Quick fix that appends missing closing delimiters and quotes. */
+/** Insert missing closing delimiters and quotes at their expression boundaries. */
 
 import * as vscode from "vscode";
 
 import { haproxyDiagnosticCode, makeQuickFix, replaceRangeEdit } from "./helpers";
 import type { CodeActionProvideContext } from "./types";
-import { commentStartIndex } from "../../parser";
-import { validateLineDelimiters } from "../delimiterDiagnostics";
+import { commentStartIndex, tokenizeLine } from "../../parser";
+import { type DelimiterDiagnostic, validateLineDelimiters } from "../delimiterDiagnostics";
 
-function missingClosers(lineText: string): string {
-  const issues = validateLineDelimiters(lineText).filter(
-    (issue) => issue.code === "delimiter-unclosed",
-  );
+function missingClosers(issues: DelimiterDiagnostic[]): string {
   const quoteClosers: string[] = [];
   const delimiterClosers: string[] = [];
   for (const issue of issues) {
@@ -31,25 +28,43 @@ export function provideCloseDelimiterCodeActions(
   ctx: CodeActionProvideContext,
 ): vscode.CodeAction[] {
   const actions: vscode.CodeAction[] = [];
-  const seen = new Set<number>();
+  const seen = new Set<string>();
+  const byLine = new Map<number, DelimiterDiagnostic[]>();
 
   for (const diagnostic of ctx.context.diagnostics) {
     if (haproxyDiagnosticCode(diagnostic) !== "delimiter-unclosed") {
       continue;
     }
-    const lineNo = diagnostic.range.start.line;
-    if (seen.has(lineNo)) {
+    const { line: lineNo, character } = diagnostic.range.start;
+    const lineText = ctx.document.lineAt(lineNo).text;
+    let issues = byLine.get(lineNo);
+    if (!issues) {
+      issues = validateLineDelimiters(lineText).filter(
+        (issue) => issue.code === "delimiter-unclosed",
+      );
+      byLine.set(lineNo, issues);
+    }
+    const inner = issues.find(
+      (issue) => issue.start === character && issue.outerClose !== undefined,
+    );
+    const commentAt = commentStartIndex(lineText);
+    let insertAt = commentAt >= 0 ? commentAt : lineText.length;
+    if (inner) {
+      // Keep match flags, patterns and the existing brace outside the fetch.
+      const token = tokenizeLine(lineText).find((t) => t.start <= character && t.end > character)!;
+      insertAt = Math.min(token.end, inner.outerClose!);
+    }
+    const key = lineNo + ":" + insertAt;
+    if (seen.has(key)) {
       continue;
     }
-    seen.add(lineNo);
-
-    const lineText = ctx.document.lineAt(lineNo).text;
-    const closers = missingClosers(lineText);
+    seen.add(key);
+    const closers = missingClosers(
+      inner ? [inner] : issues.filter((issue) => issue.outerClose === undefined),
+    );
     if (!closers) {
       continue;
     }
-    const commentAt = commentStartIndex(lineText);
-    const insertAt = commentAt >= 0 ? commentAt : lineText.length;
     actions.push(
       makeQuickFix(
         `Insert missing '${closers}'`,

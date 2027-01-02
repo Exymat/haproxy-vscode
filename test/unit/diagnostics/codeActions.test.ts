@@ -160,6 +160,19 @@ describe("HAProxy code action registry", () => {
     expect(applyAction(content, fix)).toBe("defaults\n    timeout client 5s");
   });
 
+  it.each(["req.hdr( }", "req.hdr(host -m found } # next", "req.hdr(host}"])(
+    "closes a fetch inside an existing ACL brace in %s",
+    (tail) => {
+      const content = "frontend web\n    http-request deny if { " + tail;
+      const start = content.split("\n")[1].indexOf("(");
+      const { actions } = actionsFor(content, [
+        diagnostic(1, start, start + 1, "missing closing ')'", "delimiter-unclosed"),
+      ]);
+      const fix = actionByTitle(actions, "Insert missing ')'");
+      expect(applyAction(content, fix)).toBe(content.replace(/req\.hdr\([^ }\n]*/, "$&)"));
+    },
+  );
+
   it("closes an unclosed sample expression", () => {
     const content = "frontend web\n    acl host hdr(host";
     const start = content.split("\n")[1]?.indexOf("(") ?? -1;

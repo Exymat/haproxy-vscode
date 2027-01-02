@@ -924,7 +924,11 @@ function misplacedDiagnostic(
   const diagnostic = makeDiagnostic(
     new vscode.Range(rule.line.line, token.start, rule.line.line, token.end),
     `'${rule.keyword}' is placed after '${earlierRunning.label}' at line ${earlierRunning.line + 1} and still runs first.`,
-    vscode.DiagnosticSeverity.Warning,
+    // HAProxy accepts both orders for a fallback backend or the two HTTP response phases.
+    earlierRunning.ruleset === "default_backend" ||
+      (rule.ruleset === "http-response" && earlierRunning.ruleset === "http-after-response")
+      ? vscode.DiagnosticSeverity.Information
+      : vscode.DiagnosticSeverity.Warning,
     MISPLACED_RULE_CODE,
   );
   diagnostic.relatedInformation = [
@@ -997,6 +1001,13 @@ function reportMisplaced(ctx: InspectContext): void {
     arm.lastRequestSite
   ) {
     misplaced.push(misplacedDiagnostic(document, rule, arm.lastRequestSite, ctx.branchKey));
+  } else if (
+    rule.requestStage !== null &&
+    rule.requestStage < REQUEST_STAGE.useBackend &&
+    arm.lastDefaultBackend
+  ) {
+    // A fallback is only an ordering tip. Never let it mask a real ordering warning.
+    misplaced.push(misplacedDiagnostic(document, rule, arm.lastDefaultBackend, ctx.branchKey));
   }
   if (
     rule.responseStage !== null &&
@@ -1115,7 +1126,11 @@ function flagEarlierLaterStageRules(ctx: InspectContext, terminator: RuleSite): 
 }
 
 function rememberSeen(arm: ArmState, rule: ClassifiedRule, currentSite: RuleSite): void {
-  if (rule.requestStage !== null && rule.requestStage >= arm.maxRequestStage) {
+  if (
+    rule.ruleset !== "default_backend" &&
+    rule.requestStage !== null &&
+    rule.requestStage >= arm.maxRequestStage
+  ) {
     arm.maxRequestStage = rule.requestStage;
     arm.lastRequestSite = currentSite;
   }

@@ -210,15 +210,13 @@ describe("validateLineDelimiters", () => {
     ]);
   });
 
-  it("reports unclosed parentheses inside balanced ACL braces", () => {
-    expect(validateLineDelimiters("    http-request deny if { req.hdr( }")).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          code: "delimiter-unclosed",
-          message: "missing closing ')'",
-        }),
-      ]),
-    );
+  it("reports one missing parenthesis for an incomplete fetch inside balanced ACL braces", () => {
+    const line = "    http-request deny if { req.hdr( }";
+    const content = "backend web\n    mode http\n" + line;
+    const diagnostics = runDiagnostics(createDocument(content), defaultSchema);
+    expect(diagnostics.map((d) => [d.code, d.range.start.character, d.message])).toEqual([
+      ["delimiter-unclosed", line.indexOf("("), "missing closing ')'"],
+    ]);
   });
 
   it("ignores inner delimiters inside sample expression regions", () => {

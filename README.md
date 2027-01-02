@@ -449,8 +449,9 @@ npm run compare:haproxy:matrix
 npm run compare:haproxy:docker:matrix
 ```
 
-`compare:haproxy:matrix` runs `haproxy -c` parity checks for all supported versions (`2.6`, `2.8`, `3.0`, `3.2`, `3.4`) against matching upstream `tests/conf` and `examples` directories. Local runs prefer `haproxy_git/haproxy-<version>/haproxy` when that binary can complete `-c`, and otherwise use the matching `haproxy:<version>-trixie` Docker image.
-`compare:haproxy:docker:matrix` uses Docker images `haproxy:<version>-trixie` as ground truth for the same files.
+`compare:haproxy:matrix` compares the five core Community profiles with `haproxy -c` on upstream `tests/conf` and `examples`. Local runs check the major and minor version and smoke-test each candidate. They try `haproxy_git/haproxy-<version>/haproxy`, `haproxy-schema/haproxy_schema/bin/haproxy-<version>`, then the system binary. Set `HAPROXY_CMD` to require a specific matching local command. With no override, Docker is the fallback. `compare:haproxy:docker:matrix` selects Docker directly.
+
+The comparison checks the first HAProxy error against editor errors and checks comparable editor errors and warnings separately. Section warnings can match by name when HAProxy omits line numbers. When a fatal error blocks later checks, the script can retry up to eight times on temporary copies with rejected lines blanked. JSON reports record the original result, the runtime, and which lines each retry omitted and confirmed. Sample-expression cases and failures involving external resources have separate exceptions in the script.
 
 For a single version, call the script directly:
 

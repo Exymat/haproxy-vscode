@@ -231,6 +231,7 @@ const sampleCodes = new Set([
   "sample-converter-args",
   "sample-converter-cast",
   "sample-syntax",
+  "delimiter-unclosed",
 ]);
 
 function expectSampleLines(confDir, fileName, lineList, versionSchema, version) {

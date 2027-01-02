@@ -49,6 +49,8 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
       "defaults\n  log-format %ci\n  timeout client 5s\nfrontend f\n  bind :80",
       ["log-format-no-log"],
     ],
+    ["backend b\n  mode http\n  http-request deny if { req.hdr( }", ["delimiter-unclosed"]],
+    ["backend b\n  mode http\n  http-request deny if { req.hdr(host) -m found }", []],
     ["peers cluster", ["incomplete-peers"]],
     ['defaults\n  mode http\n  log-format "%ci:%cp %ST %tsc"', []],
     ['defaults\n  mode http\n  log-format "%notALogVariable"', ["logformat-unknown-alias"]],

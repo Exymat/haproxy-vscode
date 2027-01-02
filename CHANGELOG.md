@@ -2,6 +2,12 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.27.4
+
+- **ACL fetch delimiters** — `http-request deny if { req.hdr( }` reports one missing `)` on the fetch. The existing ACL `}` is kept. A complete condition such as `{ req.hdr(host) -m found }` stays silent.
+- **Delimiter Quick Fix** — Insert missing `)` closes the fetch before that ACL brace, including when a comment follows the condition.
+- **Rule order tips** — `http-request` after `default_backend`, and `http-response` after `http-after-response`, are information hints. HAProxy accepts both orders. A later `http-request` after `use_backend` remains a warning, even when `default_backend` is also present.
+
 ## 0.27.3
 
 - **Valid forms** — `chroot /var/empty`, `default-path current`, `redirect location /`, and `server … source 0.0.0.0 usesrc localhost:16000` are accepted. `default-path origin` is recognized, and the path after `origin` is optional. Optional arguments are no longer required for directives such as `option httpchk`, `option smtpchk`, and `persist rdp-cookie`. `stats http-request auth` and a named `stats scope` are accepted.
