@@ -13,5 +13,10 @@
   },
   "[haproxy]": {
     "editor.defaultFormatter": "Exymat.haproxy-config"
-  }
+  },
+  "[haproxy-3.2]": {
+    "editor.defaultFormatter": "Exymat.haproxy-config"
+  },
+  "haproxy.version": "3.4",
+  "haproxy.edition": "community"
 }

@@ -1,5 +1,7 @@
 /** Computes spans and argument bounds for HAProxy line options. */
 import {
+  enumArgumentMatches,
+  slotRequiresValueMatch,
   enumValuesForSlotLower,
   isKeywordValuePair,
   matchesLaterEnumSlot,
@@ -157,28 +159,17 @@ function consumeLineOptionEnumSlot(args: {
   slots: ArgumentModel["slots"];
   token: string;
   lower: string;
-  base: string;
   tokenStartsOption: boolean;
   slot: ArgumentModel["slots"][number];
   allowedValues: string[];
   state: LineOptionSlotState;
 }): LineOptionSlotStep | null {
-  const {
-    model,
-    schemaKw,
-    slots,
-    token,
-    lower,
-    base,
-    tokenStartsOption,
-    slot,
-    allowedValues,
-    state,
-  } = args;
-  if (allowedValues.length === 0) {
+  const { model, schemaKw, slots, token, lower, tokenStartsOption, slot, allowedValues, state } =
+    args;
+  if (!slotRequiresValueMatch(slot, allowedValues, true)) {
     return null;
   }
-  if (allowedValues.includes(lower) || allowedValues.includes(base)) {
+  if (enumArgumentMatches(token, allowedValues, schemaKw?.signatures, slot)) {
     state.pendingValueKeyword = signatureRequiresTrailingArgument(schemaKw?.signatures ?? [], token)
       ? { tokenIndex: state.pos }
       : null;
@@ -230,7 +221,6 @@ function consumeLineOptionSlots(
   while (state.pos < limit && state.slotIdx < slots.length && state.consumed < maxArgs) {
     const token = line.tokens[state.pos].text;
     const lower = token.toLowerCase();
-    const base = lower.split("(", 1)[0];
     const tokenStartsOption = allowed.has(lower.replace(/\*$/, ""));
     const slot = slots[state.slotIdx];
     const allowedValues = enumValuesForSlotLower(slot, schemaKw, state.slotIdx);
@@ -249,7 +239,6 @@ function consumeLineOptionSlots(
       slots,
       token,
       lower,
-      base,
       tokenStartsOption,
       slot,
       allowedValues,

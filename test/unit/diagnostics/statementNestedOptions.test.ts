@@ -1,7 +1,9 @@
 import * as addressFormat from "../../../src/diagnostics/addressFormat";
+import { computeDiagnostics } from "../../../src/diagnostics";
 import { parseDocument } from "../../helpers/parse";
 import { statementDiagnostics } from "../../../src/diagnostics/statementDiagnostics";
 import { createDocument } from "../../helpers/document";
+import { diagnosticOptions } from "../../helpers/diagnostics";
 import type { CompletionKind } from "../../../src/core/editorKinds";
 
 import { lineDiag, bundle } from "./statementHelpers";
@@ -611,5 +613,84 @@ describe("statementDiagnostics nested options", () => {
     expect(
       statementDiagnostics(trailing, bundle.schema).some((d) => d.code === "missing-argument"),
     ).toBe(true);
+  });
+
+  it("accepts comma-separated init-addr methods and IP literals", () => {
+    const valid = [
+      "backend api\n    server s1 127.0.0.1:80 init-addr libc,none",
+      "backend api\n    server-template srv 3 app.local:80 check resolvers dns init-addr libc,none",
+      "backend api\n    default-server init-addr last,libc,none",
+      "backend api\n    server s1 app.local:80 init-addr last,127.0.0.1,none",
+      "backend api\n    server s1 app.local:80 init-addr ::1",
+    ];
+    for (const content of valid) {
+      expect({
+        content,
+        unknown: lineDiag(content, 1).filter((d) => d.code === "unknown-value"),
+      }).toEqual({ content, unknown: [] });
+    }
+  });
+
+  it("does not flag the large-valid fixture init-addr list", () => {
+    const content = [
+      "resolvers bench_dns",
+      "    nameserver dns1 10.0.0.10:53",
+      "backend bench_api_0000",
+      "    timeout connect 5s",
+      "    timeout server 30s",
+      "    server-template srv 3 bench-api-0000.service.local:9000 check resolvers bench_dns init-addr libc,none",
+    ].join("\n");
+    const diagnostics = computeDiagnostics(
+      createDocument(content),
+      bundle.schema,
+      diagnosticOptions(),
+    );
+    expect(diagnostics.filter((d) => d.code === "unknown-value")).toEqual([]);
+  });
+
+  it("accepts mixed nested option values and comma-separated lists", () => {
+    const valid = [
+      "frontend web\n    bind :80 shards 2",
+      "frontend web\n    bind :80 shards by-thread",
+      "frontend web\n    bind :80 ssl ca-ignore-err all",
+      "frontend web\n    bind :80 ssl ca-ignore-err 10,11",
+      "backend api\n    server s1 127.0.0.1:80 resolve-opts allow-dup-ip",
+      "backend api\n    server s1 127.0.0.1:80 resolve-opts allow-dup-ip,ignore-weight",
+    ];
+    for (const content of valid) {
+      expect({
+        content,
+        unknown: lineDiag(content, 1).filter(
+          (d) => d.code === "unknown-value" || d.code === "missing-argument",
+        ),
+      }).toEqual({ content, unknown: [] });
+    }
+  });
+
+  it("still reports unknown mixed nested option values", () => {
+    const invalid = [
+      "frontend web\n    bind :80 shards bogus",
+      "backend api\n    server s1 127.0.0.1:80 init-addr libc,bogus",
+    ];
+    for (const content of invalid) {
+      expect({
+        content,
+        unknown: lineDiag(content, 1).some((d) => d.code === "unknown-value"),
+      }).toEqual({ content, unknown: true });
+    }
+  });
+
+  it("still reports unknown init-addr methods", () => {
+    const invalid = [
+      "backend api\n    server s1 127.0.0.1:80 init-addr libc,bogus",
+      "backend api\n    server s1 127.0.0.1:80 init-addr 1.2.3.4,::1",
+      "backend api\n    server s1 127.0.0.1:80 init-addr 999.0.0.1",
+    ];
+    for (const content of invalid) {
+      expect({
+        content,
+        unknown: lineDiag(content, 1).some((d) => d.code === "unknown-value"),
+      }).toEqual({ content, unknown: true });
+    }
   });
 });

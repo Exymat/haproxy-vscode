@@ -144,6 +144,18 @@ export function completionValuesForPosition(
   directiveEnd: number,
   directiveKeyword: string,
 ): EnumValue[] {
+  const slot = schemaKw?.argument_model?.slots[position];
+  if (slot?.element_kind && slot.enum) {
+    // Completions and validation must use the same case-sensitive alternatives.
+    const raw = line.tokens[directiveEnd + position + 1]?.text ?? "";
+    const previous = unquoteConfigToken(raw).split(",").slice(0, -1);
+    const exclusive = slot.exclusive_values ?? [];
+    if (previous.some((name) => exclusive.includes(name))) return [];
+    const descriptions = enumDescriptionsForKeyword(langKw, schemaKw);
+    return slot.enum
+      .filter((name) => !previous.includes(name) && (!previous.length || !exclusive.includes(name)))
+      .map((name) => ({ name, description: descriptions.get(name) ?? "" }));
+  }
   const langValues = filterDirectiveKeywordParts(
     argumentValuesForPosition(langKw?.arguments, position, line, directiveEnd).map((value) => ({
       name: value.name,

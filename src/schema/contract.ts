@@ -153,6 +153,19 @@ function assertArgumentModelContract(value: unknown, path: string): void {
     assertOptionalNumberValue(slot.minimum, `${slotPath}.minimum`);
     assertOptionalNumberValue(slot.maximum, `${slotPath}.maximum`);
     assertOptionalBooleanValue(slot.variadic, `${slotPath}.variadic`);
+    assertOptionalBooleanValue(slot.comma_list, `${slotPath}.comma_list`);
+    assertOptionalBooleanValue(slot.ignore_empty, slotPath + ".ignore_empty");
+    assertOptionalBooleanValue(slot.allow_trailing_comma, slotPath + ".allow_trailing_comma");
+    assertOptionalStringArrayValue(slot.exclusive_values, slotPath + ".exclusive_values");
+    assertOptionalNumberValue(slot.max_ip_literals, slotPath + ".max_ip_literals");
+    assertOptionalNumberValue(slot.max_items, slotPath + ".max_items");
+    if (
+      slot.element_kind !== undefined &&
+      (!slot.comma_list ||
+        typeof slot.element_kind !== "string" ||
+        !["integer", "enum", "ip"].includes(slot.element_kind))
+    )
+      throw metadataContractError(slotPath + ".element_kind");
     assertOptionalStringArrayValue(slot.enum, `${slotPath}.enum`);
     if (
       slot.value_kind !== undefined &&

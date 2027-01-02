@@ -3,7 +3,9 @@
 import * as vscode from "vscode";
 
 import {
+  enumArgumentMatches,
   hasArgumentModelValidation,
+  slotRequiresValueMatch,
   isKeywordValuePair,
   matchesLaterEnumSlotInModel,
   skipOptionalSlotGroup,
@@ -67,15 +69,18 @@ function pushUnknownValue(
   allowedValues: string[],
   lower: string,
   getConditionals: () => Set<string>,
+  constrainedList = false,
 ): void {
-  if (getConditionals().has(lower) || (lower.startsWith("<") && lower.endsWith(">"))) {
-    return;
-  }
-  if (lower.startsWith('"') || lower.startsWith("'") || lower.startsWith("%[")) {
-    return;
-  }
-  if (isLikelyValue(value, getConditionals()) && !value.includes("/") && !value.includes("\\")) {
-    return;
+  if (!constrainedList) {
+    if (getConditionals().has(lower) || (lower.startsWith("<") && lower.endsWith(">"))) {
+      return;
+    }
+    if (lower.startsWith('"') || lower.startsWith("'") || lower.startsWith("%[")) {
+      return;
+    }
+    if (isLikelyValue(value, getConditionals()) && !value.includes("/") && !value.includes("\\")) {
+      return;
+    }
   }
   diagnostics.push(
     makeArgDiagnostic(
@@ -102,7 +107,6 @@ function placeArgumentToken(args: {
   const { model, schemaKw, lower, value, keyword, line, tokenIdx, getConditionals, diagnostics } =
     args;
   let { slotIdx } = args;
-  const base = lower.split("(", 1)[0];
 
   while (true) {
     const slot = slotForPosition(model, slotIdx);
@@ -110,10 +114,9 @@ function placeArgumentToken(args: {
       return { slotIdx, placed: false };
     }
     const allowedValues = enumValuesForSlot(slot, schemaKw, slotIdx);
-    const exclusiveEnum = !slot.value_kind || slot.value_kind === "enum";
 
-    if (exclusiveEnum && allowedValues.length > 0) {
-      const matches = allowedValues.includes(lower) || allowedValues.includes(base);
+    if (slotRequiresValueMatch(slot, allowedValues)) {
+      const matches = enumArgumentMatches(value, allowedValues, schemaKw?.signatures, slot);
       if (!matches) {
         if (slot.optional) {
           if (isKeywordValuePair(slot, model.slots[slotIdx + 1])) {
@@ -149,6 +152,7 @@ function placeArgumentToken(args: {
           allowedValues,
           lower,
           getConditionals,
+          Boolean(slot.element_kind),
         );
         return { slotIdx: slotIdx + 1, placed: true };
       }
