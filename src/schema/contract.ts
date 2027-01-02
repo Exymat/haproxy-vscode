@@ -181,6 +181,13 @@ function assertCheckDependencies(value: unknown): void {
   const policy = assertRecordShape(value, path);
   const selectors = stringArrayValue(policy.selectors, path + ".selectors");
   stringArrayValue(policy.excluded, path + ".excluded");
+  if (
+    policy.forbidden_modifiers !== undefined &&
+    stringArrayValue(policy.forbidden_modifiers, path + ".forbidden_modifiers").some(
+      (value) => value !== "no" && value !== "default",
+    )
+  )
+    throw metadataContractError(path + ".forbidden_modifiers");
   const requires = assertRecordShape(policy.requires, path + ".requires");
   for (const name of ["http-check", "tcp-check"]) {
     const selector = requires[name];
@@ -209,29 +216,33 @@ function assertOptionConstraints(value: unknown): void {
         for (const entry of Object.values(map)) assertStringValue(entry, path + "." + key);
       }
     }
-    if (!Array.isArray(policy.rules)) throw metadataContractError(path + ".rules");
-    policy.rules.forEach((value, i) => {
-      const field = path + ".rules." + i;
-      const rule = assertRecordShape(value, field);
-      const options = stringArrayValue(rule.options, field + ".options");
-      if (
-        options.length < 2 ||
-        new Set(options).size !== options.length ||
-        options.some((name) => !/^[a-zA-Z0-9._-]+$/.test(name))
-      )
-        throw metadataContractError(field + ".options");
-      if (
-        typeof rule.kind !== "string" ||
-        !["requires_all", "requires_any", "conflicts_with", "mutually_exclusive"].includes(
-          rule.kind,
-        )
-      )
-        throw metadataContractError(field + ".kind");
-      if (rule.severity !== "error" && rule.severity !== "warning")
-        throw metadataContractError(field + ".severity");
-      assertStringValue(rule.message, field + ".message");
-    });
+    assertConstraintRules(policy.rules, path + ".rules");
+    if (policy.effective_rules !== undefined)
+      assertConstraintRules(policy.effective_rules, path + ".effective_rules");
   }
+}
+
+function assertConstraintRules(rules: unknown, path: string) {
+  if (!Array.isArray(rules)) throw metadataContractError(path);
+  rules.forEach((value, i) => {
+    const field = path + "." + i;
+    const rule = assertRecordShape(value, field);
+    const options = stringArrayValue(rule.options, field + ".options");
+    if (
+      options.length < 2 ||
+      new Set(options).size !== options.length ||
+      options.some((name) => !/^[a-zA-Z0-9._-]+$/.test(name))
+    )
+      throw metadataContractError(field + ".options");
+    if (
+      typeof rule.kind !== "string" ||
+      !["requires_all", "requires_any", "conflicts_with", "mutually_exclusive"].includes(rule.kind)
+    )
+      throw metadataContractError(field + ".kind");
+    if (rule.severity !== "error" && rule.severity !== "warning")
+      throw metadataContractError(field + ".severity");
+    assertStringValue(rule.message, field + ".message");
+  });
 }
 
 function assertLifecycle(value: unknown): void {

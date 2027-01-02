@@ -2,6 +2,7 @@
 
 import * as vscode from "vscode";
 
+import { normalizedOptionToken } from "../../parser/tokenUtils";
 import { CHECK_SELECTOR } from "../../language/sectionDependencies";
 import { workspaceUriKey } from "../../core/uriKey";
 import { conditionalBranchInfoForDocument } from "../../parser/conditionalDirectives";
@@ -182,8 +183,13 @@ function canInsertCheck(
   if (!body.lines.some((line) => line.line === lineNumber && line.tokens[0].text === rule))
     return false;
   return !body.lines.some(({ tokens }) => {
-    const index = tokens[0].text === "option" ? 1 : 2;
-    return tokens[index - 1]?.text === "option" && selectors.includes(tokens[index]?.text);
+    const name = tokens[0].text;
+    if ((name === "tcp-check" || name === "http-check") && name !== rule) return true;
+    const index = name === "option" ? 1 : 2;
+    return (
+      tokens[index - 1]?.text === "option" &&
+      selectors.includes(normalizedOptionToken(tokens[index]?.text ?? ""))
+    );
   });
 }
 

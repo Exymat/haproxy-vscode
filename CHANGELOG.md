@@ -2,6 +2,13 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.27.6
+
+- **Disabled proxies and quoted options** — a disabled backend still reports `no option httpchk`, `default option tcp-check`, and inherited server conflicts. Quoted options such as `option "httpchk"` and `"track"` participate in those checks. An invalid or incomplete check rule such as `http-check nonsense` or `tcp-check connect addr` reports the syntax error without a second unused-rule warning.
+- **Inherited server settings** — completions use the `default-server` settings in effect at the cursor. Hover over a backend or listen header to see the final check settings and follow links to their declarations. Conflict diagnostics also link to the inherited `default-server` source. When inherited `check` conflicts with `track`, a Quick Fix can insert `no-check` on that server or template without changing sibling servers.
+- **Check protocol and agent ports** — if a section has both `http-check` and `tcp-check` rules, the unused-rule warning asks you to choose one protocol and does not offer a Quick Fix. An active `agent-check` needs a nonzero `agent-port` or, when that option is absent, a nonzero check `port`. These values can come from `default-server`. The service address port alone does not satisfy the requirement.
+- **Extra Versions** — this release still uses version pack API 3. Update HAProxy Language Support first, then Extra Versions 0.1.9 for the matching check and agent-port rules on the extra profiles.
+
 ## 0.27.5
 
 - **Health checks** — unused `http-check` and `tcp-check` rules follow the selected protocol in declaration order, including inherited `defaults`. `http-check send-state` and `http-check disable-on-404` do not need `option httpchk`. `no option httpchk` and `no option tcp-check` are reported as unsupported. From HAProxy 3.4, a later `option tcp-check` still leaves earlier unused `http-check` rules. A Quick Fix inserts the matching option only when no protocol is already selected and the protocol is not inherited from `defaults`.

@@ -414,6 +414,7 @@ export function completenessDiagnostics(
   document: vscode.TextDocument,
   analysis: DocumentAnalysis,
   workspaceIndex: WorkspaceSymbolIndex | null,
+  lineDiagnostics: vscode.Diagnostic[][],
 ): vscode.Diagnostic[] {
   const bodies = sectionBodies(analysis);
   const diagnostics = mixedDefaultsDiagnostics(document, analysis, bodies);
@@ -440,22 +441,25 @@ export function completenessDiagnostics(
       body.headerLine,
       workspaceIndex,
     );
-    if (!settings || !enabled(settings)) continue;
-    if (body.kind !== defaultsName) {
+    if (!settings?.resolved) continue;
+    const active = enabled(settings);
+    if (active && body.kind !== defaultsName) {
       const timeout = timeoutDiagnostic(document, settings, body);
       if (timeout) diagnostics.push(timeout);
       const log = logFormatDiagnostic(document, settings, body);
       if (log) diagnostics.push(log);
     }
     if (CHECK_PROXY_SECTIONS.has(body.kind) || body.kind === defaultsName) {
-      if (!analysis.schema.validation_rules.check_dependencies)
+      if (active && !analysis.schema.validation_rules.check_dependencies)
         diagnostics.push(...unusedCheckDiagnostics(document, settings, body));
       diagnostics.push(
         ...sectionDependencyDiagnostics(
           analysis,
           body.lines,
           settings.dependencyDefaults,
-          body.kind === defaultsName,
+          document.uri,
+          active && body.kind !== defaultsName,
+          lineDiagnostics,
           body.kind + " '" + sectionLabel(settings) + "'",
         ),
       );

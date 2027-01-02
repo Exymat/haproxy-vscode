@@ -88,7 +88,9 @@ export function canAddOption(
 }
 
 export function constraintMessages(policy: OptionConstraints | undefined, name: string): string[] {
-  return (
-    policy?.rules.filter((rule) => rule.options.includes(name)).map((rule) => rule.message) ?? []
-  );
+  return policy
+    ? [...policy.rules, ...(policy.effective_rules ?? [])]
+        .filter((rule) => rule.options.includes(name))
+        .map((rule) => rule.message)
+    : [];
 }

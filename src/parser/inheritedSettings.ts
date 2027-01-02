@@ -1,7 +1,11 @@
 /** Finds explicitly configured settings supplied by local or workspace defaults. */
 import type { Uri } from "vscode";
 
-import { recordDependencyDefault, type DependencyDefaults } from "../language/sectionDependencies";
+import {
+  recordDependencyDefault,
+  type DependencyDefaults,
+  type DependencySetting,
+} from "../language/sectionDependencies";
 import { workspaceUriKey } from "../core/uriKey";
 import {
   defaultsSectionName,
@@ -195,10 +199,12 @@ function recordSetting(
 ): void {
   if (completeness && current.header.sectionType === defaultsSectionName(schema)) {
     recordDependencyDefault(
-      (current.dependencies ??= new Map<string, string | null>()),
+      (current.dependencies ??= new Map<string, DependencySetting | null>()),
       schema,
       line,
       certain,
+      uri,
+      current.header.name,
     );
   }
   const tracked = tracker(line.tokens, schema);
@@ -238,8 +244,16 @@ const hoverSections = new WeakMap<ParsedToken[], LocalSection>();
 const completenessSections = new WeakMap<ParsedToken[], LocalSection>();
 
 function reuseLocalSettings(current: SectionSettings, old: LocalSection): void {
-  current.dependencies = old.dependencies;
   const delta = current.headerLine - old.start;
+  current.dependencies = old.dependencies;
+  if (delta && old.dependencies) {
+    current.dependencies = new Map(
+      [...old.dependencies].map(([key, setting]) => [
+        key,
+        setting && { ...setting, line: setting.line + delta },
+      ]),
+    );
+  }
   if (!delta) {
     current.local = old.local;
     return;
@@ -628,4 +642,38 @@ function resolveSettings(
         }
       : null,
   };
+}
+
+/** Resolve assignments at a server, or at the end of the hovered section. */
+export function dependenciesAt(
+  uri: Uri,
+  analysis: DocumentAnalysis,
+  lineNumber: number,
+  index: WorkspaceSymbolIndex | null,
+  wholeSection = false,
+): DependencyDefaults {
+  const branches = conditionalBranchInfoForDocument(analysis.parsed);
+  const lines = analysis.parsed;
+  let start = lineNumber;
+  while (
+    start >= 0 &&
+    (!lines[start].isSectionHeader || branches[start].branchState === "inactive")
+  )
+    start--;
+  const settings = resolvedSettingsForSection(uri, analysis, start, index);
+  if (!settings?.resolved || branches[lineNumber].branchState !== "active") return new Map();
+  const result = new Map(settings.dependencyDefaults);
+  for (let i = start + 1; i < (wholeSection ? lines.length : lineNumber); i++) {
+    if (branches[i].branchState === "inactive") continue;
+    if (lines[i].isSectionHeader) break;
+    recordDependencyDefault(
+      result,
+      analysis.schema,
+      lines[i],
+      branches[i].branchState === "active",
+      uri,
+      null,
+    );
+  }
+  return result;
 }

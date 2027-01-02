@@ -1,6 +1,8 @@
 /** Runs the ordered per-line diagnostic phases for a config line. */
 
 import * as vscode from "vscode";
+import { makeError } from "./diagnosticUtils";
+import { normalizedOptionToken } from "../parser/tokenUtils";
 
 import { removedDirective } from "./lifecycle";
 import { typedArgumentDiagnostics } from "./typedArguments";
@@ -101,6 +103,26 @@ const TRAILING_PHASES: LineDiagnosticPhase[] = [
   (ctx, line, memo) => runLineVersionedRules("line", ctx, line, memo),
 ];
 
+function invalidCheckModifier(ctx: DiagnosticContext, line: ParsedLine) {
+  const [modifier, keyword, option] = line.tokens;
+  const policy = ctx.schema.validation_rules.check_dependencies;
+  if (
+    !policy ||
+    !option ||
+    keyword.text !== "option" ||
+    !(policy.forbidden_modifiers ?? ["no"]).includes(modifier.text) ||
+    !policy.selectors.includes(normalizedOptionToken(option.text)) ||
+    ctx.branchStateForLine(line) !== "active"
+  )
+    return;
+  return makeError(
+    line,
+    0,
+    "HAProxy does not support '" + modifier.text + " option " + option.text + "'.",
+    "invalid-modifier",
+  );
+}
+
 export function runLineDiagnosticPipeline(
   ctx: DiagnosticContext,
   line: ParsedLine,
@@ -123,6 +145,8 @@ export function runLineDiagnosticPipeline(
     ];
   }
 
+  const modifier = invalidCheckModifier(ctx, effectiveLine);
+  if (modifier) return [modifier];
   const removed = removedDirective(effectiveLine, ctx.schema);
   if (removed) return [removed];
   const memo = ctx.getLineMemo(effectiveLine);

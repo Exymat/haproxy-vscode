@@ -5,6 +5,35 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
   const bind = "frontend f\n  timeout client 1s\n  bind :80 ";
   const cookie = "backend b\n  mode http\n  cookie SID ";
   const cases: Array<[string, string[]]> = [
+    ["backend b\n disabled\n no option httpchk", ["invalid-modifier"]],
+    ["backend b\n default option tcp-check", ["invalid-modifier"]],
+    ['backend b\n option "httpchk"\n http-check send', []],
+    ["backend b\n http-check nonsense", ["unknown-keyword"]],
+    ["backend b\n http-check send hdr Host", ["missing-argument"]],
+    ["backend b\n tcp-check send", ["missing-argument"]],
+    ["backend b\n http-check expect", ["missing-argument"]],
+    [
+      server.replace("server s1", "disabled\n  default-server check\n  server s1") +
+        ' "track" primary',
+      ["conflicting-options"],
+    ],
+    [
+      server.replace("server s1", "default-server check\n  server s1") + '"no-check" track primary',
+      [],
+    ],
+    [server + "agent-check", ["missing-required-option"]],
+    [server + "agent-check no-agent-check", []],
+    [server + "agent-check agent-port 9001", []],
+    [server + "port 9001 agent-check", []],
+    [server + "agent-check agent-port 0", ["missing-required-option"]],
+    [
+      server.replace("server s1", "default-server agent-check\n  server s1") + "agent-port 9001",
+      [],
+    ],
+    [
+      server.replace("server s1", "default-server agent-port 9001\n  server s1") + "agent-check",
+      [],
+    ],
     ["defaults\n  option httpchk\nbackend b\n  http-check send", []],
     ["backend b\n  option httpchk\n  option tcp-check\n  http-check send", ["unused-http-check"]],
     [

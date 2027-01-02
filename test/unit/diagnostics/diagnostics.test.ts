@@ -81,7 +81,7 @@ const cases: Array<{
   {
     name: "unknown tcp-check step",
     content: "backend x\n\ttcp-check notreal\n",
-    expectations: { total: 2, counts: { "unused-tcp-check": 1, "unknown-keyword": 1 } },
+    expectations: { total: 1, counts: { "unknown-keyword": 1 } },
   },
   {
     name: "unknown http-request action",

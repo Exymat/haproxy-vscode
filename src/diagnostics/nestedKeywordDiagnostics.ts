@@ -223,7 +223,7 @@ function collectOptionLineModeDiagnostics(
     return;
   }
   const idx = optionNameTokenIndex(line, ctx.schema);
-  const option = lowerToken(line.tokens[idx]?.text ?? "");
+  const option = normalizedOptionToken(line.tokens[idx]?.text ?? "");
   if (!option) {
     return;
   }
@@ -289,7 +289,7 @@ function handleOptionLine(ctx: DiagnosticContext, line: ParsedLine): vscode.Diag
     return null;
   }
   const idx = optionNameTokenIndex(line, ctx.schema);
-  const value = lowerToken(line.tokens[idx]?.text ?? "");
+  const value = normalizedOptionToken(line.tokens[idx]?.text ?? "");
   if (value && !isKnownOption(ctx.schema, value)) {
     return [
       makeDiagnostic(

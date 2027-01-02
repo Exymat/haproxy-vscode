@@ -4,6 +4,10 @@ import {
   constraintMessages,
   effectiveOptions,
 } from "../../language/optionConstraints";
+import { inheritedUses } from "../../language/sectionDependencies";
+import { getDocumentAnalysis } from "../../parser/documentAnalysis";
+import { dependenciesAt } from "../../parser/inheritedSettings";
+import { getWorkspaceSymbolIndex } from "../../symbolIndex";
 import { withLifecycle } from "../lifecycle";
 import * as vscode from "vscode";
 
@@ -20,6 +24,18 @@ import { resolveLanguageKeyword } from "../../language/keywordVariant";
 import { findStatementRule } from "../../schema/statementLayout";
 import { CompletionContext } from "../types";
 import { filterByPrefix, markdownDoc } from "../helpers";
+
+function collectedOptions(cc: CompletionContext, group: string, start: number, inherits?: string) {
+  const local = collectLineOptions(cc.schema, cc.ctx.line, group, cc.ctx.kind, start);
+  if (!inherits || cc.local) return local;
+  const defaults = dependenciesAt(
+    cc.document.uri,
+    getDocumentAnalysis(cc.document, cc.schema),
+    cc.ctx.line.line,
+    getWorkspaceSymbolIndex(cc.document),
+  );
+  return [...inheritedUses(defaults), ...local];
+}
 
 export function tryLineOptionCompletion(cc: CompletionContext): vscode.CompletionItem[] | null {
   const lineOptionGroup = lineOptionGroupForKind(cc.schema, cc.ctx.kind);
@@ -39,7 +55,7 @@ export function tryLineOptionCompletion(cc: CompletionContext): vscode.Completio
     policy &&
     effectiveOptions(
       policy,
-      collectLineOptions(cc.schema, cc.ctx.line, lineOptionGroup, cc.ctx.kind, lineOptionStart),
+      collectedOptions(cc, lineOptionGroup, lineOptionStart, policy.inherits_from),
       cc.ctx.tokenIndex,
     );
   if (active && cc.ctx.tokenIndex > active.optionIndex) {

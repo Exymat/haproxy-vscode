@@ -116,6 +116,7 @@ export interface OptionConstraint {
 export interface OptionConstraints {
   inherits_from?: string;
   rules: Array<OptionConstraint>;
+  effective_rules?: Array<OptionConstraint>;
   value_options?: Array<string>;
   resets?: Record<string, string>;
   inactive_values?: Record<string, string>;
@@ -123,6 +124,7 @@ export interface OptionConstraints {
 
 export interface CheckDependencies {
   selectors: Array<string>;
+  forbidden_modifiers?: Array<string>;
   requires: Record<string, string>;
   excluded: Array<string>;
   clear_pending: "all" | "matching";

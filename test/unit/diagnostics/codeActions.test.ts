@@ -173,6 +173,25 @@ describe("HAProxy code action registry", () => {
     },
   );
 
+  it("offers a local non-preferred override only for inherited check at the current track token", () => {
+    const content =
+      'defaults web\n  default-server check\nbackend api from web\n  server s 127.0.0.1:80 "track" Primary # keep';
+    const start = content.split("\n")[3].indexOf('"track"');
+    const info = diagnostic(3, start, start + 7, "inherited conflict", "conflicting-options");
+    const fixes = (text: string) =>
+      actionsFor(text, [info]).actions.filter((a) => a.title.includes("no-check"));
+    const actions = fixes(content);
+    expect(actions).toHaveLength(1);
+    expect(actions[0].isPreferred).toBe(false);
+    expect(applyAction(content, actions[0])).toBe(content.replace('"track"', 'no-check "track"'));
+    expect(fixes(content.replace("default-server check", "default-server no-check"))).toEqual([]);
+    expect(fixes(content.replace('"track"', "   track"))).toEqual([]);
+    expect(
+      fixes(content.replace("default-server check", "default-server check init-state up")),
+    ).toEqual([]);
+    expect(fixes(content.replace('"track"', "check track"))).toEqual([]);
+    expect(fixes(content.replace("server s", "cookie s"))).toEqual([]);
+  });
   it("offers only compatible additions for preserve without replacing user text", () => {
     const content = "backend web\n  cookie SID preserve # keep";
     const start = content.split("\n")[1].indexOf("preserve");
