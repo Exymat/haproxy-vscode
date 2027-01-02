@@ -2,9 +2,9 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
-## Unreleased
+## 0.27.7
 
-- **HTTP check arguments** — `http-check send` and `http-check expect` use structured argument grammars. Completion, hover, signature help and diagnostics agree on repeated headers, matchers and missing values. A send header value `addr` is no longer treated as a connect address.
+- **HTTP check arguments** — `http-check send` and `http-check expect` follow structured argument grammars. Completion, hover, signature help, and diagnostics agree on repeated headers, matchers, and missing values. `http-check send hdr Host` reports a missing header value. After `hdr Host api.example.com`, completion offers `hdr` again. `http-check expect status 200` does not offer a second matcher. A send header value `addr` is accepted as a header value, while `http-check connect addr` still checks the address.
 
 ## 0.27.6
 
