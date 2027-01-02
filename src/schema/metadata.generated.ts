@@ -133,6 +133,8 @@ export interface CheckDependencies {
 export interface SchemaValidationRules {
   check_dependencies?: CheckDependencies;
   option_constraints?: Record<string, OptionConstraints>;
+  http_error_statuses?: Array<number>;
+  action_grammars?: Record<string, ArgumentGrammarNode>;
   argument_grammars?: Record<string, ArgumentGrammarNode>;
   lifecycle?: Record<string, Record<string, Lifecycle>>;
   action_arguments?: Record<string, ActionArguments>;

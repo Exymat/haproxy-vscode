@@ -1,6 +1,7 @@
 /** Provides parameter hints for HAProxy directive signatures. */
 import * as vscode from "vscode";
 
+import { actionGrammar } from "../language/actionGrammar";
 import { actionUse } from "../language/actionArguments";
 import {
   argumentGrammarKey,
@@ -130,6 +131,26 @@ function grammarSignatureHelp(
   return { signatures: [info], activeSignature: 0, activeParameter };
 }
 
+function actionSignature(parsed: ArgumentGrammarParse): vscode.SignatureHelp {
+  const value = grammarActiveValue(parsed);
+  const group = parsed.groups?.at(-1)?.literal;
+  const capture = parsed.key.endsWith(" capture");
+  const prefix = parsed.key + (value && group && !capture ? " " + group : "");
+  const labels = capture
+    ? ["<expression>", "len", "<length>"]
+    : value && group === "hdr"
+      ? ["<name>", "<fmt>"]
+      : [value ? "<" + value.name + ">" : "<option>"];
+  const info = new vscode.SignatureInformation(prefix + " " + labels.join(" "));
+  info.parameters = labels.map((label) => new vscode.ParameterInformation(label));
+  const index = capture ? parsed.end - parsed.start : Number(value?.name === "fmt");
+  return {
+    signatures: [info],
+    activeSignature: 0,
+    activeParameter: Math.min(index, labels.length - 1),
+  };
+}
+
 export function provideSignatureHelp(
   document: vscode.TextDocument,
   position: vscode.Position,
@@ -147,7 +168,10 @@ export function provideSignatureHelp(
   }
 
   const { line, tokenIndex } = semantic.ctx;
+  const action = actionGrammar(line, schema, tokenIndex);
+  if (action?.conditionStart !== undefined) return null;
   const use = actionUse(line, schema, tokenIndex);
+  if (action && !use) return actionSignature(action);
   if (use && tokenIndex >= use.index && use.condition === undefined) {
     const { model, index } = use;
     const info = new vscode.SignatureInformation(
@@ -175,6 +199,10 @@ export function provideSignatureHelp(
   const grammarHelp = grammarSignatureHelp(semantic, schema, position);
   if (grammarHelp) return grammarHelp;
 
+  return directiveSignature(semantic);
+}
+
+function directiveSignature(semantic: LineSemanticContext): vscode.SignatureHelp | null {
   const schemaKw = semantic.resolvedSchemaKeyword;
   const langKw = semantic.resolvedLanguageKeyword;
   const signatures = schemaKw?.signatures ?? langKw?.signatures ?? [];

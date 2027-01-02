@@ -1,11 +1,13 @@
 /** Validate literal values only where the schema describes a precise type. */
-import type * as vscode from "vscode";
+import { actionGrammar } from "../language/actionGrammar";
+import * as vscode from "vscode";
 import { actionUse } from "../language/actionArguments";
 import { resolveSchemaKeyword } from "../language/keywordVariant";
 import type { ParsedLine } from "../parser";
 import { unquoteConfigToken } from "../parser/tokenUtils";
 import type { ArgumentSlot, HaproxySchema } from "../schema/types";
 import type { LineDiagnosticMemo } from "./diagnosticContext";
+import { emptyArgumentSeverity } from "./versioned/emptyArguments";
 import { makeError } from "./diagnosticUtils";
 
 function numberProblem(slot: ArgumentSlot, value: string): string | undefined {
@@ -59,18 +61,27 @@ export function literalDiagnostics(
 
 function actionDiagnostics(line: ParsedLine, schema: HaproxySchema): vscode.Diagnostic[] {
   const use = actionUse(line, schema);
-  if (!use) return [];
-  const { model, name, index } = use;
-  if (model.parenthesized && !/^[^(]+\([^,)\s][^)]*\)$/.test(line.tokens[index].text)) {
+  if (use?.model.parenthesized && !/^[^(]+\([^,)\s][^)]*\)$/.test(line.tokens[use.index].text)) {
     return [
       makeError(
         line,
-        index,
-        "Expected " + name + "(" + model.parenthesized.label + ").",
+        use.index,
+        "Expected " + use.name + "(" + use.model.parenthesized.label + ").",
         "missing-argument",
       ),
     ];
   }
+  const parsed = actionGrammar(line, schema);
+  if (parsed)
+    return parsed.errors
+      .filter(
+        (error) =>
+          unquoteConfigToken(line.tokens[error.token].text) !== "" ||
+          emptyArgumentSeverity(schema.version) !== vscode.DiagnosticSeverity.Error,
+      )
+      .map((error) => makeError(line, error.token, error.message, error.code));
+  if (!use) return [];
+  const { model, name, index } = use;
   const issues = use.values.flatMap(({ token, slot }) =>
     literalDiagnostics(line, token, name, model.slots[slot]),
   );

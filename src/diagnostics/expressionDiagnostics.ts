@@ -81,6 +81,17 @@ function grammarExpressionIssues(
   return issues;
 }
 
+function conditionIssues(
+  line: ParsedLine,
+  text: string,
+  schema: HaproxySchema,
+  grammar: ArgumentGrammarParse,
+) {
+  if (grammar.conditionStart === undefined) return [];
+  const start = line.tokens[grammar.conditionStart].start;
+  return validateAclConditions(" ".repeat(start) + text.slice(start), schema);
+}
+
 export function expressionDiagnostics(
   line: ParsedLine,
   lineText: string,
@@ -95,7 +106,10 @@ export function expressionDiagnostics(
   const diagnostics: vscode.Diagnostic[] = [];
   const expressionIssues = filterExpressionIssuesAgainstDelimiters(
     grammar
-      ? grammarExpressionIssues(line, schema, grammar)
+      ? [
+          ...grammarExpressionIssues(line, schema, grammar),
+          ...conditionIssues(line, lineText, schema, grammar),
+        ]
       : [
           ...validateSampleExpressions(lineText, schema, {
             parseQuoted: lineParsesQuotedSampleExpressions(line, schema),

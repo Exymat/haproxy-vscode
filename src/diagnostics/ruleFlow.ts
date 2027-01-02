@@ -1,5 +1,6 @@
 /** Classifies HAProxy rules and reports unreachable or misplaced lines. */
 
+import { actionGrammar } from "../language/actionGrammar";
 import * as vscode from "vscode";
 
 import { diagnosticFacts, setDiagnosticFacts } from "./diagnosticFacts";
@@ -200,8 +201,8 @@ export function isAlwaysMatching(
   line: ParsedLine,
   afterDirective: number,
   declaredConstants?: ReadonlySet<string>,
+  start = conditionalStartIndex(line, afterDirective),
 ): boolean {
-  const start = conditionalStartIndex(line, afterDirective);
   if (start >= line.tokens.length) {
     return true;
   }
@@ -1227,7 +1228,19 @@ function classifyProxyRule(line: ParsedLine, settings: ProxyFlowSettings): Class
   if (!rule) {
     return null;
   }
-  if (rule.alwaysMatching && declaredConstants.size) {
+  const parsed = actionGrammar(line, schema);
+  if (parsed) {
+    rule.alwaysMatching = isAlwaysMatching(
+      line,
+      rule.afterDirective,
+      declaredConstants,
+      parsed.conditionStart ?? line.tokens.length,
+    );
+    if (rule.action === "redirect") {
+      rule.stopsRuleset = !parsed.groups?.some((group) => group.literal === "ignore-empty");
+      if (rule.keyword === "http-request") rule.terminatesRequest = rule.stopsRuleset;
+    }
+  } else if (rule.alwaysMatching && declaredConstants.size) {
     rule.alwaysMatching = isAlwaysMatching(line, rule.afterDirective, declaredConstants);
   }
   if (rule.ruleset === "use_backend") {

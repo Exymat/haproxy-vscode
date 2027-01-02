@@ -1,4 +1,5 @@
 /** Report unavailable fetches at the rule using them, never at ACL declarations. */
+import { actionGrammar } from "../language/actionGrammar";
 import * as vscode from "vscode";
 import { actionUse } from "../language/actionArguments";
 import { sampleAvailability } from "../language/sampleAvailability";
@@ -92,6 +93,15 @@ function reportGrammarFetches(
     analysis?.getLineAnalysis(line).argumentGrammar,
   );
   if (!parsed || parsed.state === "budget" || parsed.state === "unsupported") return false;
+  checkCapturedFetches(line, parsed, check);
+  return true;
+}
+
+function checkCapturedFetches(
+  line: ParsedLine,
+  parsed: NonNullable<ReturnType<typeof actionGrammar>>,
+  check: (body: string, start: number) => void,
+) {
   for (const capture of effectiveGrammarCaptures(parsed)) {
     if (capture.valueKind !== "sample-expression" && capture.valueKind !== "log-format") continue;
     const start = grammarFetchStart(line.tokens[capture.token]);
@@ -100,7 +110,6 @@ function reportGrammarFetches(
       for (const span of extractExpressionSpans(capture.text, { parseQuoted: true }))
         check(span.text, start + span.start);
   }
-  return true;
 }
 
 function grammarFetchStart(token: ParsedLine["tokens"][number]): number {
@@ -114,20 +123,24 @@ function checkRuleFetches(
   check: (body: string, start: number) => void,
 ): number {
   const tokens = line.tokens;
-  if (text.includes("%")) {
+  const parsed = actionGrammar(line, schema);
+  if (parsed) checkCapturedFetches(line, parsed, check);
+  else if (text.includes("%")) {
     for (const span of extractExpressionSpans(text, { parseQuoted: true }))
       check(span.text, span.start);
   }
-  const use = actionUse(line, schema);
+  const use = parsed ? undefined : actionUse(line, schema);
   if (use) {
     for (const { slot, token } of use.values) {
       if (use.model.slots[slot].value_kind === "sample-expression")
         check(tokens[token].text, tokens[token].start);
     }
   }
-  const condition = use
-    ? (use.condition ?? -1)
-    : tokens.findIndex((t, i) => i > 1 && (t.text === "if" || t.text === "unless"));
+  const condition = parsed
+    ? (parsed.conditionStart ?? -1)
+    : use
+      ? (use.condition ?? -1)
+      : tokens.findIndex((t, i) => i > 1 && (t.text === "if" || t.text === "unless"));
   if (condition < 0) return condition;
   if (text.includes("{")) {
     for (const span of extractAclConditionSpans(text)) {

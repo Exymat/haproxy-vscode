@@ -451,8 +451,7 @@ function assertGrammarValue(node: Record<string, unknown>, path: string): void {
     throw grammarContractError(path, "role must be a non-empty string");
 }
 
-function assertArgumentGrammars(value: unknown): void {
-  const root = "validation_rules.argument_grammars";
+function assertArgumentGrammars(value: unknown, root = "validation_rules.argument_grammars"): void {
   for (const [directive, grammar] of Object.entries(assertRecordShape(value, root))) {
     assertArgumentGrammarNode(grammar, `${root}.${directive}`, 0, { nodes: 0 }, true);
   }
@@ -509,6 +508,16 @@ function assertValidationRuleContracts(rules: Record<string, unknown>): void {
   if (rules.option_constraints !== undefined) assertOptionConstraints(rules.option_constraints);
   if (rules.lifecycle !== undefined) assertLifecycle(rules.lifecycle);
   if (rules.action_arguments !== undefined) assertActionArguments(rules.action_arguments);
+  const statuses = rules.http_error_statuses;
+  if (
+    statuses !== undefined &&
+    (!Array.isArray(statuses) ||
+      !statuses.length ||
+      statuses.some((code) => !Number.isInteger(code) || code < 200 || code > 599))
+  )
+    throw metadataContractError("validation_rules.http_error_statuses");
+  if (rules.action_grammars !== undefined)
+    assertArgumentGrammars(rules.action_grammars, "validation_rules.action_grammars");
   if (rules.argument_grammars !== undefined) assertArgumentGrammars(rules.argument_grammars);
 }
 

@@ -1,4 +1,5 @@
 /** Analyzes HAProxy documents line-by-line against the schema for directives and allowed keywords. */
+import { actionGrammar } from "../language/actionGrammar";
 import * as vscode from "vscode";
 
 import { AnalyzedLine, analyzeLine } from "./lineAnalysis";
@@ -88,7 +89,7 @@ export class DocumentAnalysis {
         argumentGrammar:
           directiveMatch.matched && argumentGrammarKey(this.schema, directiveMatch.keyword)
             ? parseArgumentGrammar(line, this.schema, directiveMatch.keyword, directiveMatch.end)
-            : undefined,
+            : actionGrammar(line, this.schema),
       };
       bySection.set(sectionKey, memo);
     }

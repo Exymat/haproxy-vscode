@@ -206,7 +206,11 @@ export function compiledArgumentGrammar(
   schema: HaproxySchema,
   key: string,
 ): CompiledNode | undefined {
-  const grammars = schema.validation_rules.argument_grammars;
+  const rules = schema.validation_rules;
+  const grammars =
+    rules.action_grammars && Object.hasOwn(rules.action_grammars, key)
+      ? rules.action_grammars
+      : rules.argument_grammars;
   if (!grammars || !Object.hasOwn(grammars, key) || grammars[key] === undefined) return;
   let byKey = compiledCache.get(schema);
   if (!byKey) {
@@ -635,7 +639,7 @@ function matchSequence(
       );
     }
     if (skippedAtEnd(matched, currentCursor, ctx.stop)) skippedExpected.push(...matched.expected);
-    else childExpected = matched.expected;
+    else if (child.node.type !== "condition") childExpected = matched.expected;
     if (matched.started && identified.occurrenceDelta && !recorded) {
       currentOccurrence = ctx.groupCounts.get(currentGroup) ?? 0;
       ctx.groupCounts.set(currentGroup, currentOccurrence + 1);
@@ -1090,6 +1094,16 @@ function typedValueProblem(
   group: string,
 ): string | undefined {
   if (!text) return "a non-empty value";
+  // These C actions use atoi/atol, which read a decimal prefix. Other
+  // integer operands still require a complete number.
+  const number = Number.parseInt(text, 10);
+  if (node.role === "redirect-code")
+    return [301, 302, 303, 307, 308].includes(number)
+      ? undefined
+      : "one of 301, 302, 303, 307 or 308";
+  if (node.role === "reply-status")
+    return number >= 200 && number <= 599 ? undefined : "a status from 200 to 599";
+  if (node.role === "capture-length") return number > 0 ? undefined : "a positive capture length";
   const roleProblem = roleValueProblem(node.role, text);
   if (roleProblem) return roleProblem;
   if (node.value_kind === "integer" && !/^[+-]?\d+$/.test(text)) return "an integer";
@@ -1325,7 +1339,7 @@ function applyMatchOutcome(
   }
   if (matched.conditionStart !== undefined) {
     parse.end = matched.conditionStart;
-    parse.state = "complete";
+    parse.state = matched.errors.length ? "invalid" : "complete";
     parse.canContinue = false;
     return;
   }
@@ -1418,7 +1432,9 @@ export function parseArgumentGrammar(
   limits?: ArgumentGrammarLimits,
   cached?: ArgumentGrammarParse,
 ): ArgumentGrammarParse | undefined {
-  const key = argumentGrammarKey(schema, keyword);
+  const actions = schema.validation_rules.action_grammars;
+  const key =
+    actions && Object.hasOwn(actions, keyword) ? keyword : argumentGrammarKey(schema, keyword);
   if (!key) return;
   const compiled = compiledArgumentGrammar(schema, key);
   if (!compiled) return;
@@ -1499,6 +1515,25 @@ export function grammarActiveValue(
  * Keep earlier captures for hover and signatures, but treat their text as data. */
 export function effectiveGrammarCaptures(parse: ArgumentGrammarParse): ArgumentGrammarCapture[] {
   const { captures } = parse;
+  if (parse.key.endsWith(" return")) {
+    // HAProxy ignores these headers before compiling their values.
+    return captures.filter(
+      (item, i) =>
+        item.group !== "hdr" ||
+        item.name !== "fmt" ||
+        !["content-type", "transfer-encoding", "content-length"].includes(
+          captures[i - 1]?.text.toLowerCase() ?? "",
+        ),
+    );
+  }
+  if (parse.key.endsWith(" redirect")) {
+    const target = captures.findLast((c) => c.role === "redirect-target");
+    const cookie = captures.findLast((c) => c.name === "cookie");
+    return captures.filter(
+      (c) =>
+        (c.role !== "redirect-target" || c === target) && (c.name !== "cookie" || c === cookie),
+    );
+  }
   if (parse.key !== "http-check send") return captures;
   const uri = captures.findLast((c) => c.group === "uri" || c.group === "uri-lf");
   const body = captures.findLast((c) => c.group === "body" || c.group === "body-lf");

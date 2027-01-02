@@ -69,6 +69,30 @@ suite("Provider command smoke", () => {
     assert.strictEqual(active.selection.active.character, "backend ".length);
   });
 
+  test("offers only valid redirect codes and highlights invalid ones", async () => {
+    await ensureHaproxyVersion("3.4");
+    const line = "  http-request redirect scheme https code 306 if TRUE";
+    const doc = await openHaproxyDocument("backend b\n  mode http\n" + line + "\n");
+    const diagnostics = await waitForDiagnosticCode(doc.uri, "invalid-value");
+    const invalid = diagnostics.filter((d) => formatDiagnosticCode(d.code) === "invalid-value");
+    assert.deepStrictEqual(
+      invalid.map((d) => doc.getText(d.range)),
+      ["306"],
+    );
+    const choices = await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      doc.uri,
+      new vscode.Position(2, line.indexOf("306") + 2),
+    );
+    const labels = choices.items.map((item) =>
+      typeof item.label === "string" ? item.label : item.label.label,
+    );
+    assert.ok(
+      labels.includes("308") && labels.includes("301") && !labels.includes("306"),
+      labels.join(", "),
+    );
+  });
+
   test("repeated http-check send headers agree across providers", async () => {
     await ensureHaproxyVersion("3.4");
     const prefix = "defaults\n  option httpchk\nbackend b\n    http-check send hdr Host api hdr ";

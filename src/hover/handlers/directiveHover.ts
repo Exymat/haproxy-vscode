@@ -10,6 +10,7 @@ import {
   findArgumentValue,
   getKeywordFromSchema,
 } from "../../language/directiveUtils";
+import { actionGrammar } from "../../language/actionGrammar";
 import { argumentGrammarKey, parseArgumentGrammar } from "../../language/argumentGrammar";
 import { findKeywordByPrefix } from "../../language/languageData";
 import { ResolvedLanguageKeyword, resolveLanguageKeyword } from "../../language/keywordVariant";
@@ -48,10 +49,40 @@ function cachedGrammarHoverParse(hc: HoverContext) {
   );
 }
 
+function actionArgumentHover(hc: HoverContext) {
+  const { ctx, schema, range } = hc;
+  const action = actionGrammar(ctx.line, schema);
+  if (
+    action &&
+    ctx.tokenIndex >= action.start &&
+    ctx.tokenIndex < (action.conditionStart ?? ctx.line.tokens.length)
+  ) {
+    const capture = action.captures.find((c) => c.token === ctx.tokenIndex);
+    const group = action.groups?.find((g) => g.startToken === ctx.tokenIndex);
+    if (capture || group) {
+      const label = capture?.group || group?.literal;
+      const title = label ? action.key + " " + label : action.key;
+      const notes = capture
+        ? [
+            "**Operand:** " + escapeMarkdownText(capture.name),
+            "**Type:** " + escapeMarkdownText(capture.valueKind!),
+          ]
+        : [];
+      if (capture?.group === "hdr") notes.push("Header " + (capture.occurrence + 1));
+      return new vscode.Hover(
+        hoverMarkdown(escapeMarkdownText(ctx.token.text), "", title, notes),
+        range,
+      );
+    }
+  }
+}
+
 export function tryArgumentGrammarHover(hc: HoverContext): vscode.Hover | null {
   const { ctx, semantic, range, schema } = hc;
   const directive = semantic.directive;
   if (!directive.matched || ctx.tokenIndex <= directive.end) return null;
+  const actionHover = actionArgumentHover(hc);
+  if (actionHover) return actionHover;
   if (!argumentGrammarKey(schema, directive.keyword)) return null;
   const parsed = cachedGrammarHoverParse(hc);
   if (!parsed) return null;

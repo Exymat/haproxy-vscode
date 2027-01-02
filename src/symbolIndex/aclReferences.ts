@@ -1,4 +1,5 @@
 /** Collects ACL name references from condition expressions on parsed lines. */
+import { actionGrammar } from "../language/actionGrammar";
 import { actionUse } from "../language/actionArguments";
 import { ParsedLine } from "../parser";
 import { isProxySectionName as isPlainAclNameToken } from "../parser/tokenUtils";
@@ -53,6 +54,8 @@ function aclReferenceContextAfterPrev(
 
 function aclConditionStartIndex(line: ParsedLine, schema: HaproxySchema): number | null {
   const tokens = line.tokens;
+  const parsed = actionGrammar(line, schema);
+  if (parsed) return parsed.conditionStart === undefined ? null : parsed.conditionStart + 1;
   const use = actionUse(line, schema);
   if (use) return use.condition === undefined ? null : use.condition + 1;
   for (let i = 0; i < tokens.length; i += 1) {

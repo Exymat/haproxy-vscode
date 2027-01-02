@@ -99,6 +99,7 @@ describe("typed action arguments", () => {
 
   it("ignores absent models and rejects malformed action contracts", () => {
     const profile = structuredClone(schema);
+    delete profile.validation_rules.action_grammars;
     delete profile.validation_rules.action_arguments;
     expect(codes(backend + "http-request set-header X", profile)).toEqual([]);
     expect(() => normalizeSchemaData(profile)).not.toThrow();

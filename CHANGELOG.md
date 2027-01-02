@@ -2,6 +2,13 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.27.9
+
+- **HTTP and TCP rule actions** — completion, hover, signature help, and diagnostics follow the selected release’s action grammar. `http-request redirect` offers valid destinations and codes such as `301` and `308`, and reports `code 306`. `http-response redirect` does not offer `scheme`. `http-request return` checks repeated headers, a single body option, and built-in error statuses: `default-errorfiles` is accepted for `414` on HAProxy 3.4 and reported on 3.0. TCP content rules offer `capture` and `track-sc0` operands, then `if` or `unless` after the required values.
+- **Literal `if` and `unless`** — `http-request set-header X if` keeps `if` as the header value. A later `unless absent` is still checked as an ACL condition. Profiles without action grammars keep positional validation.
+- **Action lists** — HAProxy 3.0 and 3.0r1 no longer offer `http-request cache-store` or `set-status`, `tcp-request content close`, HTTP actions on `tcp-response content`, or TCP actions on `quic-initial`.
+- **Extra Versions** — this release still uses version pack API 3. Update HAProxy Language Support first, then Extra Versions 0.1.12 for the matching action grammars on the extra profiles.
+
 ## 0.27.8
 
 - **Health-check fetches** — `http-check expect status-code` and log-format operands such as `uri-lf`, `body-lf`, and `hdr` values are checked in the backend health-check context. `status-code path` and `send uri-lf /%[req.hdr(host)]` are reported. Literal `uri` and `body` values keep brackets intact, so `send uri /%[bogus]` stays silent. Only the final URI and body settings are validated: `send uri-lf /%[bogus] uri /ok` is accepted.
