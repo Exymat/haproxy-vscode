@@ -40,7 +40,9 @@ function chapterResolvedKeyword(
   }
   const variantModel = variant.argument_model ?? keyword.argument_model;
   const topModel = keyword.argument_model;
+  // A server's cookie value is a single word, unlike the proxy cookie directive.
   const useTopLevelModel =
+    option !== "cookie" &&
     topModel &&
     variantModel &&
     argumentModelSlotCount(topModel) > argumentModelSlotCount(variantModel);

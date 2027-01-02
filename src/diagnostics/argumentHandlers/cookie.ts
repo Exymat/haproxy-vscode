@@ -2,6 +2,9 @@
 
 import * as vscode from "vscode";
 
+import { argumentTokenIndices } from "../../language/directiveUtils";
+import { cookieModifiers } from "../../language/optionConstraints";
+import { optionConstraintDiagnostics } from "../optionConstraints";
 import { makeLineDiagnostic } from "../diagnosticUtils";
 import { ParsedLine } from "../../parser";
 import { HaproxySchema } from "../../schema/types";
@@ -11,12 +14,14 @@ import { isLikelyValue } from "../../parser/tokenUtils";
 export function cookieArgumentDiagnostics(
   line: ParsedLine,
   match: { end: number },
-  argIndices: number[],
   conditionals: Set<string>,
   schema: HaproxySchema,
 ): vscode.Diagnostic[] {
   const diagnostics: vscode.Diagnostic[] = [];
-  if (argIndices.length === 0) {
+  const policy = schema.validation_rules.option_constraints?.cookie;
+  // Cookie names and modifier values can be literal "if" or "unless".
+  const argIndices = policy ? [] : argumentTokenIndices(line, match.end);
+  if (policy ? line.tokens.length <= match.end + 1 : !argIndices.length) {
     diagnostics.push(
       makeLineDiagnostic(
         line,
@@ -43,9 +48,23 @@ export function cookieArgumentDiagnostics(
     cookieRule.modes.filter((mode): mode is string => typeof mode === "string"),
   );
 
-  for (let pos = 1; pos < argIndices.length; pos += 1) {
-    const tokenIdx = argIndices[pos];
-    const value = line.tokens[tokenIdx].text.toLowerCase();
+  const uses = policy
+    ? cookieModifiers(line.tokens, policy)
+    : argIndices
+        .slice(1)
+        .map((index) => ({ index, name: line.tokens[index].text.toLowerCase(), value: undefined }));
+  for (const { index: tokenIdx, name: value, value: argument } of uses) {
+    if (policy?.value_options?.includes(value) && argument === undefined) {
+      diagnostics.push(
+        makeLineDiagnostic(
+          line,
+          tokenIdx,
+          "Cookie modifier '" + value + "' expects a value",
+          "missing-argument",
+          vscode.DiagnosticSeverity.Error,
+        ),
+      );
+    }
     if (!modes.has(value) && !isLikelyValue(value, conditionals)) {
       diagnostics.push(
         makeLineDiagnostic(
@@ -57,5 +76,6 @@ export function cookieArgumentDiagnostics(
       );
     }
   }
+  if (policy) diagnostics.push(...optionConstraintDiagnostics(line, policy, uses));
   return diagnostics;
 }

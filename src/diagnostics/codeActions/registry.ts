@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 import { diagnosticCodeText } from "../diagnosticSuppressions";
 import { versionInRange } from "../haproxyVersion";
 import { provideUnusedAclCodeActions, provideMissingAclStubCodeActions } from "./aclFixes";
+import { provideRequiredOptionFixes } from "./requiredOption";
 import { provideCloseDelimiterCodeActions } from "./closeDelimiters";
 import { provideDuplicateServerCodeActions } from "./duplicateServer";
 import { provideMissingBackendStubCodeActions } from "./missingBackendStub";
@@ -60,6 +61,7 @@ export const CODE_ACTION_RULES: readonly CodeActionRule[] = [
     true,
     provideSpellingCodeActions,
   ),
+  wrap("required-option", ["missing-required-option"], true, provideRequiredOptionFixes),
   wrap("close-delimiters", ["delimiter-unclosed"], false, provideCloseDelimiterCodeActions),
   wrap("mode-http", ["wrong-context"], true, provideModeHttpCodeActions),
   wrap("unreachable-rule", ["unreachable-rule"], true, provideUnreachableRuleCodeActions),

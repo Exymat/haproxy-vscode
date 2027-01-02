@@ -101,12 +101,12 @@ describe("integration-promoted completion and hover coverage", () => {
     ).toEqual(expect.arrayContaining(["ssl", "interface"]));
     expect(
       await labels(
-        "backend api\n    server s1 127.0.0.1:80 cookie app01 ins",
+        "backend api\n    server s1 127.0.0.1:80 cookie app01 che",
         1,
-        "    server s1 127.0.0.1:80 cookie app01 ins".length,
+        "    server s1 127.0.0.1:80 cookie app01 che".length,
         "3.2",
       ),
-    ).toContain("insert");
+    ).toContain("check");
     expect(
       await labels("frontend web\n    http-response set", 1, "    http-response ".length, "3.2"),
     ).toContain("set-header");

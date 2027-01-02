@@ -1,6 +1,7 @@
 /** Finds explicitly configured settings supplied by local or workspace defaults. */
 import type { Uri } from "vscode";
 
+import { recordDependencyDefault, type DependencyDefaults } from "../language/sectionDependencies";
 import { workspaceUriKey } from "../core/uriKey";
 import {
   defaultsSectionName,
@@ -24,6 +25,7 @@ interface SectionSettings {
   uri: Uri;
   uriKey: string;
   parent: SectionSettings | null | undefined;
+  dependencies?: DependencyDefaults;
   local: Map<string, InheritedSetting | null>;
 }
 
@@ -47,6 +49,7 @@ export interface ResolvedSectionSettings {
   headerLine: number;
   local: Map<string, InheritedSetting | null>;
   effective: Map<string, InheritedSetting>;
+  dependencyDefaults: DependencyDefaults;
   uncertain: Set<string>;
   parent: {
     header: ParsedSectionHeader;
@@ -190,6 +193,14 @@ function recordSetting(
   certain: boolean,
   uri: Uri,
 ): void {
+  if (completeness && current.header.sectionType === defaultsSectionName(schema)) {
+    recordDependencyDefault(
+      (current.dependencies ??= new Map<string, string | null>()),
+      schema,
+      line,
+      certain,
+    );
+  }
   const tracked = tracker(line.tokens, schema);
   if (
     !tracked ||
@@ -221,11 +232,13 @@ interface LocalSection {
   lines: ParsedToken[][];
   start: number;
   local: SectionSettings["local"];
+  dependencies?: DependencyDefaults;
 }
 const hoverSections = new WeakMap<ParsedToken[], LocalSection>();
 const completenessSections = new WeakMap<ParsedToken[], LocalSection>();
 
 function reuseLocalSettings(current: SectionSettings, old: LocalSection): void {
+  current.dependencies = old.dependencies;
   const delta = current.headerLine - old.start;
   if (!delta) {
     current.local = old.local;
@@ -262,7 +275,13 @@ function analyzeSection(
     lines.push(parsed[i].tokens);
     recordSetting(current, parsed[i], schema, tracker, completeness, true, current.uri);
   }
-  cache.set(key, { schema, lines, start, local: current.local });
+  cache.set(key, {
+    schema,
+    lines,
+    start,
+    local: current.local,
+    dependencies: current.dependencies,
+  });
   return end;
 }
 
@@ -457,6 +476,17 @@ function resolveParent(
     : workspaceParent(child, currentKey, currentFile, crossFileIndex, schema, completeness);
 }
 
+function inheritDependencies(
+  target: DependencyDefaults,
+  ancestor: SectionSettings,
+  self: SectionSettings,
+) {
+  if (ancestor === self || !ancestor.dependencies) return;
+  for (const [key, value] of ancestor.dependencies) {
+    if (!target.has(key)) target.set(key, value);
+  }
+}
+
 function collectEffective(
   section: SectionSettings,
   currentFile: FileSettings,
@@ -467,11 +497,13 @@ function collectEffective(
   const crossFileIndex = workspaceIndex?.documents.has(section.uriKey) ? workspaceIndex : null;
   const visitedFiles = new Set([section.uriKey]);
   const effective = new Map<string, InheritedSetting>();
+  const dependencyDefaults: DependencyDefaults = new Map();
   const uncertain = new Set<string>();
   let child = section;
   let immediateParent: SectionSettings | null = null;
   let resolved: boolean;
   while (true) {
+    inheritDependencies(dependencyDefaults, child, section);
     for (const [keyword, setting] of child.local) {
       if (
         effective.has(keyword) ||
@@ -514,7 +546,7 @@ function collectEffective(
     }
     child = parent;
   }
-  return { resolved, effective, uncertain, parent: immediateParent };
+  return { resolved, effective, uncertain, dependencyDefaults, parent: immediateParent };
 }
 
 export function inheritedSettingsForSection(
@@ -587,6 +619,7 @@ function resolveSettings(
     local: section.local,
     uncertain: collected.uncertain,
     effective: collected.effective,
+    dependencyDefaults: collected.dependencyDefaults,
     parent: collected.parent
       ? {
           header: collected.parent.header,

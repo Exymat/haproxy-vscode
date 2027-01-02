@@ -2,6 +2,8 @@
 
 import * as vscode from "vscode";
 import { availabilityHint, lifecycle, removed, lifecycleText } from "../language/lifecycle";
+import { optionConstraintDiagnostics } from "./optionConstraints";
+import type { OptionUse } from "../language/optionConstraints";
 import { literalDiagnostics } from "./typedArguments";
 
 import {
@@ -581,7 +583,9 @@ function scanNestedOptions(
     ? lineOptionSet(schema, groupName)
     : keywordGroupSet(schema, groupName);
 
-  const condStart = conditionalStartIndex(line, 0);
+  const policy = schema.validation_rules.option_constraints?.[rule.keyword];
+  const uses: OptionUse[] = [];
+  const condStart = policy ? line.tokens.length : conditionalStartIndex(line, 0);
   let i = nestedStart >= 0 ? nestedStart : line.tokens.length;
 
   while (i < condStart) {
@@ -604,6 +608,8 @@ function scanNestedOptions(
       continue;
     }
     if (allowed.has(opt)) {
+      const start = i;
+      const before = diagnostics.length;
       i = consumeOptionArguments(
         line,
         i,
@@ -614,6 +620,13 @@ function scanNestedOptions(
         valueOptions,
         diagnostics,
       );
+      if (policy && diagnostics.length === before) {
+        uses.push({
+          name: opt,
+          index: start,
+          value: i > start + 1 ? line.tokens[start + 1].text : undefined,
+        });
+      }
       continue;
     }
 
@@ -634,6 +647,7 @@ function scanNestedOptions(
     i += 1;
   }
 
+  if (policy) diagnostics.push(...optionConstraintDiagnostics(line, policy, uses));
   return diagnostics;
 }
 

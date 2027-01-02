@@ -219,7 +219,8 @@ describe("completion core", () => {
     ).toEqual([]);
     expect(
       await completionLabels("backend api\n    server s1 127.0.0.1:80 cookie app01 ins", 1),
-    ).toEqual(expect.arrayContaining(["insert"]));
+    ).not.toContain("insert");
+    expect(await completionLabels("backend api\n    cookie SID ins", 1)).toContain("insert");
     expect(
       await completionLabels(
         "frontend web\n    bind :80 ssl cr",

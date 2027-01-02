@@ -2,6 +2,12 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.27.5
+
+- **Health checks** — unused `http-check` and `tcp-check` rules follow the selected protocol in declaration order, including inherited `defaults`. `http-check send-state` and `http-check disable-on-404` do not need `option httpchk`. `no option httpchk` and `no option tcp-check` are reported as unsupported. From HAProxy 3.4, a later `option tcp-check` still leaves earlier unused `http-check` rules. A Quick Fix inserts the matching option only when no protocol is already selected and the protocol is not inherited from `defaults`.
+- **Cookie and server options** — `cookie SID preserve` needs `insert` or `indirect`. `rewrite` conflicts with `indirect`, and `insert`, `prefix`, and `rewrite` cannot be combined. On a `server` or `server-template` line, `check` conflicts with `track` unless a later `no-check` disables checks. `init-state` also conflicts with `track` where that release supports it. Inherited `default-server` settings are checked, including overrides declared before each server. Completions hide conflicting options, and hovers explain the selected release’s rules. For `cookie SID preserve`, Quick Fixes offer to add `insert` or `indirect` when compatible.
+- **Server option values** — a server’s `cookie` value and `track` target each consume one word. Completions after either value suggest server options.
+
 ## 0.27.4
 
 - **ACL fetch delimiters** — `http-request deny if { req.hdr( }` reports one missing `)` on the fetch. The existing ACL `}` is kept. A complete condition such as `{ req.hdr(host) -m found }` stays silent.

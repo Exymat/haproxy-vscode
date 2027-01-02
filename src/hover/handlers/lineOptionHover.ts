@@ -1,4 +1,5 @@
 /** Provides hover docs for nested line options and their arguments. */
+import { constraintMessages } from "../../language/optionConstraints";
 import { lifecycleExtras } from "../lifecycle";
 import * as vscode from "vscode";
 
@@ -10,6 +11,7 @@ import { findStatementRule } from "../../schema/statementLayout";
 import { findGroupItem } from "../helpers";
 import { lineOptionChapter } from "../../language/lineOptionKeyword";
 import {
+  collectLineOptions,
   resolveLineOptionStartIndex,
   resolveNestedLineOptionSpan,
 } from "../../language/lineOptionSpan";
@@ -64,15 +66,31 @@ function hoverForLineOptionGroup(
   hc: HoverContext,
   lineOptionGroup: string,
   effectiveKeyword: string,
+  lineOptionStart: number,
   group: NonNullable<ReturnType<typeof findIndexedGroupItem>>,
   schemaVariant: { signatures?: string[] } | undefined,
-): vscode.Hover {
+): vscode.Hover | null {
   const signatures = schemaVariant?.signatures?.length
     ? schemaVariant.signatures
     : group.signature
       ? [group.signature]
       : [group.name];
   const extras = lifecycleExtras(hc, lineOptionGroup, effectiveKeyword);
+  const policy =
+    hc.schema.validation_rules.option_constraints?.[hc.ctx.line.tokens[0].text.toLowerCase()];
+  const messages = constraintMessages(policy, effectiveKeyword);
+  if (messages.length && effectiveKeyword === hc.tokenLower) {
+    // An option name can also be the literal value of a cookie or track target.
+    const options = collectLineOptions(
+      hc.schema,
+      hc.ctx.line,
+      lineOptionGroup,
+      hc.ctx.kind,
+      lineOptionStart,
+    );
+    if (!options.some((use) => use.index === hc.ctx.tokenIndex)) return null;
+    extras.push(...messages.map(escapeMarkdownText));
+  }
   addContextExtra(extras, hc.schema.keyword_group_contexts?.[lineOptionGroup]?.[effectiveKeyword]);
   if (signatures.length > 1) {
     extras.unshift(signaturesBlock(signatures));
@@ -161,5 +179,12 @@ export function tryLineOptionHover(hc: HoverContext): vscode.Hover | null {
     return null;
   }
 
-  return hoverForLineOptionGroup(hc, lineOptionGroup, effectiveKeyword, group, schemaVariant);
+  return hoverForLineOptionGroup(
+    hc,
+    lineOptionGroup,
+    effectiveKeyword,
+    lineOptionStart,
+    group,
+    schemaVariant,
+  );
 }

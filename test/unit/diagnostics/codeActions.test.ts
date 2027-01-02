@@ -173,6 +173,31 @@ describe("HAProxy code action registry", () => {
     },
   );
 
+  it("offers only compatible additions for preserve without replacing user text", () => {
+    const content = "backend web\n  cookie SID preserve # keep";
+    const start = content.split("\n")[1].indexOf("preserve");
+    const diag = diagnostic(1, start, start + 8, "requires a mode", "missing-required-option");
+    const { actions } = actionsFor(content, [diag]);
+    const fixes = actions.filter((a) => a.title.startsWith("Add '"));
+    expect(fixes.map((a) => applyAction(content, a))).toEqual([
+      "backend web\n  cookie SID insert preserve # keep",
+      "backend web\n  cookie SID indirect preserve # keep",
+    ]);
+    expect(fixes.some((a) => a.isPreferred)).toBe(false);
+    for (const mode of ["insert", "rewrite"]) {
+      expect(
+        actionsFor(content.replace("#", mode + " #"), [diag]).actions.some((a) =>
+          a.title.startsWith("Add '"),
+        ),
+      ).toBe(false);
+    }
+    expect(
+      actionsFor(content.replace("#", "prefix #"), [diag])
+        .actions.filter((a) => a.title.startsWith("Add '"))
+        .map((a) => a.title),
+    ).toEqual(["Add 'indirect' before 'preserve'"]);
+  });
+
   it("closes an unclosed sample expression", () => {
     const content = "frontend web\n    acl host hdr(host";
     const start = content.split("\n")[1]?.indexOf("(") ?? -1;

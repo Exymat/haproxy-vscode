@@ -21,6 +21,7 @@ import { ParsedLine } from "../parser";
 import { DefaultsInheritance } from "../parser/defaultsInheritance";
 import { unquoteConfigToken } from "../parser/tokenUtils";
 import type { WorkspaceSymbolIndex } from "../symbolIndex";
+import { sectionDependencyDiagnostics } from "./sectionDependencies";
 import { makeDiagnostic } from "./diagnosticUtils";
 
 export const MISSING_TIMEOUT_CODE = "missing-timeout";
@@ -447,7 +448,17 @@ export function completenessDiagnostics(
       if (log) diagnostics.push(log);
     }
     if (CHECK_PROXY_SECTIONS.has(body.kind) || body.kind === defaultsName) {
-      diagnostics.push(...unusedCheckDiagnostics(document, settings, body));
+      if (!analysis.schema.validation_rules.check_dependencies)
+        diagnostics.push(...unusedCheckDiagnostics(document, settings, body));
+      diagnostics.push(
+        ...sectionDependencyDiagnostics(
+          analysis,
+          body.lines,
+          settings.dependencyDefaults,
+          body.kind === defaultsName,
+          body.kind + " '" + sectionLabel(settings) + "'",
+        ),
+      );
     }
   }
   diagnostics.push(...peersDiagnostics(document, analysis, bodies, workspaceIndex));

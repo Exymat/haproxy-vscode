@@ -10,6 +10,7 @@ import {
   skipOptionalSlotGroup,
 } from "../diagnostics/argumentSlotValidation";
 import { addressPolicyForSchema, validateHaproxyAddress } from "../diagnostics/addressFormat";
+import type { OptionUse } from "./optionConstraints";
 import { resolveLineOptionSchemaKeyword } from "./lineOptionKeyword";
 import { ParsedLine } from "../parser";
 import { ArgumentModel, HaproxySchema, LineOptionSemantic, StatementRule } from "../schema/types";
@@ -124,8 +125,9 @@ export function computeLineOptionArgumentEnd(
   lineOptionGroup: string,
   kind: string | null | undefined,
   section: string | null,
+  options = buildLineOptionAllowedSet(schema, lineOptionGroup),
 ): number {
-  const { allowed, valueOptions } = buildLineOptionAllowedSet(schema, lineOptionGroup);
+  const { allowed, valueOptions } = options;
   const option = line.tokens[optionIndex].text.toLowerCase().replace(/\*$/, "");
   const semantic = lineOptionSemantic(schema, option, kind);
   const schemaKw = resolveLineOptionSchemaKeyword(schema, option, kind, section);
@@ -142,6 +144,34 @@ export function computeLineOptionArgumentEnd(
   }
 
   return consumeLineOptionSlots(line, optionIndex, limit, model, schemaKw, allowed);
+}
+
+/** Skip option arguments even when their spelling matches another option. */
+export function collectLineOptions(
+  schema: HaproxySchema,
+  line: ParsedLine,
+  group: string,
+  kind: string,
+  start: number,
+): OptionUse[] {
+  const uses: OptionUse[] = [];
+  const options = buildLineOptionAllowedSet(schema, group);
+  for (let i = start; i < line.tokens.length;) {
+    const name = line.tokens[i].text.toLowerCase();
+    const end = computeLineOptionArgumentEnd(
+      schema,
+      line,
+      i,
+      line.tokens.length,
+      group,
+      kind,
+      line.section,
+      options,
+    );
+    uses.push({ name, index: i, value: end > i + 1 ? line.tokens[i + 1].text : undefined });
+    i = end;
+  }
+  return uses;
 }
 
 interface LineOptionSlotState {

@@ -106,7 +106,31 @@ export interface Lifecycle {
   replacement?: Replacement;
 }
 
+export interface OptionConstraint {
+  kind: "requires_all" | "requires_any" | "conflicts_with" | "mutually_exclusive";
+  options: Array<string>;
+  severity: "error" | "warning";
+  message: string;
+}
+
+export interface OptionConstraints {
+  inherits_from?: string;
+  rules: Array<OptionConstraint>;
+  value_options?: Array<string>;
+  resets?: Record<string, string>;
+  inactive_values?: Record<string, string>;
+}
+
+export interface CheckDependencies {
+  selectors: Array<string>;
+  requires: Record<string, string>;
+  excluded: Array<string>;
+  clear_pending: "all" | "matching";
+}
+
 export interface SchemaValidationRules {
+  check_dependencies?: CheckDependencies;
+  option_constraints?: Record<string, OptionConstraints>;
   lifecycle?: Record<string, Record<string, Lifecycle>>;
   action_arguments?: Record<string, ActionArguments>;
   address_directives?: Record<string, string>;

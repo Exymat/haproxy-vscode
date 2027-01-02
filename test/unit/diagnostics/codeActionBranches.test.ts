@@ -14,6 +14,7 @@ import {
   haproxyDiagnosticCode,
   leadingIndent,
 } from "../../../src/diagnostics/codeActions/helpers";
+import { provideRequiredOptionFixes } from "../../../src/diagnostics/codeActions/requiredOption";
 import { provideModeHttpCodeActions } from "../../../src/diagnostics/codeActions/modeHttp";
 import { provideSpellingCodeActions } from "../../../src/diagnostics/codeActions/spelling";
 import {
@@ -483,6 +484,17 @@ describe("ACL, delimiter, mode, and spelling branches", () => {
     );
     expect(actions).toHaveLength(1);
     expect(applyAction(content, actions[0])).toBe("frontend web");
+  });
+
+  it("skips stale, unrelated and legacy cookie fixes", () => {
+    const missing = diagnostic(1, 13, 21, "requires a mode", "missing-required-option");
+    const ctx = contextFor(
+      "backend b\n  server s 127.0.0.1:80",
+      [missing, diagnostic(1, 2, 8, "other", "unknown-keyword")],
+      "3.4",
+    );
+    expect(provideRequiredOptionFixes(ctx)).toEqual([]);
+    expect(provideRequiredOptionFixes({ ...ctx, schema: undefined })).toEqual([]);
   });
 
   it("closes delimiters before comments and skips empty closer cases", () => {

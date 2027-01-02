@@ -30,14 +30,7 @@ const HANDLERS_BY_RULE_KEY: Record<string, SpecialArgumentHandler> = {
     if (ctx.match.keyword.toLowerCase() !== "cookie") {
       return null;
     }
-    const argIndices = argumentTokenIndices(ctx.line, ctx.match.end);
-    return cookieArgumentDiagnostics(
-      ctx.line,
-      ctx.match,
-      argIndices,
-      ctx.getConditionals(),
-      ctx.schema,
-    );
+    return cookieArgumentDiagnostics(ctx.line, ctx.match, ctx.getConditionals(), ctx.schema);
   },
   balance: (ctx) => {
     if (ctx.match.keyword.toLowerCase() !== "balance") {

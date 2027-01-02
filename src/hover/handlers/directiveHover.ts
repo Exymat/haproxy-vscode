@@ -1,4 +1,5 @@
 /** Provides hover docs for directives and their argument values. */
+import { constraintMessages, cookieModifiers } from "../../language/optionConstraints";
 import { lifecycleExtras } from "../lifecycle";
 import * as vscode from "vscode";
 
@@ -37,11 +38,17 @@ function tryArgumentValueHover(hc: HoverContext): vscode.Hover | null {
 
   const kw = semantic.resolvedLanguageKeyword;
   const argValue = findArgumentValue(kw?.arguments, ctx.token.text);
-  if (!argValue) {
-    return null;
-  }
-
+  const policy = hc.schema.validation_rules.option_constraints?.cookie;
   const extras: string[] = [];
+  if (
+    directive.keyword === "cookie" &&
+    policy &&
+    cookieModifiers(ctx.line.tokens, policy).some((use) => use.index === ctx.tokenIndex)
+  ) {
+    extras.push(...constraintMessages(policy, hc.tokenLower).map(escapeMarkdownText));
+  }
+  if (!argValue && !extras.length) return null;
+
   const forms = matchingArgumentValueNames(kw?.arguments, ctx.token.text);
   if (forms.length > 1) {
     extras.push("**Forms:**", signaturesBlock(forms));
@@ -50,7 +57,14 @@ function tryArgumentValueHover(hc: HoverContext): vscode.Hover | null {
     extras.push(`**Directive:** ${escapeMarkdownText(kw.name)}`);
   }
   return new vscode.Hover(
-    hoverMarkdown(argValue.name, "", argValue.description, extras, kw?.docsUrl, kw?.examples),
+    hoverMarkdown(
+      argValue?.name ?? hc.tokenLower,
+      "",
+      argValue?.description ?? "",
+      extras,
+      kw?.docsUrl,
+      kw?.examples,
+    ),
     range,
   );
 }

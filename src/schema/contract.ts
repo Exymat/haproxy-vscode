@@ -176,6 +176,64 @@ function assertArgumentModelContract(value: unknown, path: string): void {
   });
 }
 
+function assertCheckDependencies(value: unknown): void {
+  const path = "validation_rules.check_dependencies";
+  const policy = assertRecordShape(value, path);
+  const selectors = stringArrayValue(policy.selectors, path + ".selectors");
+  stringArrayValue(policy.excluded, path + ".excluded");
+  const requires = assertRecordShape(policy.requires, path + ".requires");
+  for (const name of ["http-check", "tcp-check"]) {
+    const selector = requires[name];
+    if (
+      typeof selector !== "string" ||
+      !selectors.includes(selector) ||
+      !/^[a-z0-9-]+$/.test(selector)
+    )
+      throw metadataContractError(path + ".requires." + name);
+  }
+  if (policy.clear_pending !== "all" && policy.clear_pending !== "matching")
+    throw metadataContractError(path + ".clear_pending");
+}
+
+function assertOptionConstraints(value: unknown): void {
+  const root = "validation_rules.option_constraints";
+  for (const [directive, raw] of Object.entries(assertRecordShape(value, root))) {
+    const path = root + "." + directive;
+    const policy = assertRecordShape(raw, path);
+    if (policy.inherits_from !== undefined && policy.inherits_from !== "default-server")
+      throw metadataContractError(path + ".inherits_from");
+    assertOptionalStringArrayValue(policy.value_options, path + ".value_options");
+    for (const key of ["resets", "inactive_values"]) {
+      if (policy[key] !== undefined) {
+        const map = assertRecordShape(policy[key], path + "." + key);
+        for (const entry of Object.values(map)) assertStringValue(entry, path + "." + key);
+      }
+    }
+    if (!Array.isArray(policy.rules)) throw metadataContractError(path + ".rules");
+    policy.rules.forEach((value, i) => {
+      const field = path + ".rules." + i;
+      const rule = assertRecordShape(value, field);
+      const options = stringArrayValue(rule.options, field + ".options");
+      if (
+        options.length < 2 ||
+        new Set(options).size !== options.length ||
+        options.some((name) => !/^[a-zA-Z0-9._-]+$/.test(name))
+      )
+        throw metadataContractError(field + ".options");
+      if (
+        typeof rule.kind !== "string" ||
+        !["requires_all", "requires_any", "conflicts_with", "mutually_exclusive"].includes(
+          rule.kind,
+        )
+      )
+        throw metadataContractError(field + ".kind");
+      if (rule.severity !== "error" && rule.severity !== "warning")
+        throw metadataContractError(field + ".severity");
+      assertStringValue(rule.message, field + ".message");
+    });
+  }
+}
+
 function assertLifecycle(value: unknown): void {
   const root = "validation_rules.lifecycle";
   for (const [group, entries] of Object.entries(assertRecordShape(value, root))) {
@@ -294,6 +352,10 @@ function assertSchemaContract(value: unknown): asserts value is HaproxySchema {
   if (!isRecord(data.validation_rules)) {
     throw new Error("HAProxy schema is missing validation_rules");
   }
+  if (data.validation_rules.check_dependencies !== undefined)
+    assertCheckDependencies(data.validation_rules.check_dependencies);
+  if (data.validation_rules.option_constraints !== undefined)
+    assertOptionConstraints(data.validation_rules.option_constraints);
   if (data.validation_rules.lifecycle !== undefined)
     assertLifecycle(data.validation_rules.lifecycle);
   if (data.validation_rules.action_arguments !== undefined)

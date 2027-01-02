@@ -2,6 +2,7 @@
 
 import * as vscode from "vscode";
 
+import { CHECK_SELECTOR } from "../../language/sectionDependencies";
 import { workspaceUriKey } from "../../core/uriKey";
 import { conditionalBranchInfoForDocument } from "../../parser/conditionalDirectives";
 import { getDocumentAnalysis, type DocumentAnalysis } from "../../parser/documentAnalysis";
@@ -170,6 +171,22 @@ function sectionAt(analysis: DocumentAnalysis, line: number) {
   return sectionBodies(analysis).findLast((body) => body.headerLine <= line);
 }
 
+function canInsertCheck(
+  settings: ResolvedSectionSettings | null,
+  body: ReturnType<typeof sectionBodies>[number],
+  selectors: string[],
+  rule: string,
+  lineNumber: number,
+): boolean {
+  if (!settings?.resolved || settings.dependencyDefaults.has(CHECK_SELECTOR)) return false;
+  if (!body.lines.some((line) => line.line === lineNumber && line.tokens[0].text === rule))
+    return false;
+  return !body.lines.some(({ tokens }) => {
+    const index = tokens[0].text === "option" ? 1 : 2;
+    return tokens[index - 1]?.text === "option" && selectors.includes(tokens[index]?.text);
+  });
+}
+
 function provideOptionFixes(ctx: CodeActionProvideContext): vscode.CodeAction[] {
   const schema = ctx.schema;
   if (!schema) {
@@ -183,8 +200,10 @@ function provideOptionFixes(ctx: CodeActionProvideContext): vscode.CodeAction[] 
     if (code !== UNUSED_HTTP_CHECK_CODE && code !== UNUSED_TCP_CHECK_CODE) {
       continue;
     }
-    const option = code === UNUSED_HTTP_CHECK_CODE ? "option httpchk" : "option tcp-check";
-    const ruleKeyword = code === UNUSED_HTTP_CHECK_CODE ? "http-check" : "tcp-check";
+    const [ruleKeyword, option] =
+      code === UNUSED_HTTP_CHECK_CODE
+        ? ["http-check", "option httpchk"]
+        : ["tcp-check", "option tcp-check"];
     const body = sectionAt(analysis, diagnostic.range.start.line);
     if (!body) continue;
     const headerLine = body.headerLine;
@@ -194,6 +213,25 @@ function provideOptionFixes(ctx: CodeActionProvideContext): vscode.CodeAction[] 
       headerLine,
       workspaceIndex,
     );
+    const policy = schema.validation_rules.check_dependencies;
+    if (policy) {
+      // A competing selector can change behaviour for every server in the section.
+      const selector = policy.requires[ruleKeyword];
+      if (
+        !canInsertCheck(settings, body, policy.selectors, ruleKeyword, diagnostic.range.start.line)
+      )
+        continue;
+      const directive = "option " + selector;
+      actions.push(
+        makeQuickFix(
+          "Insert '" + directive + "'",
+          diagnostic,
+          insertAfterHeader(ctx.document, ctx.document.uri, headerLine, [directive]),
+          false,
+        ),
+      );
+      continue;
+    }
     const disabled = settings?.local.get(option);
     if (disabled?.value === "off") {
       const tokens = analysis.parsed[disabled.line].tokens;

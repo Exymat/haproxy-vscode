@@ -3,7 +3,38 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
   const version = Number.parseFloat(id);
   const server = "backend b\n  timeout connect 1s\n  timeout server 1s\n  server s1 127.0.0.1:80 ";
   const bind = "frontend f\n  timeout client 1s\n  bind :80 ";
+  const cookie = "backend b\n  mode http\n  cookie SID ";
   const cases: Array<[string, string[]]> = [
+    ["defaults\n  option httpchk\nbackend b\n  http-check send", []],
+    ["backend b\n  option httpchk\n  option tcp-check\n  http-check send", ["unused-http-check"]],
+    [
+      "backend b\n  http-check send\n  option tcp-check",
+      version >= 3.4 ? ["unused-http-check"] : [],
+    ],
+    ["backend b\n  http-check send-state", []],
+    ["backend b\n  no option httpchk", ["invalid-modifier"]],
+    [
+      server.replace("server s1", "default-server check\n  server s1") + "track primary",
+      ["conflicting-options"],
+    ],
+    [
+      server.replace("server s1", "default-server check\n  server s1") + "track primary no-check",
+      [],
+    ],
+    [cookie + "insert prefix", ["conflicting-options"]],
+    [cookie + "rewrite indirect", ["conflicting-options"]],
+    [cookie + "preserve", ["missing-required-option"]],
+    [cookie + "prefix preserve indirect", []],
+    [cookie + "insert preserve attr rewrite", []],
+    [server + "check track primary", ["conflicting-options"]],
+    [server + "track primary check", ["conflicting-options"]],
+    [server + "cookie check track primary", []],
+    [server + "track primary check no-check", []],
+    [server + "no-check check track primary", ["conflicting-options"]],
+    [
+      server.replace("server s1", "server-template s 1") + "check track primary",
+      ["conflicting-options"],
+    ],
     [server + 'init-addr "libc,none" check', []],
     [server + "init-addr libc,,none", []],
     [server + "init-addr libc,", []],
@@ -148,5 +179,11 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
       [bind + "shards 0", ["unknown-value"]],
       [bind + "shards -1", ["unknown-value"]],
     );
+  if (version >= 3.1)
+    cases.push([
+      server + "track primary init-state up",
+      version >= 3.2 ? ["conflicting-options"] : [],
+    ]);
+  if (version >= 3.2) cases.push([server + "init-state up init-state none track primary", []]);
   return cases;
 }

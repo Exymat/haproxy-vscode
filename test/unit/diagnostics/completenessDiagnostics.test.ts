@@ -99,10 +99,9 @@ describe("completeness diagnostics", () => {
       "global\n    log stdout format raw local0\ndefaults\n    log-format %ci\n    timeout client 5s\nfrontend web\n    bind :80",
       1,
     ],
-    ["unused-http-check", "backend api\n    http-check disable-on-404", 1],
-    ["unused-http-check", "backend api\n    http-check send-state", 1],
+    ["unused-http-check", "backend api\n    http-check send", 1],
+    ["unused-http-check", "backend api\n    http-check expect status 200", 1],
     ["unused-http-check", "backend api\n.if 0\nbackend ignored\n.endif\n    http-check connect", 1],
-    ["unused-http-check", "backend api\n    http-check connect\n    no option httpchk", 1],
     ["unused-tcp-check", "backend api\n    tcp-check connect", 1],
   ] as const)("clears %s after applying each offered fix to %s", (code, content, count) => {
     const diagnostics = diagnosticsFor(content).filter((d) => d.code === code);
@@ -344,7 +343,7 @@ describe("completeness diagnostics", () => {
     );
     expect(
       codes("backend api\n    http-check disable-on-404\n    server s1 127.0.0.1:80"),
-    ).toContain("unused-http-check");
+    ).not.toContain("unused-http-check");
   });
 
   it("warns on resolvers without nameserver, ignored log-format, and incomplete peers", () => {
@@ -511,11 +510,11 @@ describe("completeness diagnostics", () => {
         ].join("\n"),
       ),
     ).not.toContain("missing-timeout");
-    expect(codes("defaults\n    http-check connect")).toContain("unused-http-check");
-    expect(codes("defaults\n    tcp-check connect")).toContain("unused-tcp-check");
-    expect(codes("backend api\n    http-check send-state\n    server s1 127.0.0.1:80")).toContain(
-      "unused-http-check",
-    );
+    expect(codes("defaults\n    http-check connect")).not.toContain("unused-http-check");
+    expect(codes("defaults\n    tcp-check connect")).not.toContain("unused-tcp-check");
+    expect(
+      codes("backend api\n    http-check send-state\n    server s1 127.0.0.1:80"),
+    ).not.toContain("unused-http-check");
     expect(
       codes(
         [
@@ -540,7 +539,7 @@ describe("completeness diagnostics", () => {
           "    server s1 127.0.0.1:80",
         ].join("\n"),
       ),
-    ).toContain("unused-tcp-check");
+    ).not.toContain("unused-tcp-check");
     expect(
       codes("frontend web\n    bind :80\n    timeout client 30s\n    log-format-sd foo"),
     ).toContain("log-format-no-log");
@@ -695,7 +694,7 @@ describe("completeness diagnostics", () => {
     expect(codes("defaults web from\nfrontend a from web")).not.toContain("mixed-defaults-use");
     expect(
       codes("backend api\n    option http-check send-state\n    server s1 127.0.0.1:80"),
-    ).toContain("unused-http-check");
+    ).not.toContain("unused-http-check");
     expect(
       codes(
         [
@@ -707,7 +706,7 @@ describe("completeness diagnostics", () => {
           "    server s1 127.0.0.1:80",
         ].join("\n"),
       ),
-    ).toContain("unused-http-check");
+    ).not.toContain("unused-http-check");
     expect(
       diagnosticsFor(
         [
@@ -719,11 +718,11 @@ describe("completeness diagnostics", () => {
           "    server s1 127.0.0.1:80",
         ].join("\n"),
       ).some((diag) => diag.code === "unused-http-check" && diag.range.start.line === 4),
-    ).toBe(true);
-    expect(codes(["defaults", "    http-check connect", "backend api"].join("\n"))).toContain(
+    ).toBe(false);
+    expect(codes(["defaults", "    http-check connect", "backend api"].join("\n"))).not.toContain(
       "unused-http-check",
     );
-    expect(codes(["defaults", "    tcp-check connect", "backend api"].join("\n"))).toContain(
+    expect(codes(["defaults", "    tcp-check connect", "backend api"].join("\n"))).not.toContain(
       "unused-tcp-check",
     );
     expect(
@@ -740,10 +739,13 @@ describe("completeness diagnostics", () => {
     ).not.toContain("mixed-defaults-use");
     expect(codes("frontend a from\n    bind :80")).not.toContain("mixed-defaults-use");
 
+    // Older packs still expose the legacy inherited-rule diagnostic.
+    const legacy = structuredClone(bundle.schema);
+    delete legacy.validation_rules.check_dependencies;
     const inheritedCheck = createDocument(
       "defaults\n    http-check connect\nbackend api\n    timeout connect 5s\n    timeout server 30s\n    server s1 127.0.0.1:80",
     );
-    const inheritedDiag = computeDiagnostics(inheritedCheck, bundle.schema, {
+    const inheritedDiag = computeDiagnostics(inheritedCheck, legacy, {
       unusedSymbols: false,
       missingReferences: false,
     }).find((diag) => diag.code === "unused-http-check" && diag.range.start.line === 2);
@@ -754,7 +756,7 @@ describe("completeness diagnostics", () => {
         only: undefined,
         triggerKind: 1,
       },
-      schema: bundle.schema,
+      schema: legacy,
       languageData: bundle.languageData,
       maxSymbolLines: 4000,
     });
