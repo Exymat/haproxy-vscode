@@ -11,6 +11,7 @@ import {
   waitForDiagnosticCode,
   waitForSchemaDiagnostics,
 } from "./helpers";
+import { formatDiagnosticCode } from "../../helpers/diagnosticFormat";
 
 suite("Provider command smoke", () => {
   suiteSetup(async function () {
@@ -69,50 +70,169 @@ suite("Provider command smoke", () => {
   });
 
   test("repeated http-check send headers agree across providers", async () => {
-    await ensureHaproxyVersion("3.2");
-    const incomplete =
-      "defaults\n  option httpchk\nbackend b\n    http-check send hdr Host api hdr Accept\n";
-    let doc = await openHaproxyDocument(incomplete);
+    await ensureHaproxyVersion("3.4");
+    const prefix = "defaults\n  option httpchk\nbackend b\n    http-check send hdr Host api hdr ";
+    const partial = `${prefix}Ac\n`;
+    let doc = await openHaproxyDocument(partial);
     const line = 3;
-    const headerAt = incomplete.split("\n")[line].lastIndexOf("hdr");
-    const diagnostics = (await waitForDiagnosticCode(doc.uri, "missing-argument")).map((entry) =>
-      typeof entry.code === "object" ? String(entry.code.value) : String(entry.code),
+    const partialText = partial.split("\n")[line];
+    const partialItems = await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      doc.uri,
+      new vscode.Position(line, partialText.length),
     );
-    assert.ok(diagnostics.includes("missing-argument"), diagnostics.join(", "));
+    const partialLabels = (partialItems?.items ?? []).map((item) =>
+      typeof item.label === "string" ? item.label : item.label.label,
+    );
+    assert.ok(partialLabels.includes("Accept"), partialLabels.join(", "));
+
+    const incomplete = `${prefix}Accept\n`;
+    doc = await openHaproxyDocument(incomplete);
+    const text = incomplete.split("\n")[line];
+    const diagnostics = await waitForDiagnosticCode(doc.uri, "missing-argument");
+    const missing = diagnostics.filter(
+      (entry) => formatDiagnosticCode(entry.code) === "missing-argument",
+    );
+    assert.strictEqual(
+      missing.length,
+      1,
+      diagnostics.map((entry) => formatDiagnosticCode(entry.code)).join(", "),
+    );
+    assert.strictEqual(missing[0].range.start.character, text.lastIndexOf("Accept"));
+    assert.strictEqual(
+      missing[0].range.end.character,
+      text.lastIndexOf("Accept") + "Accept".length,
+    );
 
     const completions = await vscode.commands.executeCommand<vscode.CompletionList>(
       "vscode.executeCompletionItemProvider",
       doc.uri,
-      new vscode.Position(line, incomplete.split("\n")[line].length),
+      new vscode.Position(line, text.length),
     );
-    assert.ok(completions, "Expected completion items for the missing header value");
+    const labels = (completions?.items ?? []).map((item) =>
+      typeof item.label === "string" ? item.label : item.label.label,
+    );
+    assert.ok(!labels.includes("hdr"), labels.join(", "));
+    assert.ok(!labels.includes("meth"), labels.join(", "));
 
+    const nameAt = text.lastIndexOf("Accept");
     const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
       "vscode.executeHoverProvider",
       doc.uri,
-      new vscode.Position(line, headerAt),
+      new vscode.Position(line, nameAt),
     );
     const hover = hovers
       .flatMap((entry) => entry.contents)
       .map((entry) => (typeof entry === "string" ? entry : entry.value))
       .join("\n");
-    assert.match(hover, /hdr/);
+    assert.match(hover, /Header name/);
+    assert.strictEqual(hovers[0]?.range?.start.character, nameAt);
+    assert.strictEqual(hovers[0]?.range?.end.character, nameAt + "Accept".length);
 
+    const insideEnd = await vscode.commands.executeCommand<vscode.SignatureHelp>(
+      "vscode.executeSignatureHelpProvider",
+      doc.uri,
+      new vscode.Position(line, text.length),
+    );
+    assert.strictEqual(insideEnd?.activeParameter, 0);
+
+    const insideName = await vscode.commands.executeCommand<vscode.SignatureHelp>(
+      "vscode.executeSignatureHelpProvider",
+      doc.uri,
+      new vscode.Position(line, nameAt),
+    );
+    assert.strictEqual(insideName?.activeParameter, 0);
+
+    const afterAccept = `${prefix}Accept \n`;
+    doc = await openHaproxyDocument(afterAccept);
+    const afterText = afterAccept.split("\n")[line];
     const signature = await vscode.commands.executeCommand<vscode.SignatureHelp>(
       "vscode.executeSignatureHelpProvider",
       doc.uri,
-      new vscode.Position(line, incomplete.split("\n")[line].length),
+      new vscode.Position(line, afterText.length),
     );
     assert.ok(signature && signature.signatures.length > 0, "Expected signature help");
-    assert.ok(signature.activeParameter >= 0);
-    assert.ok(signature.activeParameter < signature.signatures[0].parameters.length);
+    assert.match(signature.signatures[0].label, /hdr/);
+    assert.strictEqual(signature.signatures[0].parameters.length, 2);
+    assert.strictEqual(signature.activeParameter, 1);
+
+    doc = await openHaproxyDocument(`${incomplete.trimEnd()} application/json\n`);
+    const completed = await waitForSchemaDiagnostics(doc.uri, 0);
+    assert.ok(!completed.some((entry) => formatDiagnosticCode(entry.code) === "missing-argument"));
+    const completedText = doc.lineAt(line).text;
+    const afterValue = await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      doc.uri,
+      new vscode.Position(line, completedText.length),
+    );
+    const afterLabels = (afterValue?.items ?? []).map((item) =>
+      typeof item.label === "string" ? item.label : item.label.label,
+    );
+    assert.ok(afterLabels.includes("hdr"), afterLabels.join(", "));
+    const valueAt = completedText.lastIndexOf("application/json");
+    const valueHover = await vscode.commands.executeCommand<vscode.Hover[]>(
+      "vscode.executeHoverProvider",
+      doc.uri,
+      new vscode.Position(line, valueAt),
+    );
+    const valueText = valueHover
+      .flatMap((entry) => entry.contents)
+      .map((entry) => (typeof entry === "string" ? entry : entry.value))
+      .join("\n");
+    assert.match(valueText, /Header value|fmt|Log-format/);
+
+    const methIncomplete =
+      "defaults\n  option httpchk\nbackend b\n    http-check send meth GET hdr Host\n";
+    doc = await openHaproxyDocument(methIncomplete);
+    const methLine = methIncomplete.split("\n")[line];
+    const methMissing = (await waitForDiagnosticCode(doc.uri, "missing-argument")).filter(
+      (entry) => formatDiagnosticCode(entry.code) === "missing-argument",
+    );
+    assert.strictEqual(methMissing.length, 1);
+    assert.strictEqual(methMissing[0].range.start.character, methLine.lastIndexOf("Host"));
+    const methInside = await vscode.commands.executeCommand<vscode.SignatureHelp>(
+      "vscode.executeSignatureHelpProvider",
+      doc.uri,
+      new vscode.Position(line, methLine.length),
+    );
+    assert.strictEqual(methInside?.activeParameter, 0);
+    const methAfter = `${methIncomplete.trimEnd()} \n`;
+    doc = await openHaproxyDocument(methAfter);
+    const methAfterLine = methAfter.split("\n")[line];
+    const methSignature = await vscode.commands.executeCommand<vscode.SignatureHelp>(
+      "vscode.executeSignatureHelpProvider",
+      doc.uri,
+      new vscode.Position(line, methAfterLine.length),
+    );
+    assert.match(methSignature?.signatures[0]?.label ?? "", /hdr/);
+    assert.strictEqual(methSignature?.activeParameter, 1);
+
+    const expectPartial = "defaults\n  option httpchk\nbackend b\n    http-check expect st\n";
+    doc = await openHaproxyDocument(expectPartial);
+    const expectText = expectPartial.split("\n")[line];
+    const expectItems = await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      doc.uri,
+      new vscode.Position(line, expectText.length),
+    );
+    const expectLabels = (expectItems?.items ?? []).map((item) =>
+      typeof item.label === "string" ? item.label : item.label.label,
+    );
+    assert.ok(expectLabels.includes("status"), expectLabels.join(", "));
 
     doc = await openHaproxyDocument(
-      "defaults\n  option httpchk\nbackend b\n    http-check send hdr Host api hdr Accept application/json\n",
+      "defaults\n  option httpchk\nbackend b\n    http-check expect status 200 \n",
     );
-    const completed = (await waitForSchemaDiagnostics(doc.uri, 0)).map((entry) =>
-      typeof entry.code === "object" ? String(entry.code.value) : String(entry.code),
+    const afterStatus = await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      doc.uri,
+      new vscode.Position(line, "    http-check expect status 200 ".length),
     );
-    assert.ok(!completed.includes("missing-argument"), completed.join(", "));
+    const afterStatusLabels = (afterStatus?.items ?? []).map((item) =>
+      typeof item.label === "string" ? item.label : item.label.label,
+    );
+    assert.ok(afterStatusLabels.includes("on-success"), afterStatusLabels.join(", "));
+    assert.ok(!afterStatusLabels.includes("!"), afterStatusLabels.join(", "));
+    assert.ok(!afterStatusLabels.includes("string"), afterStatusLabels.join(", "));
   });
 });

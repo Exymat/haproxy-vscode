@@ -15,6 +15,7 @@ import {
   parseArgumentGrammar,
 } from "../../language/argumentGrammar";
 import { directiveArgumentPosition } from "../../parser/lineSemanticContext";
+import { getDocumentAnalysis } from "../../parser/documentAnalysis";
 import { CompletionContext } from "../types";
 import { completionSemanticContext, filterByPrefix, markdownDoc } from "../helpers";
 
@@ -25,38 +26,68 @@ const ERROR_STATUS_SUGGESTIONS = ["L7OKC", "L7RSP", "L7STS", "L6RSP", "L4CON"];
 const TOUT_STATUS_SUGGESTIONS = ["L7TOUT", "L6TOUT", "L4TOUT"];
 const HDR_MATCH_SUGGESTIONS = ["str", "beg", "end", "sub", "reg"];
 
+function typedPrefix(cc: CompletionContext): string {
+  const token = cc.ctx.token;
+  if (token && cc.position.character >= token.start && cc.position.character <= token.end) {
+    return token.text.slice(0, cc.position.character - token.start);
+  }
+  return cc.partial;
+}
+
+function grammarValueSuggestions(
+  parsed: NonNullable<ReturnType<typeof parseArgumentGrammar>>,
+): string[] {
+  const value = grammarActiveValue(parsed);
+  const logFormatField = parsed.active?.group === "name-lf" || parsed.active?.group === "value-lf";
+  if (value?.role === "http-method") return METHOD_SUGGESTIONS;
+  if (value?.role === "header-name" || value?.valueKind === "header-name")
+    return HEADER_SUGGESTIONS;
+  if (value?.role === "ok-status") return OK_STATUS_SUGGESTIONS;
+  if (value?.role === "error-status") return ERROR_STATUS_SUGGESTIONS;
+  if (value?.role === "tout-status") return TOUT_STATUS_SUGGESTIONS;
+  if (value?.role === "hdr-match")
+    return HDR_MATCH_SUGGESTIONS.filter((method) => !(logFormatField && method === "reg"));
+  return [];
+}
+
 function grammarCompletionItems(
   cc: CompletionContext,
   keyword: string,
   directiveEnd: number,
 ): vscode.CompletionItem[] | null {
   if (!argumentGrammarKey(cc.schema, keyword)) return null;
-  const parsed = parseArgumentGrammar(cc.ctx.line, cc.schema, keyword, directiveEnd, {
-    tokenIndex: cc.ctx.tokenIndex,
-    character: cc.position.character,
-    prefix: cc.partial,
-  });
+  const cached = cc.local
+    ? undefined
+    : getDocumentAnalysis(cc.document, cc.schema).getLineAnalysis(cc.ctx.line).argumentGrammar;
+  const parsed = parseArgumentGrammar(
+    cc.ctx.line,
+    cc.schema,
+    keyword,
+    directiveEnd,
+    {
+      tokenIndex: cc.ctx.tokenIndex,
+      character: cc.position.character,
+      prefix: typedPrefix(cc),
+    },
+    undefined,
+    cached,
+  );
   if (!parsed) return null;
-  const literals = filterByPrefix(grammarExpectedLiterals(parsed), cc.partial);
-  const value = grammarActiveValue(parsed);
-  const suggestions =
-    value?.role === "http-method"
-      ? METHOD_SUGGESTIONS
-      : value?.role === "header-name" || value?.valueKind === "header-name"
-        ? HEADER_SUGGESTIONS
-        : value?.role === "ok-status"
-          ? OK_STATUS_SUGGESTIONS
-          : value?.role === "error-status"
-            ? ERROR_STATUS_SUGGESTIONS
-            : value?.role === "tout-status"
-              ? TOUT_STATUS_SUGGESTIONS
-              : value?.role === "hdr-match"
-                ? HDR_MATCH_SUGGESTIONS
-                : [];
-  const names = [...literals, ...filterByPrefix(suggestions, cc.partial)];
+  const token = cc.ctx.token;
+  const typed = typedPrefix(cc);
+  const bang = /^!*/.exec(typed)![0];
+  const prefix = typed.slice(bang.length);
+  const literals = filterByPrefix(grammarExpectedLiterals(parsed), prefix).map(
+    (name) => bang + name,
+  );
+  const names = [...literals, ...filterByPrefix(grammarValueSuggestions(parsed), prefix)];
   return names.map((name) => {
     const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Value);
     item.detail = keyword;
+    if (bang && token) {
+      item.insertText = name;
+      item.range = new vscode.Range(cc.position.line, token.start, cc.position.line, token.end);
+    }
     return item;
   });
 }

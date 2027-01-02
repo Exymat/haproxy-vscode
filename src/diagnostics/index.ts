@@ -364,7 +364,22 @@ function* diagnosticSteps(
 
   yield;
   const diagnostics = flattenDiagnostics(lineDiagnostics);
-  diagnostics.push(...sampleAvailabilityDiagnostics(analysis.parsed, analysis.lineTexts, schema));
+  const availability = sampleAvailabilityDiagnostics(
+    analysis.parsed,
+    analysis.lineTexts,
+    schema,
+    analysis,
+  );
+  diagnostics.push(...availability);
+  // A rejected health-check expression must not also offer an activation fix.
+  // Keep the reusable per-line cache independent of document-level results.
+  let checkedLines = lineDiagnostics;
+  for (const issue of availability) {
+    if (issue.severity !== vscode.DiagnosticSeverity.Error) continue;
+    if (checkedLines === lineDiagnostics) checkedLines = lineDiagnostics.slice();
+    const at = issue.range.start.line;
+    checkedLines[at] = [...checkedLines[at], issue];
+  }
   diagnostics.push(
     ...runDocumentVersionedRules(document, analysis.parsed, schema, options.languageData),
   );
@@ -374,7 +389,7 @@ function* diagnosticSteps(
     ruleFlowDiagnostics(document, analysis.parsed, schema);
   diagnostics.push(...ruleFlow.unreachable, ...ruleFlow.misplaced);
   yield;
-  diagnostics.push(...completenessDiagnostics(document, analysis, workspaceIndex, lineDiagnostics));
+  diagnostics.push(...completenessDiagnostics(document, analysis, workspaceIndex, checkedLines));
   yield;
   yield* appendSymbolDiagnostics(document, schema, symbolCtx, workspaceIndex, key, diagnostics);
 

@@ -17,6 +17,7 @@ describe("argument grammar contract", () => {
       .argument_grammars;
     expect(generated?.["http-check send"]).toBeDefined();
     expect(generated?.["http-check expect"]).toBeDefined();
+    expect(generated).toEqual(PRODUCTION_GRAMMARS);
     const legacy = structuredClone(loadSchema("3.4"));
     delete legacy.validation_rules.argument_grammars;
     expect(normalizeSchemaData(legacy).validation_rules.argument_grammars).toBeUndefined();

@@ -36,6 +36,29 @@ function parseLine(text: string, cursorCharacter?: number) {
 }
 
 describe("argumentGrammar parser", () => {
+  it("counts occurrences across the entire unordered group", () => {
+    const profile = schemaWithGrammars({
+      demo: {
+        type: "unordered",
+        items: [
+          { type: "repeat", min: 2, max: 2, item: { type: "literal", text: "x" } },
+          { type: "literal", text: "y" },
+          { type: "optional", item: { type: "literal", text: "z" } },
+        ],
+      },
+    });
+    const parse = (words: string) => {
+      const line = parseDocument(createDocument("backend b\n    demo " + words), "3.4")[1];
+      return parseArgumentGrammar(line, profile, "demo", 0);
+    };
+    for (const input of ["x x y", "x y x", "y x x", "x z y x"])
+      expect(parse(input)?.state).toBe("complete");
+    for (const input of ["x x y x", "x x x y", "x y z z x"])
+      expect(parse(input)?.state).toBe("invalid");
+    expect(parse("x y")?.state).toBe("incomplete");
+    expect(parse("x y x")?.expected.map((x) => x.text)).toEqual(["z"]);
+  });
+
   it("accepts empty send and captures free-order options", () => {
     expect(parseLine("http-check send").state).toBe("complete");
     const parsed = parseLine("http-check send hdr X foo meth PATCH uri /");

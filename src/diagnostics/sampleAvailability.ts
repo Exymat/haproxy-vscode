@@ -3,10 +3,16 @@ import * as vscode from "vscode";
 import { actionUse } from "../language/actionArguments";
 import { sampleAvailability } from "../language/sampleAvailability";
 import { extractExpressionSpans } from "../language/sampleExpression";
+import {
+  argumentGrammarKey,
+  effectiveGrammarCaptures,
+  parseArgumentGrammar,
+} from "../language/argumentGrammar";
 import { conditionalBranchInfoForDocument } from "../parser/conditionalDirectives";
 import { readIdentifier } from "../parser/expressionParsing";
 import type { ParsedLine } from "../parser";
 import type { HaproxySchema } from "../schema/types";
+import type { DocumentAnalysis } from "../parser/documentAnalysis";
 import { makeDiagnostic } from "./diagnosticUtils";
 import { extractAclConditionSpans } from "./aclCondition";
 
@@ -14,6 +20,7 @@ export function sampleAvailabilityDiagnostics(
   parsed: ParsedLine[],
   texts: string[],
   schema: HaproxySchema,
+  analysis?: DocumentAnalysis,
 ): vscode.Diagnostic[] {
   if (!schema.semantic_groups.sample_checkpoints?.length) return [];
   const diagnostics: vscode.Diagnostic[] = [];
@@ -44,20 +51,60 @@ export function sampleAvailabilityDiagnostics(
         makeDiagnostic(
           new vscode.Range(line.line, start, line.line, start + name.length),
           `${label} is unavailable in this ${keyword} rule.`,
-          vscode.DiagnosticSeverity.Warning,
+          keyword === "http-check"
+            ? vscode.DiagnosticSeverity.Error
+            : vscode.DiagnosticSeverity.Warning,
           "sample-fetch-context",
         ),
       );
     };
+
     const check = (body: string, start: number) => {
       const id = readIdentifier(body, 0);
       if (id.name && !available(id.name))
         report(start + id.end - id.name.length, id.name, `Fetch '${id.name}'`);
     };
+    if (reportGrammarFetches(line, schema, analysis, check) || keyword === "http-check") continue;
     const condition = checkRuleFetches(line, schema, text, check);
     if (condition >= 0 && acls.size) checkNamedAcls(tokens, condition, acls, available, report);
   }
   return diagnostics;
+}
+
+function reportGrammarFetches(
+  line: ParsedLine,
+  schema: HaproxySchema,
+  analysis: DocumentAnalysis | undefined,
+  check: (body: string, start: number) => void,
+): boolean {
+  const keywordText = line.tokens[0]?.text;
+  const command = line.tokens[1]?.text;
+  const grammarKey =
+    keywordText && command ? argumentGrammarKey(schema, `${keywordText} ${command}`) : undefined;
+  if (!grammarKey) return false;
+  const parsed = parseArgumentGrammar(
+    line,
+    schema,
+    grammarKey,
+    1,
+    undefined,
+    undefined,
+    analysis?.getLineAnalysis(line).argumentGrammar,
+  );
+  if (!parsed || parsed.state === "budget" || parsed.state === "unsupported") return false;
+  for (const capture of effectiveGrammarCaptures(parsed)) {
+    if (capture.valueKind !== "sample-expression" && capture.valueKind !== "log-format") continue;
+    const start = grammarFetchStart(line.tokens[capture.token]);
+    if (capture.valueKind === "sample-expression") check(capture.text, start);
+    else
+      for (const span of extractExpressionSpans(capture.text, { parseQuoted: true }))
+        check(span.text, start + span.start);
+  }
+  return true;
+}
+
+function grammarFetchStart(token: ParsedLine["tokens"][number]): number {
+  return token.start + (token.text.startsWith('"') || token.text.startsWith("'") ? 1 : 0);
 }
 
 function checkRuleFetches(

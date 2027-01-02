@@ -184,7 +184,8 @@ export function argumentModelDiagnostics(
 ): vscode.Diagnostic[] {
   const match = memo.directiveMatch;
   if (match.matched && argumentGrammarKey(schema, match.keyword)) {
-    const parsed = parseArgumentGrammar(line, schema, match.keyword, match.end);
+    const parsed =
+      memo.argumentGrammar ?? parseArgumentGrammar(line, schema, match.keyword, match.end);
     if (!parsed || parsed.state === "budget" || parsed.state === "unsupported") return [];
     return parsed.errors.map((error) =>
       makeArgDiagnostic(

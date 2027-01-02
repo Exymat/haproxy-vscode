@@ -15,7 +15,7 @@ import { findSiteAtPosition, getSymbolIndex } from "../symbolIndex";
 import { tryAclRefHover } from "./handlers/aclRefHover";
 import { tryActionHover } from "./handlers/actionHover";
 import { tryConditionalHover } from "./handlers/conditionalHover";
-import { tryDirectiveHover } from "./handlers/directiveHover";
+import { tryArgumentGrammarHover, tryDirectiveHover } from "./handlers/directiveHover";
 import { tryExpressionHover } from "./handlers/expressionHover";
 import { tryInheritedSettingsHover } from "./handlers/inheritedSettingsHover";
 import { tryLogFormatHover } from "./handlers/logFormatHover";
@@ -103,6 +103,7 @@ function hoverFromHandlers(hc: HoverContext, onDirectiveKeyword: boolean): vscod
     tryLogFormatHover(hc) ??
     tryExpressionHover(hc) ??
     (onDirectiveKeyword ? null : trySymbolHover(hc)) ??
+    tryArgumentGrammarHover(hc) ??
     tryActionHover(hc) ??
     tryAclRefHover(hc) ??
     tryDirectiveHover(hc) ??

@@ -1,6 +1,7 @@
 /** Runs the ordered per-line diagnostic phases for a config line. */
 
 import * as vscode from "vscode";
+import { effectiveGrammarCaptures, type ArgumentGrammarParse } from "../language/argumentGrammar";
 import { makeError } from "./diagnosticUtils";
 import { normalizedOptionToken } from "../parser/tokenUtils";
 
@@ -76,22 +77,54 @@ const CORE_PHASES: LineDiagnosticPhase[] = [
   },
 ];
 
+/** Preserve physical offsets and config-level quoting. A bracket in a
+ * literal value must not pair with a delimiter in another operand. */
+function delimiterText(text: string, line: ParsedLine, parse?: ArgumentGrammarParse): string {
+  if (!parse || !/[()[\]{}]/.test(text)) return text;
+  const expressions = new Set(
+    effectiveGrammarCaptures(parse)
+      .filter((c) => c.valueKind === "sample-expression" || c.valueKind === "log-format")
+      .map((c) => c.token),
+  );
+  const parts: string[] = [];
+  let start = 0;
+  for (const capture of parse.captures) {
+    if (expressions.has(capture.token)) continue;
+    const token = line.tokens[capture.token];
+    parts.push(
+      text.slice(start, token.start),
+      text.slice(token.start, token.end).replace(/[()[\]{}]/g, "x"),
+    );
+    start = token.end;
+  }
+  return parts.join("") + text.slice(start);
+}
+
 const TRAILING_PHASES: LineDiagnosticPhase[] = [
   (_ctx, line) => aclNameDiagnostics(line),
-  (ctx, line) => {
+  (ctx, line, memo) => {
     const lineText = ctx.lineText(line);
-    const delimiterIssues = validateLineDelimiters(lineText);
+    const delimiterIssues = validateLineDelimiters(
+      delimiterText(lineText, line, memo.argumentGrammar),
+    );
     const diagnostics: vscode.Diagnostic[] = [];
     appendDiagnostics(diagnostics, delimiterDiagnostics(line, delimiterIssues));
     appendDiagnostics(
       diagnostics,
       expressionDiagnostics(line, lineText, ctx.schema, delimiterIssues, {
         softUnknownSamples: ctx.hasLuaLoad,
+        grammar: memo.argumentGrammar,
       }),
     );
     appendDiagnostics(
       diagnostics,
-      logFormatDiagnostics(line, lineText, ctx.schema, ctx.getLogFormatMemo(line)),
+      logFormatDiagnostics(
+        line,
+        lineText,
+        ctx.schema,
+        ctx.getLogFormatMemo(line),
+        memo.argumentGrammar,
+      ),
     );
     return diagnostics;
   },

@@ -71,4 +71,13 @@ describe("argument grammar diagnostics", () => {
     });
     expect(codes(backendCheck("http-check send o0"), wide)).toEqual([]);
   });
+
+  it("validates grammar operands when sample metadata is absent", () => {
+    const bare = structuredClone(schema);
+    delete (bare as { sample_fetches?: unknown }).sample_fetches;
+    delete (bare as { sample_converters?: unknown }).sample_converters;
+    expect(codes(backendCheck("http-check expect status-code bogus"), bare).length).toBeGreaterThan(
+      0,
+    );
+  });
 });

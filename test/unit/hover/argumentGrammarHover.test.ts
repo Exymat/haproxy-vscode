@@ -30,6 +30,20 @@ describe("argument grammar hover", () => {
     );
   });
 
+  it("describes a completed repeated header value", () => {
+    const content =
+      "defaults\n  option httpchk\nbackend b\n    http-check send hdr Host api hdr Accept application/json";
+    const line = content.split("\n")[3];
+    const hover = provideHover(
+      createDocument(content),
+      { line: 3, character: line.lastIndexOf("application/json") } as never,
+      languageData,
+      loadSchemaBundle("3.4").schema,
+    );
+    const text = hover?.contents && "value" in hover.contents ? hover.contents.value : "";
+    expect(text).toMatch(/Header value|fmt|Log-format/);
+  });
+
   it("falls back when a declared grammar cannot be compiled", () => {
     const broken = schemaWithGrammars();
     const grammars = broken.validation_rules.argument_grammars;

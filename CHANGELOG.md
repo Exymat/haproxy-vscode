@@ -2,6 +2,13 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## 0.27.8
+
+- **Health-check fetches** — `http-check expect status-code` and log-format operands such as `uri-lf`, `body-lf`, and `hdr` values are checked in the backend health-check context. `status-code path` and `send uri-lf /%[req.hdr(host)]` are reported. Literal `uri` and `body` values keep brackets intact, so `send uri /%[bogus]` stays silent. Only the final URI and body settings are validated: `send uri-lf /%[bogus] uri /ok` is accepted.
+- **Inverted expectations** — `http-check expect !!status 200`, `! status 200`, and `! !status 200` are accepted. Completion keeps the `!` prefix, so `!st` completes to `!status`, and offers only invertible matchers. `!custom` and `!min-recv` are reported.
+- **HTTP check send and expect** — completion, hover, signature help, and diagnostics share one grammar reading. After `http-check send hdr Host api hdr Accept`, hover describes the second header name, and signature help waits for the header value. Older packs without grammars keep the previous validation path.
+- **Extra Versions** — this release still uses version pack API 3. Update HAProxy Language Support first, then Extra Versions 0.1.11 for the matching send and expect grammars on the extra profiles.
+
 ## 0.27.7
 
 - **HTTP check arguments** — `http-check send` and `http-check expect` follow structured argument grammars. Completion, hover, signature help, and diagnostics agree on repeated headers, matchers, and missing values. `http-check send hdr Host` reports a missing header value. After `hdr Host api.example.com`, completion offers `hdr` again. `http-check expect status 200` does not offer a second matcher. A send header value `addr` is accepted as a header value, while `http-check connect addr` still checks the address.

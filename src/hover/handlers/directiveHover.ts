@@ -14,6 +14,7 @@ import { argumentGrammarKey, parseArgumentGrammar } from "../../language/argumen
 import { findKeywordByPrefix } from "../../language/languageData";
 import { ResolvedLanguageKeyword, resolveLanguageKeyword } from "../../language/keywordVariant";
 import { LineSemanticContext } from "../../parser/lineSemanticContext";
+import { getDocumentAnalysis } from "../../parser/documentAnalysis";
 import { aclRefGroupApplies, findGroupItem } from "../helpers";
 import {
   addContextExtra,
@@ -26,33 +27,46 @@ import {
 } from "../markdown";
 import { HoverContext } from "../types";
 
-function tryArgumentGrammarHover(hc: HoverContext): vscode.Hover | null {
+function cachedGrammarHoverParse(hc: HoverContext) {
+  const { ctx, semantic, schema } = hc;
+  const cached =
+    hc.maxSymbolLines !== undefined && hc.document.lineCount > hc.maxSymbolLines
+      ? undefined
+      : getDocumentAnalysis(hc.document, schema).getLineAnalysis(ctx.line).argumentGrammar;
+  return parseArgumentGrammar(
+    ctx.line,
+    schema,
+    semantic.directive.keyword,
+    semantic.directive.end,
+    {
+      tokenIndex: ctx.tokenIndex,
+      character: hc.position.character,
+      prefix: unquotePrefix(ctx.token.text, hc.cursorOffset),
+    },
+    undefined,
+    cached,
+  );
+}
+
+export function tryArgumentGrammarHover(hc: HoverContext): vscode.Hover | null {
   const { ctx, semantic, range, schema } = hc;
   const directive = semantic.directive;
   if (!directive.matched || ctx.tokenIndex <= directive.end) return null;
   if (!argumentGrammarKey(schema, directive.keyword)) return null;
-  const parsed = parseArgumentGrammar(ctx.line, schema, directive.keyword, directive.end, {
-    tokenIndex: ctx.tokenIndex,
-    character: hc.position.character,
-    prefix: unquotePrefix(ctx.token.text, hc.cursorOffset),
-  });
+  const parsed = cachedGrammarHoverParse(hc);
   if (!parsed) return null;
   const capture = parsed.captures.find(
     (item) => ctx.tokenIndex >= item.startToken && ctx.tokenIndex < item.endToken,
   );
+  const groupInfo = parsed.groups?.find(
+    (item) => ctx.tokenIndex >= item.startToken && ctx.tokenIndex < item.endToken,
+  );
   const literal = ctx.token.text;
-  const role = capture?.role ?? capture?.name ?? literal;
-  const group = capture?.group ?? literal;
-  const extras = [
-    `**Directive:** ${directive.keyword}`,
-    `**Group:** ${group}`,
-    `**Operand:** ${role}`,
-  ];
-  if (group === "uri-lf" || capture?.valueKind === "log-format") extras.push("Log-format value");
-  if (group === "uri") extras.push("Literal URI");
+  const extras = grammarHoverExtras(directive.keyword, parsed, literal, capture, groupInfo);
+  const group = capture?.group ?? groupInfo?.literal ?? parsed.active?.group ?? directive.keyword;
   return new vscode.Hover(
     hoverMarkdown(
-      literal,
+      escapeMarkdownText(literal),
       "",
       `${directive.keyword} ${group}`,
       extras,
@@ -60,6 +74,62 @@ function tryArgumentGrammarHover(hc: HoverContext): vscode.Hover | null {
     ),
     range,
   );
+}
+
+function grammarHoverExtras(
+  keyword: string,
+  parsed: NonNullable<ReturnType<typeof parseArgumentGrammar>>,
+  literal: string,
+  capture: { role?: string; name?: string; valueKind?: string; group?: string } | undefined,
+  groupInfo: { literal: string; parent?: string } | undefined,
+): string[] {
+  const role = capture?.role ?? capture?.name ?? (groupInfo ? "introducer" : literal);
+  const group = capture?.group ?? groupInfo?.literal ?? parsed.active?.group ?? keyword;
+  const parent = groupInfo?.parent ?? parsed.groups?.find((item) => item.literal === group)?.parent;
+  return [
+    `**Directive:** ${escapeMarkdownText(keyword)}`,
+    `**Group:** ${escapeMarkdownText(parent ? `${parent} ${group}` : group)}`,
+    `**Operand:** ${escapeMarkdownText(role)}`,
+    ...grammarHoverRoleNotes(group, capture),
+  ];
+}
+
+function grammarHoverRoleNotes(
+  group: string,
+  capture: { role?: string; name?: string; valueKind?: string } | undefined,
+): string[] {
+  const notes: string[] = [];
+  const roleNotes: Record<string, string> = {
+    "hdr-match": "Match method",
+    "http-method": "HTTP method",
+    uri: "Literal URI",
+    "status-list": "Status list",
+  };
+  if (capture?.role && roleNotes[capture.role]) notes.push(roleNotes[capture.role]);
+  notes.push(...grammarHoverGroupNotes(group, capture));
+  return [...new Set(notes)];
+}
+
+function grammarHoverGroupNotes(
+  group: string,
+  capture: { role?: string; name?: string; valueKind?: string } | undefined,
+): string[] {
+  const notes: string[] = [];
+  if (capture?.valueKind === "log-format" || group.endsWith("-lf")) notes.push("Log-format value");
+  notes.push(...grammarHoverLiteralNotes(group, capture));
+  if (capture?.name === "name" || capture?.valueKind === "header-name") notes.push("Header name");
+  if (capture?.name === "fmt" || capture?.name === "value") notes.push("Header value");
+  if (group === "rstatus" || group === "rstring" || capture?.valueKind === "regex")
+    notes.push("Regex pattern");
+  if (group === "string") notes.push("Literal string data");
+  return notes;
+}
+
+function grammarHoverLiteralNotes(group: string, capture: { role?: string } | undefined): string[] {
+  const notes: string[] = [];
+  if (group === "uri") notes.push("Literal URI");
+  if (group === "body" || capture?.role === "body") notes.push("Literal body");
+  return notes;
 }
 
 function unquotePrefix(text: string, offset: number): string {

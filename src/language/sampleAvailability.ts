@@ -14,6 +14,9 @@ function checkpointNames(line: ParsedLine): string[] {
     return [(section === "frontend" ? "FE_" : "BE_") + suffix];
   }
   switch (keyword) {
+    // tcpcheck.c validates both log formats and status-code with SMP_VAL_BE_CHK_RUL.
+    case "http-check":
+      return ["send", "expect"].includes(phase) ? ["BE_CHK_RUL"] : [];
     case "http-request":
     case "redirect":
       return proxy("HRQ_HDR");
@@ -47,7 +50,7 @@ export function sampleAvailability(
   const columns = keys.map((key) => names.indexOf(key));
   if (columns.some((i) => i < 0 || names.lastIndexOf(names[i]) !== i)) return;
   return (name) => {
-    const flags = schema.sample_fetches[name]?.contexts;
+    const flags = schema.sample_fetches?.[name]?.contexts;
     return flags?.length !== names.length || columns.some((i) => flags[i]);
   };
 }

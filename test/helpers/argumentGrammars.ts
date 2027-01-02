@@ -180,6 +180,10 @@ export const PRODUCTION_GRAMMARS: Record<string, ArgumentGrammarNode> = {
               },
               hdrMatcher("hdr"),
               hdrMatcher("fhdr"),
+              {
+                type: "sequence",
+                items: [{ type: "literal", text: "custom" }],
+              },
             ],
           },
         ],

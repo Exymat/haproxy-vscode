@@ -6,6 +6,7 @@ import {
   argumentGrammarKey,
   grammarActiveValue,
   parseArgumentGrammar,
+  type ArgumentGrammarParse,
 } from "../language/argumentGrammar";
 import { ResolvedSchemaKeyword } from "../language/keywordVariant";
 import { HaproxyLanguageData } from "../language/languageData";
@@ -15,6 +16,7 @@ import {
   type LineSemanticContext,
 } from "../parser/lineSemanticContext";
 import { HaproxySchema } from "../schema/types";
+import { getDocumentAnalysis } from "../parser/documentAnalysis";
 
 function parameterLabel(slot: { optional?: boolean; value_kind?: string }): string {
   const kind = slot.value_kind ?? "argument";
@@ -57,12 +59,55 @@ function buildParameters(
   });
 }
 
+function grammarSignatureShape(
+  keyword: string,
+  parsed: ArgumentGrammarParse,
+): { labels: string[]; prefix: string } {
+  const group = parsed.active?.group ?? "";
+  const parent = parsed.active?.parent ?? "";
+  const value = grammarActiveValue(parsed);
+  if (keyword === "http-check send" && (group === "hdr" || group === "fhdr"))
+    return { labels: ["<name>", "<fmt>"], prefix: `${keyword} ${group}` };
+  if (isExpectHeaderGroup(keyword, group, parent)) {
+    const headerName =
+      parent === "hdr" || parent === "fhdr" ? parent : group === "fhdr" ? "fhdr" : "hdr";
+    const labels = value?.role === "hdr-match" ? ["<method>"] : ["<pattern>"];
+    const suffix = group && group !== headerName ? ` ${group}` : "";
+    return { labels, prefix: `${keyword} ${headerName}${suffix}` };
+  }
+  return fallbackSignatureShape(keyword, group, value);
+}
+
+function isExpectHeaderGroup(keyword: string, group: string, parent: string): boolean {
+  return (
+    keyword === "http-check expect" &&
+    ["hdr", "fhdr", "name", "name-lf", "value", "value-lf"].includes(group || parent)
+  );
+}
+
+function fallbackSignatureShape(
+  keyword: string,
+  group: string,
+  value: ReturnType<typeof grammarActiveValue>,
+): { labels: string[]; prefix: string } {
+  const prefix = group ? `${keyword} ${group}` : keyword;
+  if (["status", "rstatus", "string", "rstring", "string-lf", "custom"].includes(group))
+    return { labels: ["<pattern>"], prefix };
+  if (group === "status-code" || value?.valueKind === "sample-expression")
+    return { labels: ["<expression>"], prefix: `${keyword} status-code` };
+  if (value) return { labels: [`<${value.role ?? value.name ?? "value"}>`], prefix };
+  return { labels: ["<option>"], prefix };
+}
+
 function grammarSignatureHelp(
   semantic: LineSemanticContext,
   schema: HaproxySchema,
   position: vscode.Position,
 ): vscode.SignatureHelp | null {
   if (!argumentGrammarKey(schema, semantic.directive.keyword)) return null;
+  const cached = getDocumentAnalysis(semantic.document, schema).getLineAnalysis(
+    semantic.ctx.line,
+  ).argumentGrammar;
   const parsed = parseArgumentGrammar(
     semantic.ctx.line,
     schema,
@@ -73,32 +118,15 @@ function grammarSignatureHelp(
       character: position.character,
       prefix: "",
     },
+    undefined,
+    cached,
   );
   if (!parsed || parsed.state === "budget") return null;
-  const group = parsed.active?.group ?? parsed.captures.at(-1)?.group ?? semantic.directive.keyword;
-  const value = grammarActiveValue(parsed);
-  const matcher = ["status", "rstatus", "string", "rstring", "string-lf"].includes(group);
-  const labels =
-    group === "hdr"
-      ? ["<name>", "<fmt>"]
-      : matcher
-        ? ["<pattern>"]
-        : value
-          ? [`<${value.role ?? value.name ?? "value"}>`]
-          : ["<option>"];
-  const info = new vscode.SignatureInformation(
-    `${semantic.directive.keyword} ${group} ${labels.join(" ")}`.trim(),
-  );
+  const { labels, prefix } = grammarSignatureShape(semantic.directive.keyword, parsed);
+  const info = new vscode.SignatureInformation(`${prefix} ${labels.join(" ")}`.trim());
   info.parameters = labels.map((label) => new vscode.ParameterInformation(label));
-  const capture = parsed.captures.find(
-    (item) => semantic.ctx.tokenIndex >= item.startToken && semantic.ctx.tokenIndex < item.endToken,
-  );
-  const second =
-    capture?.name === "fmt" || capture?.name === "value" || capture?.role === "status-list";
-  const activeParameter = Math.max(
-    0,
-    Math.min(capture ? Number(second) : labels.length - 1, labels.length - 1),
-  );
+  const selected = parsed.active?.parameter ?? 0;
+  const activeParameter = Math.max(0, Math.min(selected, labels.length - 1));
   return { signatures: [info], activeSignature: 0, activeParameter };
 }
 
