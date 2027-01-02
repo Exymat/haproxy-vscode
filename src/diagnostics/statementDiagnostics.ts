@@ -28,6 +28,7 @@ import {
 import { conditionalStartIndex } from "../language/directiveUtils";
 import { makeLineDiagnostic } from "./diagnosticUtils";
 import { resolveLineOptionStartIndex } from "../language/lineOptionSpan";
+import { argumentGrammarKey } from "../language/argumentGrammar";
 import { ParsedLine } from "../parser";
 import {
   ArgumentModel,
@@ -385,7 +386,7 @@ function stepOptionSlot(args: {
   const slots = model.slots;
   const token = line.tokens[state.pos].text;
   const lower = lowerToken(token);
-  const tokenStartsOption = allowed.has(lower.replace(/\*$/, ""));
+  const tokenStartsOption = allowed.has(normalizedOptionToken(token));
   const slot = slots[state.slotIdx];
   const allowedValues = enumValuesForSlotLower(slot, schemaKw, state.slotIdx);
 
@@ -690,11 +691,51 @@ function sourceLineDiagnostics(line: ParsedLine, schema: HaproxySchema): vscode.
   return diagnostics;
 }
 
-function tcpCheckLineDiagnostics(line: ParsedLine, schema: HaproxySchema): vscode.Diagnostic[] {
-  const diagnostics: vscode.Diagnostic[] = [];
-  if (lowerToken(line.tokens[1]?.text ?? "") !== "connect") {
-    return diagnostics;
+/** Only check unambiguous operand counts before the section pass considers activation. */
+function incompleteCheck(line: ParsedLine, schema: HaproxySchema) {
+  const command = line.tokens[1]?.text;
+  const key = line.tokens[0].text + " " + command;
+  if (argumentGrammarKey(schema, key)) return;
+  const model = schema.keywords[key]?.argument_model;
+  if (!model) return;
+  if (command === "expect" && line.tokens[2]?.text === "custom") return;
+  if (
+    ["expect", "send", "send-lf", "send-binary", "send-binary-lf", "comment"].includes(command) &&
+    line.tokens.length - 2 < model.min_args
+  )
+    return makeLineDiagnostic(
+      line,
+      1,
+      "Incomplete '" + key + "' arguments",
+      "missing-argument",
+      vscode.DiagnosticSeverity.Error,
+    );
+  if (key !== "http-check send" && command !== "connect") return;
+  // Required values can themselves look like keywords.
+  for (let i = 2; i < line.tokens.length; i++) {
+    const name = unquoteConfigToken(line.tokens[i].text);
+    const slot = model.slots.findIndex((s) => s.enum?.includes(name));
+    if (slot < 0) return;
+    let count = 0;
+    while (slot + count + 1 < model.slots.length && !model.slots[slot + count + 1].enum?.length)
+      count++;
+    if (i + count >= line.tokens.length)
+      return makeLineDiagnostic(
+        line,
+        i,
+        "Missing argument for '" + name + "' in " + key,
+        "missing-argument",
+        vscode.DiagnosticSeverity.Error,
+      );
+    i += count;
   }
+}
+
+function tcpCheckLineDiagnostics(line: ParsedLine, schema: HaproxySchema): vscode.Diagnostic[] {
+  const issue = incompleteCheck(line, schema);
+  if (issue) return [issue];
+  if (line.tokens[1]?.text !== "connect") return [];
+  const diagnostics: vscode.Diagnostic[] = [];
   for (let i = 1; i < line.tokens.length - 1; i += 1) {
     if (lowerToken(line.tokens[i].text) === "addr") {
       pushAddressResult(

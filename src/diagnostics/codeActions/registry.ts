@@ -5,6 +5,7 @@ import * as vscode from "vscode";
 import { diagnosticCodeText } from "../diagnosticSuppressions";
 import { versionInRange } from "../haproxyVersion";
 import { provideUnusedAclCodeActions, provideMissingAclStubCodeActions } from "./aclFixes";
+import { provideInheritedCheckFix } from "./inheritedCheck";
 import { provideRequiredOptionFixes } from "./requiredOption";
 import { provideCloseDelimiterCodeActions } from "./closeDelimiters";
 import { provideDuplicateServerCodeActions } from "./duplicateServer";
@@ -61,6 +62,7 @@ export const CODE_ACTION_RULES: readonly CodeActionRule[] = [
     true,
     provideSpellingCodeActions,
   ),
+  wrap("inherited-check", ["conflicting-options"], true, provideInheritedCheckFix),
   wrap("required-option", ["missing-required-option"], true, provideRequiredOptionFixes),
   wrap("close-delimiters", ["delimiter-unclosed"], false, provideCloseDelimiterCodeActions),
   wrap("mode-http", ["wrong-context"], true, provideModeHttpCodeActions),

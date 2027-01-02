@@ -57,7 +57,7 @@ export function unquoteConfigToken(text: string): string {
 }
 
 export function normalizedOptionToken(token: string): string {
-  return lowerToken(token).replace(/\*$/, "");
+  return lowerToken(unquoteConfigToken(token)).replace(/\*$/, "");
 }
 
 export function isWordToken(token: string): boolean {

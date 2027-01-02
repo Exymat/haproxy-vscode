@@ -147,7 +147,11 @@ Catch common mistakes while you type:
 
 On a `cookie`, `server` or `server-template` line, completions hide conflicting options and hovers explain the rules for the selected release. For example, `cookie SID preserve` offers Quick Fixes to add `insert` or `indirect`. On a server line, `check` conflicts with `track` unless a later `no-check` disables checks. Diagnostics also check inherited `default-server` settings, including overrides declared before each server.
 
-For `http-check` and `tcp-check` rules the editor follows the selected check protocol through defaults and local `option` declarations. An unused rule can offer a local Quick Fix when no protocol is selected. If a different protocol is already selected, review the check configuration before changing it.
+For `http-check` and `tcp-check` rules the editor follows the selected check protocol through defaults and local `option` declarations. An unused rule can offer a local Quick Fix when no protocol is selected. If a different protocol is already selected or both rule families are present, review the check configuration before changing it. Disabled proxies still report invalid modifiers and server conflicts.
+
+Hover over a backend or listen section header to see its final check settings and follow links to their declarations. Server completions use the settings in effect at the cursor. If inherited `check` conflicts with `track`, a Quick Fix can add `no-check` to that server or template without changing sibling servers.
+
+An active `agent-check` requires a nonzero `agent-port` or, when that option is absent, a nonzero check `port`. These options can come from `default-server`. The service address port alone does not satisfy the requirement.
 
 Diagnostics are schema-based. They help you write valid-looking config faster. Validate with `haproxy -c` (or `hapee-lb -c`) on your real binary before deploying. Context checks use the effective runtime mode inferred from your section and config flow, including `.if 1` / `.if 0` branches.
 
