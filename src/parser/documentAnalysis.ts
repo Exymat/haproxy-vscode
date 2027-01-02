@@ -11,6 +11,11 @@ import { sectionHeaderSet } from "../schema/layout";
 import { modifierPrefixSet, noPrefixKeywordSet } from "../schema/tokens";
 import { sectionOutlineByStartLine, SectionSymbolInfo } from "./sectionOutline";
 import { DirectiveMatch } from "./tokenUtils";
+import {
+  argumentGrammarKey,
+  parseArgumentGrammar,
+  type ArgumentGrammarParse,
+} from "../language/argumentGrammar";
 
 export interface DocumentLineAnalysis {
   allowed: Set<string>;
@@ -18,6 +23,7 @@ export interface DocumentLineAnalysis {
   directiveMatch: DirectiveMatch;
   statementRule: StatementRule | undefined;
   analyzed: AnalyzedLine;
+  argumentGrammar?: ArgumentGrammarParse;
 }
 
 export class DocumentAnalysis {
@@ -72,12 +78,17 @@ export class DocumentAnalysis {
         noPrefix: this.noPrefix,
         modifierPrefixes: this.modifierPrefixes,
       });
+      const directiveMatch = analyzed.directiveMatch;
       memo = {
         allowed,
         hasOptionKeywords: sectionHasOptionKeywords(this.schema, line.section),
-        directiveMatch: analyzed.directiveMatch,
+        directiveMatch,
         statementRule: analyzed.statement.rule,
         analyzed,
+        argumentGrammar:
+          directiveMatch.matched && argumentGrammarKey(this.schema, directiveMatch.keyword)
+            ? parseArgumentGrammar(line, this.schema, directiveMatch.keyword, directiveMatch.end)
+            : undefined,
       };
       bySection.set(sectionKey, memo);
     }

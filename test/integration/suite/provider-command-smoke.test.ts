@@ -8,6 +8,8 @@ import {
   openHaproxyDocument,
   resetHaproxySettings,
   updateHaproxySetting,
+  waitForDiagnosticCode,
+  waitForSchemaDiagnostics,
 } from "./helpers";
 
 suite("Provider command smoke", () => {
@@ -64,5 +66,53 @@ suite("Provider command smoke", () => {
     assert.strictEqual(active.document.uri.toString(), doc.uri.toString());
     assert.strictEqual(active.selection.active.line, 6);
     assert.strictEqual(active.selection.active.character, "backend ".length);
+  });
+
+  test("repeated http-check send headers agree across providers", async () => {
+    await ensureHaproxyVersion("3.2");
+    const incomplete =
+      "defaults\n  option httpchk\nbackend b\n    http-check send hdr Host api hdr Accept\n";
+    let doc = await openHaproxyDocument(incomplete);
+    const line = 3;
+    const headerAt = incomplete.split("\n")[line].lastIndexOf("hdr");
+    const diagnostics = (await waitForDiagnosticCode(doc.uri, "missing-argument")).map((entry) =>
+      typeof entry.code === "object" ? String(entry.code.value) : String(entry.code),
+    );
+    assert.ok(diagnostics.includes("missing-argument"), diagnostics.join(", "));
+
+    const completions = await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      doc.uri,
+      new vscode.Position(line, incomplete.split("\n")[line].length),
+    );
+    assert.ok(completions, "Expected completion items for the missing header value");
+
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+      "vscode.executeHoverProvider",
+      doc.uri,
+      new vscode.Position(line, headerAt),
+    );
+    const hover = hovers
+      .flatMap((entry) => entry.contents)
+      .map((entry) => (typeof entry === "string" ? entry : entry.value))
+      .join("\n");
+    assert.match(hover, /hdr/);
+
+    const signature = await vscode.commands.executeCommand<vscode.SignatureHelp>(
+      "vscode.executeSignatureHelpProvider",
+      doc.uri,
+      new vscode.Position(line, incomplete.split("\n")[line].length),
+    );
+    assert.ok(signature && signature.signatures.length > 0, "Expected signature help");
+    assert.ok(signature.activeParameter >= 0);
+    assert.ok(signature.activeParameter < signature.signatures[0].parameters.length);
+
+    doc = await openHaproxyDocument(
+      "defaults\n  option httpchk\nbackend b\n    http-check send hdr Host api hdr Accept application/json\n",
+    );
+    const completed = (await waitForSchemaDiagnostics(doc.uri, 0)).map((entry) =>
+      typeof entry.code === "object" ? String(entry.code.value) : String(entry.code),
+    );
+    assert.ok(!completed.includes("missing-argument"), completed.join(", "));
   });
 });

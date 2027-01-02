@@ -131,6 +131,7 @@ export interface CheckDependencies {
 export interface SchemaValidationRules {
   check_dependencies?: CheckDependencies;
   option_constraints?: Record<string, OptionConstraints>;
+  argument_grammars?: Record<string, ArgumentGrammarNode>;
   lifecycle?: Record<string, Record<string, Lifecycle>>;
   action_arguments?: Record<string, ActionArguments>;
   address_directives?: Record<string, string>;
@@ -147,6 +148,20 @@ export interface SchemaValidationRules {
   statement_rule_keywords?: Array<string>;
   unused_symbol_codes?: Record<string, string>;
   unused_symbol_messages?: Record<string, string>;
+}
+
+export interface ArgumentGrammarNode {
+  type:
+    "sequence" | "choice" | "optional" | "repeat" | "literal" | "value" | "unordered" | "condition";
+  items?: Array<ArgumentGrammarNode>;
+  branches?: Array<ArgumentGrammarNode>;
+  item?: ArgumentGrammarNode;
+  text?: string;
+  name?: string;
+  value_kind?: (typeof ARGUMENT_VALUE_KINDS)[number];
+  role?: string;
+  min?: number;
+  max?: number;
 }
 
 export interface ArgumentSlot {

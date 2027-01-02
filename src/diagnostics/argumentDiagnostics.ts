@@ -24,12 +24,13 @@ import { conditionalTokenSet } from "../schema/tokens";
 import { isLikelyValue } from "../parser/tokenUtils";
 
 import { argumentModelSkipKeywordSet } from "./diagnosticKeywordSets";
+import { argumentGrammarKey, parseArgumentGrammar } from "../language/argumentGrammar";
 
 function makeArgDiagnostic(
   line: ParsedLine,
   tokenIndex: number,
   message: string,
-  code: "extra-argument" | "missing-argument" | "unknown-value",
+  code: "extra-argument" | "missing-argument" | "unknown-value" | "invalid-value",
   severity: vscode.DiagnosticSeverity = vscode.DiagnosticSeverity.Warning,
 ): vscode.Diagnostic {
   return makeLineDiagnostic(line, tokenIndex, message, code, severity);
@@ -181,11 +182,25 @@ export function argumentModelDiagnostics(
   memo: LineDiagnosticMemo,
   noPrefixKeywords?: Set<string>,
 ): vscode.Diagnostic[] {
+  const match = memo.directiveMatch;
+  if (match.matched && argumentGrammarKey(schema, match.keyword)) {
+    const parsed = parseArgumentGrammar(line, schema, match.keyword, match.end);
+    if (!parsed || parsed.state === "budget" || parsed.state === "unsupported") return [];
+    return parsed.errors.map((error) =>
+      makeArgDiagnostic(
+        line,
+        Math.min(Math.max(error.token, 0), Math.max(line.tokens.length - 1, 0)),
+        error.message,
+        error.code,
+        vscode.DiagnosticSeverity.Error,
+      ),
+    );
+  }
+
   if (shouldSkipArgumentModel(line, schema, memo, noPrefixKeywords)) {
     return [];
   }
 
-  const match = memo.directiveMatch;
   const keyword = match.keyword.toLowerCase();
   const fullKeyword = schema.keywords[keyword];
   const schemaKw = resolveSchemaKeyword(fullKeyword, line.section);

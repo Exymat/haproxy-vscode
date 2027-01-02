@@ -6,6 +6,11 @@ export function releaseRegressions(id: string): Array<[string, string[]]> {
   const cookie = "backend b\n  mode http\n  cookie SID ";
   const cases: Array<[string, string[]]> = [
     ["defaults\n  option httpchk\nbackend b\n  http-check send", []],
+    ["defaults\n  option httpchk\nbackend b\n  http-check send hdr Host api.example.com", []],
+    ["defaults\n  option httpchk\nbackend b\n  http-check send hdr Host", ["missing-argument"]],
+    ["defaults\n  option httpchk\nbackend b\n  http-check expect status 200-299", []],
+    ["defaults\n  option httpchk\nbackend b\n  http-check expect string if", []],
+    ["backend b\n  http-check send meth GET uri /health", ["unused-http-check"]],
     ["backend b\n  option httpchk\n  option tcp-check\n  http-check send", ["unused-http-check"]],
     [
       "backend b\n  http-check send\n  option tcp-check",

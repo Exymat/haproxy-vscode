@@ -16,7 +16,20 @@ import {
   stringArrayValue,
 } from "./contractHelpers";
 import { ARGUMENT_VALUE_KINDS } from "./metadata.generated";
-import type { HaproxySchema } from "./types";
+import type { ArgumentGrammarNode, HaproxySchema } from "./types";
+
+const ARGUMENT_GRAMMAR_NODE_TYPES = new Set([
+  "sequence",
+  "choice",
+  "optional",
+  "repeat",
+  "literal",
+  "value",
+  "unordered",
+  "condition",
+]);
+const ARGUMENT_GRAMMAR_MAX_DEPTH = 24;
+const ARGUMENT_GRAMMAR_MAX_NODES = 256;
 
 function assertAddressPoliciesContract(value: unknown): void {
   const policies = assertRecordShape(value, "address_policies");
@@ -271,6 +284,169 @@ function assertLifecycle(value: unknown): void {
   }
 }
 
+function grammarContractError(path: string, message: string): Error {
+  return new Error(`HAProxy schema is missing required generated metadata: ${path}: ${message}`);
+}
+
+function isGrammarInt(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value);
+}
+
+function grammarNullable(node: ArgumentGrammarNode): boolean {
+  if (node.type === "optional" || node.type === "condition") return true;
+  if (node.type === "repeat") return (node.min ?? 0) === 0 || grammarNullable(node.item!);
+  if (node.type === "sequence") return (node.items ?? []).every(grammarNullable);
+  if (node.type === "choice") return (node.branches ?? []).some(grammarNullable);
+  if (node.type === "unordered") return (node.items ?? []).every(grammarNullable);
+  return false;
+}
+
+function grammarUnambiguousKey(node: ArgumentGrammarNode): string | undefined {
+  if (node.type === "literal" && node.text) return `literal:${node.text}`;
+  if (node.type === "sequence" && node.items?.[0]) return grammarUnambiguousKey(node.items[0]);
+  return undefined;
+}
+
+function assertArgumentGrammarNode(
+  value: unknown,
+  path: string,
+  depth: number,
+  counter: { nodes: number },
+  allowCondition: boolean,
+): asserts value is ArgumentGrammarNode {
+  counter.nodes += 1;
+  if (depth > ARGUMENT_GRAMMAR_MAX_DEPTH)
+    throw grammarContractError(path, "grammar exceeds maximum depth");
+  if (counter.nodes > ARGUMENT_GRAMMAR_MAX_NODES)
+    throw grammarContractError(path, "grammar exceeds maximum size");
+  const node = assertRecordShape(value, path);
+  if (typeof node.type !== "string" || !ARGUMENT_GRAMMAR_NODE_TYPES.has(node.type))
+    throw grammarContractError(path, `unknown node type ${String(node.type)}`);
+  const allowed: Record<string, string[]> = {
+    sequence: ["type", "items"],
+    choice: ["type", "branches"],
+    optional: ["type", "item"],
+    repeat: ["type", "item", "min", "max"],
+    literal: ["type", "text"],
+    value: ["type", "name", "value_kind", "role"],
+    unordered: ["type", "items"],
+    condition: ["type"],
+  };
+  const extra = Object.keys(node).filter((key) => !allowed[node.type as string].includes(key));
+  if (extra.length) throw grammarContractError(path, `unexpected fields ${extra.sort().join(",")}`);
+
+  assertGrammarNodeBody(node, path, depth, counter, allowCondition);
+}
+
+function assertGrammarNodeBody(
+  node: Record<string, unknown>,
+  path: string,
+  depth: number,
+  counter: { nodes: number },
+  allowCondition: boolean,
+): void {
+  if (node.type === "sequence")
+    return assertGrammarSequence(node, path, depth, counter, allowCondition);
+  if (node.type === "choice")
+    return assertGrammarChoice(node, path, depth, counter, allowCondition);
+  if (node.type === "optional" || node.type === "repeat")
+    return assertGrammarRepeatable(node, path, depth, counter, allowCondition);
+  if (node.type === "literal") {
+    if (typeof node.text !== "string" || !node.text)
+      throw grammarContractError(path, "literal requires a non-empty text");
+    return;
+  }
+  if (node.type === "value") return assertGrammarValue(node, path);
+  if (node.type === "unordered") {
+    if (!Array.isArray(node.items) || node.items.length === 0)
+      throw grammarContractError(path, "unordered requires a non-empty items list");
+    node.items.forEach((child, index) => {
+      assertArgumentGrammarNode(child, `${path}.items[${index}]`, depth + 1, counter, false);
+    });
+    return;
+  }
+  if (!allowCondition) throw grammarContractError(path, "condition is not valid in this position");
+}
+
+function assertGrammarSequence(
+  node: Record<string, unknown>,
+  path: string,
+  depth: number,
+  counter: { nodes: number },
+  allowCondition: boolean,
+): void {
+  if (!Array.isArray(node.items) || node.items.length === 0)
+    throw grammarContractError(path, "sequence requires a non-empty items list");
+  const items = node.items as ArgumentGrammarNode[];
+  items.forEach((child, index) => {
+    const childPath = `${path}.items[${index}]`;
+    assertArgumentGrammarNode(child, childPath, depth + 1, counter, allowCondition);
+    if (child.type === "condition" && index !== items.length - 1)
+      throw grammarContractError(childPath, "condition is only valid at a terminal boundary");
+  });
+}
+
+function assertGrammarChoice(
+  node: Record<string, unknown>,
+  path: string,
+  depth: number,
+  counter: { nodes: number },
+  allowCondition: boolean,
+): void {
+  if (!Array.isArray(node.branches) || node.branches.length === 0)
+    throw grammarContractError(path, "choice requires a non-empty branches list");
+  const seen = new Set<string>();
+  node.branches.forEach((child, index) => {
+    assertArgumentGrammarNode(
+      child,
+      `${path}.branches[${index}]`,
+      depth + 1,
+      counter,
+      allowCondition,
+    );
+    const key = grammarUnambiguousKey(child);
+    if (!key) return;
+    if (seen.has(key)) throw grammarContractError(path, `duplicate unambiguous alternative ${key}`);
+    seen.add(key);
+  });
+}
+
+function assertGrammarRepeatable(
+  node: Record<string, unknown>,
+  path: string,
+  depth: number,
+  counter: { nodes: number },
+  allowCondition: boolean,
+): void {
+  if (node.item === undefined)
+    throw grammarContractError(path, `${String(node.type)} requires item`);
+  assertArgumentGrammarNode(node.item, `${path}.item`, depth + 1, counter, allowCondition);
+  if (node.type !== "repeat") return;
+  const minimum = node.min ?? 0;
+  if (!isGrammarInt(minimum) || minimum < 0)
+    throw grammarContractError(path, "repeat min must be a non-negative integer");
+  if (node.max !== undefined && (!isGrammarInt(node.max) || node.max < minimum))
+    throw grammarContractError(path, "repeat max must be an integer >= min");
+  if (grammarNullable(node.item))
+    throw grammarContractError(path, "repeat of a possibly empty operand is not allowed");
+}
+
+function assertGrammarValue(node: Record<string, unknown>, path: string): void {
+  if (typeof node.name !== "string" || !node.name)
+    throw grammarContractError(path, "value requires a name");
+  if (!ARGUMENT_VALUE_KINDS.some((kind) => kind === node.value_kind))
+    throw grammarContractError(path, `unknown value_kind ${String(node.value_kind)}`);
+  if (node.role !== undefined && (typeof node.role !== "string" || !node.role))
+    throw grammarContractError(path, "role must be a non-empty string");
+}
+
+function assertArgumentGrammars(value: unknown): void {
+  const root = "validation_rules.argument_grammars";
+  for (const [directive, grammar] of Object.entries(assertRecordShape(value, root))) {
+    assertArgumentGrammarNode(grammar, `${root}.${directive}`, 0, { nodes: 0 }, true);
+  }
+}
+
 function assertActionArguments(value: unknown): void {
   const root = "validation_rules.action_arguments";
   for (const [name, raw] of Object.entries(assertRecordShape(value, root))) {
@@ -317,6 +493,14 @@ function assertKeywordArgumentModels(value: unknown): void {
   }
 }
 
+function assertValidationRuleContracts(rules: Record<string, unknown>): void {
+  if (rules.check_dependencies !== undefined) assertCheckDependencies(rules.check_dependencies);
+  if (rules.option_constraints !== undefined) assertOptionConstraints(rules.option_constraints);
+  if (rules.lifecycle !== undefined) assertLifecycle(rules.lifecycle);
+  if (rules.action_arguments !== undefined) assertActionArguments(rules.action_arguments);
+  if (rules.argument_grammars !== undefined) assertArgumentGrammars(rules.argument_grammars);
+}
+
 function assertSchemaContract(value: unknown): asserts value is HaproxySchema {
   const data = assertRecordShape(value, "schema");
   if (!data.version || typeof data.version !== "string") {
@@ -352,14 +536,7 @@ function assertSchemaContract(value: unknown): asserts value is HaproxySchema {
   if (!isRecord(data.validation_rules)) {
     throw new Error("HAProxy schema is missing validation_rules");
   }
-  if (data.validation_rules.check_dependencies !== undefined)
-    assertCheckDependencies(data.validation_rules.check_dependencies);
-  if (data.validation_rules.option_constraints !== undefined)
-    assertOptionConstraints(data.validation_rules.option_constraints);
-  if (data.validation_rules.lifecycle !== undefined)
-    assertLifecycle(data.validation_rules.lifecycle);
-  if (data.validation_rules.action_arguments !== undefined)
-    assertActionArguments(data.validation_rules.action_arguments);
+  assertValidationRuleContracts(data.validation_rules);
   if (!isRecord(data.keyword_groups)) {
     throw new Error("HAProxy schema is missing keyword_groups");
   }

@@ -2,6 +2,10 @@
 
 All notable user-facing changes to **HAProxy Language Support**.
 
+## Unreleased
+
+- **HTTP check arguments** — `http-check send` and `http-check expect` use structured argument grammars. Completion, hover, signature help and diagnostics agree on repeated headers, matchers and missing values. A send header value `addr` is no longer treated as a connect address.
+
 ## 0.27.5
 
 - **Health checks** — unused `http-check` and `tcp-check` rules follow the selected protocol in declaration order, including inherited `defaults`. `http-check send-state` and `http-check disable-on-404` do not need `option httpchk`. `no option httpchk` and `no option tcp-check` are reported as unsupported. From HAProxy 3.4, a later `option tcp-check` still leaves earlier unused `http-check` rules. A Quick Fix inserts the matching option only when no protocol is already selected and the protocol is not inherited from `defaults`.
