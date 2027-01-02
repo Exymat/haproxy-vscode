@@ -247,6 +247,7 @@ describe("argumentGrammar parser", () => {
     expect(compiledArgumentGrammar(bare, "http-check send")).toBeUndefined();
     expect(compiledArgumentGrammar(schema, "timeout client")).toBeUndefined();
 
+    expect(parseLine("http-check expect").errors).toHaveLength(1);
     expect(parseLine("http-check expect").errors[0]?.code).toBe("missing-argument");
     expect(parseLine("http-check expect min-recv").errors.length).toBeGreaterThan(0);
     expect(parseLine("http-check expect min-recv -2 status 200").errors[0]?.code).toBe(
@@ -267,6 +268,7 @@ describe("argumentGrammar parser", () => {
     expect(parseLine("http-check expect min-recv nope status 200").errors[0]?.code).toBe(
       "invalid-value",
     );
+    expect(parseLine("http-check expect status").errors).toHaveLength(1);
     expect(parseLine("http-check expect status").errors[0]?.code).toBe("missing-argument");
     expect(parseLine("http-check expect status 200 ok-status").errors[0]?.code).toBe(
       "missing-argument",

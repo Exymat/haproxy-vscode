@@ -10,6 +10,7 @@ import {
   skipOptionalSlotGroup,
 } from "../diagnostics/argumentSlotValidation";
 import { addressPolicyForSchema, validateHaproxyAddress } from "../diagnostics/addressFormat";
+import { normalizedOptionToken } from "../parser/tokenUtils";
 import type { OptionUse } from "./optionConstraints";
 import { resolveLineOptionSchemaKeyword } from "./lineOptionKeyword";
 import { ParsedLine } from "../parser";
@@ -109,7 +110,7 @@ function consumeUnmodeledLineOption(
   takesValue: boolean,
 ): number {
   if (takesValue && optionIndex + 1 < limit) {
-    const next = line.tokens[optionIndex + 1].text.toLowerCase().replace(/\*$/, "");
+    const next = normalizedOptionToken(line.tokens[optionIndex + 1].text);
     if (!allowed.has(next)) {
       return optionIndex + 2;
     }
@@ -128,7 +129,7 @@ export function computeLineOptionArgumentEnd(
   options = buildLineOptionAllowedSet(schema, lineOptionGroup),
 ): number {
   const { allowed, valueOptions } = options;
-  const option = line.tokens[optionIndex].text.toLowerCase().replace(/\*$/, "");
+  const option = normalizedOptionToken(line.tokens[optionIndex].text);
   const semantic = lineOptionSemantic(schema, option, kind);
   const schemaKw = resolveLineOptionSchemaKeyword(schema, option, kind, section);
   const model = schemaKw?.argument_model;
@@ -157,7 +158,7 @@ export function collectLineOptions(
   const uses: OptionUse[] = [];
   const options = buildLineOptionAllowedSet(schema, group);
   for (let i = start; i < line.tokens.length;) {
-    const name = line.tokens[i].text.toLowerCase();
+    const name = normalizedOptionToken(line.tokens[i].text);
     const end = computeLineOptionArgumentEnd(
       schema,
       line,
@@ -251,7 +252,7 @@ function consumeLineOptionSlots(
   while (state.pos < limit && state.slotIdx < slots.length && state.consumed < maxArgs) {
     const token = line.tokens[state.pos].text;
     const lower = token.toLowerCase();
-    const tokenStartsOption = allowed.has(lower.replace(/\*$/, ""));
+    const tokenStartsOption = allowed.has(normalizedOptionToken(token));
     const slot = slots[state.slotIdx];
     const allowedValues = enumValuesForSlotLower(slot, schemaKw, state.slotIdx);
 
@@ -293,7 +294,7 @@ function consumeLineOptionSlots(
   }
 
   if (state.pendingValueKeyword && state.pos < limit) {
-    const next = line.tokens[state.pos].text.toLowerCase().replace(/\*$/, "");
+    const next = normalizedOptionToken(line.tokens[state.pos].text);
     if (!allowed.has(next)) {
       return state.pos + 1;
     }
@@ -323,7 +324,7 @@ function tokenInActiveOptionSpan(
   if (ctx.tokenIndex < end) {
     return true;
   }
-  const token = ctx.line.tokens[ctx.tokenIndex]?.text.toLowerCase().replace(/\*$/, "");
+  const token = normalizedOptionToken(ctx.line.tokens[ctx.tokenIndex]?.text ?? "");
   if (!token) {
     return true;
   }
@@ -354,14 +355,14 @@ export function resolveNestedLineOptionSpan(
     );
 
   for (let i = lineOptionStart; i < limit;) {
-    const option = ctx.line.tokens[i].text.toLowerCase().replace(/\*$/, "");
+    const option = normalizedOptionToken(ctx.line.tokens[i].text);
     if (!allowed.has(option)) {
       i += 1;
       continue;
     }
     const end = Math.max(spanEnd(i), i + 1);
     if (tokenInActiveOptionSpan(ctx, i, end, allowed)) {
-      const exactOption = ctx.line.tokens[ctx.tokenIndex]?.text.toLowerCase().replace(/\*$/, "");
+      const exactOption = normalizedOptionToken(ctx.line.tokens[ctx.tokenIndex]?.text ?? "");
       if (ctx.tokenIndex > i && exactOption && allowed.has(exactOption)) {
         const nestedEnd = Math.max(spanEnd(ctx.tokenIndex), ctx.tokenIndex + 1);
         if (ctx.tokenIndex < nestedEnd) {

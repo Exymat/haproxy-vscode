@@ -53,6 +53,33 @@ describe("incremental analysis", () => {
     expect(old?.referencesByKey.get("proxy-section:api")?.[0].line).toBe(7);
   });
 
+  it("moves inherited conflict links when a defaults section shifts", () => {
+    const text =
+      "global\ndefaults d\n default-server check\nbackend b from d\n server x 127.0.0.1:80 track p";
+    const doc = createDocument(text);
+    const origin = () =>
+      analyze(doc).find((d) => d.code === "conflicting-options")?.relatedInformation?.[0].location
+        .range.start;
+    const before = origin();
+    expect(before?.line).toBe(2);
+    updateDocument(doc, "# extra\n" + text);
+    expect(origin()?.line).toBe(3);
+    expect(before?.line).toBe(2);
+  });
+
+  it("keeps local server option constraints in large-file completions", async () => {
+    const text = "backend api\n" + "# pad\n".repeat(300) + " server x 127.0.0.1:80 check tr";
+    const doc = createDocument(text);
+    const options = await provideCompletionItems(
+      doc,
+      doc.lineAt(301).range.end,
+      languageData,
+      schema,
+      100,
+    );
+    expect(options.map((item) => item.label)).not.toContain("track");
+  });
+
   it("reuses untouched section declarations and relinks changed defaults", () => {
     const text =
       "defaults\n    mode http\nbackend api\n    timeout server 5s\nbackend b\n    mode tcp";

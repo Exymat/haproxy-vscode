@@ -456,7 +456,10 @@ function matchSequence(
     );
     if (matched.budget) return matched;
     if (!matched.ok) {
-      const introducer = children[0]?.node.type === "literal" ? children[0].node.text : group;
+      const introducer =
+        children[0]?.node.type === "literal" && children[0].node.text
+          ? children[0].node.text
+          : group || "argument";
       return {
         ok: false,
         cursor: currentCursor,
@@ -471,7 +474,7 @@ function matchSequence(
                   currentCursor.index - (currentCursor.bangConsumed ? 0 : 1),
                   0,
                 ),
-                message: `'${introducer ?? "argument"}' is missing a required value.`,
+                message: `'${introducer}' is missing a required value.`,
                 code: "missing-argument",
               },
             ]
@@ -837,12 +840,14 @@ function applySemanticChecks(key: string, line: ParsedLine, parse: ArgumentGramm
       parse.state = "invalid";
     }
     if (matcherGroups.length === 0 && matcherStarts.length === 0) {
-      parse.errors.push({
-        reason: "matcher",
-        token: Math.max(parse.start - 1, 0),
-        message: "'http-check expect' requires a matcher.",
-        code: "missing-argument",
-      });
+      if (!parse.errors.some((error) => error.code === "missing-argument")) {
+        parse.errors.push({
+          reason: "matcher",
+          token: Math.max(parse.start - 1, 0),
+          message: "'http-check expect' requires a matcher.",
+          code: "missing-argument",
+        });
+      }
       if (parse.state === "complete") parse.state = "incomplete";
     }
   }
@@ -919,29 +924,27 @@ function applyMatchOutcome(
   }
   if (!matched.ok && matched.incomplete) {
     parse.state = "incomplete";
-    parse.errors.push(
-      ...(matched.errors.length
-        ? matched.errors
-        : [
-            {
-              reason: "missing" as const,
-              token: Math.max(start - 1, Math.min(stop, line.tokens.length) - 1, 0),
-              message: `'${parse.key}' is missing a required argument.`,
-              code: "missing-argument" as const,
-            },
-          ]),
-    );
+    if (parse.errors.length === 0) {
+      parse.errors.push({
+        reason: "missing",
+        token: Math.max(start - 1, Math.min(stop, line.tokens.length) - 1, 0),
+        message: `'${parse.key}' is missing a required argument.`,
+        code: "missing-argument",
+      });
+    }
     return;
   }
   if (!matched.ok) {
     parse.state = "invalid";
-    const token = Math.min(matched.cursor.index, Math.max(start, stop - 1));
-    parse.errors.push({
-      reason: "unknown",
-      token: Math.max(0, token),
-      message: `Unexpected argument '${line.tokens[token]?.text ?? ""}' for '${parse.key}'.`,
-      code: "unknown-value",
-    });
+    if (parse.errors.length === 0) {
+      const token = Math.min(matched.cursor.index, Math.max(start, stop - 1));
+      parse.errors.push({
+        reason: "unknown",
+        token: Math.max(0, token),
+        message: `Unexpected argument '${line.tokens[token]?.text ?? ""}' for '${parse.key}'.`,
+        code: "unknown-value",
+      });
+    }
     return;
   }
   if (matched.cursor.index < stop || matched.cursor.bangConsumed) {

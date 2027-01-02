@@ -42,7 +42,7 @@ describe("argument grammar diagnostics", () => {
   it("falls back when grammars are absent and keeps inactive valid rules", () => {
     const legacy = structuredClone(schema);
     delete legacy.validation_rules.argument_grammars;
-    expect(codes(backendCheck("http-check send hdr Host"), legacy)).toEqual([]);
+    expect(codes(backendCheck("http-check send hdr Host"), legacy)).toEqual(["missing-argument"]);
     expect(
       codes("backend b\n  http-check send meth GET uri /health\n  http-check expect status 200"),
     ).toContain("unused-http-check");
@@ -55,7 +55,7 @@ describe("argument grammar diagnostics", () => {
     expect(codes(backendCheck("http-check send hdr Host"), switched)).toContain("missing-argument");
     const legacy = structuredClone(switched);
     delete legacy.validation_rules.argument_grammars;
-    expect(codes(backendCheck("http-check send hdr Accept"), legacy)).toEqual([]);
+    expect(codes(backendCheck("http-check send hdr Accept"), legacy)).toEqual(["missing-argument"]);
   });
 
   it("skips grammar diagnostics when the parser hits its budget", () => {

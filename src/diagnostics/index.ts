@@ -374,7 +374,7 @@ function* diagnosticSteps(
     ruleFlowDiagnostics(document, analysis.parsed, schema);
   diagnostics.push(...ruleFlow.unreachable, ...ruleFlow.misplaced);
   yield;
-  diagnostics.push(...completenessDiagnostics(document, analysis, workspaceIndex));
+  diagnostics.push(...completenessDiagnostics(document, analysis, workspaceIndex, lineDiagnostics));
   yield;
   yield* appendSymbolDiagnostics(document, schema, symbolCtx, workspaceIndex, key, diagnostics);
 

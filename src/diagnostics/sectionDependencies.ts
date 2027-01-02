@@ -2,6 +2,8 @@
 import * as vscode from "vscode";
 import {
   CHECK_SELECTOR,
+  selectedCheck,
+  inheritedUses,
   recordDependencyDefault,
   serverUses,
   type DependencyDefaults,
@@ -12,7 +14,40 @@ import type { DocumentAnalysis } from "../parser/documentAnalysis";
 import type { ParsedLine } from "../parser";
 import type { HaproxySchema } from "../schema/types";
 import type { CheckDependencies } from "../schema/metadata.generated";
-import { makeError, makeLineDiagnostic } from "./diagnosticUtils";
+import { normalizedOptionToken, unquoteConfigToken } from "../parser/tokenUtils";
+import type { OptionUse } from "../language/optionConstraints";
+import { makeLineDiagnostic } from "./diagnosticUtils";
+
+/** An explicit agent-port takes precedence even if port appears later. */
+function resolveAgentPort(
+  uses: OptionUse[],
+  active: Map<string, number>,
+  defaults: DependencyDefaults,
+) {
+  const agent = uses.findLast((u) => u.name === "agent-port");
+  const port = agent ?? uses.findLast((u) => u.name === "port");
+  if (agent) active.delete("port");
+  if (port?.value && /^0+$/.test(unquoteConfigToken(port.value))) active.delete(port.name);
+  // A conditional port may satisfy the requirement. Do not guess its value.
+  if ((!agent && defaults.get("agent-port") === null) || (!port && defaults.get("port") === null))
+    active.delete("agent-check");
+}
+
+function relatedDefaults(names: string[], defaults: DependencyDefaults) {
+  const related: vscode.DiagnosticRelatedInformation[] = [];
+  for (const [name, source] of defaults) {
+    if (!source || !names.includes(name)) continue;
+    const range = new vscode.Range(source.line, source.column, source.line, source.end);
+    const profile = source.profileName ? " in defaults '" + source.profileName + "'" : "";
+    related.push(
+      new vscode.DiagnosticRelatedInformation(
+        new vscode.Location(source.uri, range),
+        "Inherited '" + name + "' from default-server" + profile + ".",
+      ),
+    );
+  }
+  return related;
+}
 
 function inheritedServerErrors(
   schema: HaproxySchema,
@@ -20,34 +55,40 @@ function inheritedServerErrors(
   defaults: DependencyDefaults,
 ) {
   const policy = schema.validation_rules.option_constraints?.[line.tokens[0].text];
+  if (!policy?.inherits_from) return [];
+  // Most servers have neither inherited options nor a deferred requirement.
   if (
-    !policy?.inherits_from ||
-    !policy.rules.some((r) => r.options.some((name) => defaults.get(name) === "on"))
+    (!defaults.size || (defaults.size === 1 && defaults.has(CHECK_SELECTOR))) &&
+    !policy.effective_rules?.some((rule) =>
+      line.tokens.some((token) => normalizedOptionToken(token.text) === rule.options[0]),
+    )
   )
     return [];
   const uses = serverUses(schema, line);
   const local = effectiveOptions(policy, uses);
-  const inherited = [...defaults]
-    .filter(([, state]) => state === "on")
-    .map(([name]) => ({ name, index: -1 }));
-  const active = effectiveOptions(policy, [...inherited, ...uses]);
+  const combined = [...inheritedUses(defaults), ...uses];
+  const active = effectiveOptions(policy, combined);
+  resolveAgentPort(combined, active, defaults);
   const diagnostics: vscode.Diagnostic[] = [];
-  for (const rule of policy.rules) {
-    if (constraintViolation(rule, local) !== undefined) continue;
+  const rules = policy.rules.filter((rule) => constraintViolation(rule, local) === undefined);
+  for (const rule of [...rules, ...(policy.effective_rules ?? [])]) {
     const index = constraintViolation(rule, active);
     if (index === undefined) continue;
     const names = rule.options.filter((name) => active.get(name) === -1);
-    diagnostics.push(
-      makeLineDiagnostic(
-        line,
-        Math.max(0, index),
-        rule.message + " Inherited from " + policy.inherits_from + " (" + names.join(", ") + ").",
-        "conflicting-options",
-        rule.severity === "error"
-          ? vscode.DiagnosticSeverity.Error
-          : vscode.DiagnosticSeverity.Warning,
-      ),
+    const suffix = names.length
+      ? " Inherited from " + policy.inherits_from + " (" + names.join(", ") + ")."
+      : "";
+    const diagnostic = makeLineDiagnostic(
+      line,
+      Math.max(0, index),
+      rule.message + suffix,
+      rule.kind.startsWith("requires_") ? "missing-required-option" : "conflicting-options",
+      rule.severity === "error"
+        ? vscode.DiagnosticSeverity.Error
+        : vscode.DiagnosticSeverity.Warning,
     );
+    if (names.length) diagnostic.relatedInformation = relatedDefaults(names, defaults);
+    diagnostics.push(diagnostic);
   }
   return diagnostics;
 }
@@ -74,27 +115,17 @@ function selectProtocol(
 }
 
 function updateChecks(
+  schema: HaproxySchema,
   state: CheckState,
   policy: CheckDependencies,
   line: ParsedLine,
   certain: boolean,
 ) {
-  const [first, second, third] = line.tokens;
+  const [first, second] = line.tokens;
   const keyword = first.text.toLowerCase();
-  if (keyword === "no" && second?.text === "option" && policy.selectors.includes(third?.text)) {
-    if (certain)
-      state.diagnostics.push(
-        makeError(
-          line,
-          0,
-          "HAProxy does not support 'no option " + third.text + "'.",
-          "invalid-modifier",
-        ),
-      );
-    return;
-  }
-  if (keyword === "option" && policy.selectors.includes(second?.text)) {
-    selectProtocol(state, policy, second.text, certain);
+  const selector = selectedCheck(schema, line);
+  if (selector) {
+    selectProtocol(state, policy, selector, certain);
     return;
   }
   if (
@@ -113,7 +144,9 @@ export function sectionDependencyDiagnostics(
   analysis: DocumentAnalysis,
   lines: ParsedLine[],
   inherited: DependencyDefaults,
-  isDefaults: boolean,
+  uri: vscode.Uri,
+  checkActivity: boolean,
+  lineDiagnostics: vscode.Diagnostic[][],
   section: string,
 ): vscode.Diagnostic[] {
   const { schema } = analysis;
@@ -121,21 +154,28 @@ export function sectionDependencyDiagnostics(
   const defaults = new Map(inherited);
   const branches = conditionalBranchInfoForDocument(analysis.parsed);
   const state: CheckState = {
-    selected: defaults.get(CHECK_SELECTOR),
+    selected: inherited.has(CHECK_SELECTOR)
+      ? (inherited.get(CHECK_SELECTOR)?.name ?? null)
+      : undefined,
     pending: new Map(),
     diagnostics: [],
   };
   for (const line of lines) {
     const certain = branches[line.line].branchState === "active";
-    if (policy) updateChecks(state, policy, line, certain);
     const name = line.tokens[0].text;
-    if (isDefaults) continue;
+    if (
+      checkActivity &&
+      policy &&
+      !lineDiagnostics[line.line].some((d) => d.severity === vscode.DiagnosticSeverity.Error)
+    )
+      updateChecks(schema, state, policy, line, certain);
     if (name === schema.validation_rules.option_constraints?.server?.inherits_from)
-      recordDependencyDefault(defaults, schema, line, certain);
-    else if (certain && defaults.size && (name === "server" || name === "server-template"))
+      recordDependencyDefault(defaults, schema, line, certain, uri, null);
+    else if (certain && (name === "server" || name === "server-template"))
       state.diagnostics.push(...inheritedServerErrors(schema, line, defaults));
   }
-  if (policy && !isDefaults) {
+  if (policy && checkActivity) {
+    const mixed = state.pending.size > 1;
     for (const [name, line] of state.pending) {
       state.diagnostics.push(
         makeLineDiagnostic(
@@ -146,7 +186,8 @@ export function sectionDependencyDiagnostics(
             name +
             " rules without 'option " +
             policy.requires[name] +
-            "', so the rules are ignored.",
+            "', so the rules are ignored." +
+            (mixed ? " Choose one check protocol for this section." : ""),
           "unused-" + name,
         ),
       );
