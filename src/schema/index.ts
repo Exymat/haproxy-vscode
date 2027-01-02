@@ -1,6 +1,7 @@
 // Public barrel for external consumers and tests that need the full schema surface.
 // Production code should import from ./schema/<module> directly.
 export type {
+  ArgumentGrammarNode,
   ArgumentModel,
   ArgumentSlot,
   FixedSlotSpec,

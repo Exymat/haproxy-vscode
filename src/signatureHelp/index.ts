@@ -2,9 +2,18 @@
 import * as vscode from "vscode";
 
 import { actionUse } from "../language/actionArguments";
+import {
+  argumentGrammarKey,
+  grammarActiveValue,
+  parseArgumentGrammar,
+} from "../language/argumentGrammar";
 import { ResolvedSchemaKeyword } from "../language/keywordVariant";
 import { HaproxyLanguageData } from "../language/languageData";
-import { getLineSemanticContext, directiveArgumentPosition } from "../parser/lineSemanticContext";
+import {
+  getLineSemanticContext,
+  directiveArgumentPosition,
+  type LineSemanticContext,
+} from "../parser/lineSemanticContext";
 import { HaproxySchema } from "../schema/types";
 
 function parameterLabel(slot: { optional?: boolean; value_kind?: string }): string {
@@ -48,6 +57,51 @@ function buildParameters(
   });
 }
 
+function grammarSignatureHelp(
+  semantic: LineSemanticContext,
+  schema: HaproxySchema,
+  position: vscode.Position,
+): vscode.SignatureHelp | null {
+  if (!argumentGrammarKey(schema, semantic.directive.keyword)) return null;
+  const parsed = parseArgumentGrammar(
+    semantic.ctx.line,
+    schema,
+    semantic.directive.keyword,
+    semantic.directive.end,
+    {
+      tokenIndex: semantic.ctx.tokenIndex,
+      character: position.character,
+      prefix: "",
+    },
+  );
+  if (!parsed || parsed.state === "budget") return null;
+  const group = parsed.active?.group ?? parsed.captures.at(-1)?.group ?? semantic.directive.keyword;
+  const value = grammarActiveValue(parsed);
+  const matcher = ["status", "rstatus", "string", "rstring", "string-lf"].includes(group);
+  const labels =
+    group === "hdr"
+      ? ["<name>", "<fmt>"]
+      : matcher
+        ? ["<pattern>"]
+        : value
+          ? [`<${value.role ?? value.name ?? "value"}>`]
+          : ["<option>"];
+  const info = new vscode.SignatureInformation(
+    `${semantic.directive.keyword} ${group} ${labels.join(" ")}`.trim(),
+  );
+  info.parameters = labels.map((label) => new vscode.ParameterInformation(label));
+  const capture = parsed.captures.find(
+    (item) => semantic.ctx.tokenIndex >= item.startToken && semantic.ctx.tokenIndex < item.endToken,
+  );
+  const second =
+    capture?.name === "fmt" || capture?.name === "value" || capture?.role === "status-list";
+  const activeParameter = Math.max(
+    0,
+    Math.min(capture ? Number(second) : labels.length - 1, labels.length - 1),
+  );
+  return { signatures: [info], activeSignature: 0, activeParameter };
+}
+
 export function provideSignatureHelp(
   document: vscode.TextDocument,
   position: vscode.Position,
@@ -89,6 +143,9 @@ export function provideSignatureHelp(
       tokenIndex === index ? 0 : Math.max(0, selected + Number(!!model.parenthesized));
     return { signatures: [info], activeSignature: 0, activeParameter };
   }
+
+  const grammarHelp = grammarSignatureHelp(semantic, schema, position);
+  if (grammarHelp) return grammarHelp;
 
   const schemaKw = semantic.resolvedSchemaKeyword;
   const langKw = semantic.resolvedLanguageKeyword;

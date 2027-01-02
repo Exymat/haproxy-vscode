@@ -6,7 +6,7 @@ import type {
   SchemaValidationRules,
 } from "./metadata.generated";
 import type { ArgumentSlot } from "./metadata.generated";
-export type { ArgumentSlot } from "./metadata.generated";
+export type { ArgumentGrammarNode, ArgumentSlot } from "./metadata.generated";
 
 export interface SchemaSection {
   name: string;

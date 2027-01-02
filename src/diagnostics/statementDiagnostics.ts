@@ -692,6 +692,9 @@ function sourceLineDiagnostics(line: ParsedLine, schema: HaproxySchema): vscode.
 
 function tcpCheckLineDiagnostics(line: ParsedLine, schema: HaproxySchema): vscode.Diagnostic[] {
   const diagnostics: vscode.Diagnostic[] = [];
+  if (lowerToken(line.tokens[1]?.text ?? "") !== "connect") {
+    return diagnostics;
+  }
   for (let i = 1; i < line.tokens.length - 1; i += 1) {
     if (lowerToken(line.tokens[i].text) === "addr") {
       pushAddressResult(

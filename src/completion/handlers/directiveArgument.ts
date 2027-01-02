@@ -8,9 +8,58 @@ import {
   effectiveOptions,
 } from "../../language/optionConstraints";
 import { completionValuesForPosition, findArgumentValue } from "../../language/directiveUtils";
+import {
+  argumentGrammarKey,
+  grammarActiveValue,
+  grammarExpectedLiterals,
+  parseArgumentGrammar,
+} from "../../language/argumentGrammar";
 import { directiveArgumentPosition } from "../../parser/lineSemanticContext";
 import { CompletionContext } from "../types";
 import { completionSemanticContext, filterByPrefix, markdownDoc } from "../helpers";
+
+const METHOD_SUGGESTIONS = ["GET", "HEAD", "POST", "PUT", "DELETE"];
+const HEADER_SUGGESTIONS = ["Host", "Accept", "Content-Type", "User-Agent"];
+const OK_STATUS_SUGGESTIONS = ["L7OK", "L7OKC", "L6OK", "L4OK"];
+const ERROR_STATUS_SUGGESTIONS = ["L7OKC", "L7RSP", "L7STS", "L6RSP", "L4CON"];
+const TOUT_STATUS_SUGGESTIONS = ["L7TOUT", "L6TOUT", "L4TOUT"];
+const HDR_MATCH_SUGGESTIONS = ["str", "beg", "end", "sub", "reg"];
+
+function grammarCompletionItems(
+  cc: CompletionContext,
+  keyword: string,
+  directiveEnd: number,
+): vscode.CompletionItem[] | null {
+  if (!argumentGrammarKey(cc.schema, keyword)) return null;
+  const parsed = parseArgumentGrammar(cc.ctx.line, cc.schema, keyword, directiveEnd, {
+    tokenIndex: cc.ctx.tokenIndex,
+    character: cc.position.character,
+    prefix: cc.partial,
+  });
+  if (!parsed) return null;
+  const literals = filterByPrefix(grammarExpectedLiterals(parsed), cc.partial);
+  const value = grammarActiveValue(parsed);
+  const suggestions =
+    value?.role === "http-method"
+      ? METHOD_SUGGESTIONS
+      : value?.role === "header-name" || value?.valueKind === "header-name"
+        ? HEADER_SUGGESTIONS
+        : value?.role === "ok-status"
+          ? OK_STATUS_SUGGESTIONS
+          : value?.role === "error-status"
+            ? ERROR_STATUS_SUGGESTIONS
+            : value?.role === "tout-status"
+              ? TOUT_STATUS_SUGGESTIONS
+              : value?.role === "hdr-match"
+                ? HDR_MATCH_SUGGESTIONS
+                : [];
+  const names = [...literals, ...filterByPrefix(suggestions, cc.partial)];
+  return names.map((name) => {
+    const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Value);
+    item.detail = keyword;
+    return item;
+  });
+}
 
 export function tryDirectiveArgumentCompletion(
   cc: CompletionContext,
@@ -25,6 +74,10 @@ export function tryDirectiveArgumentCompletion(
   const directive = semantic.directive;
   if (!directive.matched) {
     return [];
+  }
+  const grammarItems = grammarCompletionItems(cc, directive.keyword, directive.end);
+  if (grammarItems !== null) {
+    return grammarItems;
   }
   const kw = semantic.resolvedLanguageKeyword;
   const schemaKw = semantic.resolvedSchemaKeyword;
